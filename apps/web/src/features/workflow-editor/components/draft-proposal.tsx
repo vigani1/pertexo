@@ -71,7 +71,7 @@ function AssistantPanel({
   const titleId = useId();
   const requestRef = useRef<HTMLTextAreaElement>(null);
   const panel = useAssistantPanel({ requestRef, onApplied: onClose });
-  const { destination, review, pending, stale } = panel;
+  const { canRequest, destination, review, pending, stale } = panel;
   const preview =
     review?.kind === 'inspected' && !stale ? review.draft.graph : undefined;
   useLayoutEffect(() => {
@@ -88,7 +88,6 @@ function AssistantPanel({
         and connections are masked.
       </AssistantDisclosure>
     ) : null;
-  const canRequest = destination?.kind === 'ready' && !stale;
   const { panelRef, reviewRef, scrollRef } = useAssistantPanelFocus({
     canRequest,
     requestRef,

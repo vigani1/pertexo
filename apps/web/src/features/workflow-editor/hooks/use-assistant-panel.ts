@@ -48,6 +48,7 @@ export function useAssistantPanel({
   useEffect(checkAssistant, []);
 
   return {
+    canRequest: destination?.kind === 'ready' && !stale,
     destination,
     review: proposalReview(proposal.data),
     activity,
