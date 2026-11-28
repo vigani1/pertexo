@@ -85,7 +85,11 @@ test("a duplicated tab is another tab: each warns about the other's unsaved work
     } finally {
       release();
     }
-    await expect(writer.getByRole('status').getByText('Saved')).toBeVisible();
+    const status = writer.getByRole('status');
+    await expect(status.getByText('Saved')).toBeVisible();
+    await expect(
+      status.getByTitle('Saved by Presence owner', { exact: true }),
+    ).toBeVisible();
     await writer.unrouteAll({ behavior: 'wait' });
     await expect(reader.getByText(UNSAVED, { exact: true })).toHaveCount(
       0,
