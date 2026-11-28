@@ -40,7 +40,7 @@ export type WorkflowRunSearch = Omit<
   'workflowId' | 'workflowNamePrefix'
 >;
 
-export const runPresetRanges: readonly RunPresetRange[] = [
+const runPresetRanges: readonly RunPresetRange[] = [
   '1h',
   '6h',
   '24h',
