@@ -1,3 +1,4 @@
+import { Row } from '@/components/patterns/lists/row';
 import { useStepDescriptions } from '@/features/catalog/public';
 import { canonicalJson, EMPTY_WORKFLOW_GRAPH } from '@pertexo/workflow-model';
 import type { WorkflowPromotionPreview } from '@pertexo/contracts';
@@ -114,9 +115,12 @@ export function PromotionReview({
             No connections, variables, tables or child workflows are required.
           </p>
         ) : (
-          <ul className="divide-y divide-border">
+          <ul>
             {review.requirements.map((requirement) => (
-              <li
+              <Row
+                frame="bare"
+                lift="none"
+                transition="none"
                 key={canonicalJson(requirement)}
                 className="grid gap-2 py-3 sm:grid-cols-[7rem_1fr]"
               >
@@ -129,7 +133,7 @@ export function PromotionReview({
                   </p>
                   <p className="text-muted-foreground">{requirement.detail}</p>
                 </div>
-              </li>
+              </Row>
             ))}
           </ul>
         )}

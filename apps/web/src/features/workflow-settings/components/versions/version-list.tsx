@@ -9,10 +9,7 @@ import {
 import { RuleHeading } from '@/components/patterns/lists/rule-heading';
 import { StatusMark } from '@/components/patterns/status/status-mark';
 import { formatDateTime, formatMoment } from '@/lib/format/time';
-import {
-  publisherLabel,
-  type HistoryVersion,
-} from '../../model/versions/history';
+import { type HistoryVersion } from '../../model/versions/history';
 
 /**
  * The draft, then every published version, newest first. Choosing a version
@@ -74,7 +71,7 @@ export function VersionList({
                     >
                       {formatMoment(version.publishedAt)}
                     </time>{' '}
-                    · {publisherLabel(version)}
+                    · {memberAttributionLabel(version.publishedBy)}
                   </span>
                 </span>
               </DetailRowControl>

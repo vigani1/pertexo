@@ -16,6 +16,7 @@ export function ReadRecovery({
   label = 'Retry',
   pendingLabel = 'Trying again…',
   disabled = false,
+  appearance = 'default',
 }: Readonly<{
   error: unknown;
   resource: string;
@@ -31,6 +32,7 @@ export function ReadRecovery({
   label?: string;
   pendingLabel?: string;
   disabled?: boolean;
+  appearance?: 'default' | 'compact';
 }>) {
   const waitSeconds = useReadRetry(error);
   const reference = supportReference(error);
@@ -48,7 +50,7 @@ export function ReadRecovery({
   const action = (
     <ProgressButton
       type="button"
-      variant="outline"
+      variant={appearance === 'compact' ? 'ghost' : 'outline'}
       size="sm"
       pending={retrying}
       pendingLabel={pendingLabel}

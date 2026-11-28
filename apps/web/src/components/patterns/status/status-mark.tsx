@@ -63,7 +63,7 @@ export function StatusMark({
   Readonly<{
     tone: StatusTone;
     still?: boolean;
-    display?: 'word' | 'mark';
+    display?: 'word' | 'mark' | 'compact';
     /** Names a mark that stands alone; ignored when the word is shown. */
     label?: string;
     children?: ReactNode;
@@ -88,9 +88,12 @@ export function StatusMark({
         data-state={state}
         data-still={still || undefined}
         aria-hidden="true"
-        className="status-terminal"
+        className={cn(
+          'status-terminal',
+          display === 'compact' && 'max-[380px]:hidden',
+        )}
       />
-      {display === 'word' ? <span>{children ?? word}</span> : null}
+      {display !== 'mark' ? <span>{children ?? word}</span> : null}
     </span>
   );
 }

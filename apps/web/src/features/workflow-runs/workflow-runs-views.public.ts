@@ -10,3 +10,4 @@ export { ApprovalRunThread } from './components/run-context/approval-thread';
 export { ActiveRunStep } from './components/run-context/active-step';
 
 export { CancelRunDialog } from './components/run-actions/cancel-dialog';
+export { RunInputFields } from './components/run-input-fields';

@@ -6,7 +6,6 @@ import {
 } from '@/features/workflow-drafts/public';
 import type { DescribeStep } from '@/features/catalog/public';
 import { stepLabel } from './shape';
-import { canonicalJson } from '@pertexo/workflow-model';
 
 export type VersionStepChange = Readonly<{
   id: string;
@@ -59,11 +58,7 @@ export function diffWorkflowGraphs(
     ...step(change.after),
     detail: describeStepChange(change.aspects),
   }));
-  const contractChanged =
-    canonicalJson(previous.callable ?? null) !==
-    canonicalJson(current.callable ?? null);
-  const settingsChanged =
-    canonicalJson(previous.settings) !== canonicalJson(current.settings);
+  const { contractChanged, settingsChanged } = diff;
   const lines: GraphChange[] = [
     ...diff.notes.map((note) => ({ ...note, target: 'note' as const })),
     ...added.map((item) => ({

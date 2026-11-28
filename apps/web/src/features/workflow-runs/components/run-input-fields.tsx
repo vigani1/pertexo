@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { DeadlineField } from '@/components/patterns/dates/deadline-field';
 import { FieldGroup, LabelledField } from '@/components/ui/field';
 import { Textarea } from '@/components/ui/textarea';
@@ -9,14 +10,14 @@ export function RunInputFields({
   inputLabel,
   runInput,
   disabled,
-  autoFocus = false,
+  attachments,
   inputReadOnly = false,
 }: Readonly<{
   idPrefix: string;
   inputLabel: string;
   runInput: RunInput;
   disabled: boolean;
-  autoFocus?: boolean;
+  attachments?: ReactNode;
   inputReadOnly?: boolean;
 }>) {
   const { validation } = runInput;
@@ -38,7 +39,6 @@ export function RunInputFields({
             ref={validation.register('input')}
             name={`${idPrefix}-input`}
             autoComplete="off"
-            autoFocus={autoFocus}
             spellCheck={false}
             typography="code"
             className="min-h-32"
@@ -51,6 +51,7 @@ export function RunInputFields({
           />
         )}
       </LabelledField>
+      {attachments}
       <DeadlineField
         value={runInput.deadline}
         error={validation.error('deadline')}

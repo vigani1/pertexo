@@ -209,3 +209,79 @@ tester.run('native-disclosure-owner', rules['native-disclosure-owner'], {
   ],
   invalid: [invalid('<details><summary>More</summary></details>;', 2)],
 });
+
+tester.run('feature-hook-placement exports', rules['feature-hook-placement'], {
+  valid: [
+    valid(
+      'function usePrivate() {} export function widget() { usePrivate(); }',
+    ),
+    valid(
+      'export const useSend = () => true;',
+      'apps/web/src/features/example/data/send.mutations.ts',
+    ),
+  ],
+  invalid: [
+    invalid(
+      'export function useOpen() {} export const useClose = () => {};',
+      2,
+    ),
+    invalid('const toggle = () => {}; export { toggle as useToggle };'),
+  ],
+});
+
+tester.run('status-glyph-owner', rules['status-glyph-owner'], {
+  valid: [
+    valid(`import { StatusMark } from '@/components/patterns/status/status-mark';
+      <StatusMark className="self-start" />;`),
+    valid(`const StatusMark = () => null;
+      <StatusMark className="[&>[data-slot=status-glyph]]:hidden" />;`),
+  ],
+  invalid: [
+    invalid(`import { StatusMark as Status } from '@/components/patterns/status/status-mark';
+      const compact = "max-sm:[&>[data-slot=status-glyph]]:hidden [&_[data-slot='status-glyph']]:block";
+      <Status className={cn("self-start", compact)} />;`),
+  ],
+});
+
+tester.run('row-divider-owner', rules['row-divider-owner'], {
+  valid: [
+    valid(
+      'const classes = "row-divider";',
+      'apps/web/src/components/patterns/lists/row.tsx',
+    ),
+    valid('<ul className="divide-y" />;'),
+  ],
+  invalid: [
+    invalid('<div className="my-2 row-divider" />;'),
+    invalid('const classes = cn("flex", "sm:row-divider");'),
+  ],
+});
+
+tester.run('date-control-owner', rules['date-control-owner'], {
+  valid: [
+    valid('<input type="time" />;'),
+    valid('<Input type="date" />;'),
+    valid(
+      '<input type="date" />;',
+      'apps/web/src/components/ui/date-field.tsx',
+    ),
+  ],
+  invalid: [
+    invalid('<input type="date" />; <input type={"datetime-local"} />;', 2),
+    invalid(`import { Input as Field } from '@/components/ui/input';
+      <Field type="datetime-local" />;`),
+  ],
+});
+
+tester.run('date-time-format-owner', rules['date-time-format-owner'], {
+  valid: [
+    valid('new Intl.DateTimeFormat();', 'apps/web/src/lib/format/time.ts'),
+    valid(
+      'new Intl.NumberFormat(); const options = { DateTimeFormat: false };',
+    ),
+    valid('new Intl.DateTimeFormat();', 'apps/web/test/lib/time.test.ts'),
+  ],
+  invalid: [
+    invalid('new Intl.DateTimeFormat(); new Intl["DateTimeFormat"]();', 2),
+  ],
+});

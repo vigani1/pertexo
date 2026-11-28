@@ -1,3 +1,4 @@
+import { Row } from '@/components/patterns/lists/row';
 import { PROMOTION_LIMITS } from '@pertexo/workflow-model';
 import { useState, useDeferredValue } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
@@ -63,7 +64,7 @@ export function PromotionSelection({
         }
       >
         {(data) => (
-          <ul className="divide-y divide-border">
+          <ul>
             {data.pages
               .flatMap((page) => page.items)
               .map((workflow) => {
@@ -71,7 +72,10 @@ export function PromotionSelection({
                   (item) => item.workflowId === workflow.workflowId,
                 );
                 return (
-                  <li
+                  <Row
+                    frame="bare"
+                    lift="none"
+                    transition="none"
                     key={workflow.workflowId}
                     className="flex flex-wrap items-center gap-3 py-3"
                   >
@@ -124,7 +128,7 @@ export function PromotionSelection({
                         }}
                       />
                     )}
-                  </li>
+                  </Row>
                 );
               })}
           </ul>

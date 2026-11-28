@@ -125,17 +125,117 @@ export const rules = {
   ),
   'feature-hook-placement': rule(
     'Place feature hooks under the feature’s hooks/ directory.',
-    (context) => ({
-      Program(node) {
-        if (
-          /^src\/features\/[^/]+\/components\/(?:.*\/)?use-[^/]+\.tsx?$/.test(
-            webPath(context.filename),
-          )
-        ) {
-          context.report({ node, messageId: 'weft' });
+    (context) => {
+      const file = webPath(context.filename);
+      if (!/^src\/features\/[^/]+\/components\//.test(file)) return {};
+      if (/(?:^|\/)use-[^/]+\.tsx?$/.test(file)) {
+        return {
+          Program: (node) => context.report({ node, messageId: 'weft' }),
+        };
+      }
+      function reportHook(identifier) {
+        if (/^use[A-Z]/.test(identifier?.name ?? '')) {
+          context.report({ node: identifier, messageId: 'weft' });
         }
+      }
+      return {
+        ExportNamedDeclaration(node) {
+          if (node.source || node.exportKind === 'type') return;
+          const declaration = node.declaration;
+          if (declaration?.type === 'FunctionDeclaration') {
+            reportHook(declaration.id);
+          }
+          if (declaration?.type === 'VariableDeclaration') {
+            for (const binding of declaration.declarations)
+              reportHook(binding.id);
+          }
+          for (const specifier of node.specifiers) {
+            if (specifier.exportKind !== 'type') reportHook(specifier.exported);
+          }
+        },
+      };
+    },
+  ),
+  'status-glyph-owner': rule(
+    'Choose a StatusMark presentation instead of styling its status glyph slot.',
+    (context) => ({
+      JSXAttribute(node) {
+        if (node.name.name !== 'className') return;
+        const component = sharedComponent(context, node.parent.name);
+        if (
+          component?.path === 'components/patterns/status/status-mark' &&
+          component.name === 'StatusMark' &&
+          classStrings(node.value, context.sourceCode).some((value) =>
+            /\[data-slot\s*=\s*['"]?status-glyph['"]?\]/.test(value),
+          )
+        )
+          context.report({ node, messageId: 'weft' });
       },
     }),
+  ),
+  'row-divider-owner': rule('Use Row to render the row divider.', (context) => {
+    const file = webPath(context.filename);
+    if (
+      !file.startsWith('src/') ||
+      file === 'src/components/patterns/lists/row.tsx'
+    )
+      return {};
+    return stringVisitors((node, value) => {
+      if (
+        value.split(/\s+/).some((token) => utility(token) === 'row-divider')
+      ) {
+        context.report({ node, messageId: 'weft' });
+      }
+    });
+  }),
+  'date-control-owner': rule(
+    'Use a Weft date control for dates and local date-times.',
+    (context) => {
+      if (!webPath(context.filename).startsWith('src/features/')) return {};
+      return {
+        JSXAttribute(node) {
+          if (node.name.name !== 'type') return;
+          const value =
+            node.value?.type === 'JSXExpressionContainer'
+              ? node.value.expression
+              : node.value;
+          if (
+            value?.type !== 'Literal' ||
+            !['date', 'datetime-local'].includes(value.value)
+          )
+            return;
+          const input = node.parent.name;
+          const component = sharedComponent(context, input);
+          if (
+            input.name === 'input' ||
+            (component?.path === 'components/ui/input' &&
+              component.name === 'Input')
+          ) {
+            context.report({ node, messageId: 'weft' });
+          }
+        },
+      };
+    },
+  ),
+  'date-time-format-owner': rule(
+    'Use date and time formatting from @/lib/format/time.',
+    (context) => {
+      const file = webPath(context.filename);
+      if (!file.startsWith('src/') || file === 'src/lib/format/time.ts')
+        return {};
+      return {
+        NewExpression({ callee }) {
+          if (
+            callee.type === 'MemberExpression' &&
+            callee.object.type === 'Identifier' &&
+            callee.object.name === 'Intl' &&
+            (callee.computed ? callee.property.value : callee.property.name) ===
+              'DateTimeFormat'
+          )
+            context.report({ node: callee, messageId: 'weft' });
+        },
+      };
+    },
   ),
   'tsx-requires-jsx': rule(
     'Use a .ts extension for modules without JSX.',

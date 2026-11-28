@@ -11,7 +11,7 @@ import type {
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { Notice } from '@/components/patterns/notices/inline-notice';
 import { ProgressButton } from '@/components/ui/progress-button';
-import { useNotifications } from '@/components/ui/use-notifications';
+import { ReadRecovery } from '@/components/patterns/states/read-recovery';
 import type { ApiClient } from '@/lib/api/client';
 import { formatDateTime } from '@/lib/format/time';
 import { workflowAutoPauseQueryOptions } from '../data/auto-pause.queries';
@@ -119,17 +119,19 @@ function describePause(
  * while it checks, so nothing moves.
  */
 function PauseReadProblem({
+  error,
   checking,
   side,
   onRetry,
 }: Readonly<{
+  error: unknown;
   checking: boolean;
   side: 'below' | 'above';
   onRetry: () => void;
 }>) {
   return (
     <div className="relative h-0">
-      <p
+      <div
         role="status"
         className={cn(
           // Float above the canvas. The canvas toolbar sits at the bottom.
@@ -143,18 +145,16 @@ function PauseReadProblem({
           still={!checking}
           className="max-sm:hidden"
         />
-        <span className="min-w-0 leading-tight sm:truncate">
-          Couldn’t check if triggers are paused.
-        </span>
-        <button
-          type="button"
-          className="w-[4.75rem] shrink-0 rounded-full px-1 py-0.5 text-center sm:w-[5.5rem] font-semibold text-foreground focus-ring hover:bg-surface-ink/5 disabled:text-muted-foreground"
-          disabled={checking}
-          onClick={onRetry}
-        >
-          {checking ? 'Checking…' : 'Retry'}
-        </button>
-      </p>
+        <ReadRecovery
+          appearance="compact"
+          error={error}
+          resource="The workflow pause state"
+          message="Couldn’t check if triggers are paused."
+          retrying={checking}
+          retry={onRetry}
+          pendingLabel="Checking…"
+        />
+      </div>
     </div>
   );
 }
@@ -177,6 +177,7 @@ function ReadProblem({
     );
   return (
     <PauseReadProblem
+      error={query.error}
       checking={query.isFetching}
       side={side}
       onRetry={() => void query.refetch()}
@@ -220,21 +221,14 @@ export function WorkflowPausedBanner({
   );
   const settings = shownData(query);
   const command = useAutoPauseCommand(apiClient, userId, workspace.id);
-  const notifications = useNotifications();
   const canResume = canControlWorkflowTriggers(workspace, workflow);
   async function resume() {
-    let saved = false;
-    if (settings !== undefined)
-      saved = await command.send({
-        kind: 'resume',
-        workflowId,
-        body: { expectedPauseRevision: settings.pauseRevision },
-      });
-    if (saved)
-      notifications.success({
-        title: 'Workflow triggers resumed',
-        description: 'Triggers you turned off stay off.',
-      });
+    if (settings === undefined) return;
+    await command.send({
+      kind: 'resume',
+      workflowId,
+      body: { expectedPauseRevision: settings.pauseRevision },
+    });
   }
   // A retry of a read that never answered starts over as pending; the line
   // stays, checking, until it gets an answer.
