@@ -194,7 +194,8 @@ export async function verifyEditorConflictAndImmutableRun(
       finalDraftRevision: finalDraft.body.revision,
     };
   } finally {
+    // The test owns this page and closes its routes with the context. Release
+    // any held request even when Playwright has already started closing it.
     releaseDispatch();
-    await page.unroute(draftPath, holdFirstSave);
   }
 }
