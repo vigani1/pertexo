@@ -208,6 +208,11 @@ export async function installWorkflowTabRoutes(
   await page.route(`${workflowApi}?**`, (route) =>
     route.fulfill({ json: { ...workflowSummary, templateOrigin: null } }),
   );
+  await page.route(`${workflowApi}/draft/attribution`, (route) =>
+    route.fulfill({
+      json: { revision: 1, updatedAt: at(-2), updatedBy: people.dena },
+    }),
+  );
   await page.route(`${workflowApi}/versions/*`, (route) => {
     const id = new URL(route.request().url()).pathname.split('/').at(-1);
     const version = listedVersions.find((item) => item.id === id);
