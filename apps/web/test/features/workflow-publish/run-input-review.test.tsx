@@ -79,7 +79,7 @@ it('blocks new case and run commands until a reviewed publication is actually di
   const retry = vi.fn().mockResolvedValue(true);
   function Harness() {
     const [displayedId, setDisplayedId] = useState(versionId);
-    const [conflict, setConflict] = useState(true);
+    const [conflict, setConflict] = useState(false);
     const [recovering, setRecovering] = useState(false);
     displayPublication = setDisplayedId;
     return (
@@ -113,7 +113,9 @@ it('blocks new case and run commands until a reviewed publication is actually di
             : undefined,
           onStartNew: async (intent) => {
             await start(intent);
-            setRecovering(true);
+            if (intent.expectedPublishedVersionId === versionId)
+              setConflict(true);
+            else setRecovering(true);
             return false;
           },
           onRetry: retry,
@@ -127,6 +129,13 @@ it('blocks new case and run commands until a reviewed publication is actually di
   const newCase = await screen.findByRole('button', { name: 'New input case' });
   await event.click(screen.getByRole('button', { name: 'Load Original case' }));
   await screen.findByText(/with “Original case”/u);
+  await event.click(
+    screen.getByRole('button', { name: 'Start published version' }),
+  );
+  expect(start).toHaveBeenCalledExactlyOnceWith({
+    value: {},
+    expectedPublishedVersionId: versionId,
+  });
   await event.click(
     screen.getByRole('button', {
       name: 'Read current publication and review copied input',
@@ -147,7 +156,7 @@ it('blocks new case and run commands until a reviewed publication is actually di
   await event.click(newCase);
   expect(screen.queryByLabelText('Case name')).not.toBeInTheDocument();
   expect(writes).toEqual([]);
-  expect(start).not.toHaveBeenCalled();
+  expect(start).toHaveBeenCalledOnce();
   act(() => {
     displayPublication(reviewedId);
   });
@@ -162,10 +171,10 @@ it('blocks new case and run commands until a reviewed publication is actually di
       name: 'Review current publication for this copied input',
     }),
   ).not.toBeInTheDocument();
-  expect(start).not.toHaveBeenCalled();
+  expect(start).toHaveBeenCalledOnce();
   await event.click(newCase);
   await event.type(screen.getByLabelText('Case name'), 'Reviewed case{Enter}');
-  expect(start).not.toHaveBeenCalled();
+  expect(start).toHaveBeenCalledOnce();
   expect(
     screen.getByRole('button', { name: 'Start published version' }),
   ).toBeDisabled();
@@ -183,7 +192,7 @@ it('blocks new case and run commands until a reviewed publication is actually di
     input: {},
     expectations: { outcome: 'succeeds', assertions: [] },
   });
-  expect(start).not.toHaveBeenCalled();
+  expect(start).toHaveBeenCalledOnce();
   await screen.findByRole('button', { name: 'New input case' });
   expect(
     screen.getByRole('button', { name: 'Start published version' }),
@@ -210,8 +219,8 @@ it('blocks new case and run commands until a reviewed publication is actually di
   });
   await event.click(retryButton);
   expect(retry).toHaveBeenCalledOnce();
-  expect(start).toHaveBeenCalledOnce();
-  expect(start).toHaveBeenCalledWith({
+  expect(start).toHaveBeenCalledTimes(2);
+  expect(start).toHaveBeenLastCalledWith({
     value: {},
     expectedPublishedVersionId: reviewedId,
   });
