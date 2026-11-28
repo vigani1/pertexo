@@ -13,6 +13,8 @@ webhook proposals in [Weft server data](weft-server-data.md).
    old address stops working immediately and callers must be updated. Store
    only the new hash, reveal the new address once with Copy, and audit the
    change. Check workspace access, the trigger revision and the request key.
+   Authentication mode changes rotate the address through the same write,
+   replace the signing secret without grace and retain the credential receipt.
 3. Phone Home uses existing daily counts for runs started on the viewer's
    local day that now have a terminal status. The live row shows its current
    step when the viewer can read it.

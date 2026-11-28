@@ -1,4 +1,5 @@
 import { and, eq, sql } from 'drizzle-orm';
+import type { WebhookAuthentication } from '@pertexo/contracts';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { rethrowQueryFailure } from '@pertexo/database/primitives';
 import {
@@ -10,7 +11,6 @@ import type {
   Command,
   ConfigureWebhookAuthenticationInput,
   ProvisionWebhookInput,
-  RotateWebhookEndpointInput,
   RotateWebhookSecretInput,
 } from './webhook-runtime.types.js';
 import { MINUTE_INTERVAL } from '../../../shared/sql-intervals.repository.js';
@@ -44,26 +44,6 @@ export async function lockEndpointAuthentication(
     .for('update')
     .catch(rethrowQueryFailure);
   return result[0]?.authentication;
-}
-
-/** A new authentication mode gets a new endpoint key and secret, with no grace. */
-export async function replaceEndpointAuthentication(
-  client: PoolClient,
-  input: ConfigureWebhookAuthenticationInput,
-  secretId: string,
-): Promise<void> {
-  await drizzle(client)
-    .update(endpoints)
-    .set({
-      authentication: input.authentication,
-      endpointKeyHash: input.endpointKeyHash,
-      currentSecretVersionId: secretId,
-      previousSecretVersionId: null,
-      previousSecretValidUntil: null,
-      updatedAt: sql`clock_timestamp()`,
-    })
-    .where(endpointOfTrigger(input))
-    .catch(rethrowQueryFailure);
 }
 
 export async function updateEndpointAuthentication(
@@ -143,16 +123,28 @@ export async function activateWebhookTrigger(
     .catch(rethrowQueryFailure);
 }
 
-/** False when there's no active endpoint to rotate. */
+/** A change of authentication also replaces the signing secret without grace. */
 export async function rotateEndpointKey(
   client: PoolClient,
-  input: RotateWebhookEndpointInput,
+  input: Command & Readonly<{ endpointKeyHash: string }>,
+  replacement?: Readonly<{
+    authentication: WebhookAuthentication;
+    secretId: string;
+  }>,
 ): Promise<boolean> {
   const result = await drizzle(client)
     .update(endpoints)
     .set({
       endpointKeyHash: input.endpointKeyHash,
-      updatedAt: sql`clock_timestamp()`,
+      updatedAt: sql`statement_timestamp()`,
+      ...(replacement === undefined
+        ? {}
+        : {
+            authentication: replacement.authentication,
+            currentSecretVersionId: replacement.secretId,
+            previousSecretVersionId: null,
+            previousSecretValidUntil: null,
+          }),
     })
     .where(and(endpointOfTrigger(input), eq(endpoints.status, 'active')))
     .returning({ id: endpoints.id })

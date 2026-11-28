@@ -168,7 +168,7 @@ export function WebhooksSection(props: WebhooksSectionProps) {
         }}
       />
       <SecretRevealDialog
-        credentials={model.webhook.credentials?.response}
+        credentials={model.webhook.credentials}
         onDone={() => {
           const command = model.webhook.credentials?.command;
           model.webhook.acknowledgeCredentials();
