@@ -88,42 +88,7 @@ for (const [width, height] of viewports) {
           }
           if (screen.name === 'workflow-settings')
             await checkSettingsLayout(page, width);
-          if (screen.name === 'audit') {
-            await checkAuditTime(page);
-            if (touch) {
-              const eventLink = page
-                .getByRole('link', { name: 'Open workflow' })
-                .first();
-              await expect(eventLink).toBeVisible();
-              expect(
-                (await eventLink.boundingBox())?.height,
-              ).toBeGreaterThanOrEqual(40);
-            }
-          }
-          if (screen.name === 'sign-in' && width >= 1280) {
-            await expect(page.locator('canvas:visible')).toHaveCount(1);
-          }
-          if (screen.name === 'workspaces')
-            await expect(
-              page.getByText('Active', { exact: true }).first(),
-            ).toBeVisible();
-          if (screen.name === 'table-detail' && width === 390) {
-            const records = page.getByRole('table', { name: /rows$/u });
-            await expect(records).toBeVisible();
-            expect(
-              await records.evaluate((table) => {
-                const bounds = table.getBoundingClientRect();
-                return [...table.querySelectorAll('td')].every((cell) => {
-                  const box = cell.getBoundingClientRect();
-                  return (
-                    box.left >= bounds.left &&
-                    box.right <= bounds.right &&
-                    box.right <= innerWidth
-                  );
-                });
-              }),
-            ).toBe(true);
-          }
+          await checkBoardDetails(page, screen.name, width, touch);
           if (screen.name === 'versions') {
             const draft = page.getByRole('link', {
               name: /^Draft · candidate/u,
@@ -170,6 +135,60 @@ for (const [width, height] of viewports) {
         });
       }
   });
+}
+
+async function checkBoardDetails(
+  page: Page,
+  name: string,
+  width: number,
+  touch: boolean,
+) {
+  if (name === 'triggers') {
+    const schedule = page.getByRole('article', { name: /^Schedule:/u }).first();
+    await expect(
+      schedule.getByText('Started a run', { exact: true }),
+    ).toBeVisible();
+    await expect(schedule.locator('time')).toHaveAttribute(
+      'datetime',
+      '2026-11-27T07:00:00.000Z',
+    );
+  }
+  if (name === 'audit') {
+    await checkAuditTime(page);
+    if (touch) {
+      const eventLink = page
+        .getByRole('link', { name: 'Open workflow' })
+        .first();
+      await expect(eventLink).toBeVisible();
+      expect((await eventLink.boundingBox())?.height).toBeGreaterThanOrEqual(
+        40,
+      );
+    }
+  }
+  if (name === 'sign-in' && width >= 1280) {
+    await expect(page.locator('canvas:visible')).toHaveCount(1);
+  }
+  if (name === 'workspaces')
+    await expect(
+      page.getByText('Active', { exact: true }).first(),
+    ).toBeVisible();
+  if (name === 'table-detail' && width === 390) {
+    const records = page.getByRole('table', { name: /rows$/u });
+    await expect(records).toBeVisible();
+    expect(
+      await records.evaluate((table) => {
+        const bounds = table.getBoundingClientRect();
+        return [...table.querySelectorAll('td')].every((cell) => {
+          const box = cell.getBoundingClientRect();
+          return (
+            box.left >= bounds.left &&
+            box.right <= bounds.right &&
+            box.right <= innerWidth
+          );
+        });
+      }),
+    ).toBe(true);
+  }
 }
 
 async function checkSettingsLayout(page: Page, width: number) {

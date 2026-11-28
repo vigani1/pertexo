@@ -134,17 +134,6 @@ function WorkflowListContent({
         filterRef={filterRef}
         onSearchChange={onSearchChange}
       />
-      <WorkflowFolders
-        apiClient={apiClient}
-        userId={user.id}
-        workspace={workspace}
-        folderId={search.folderId}
-        onOpen={(folderId) => {
-          void onSearchChange((current) =>
-            updateWorkflowListSearch(current, { folderId }),
-          );
-        }}
-      />
       <WorkflowListResults
         scope={scope}
         list={list}
@@ -159,6 +148,17 @@ function WorkflowListContent({
           },
           onRun: (workflow) => void runner.run(workflow),
           runningId: runner.pendingId,
+        }}
+      />
+      <WorkflowFolders
+        apiClient={apiClient}
+        userId={user.id}
+        workspace={workspace}
+        folderId={search.folderId}
+        onOpen={(folderId) => {
+          void onSearchChange((current) =>
+            updateWorkflowListSearch(current, { folderId }),
+          );
         }}
       />
       <WorkflowListOverlays

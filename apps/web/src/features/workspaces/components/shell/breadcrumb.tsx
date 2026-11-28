@@ -35,6 +35,9 @@ export function ShellBreadcrumb({
 }>) {
   const middle = crumbs.slice(0, -1);
   const page = crumbs.at(-1);
+  // The Settings rail already marks the active section. Keep its parent link.
+  const sectionTitleRepeated =
+    middle.length === 1 && middle[0]?.key === 'settings';
   // Following a folded crumb leads to a page with another trail; keyed by
   // the trail, the lens starts closed there.
   const trail = crumbs.map((crumb) => crumb.key).join('/');
@@ -65,7 +68,7 @@ export function ShellBreadcrumb({
             aria-current="page"
             className={cn(
               'max-w-[60%] min-w-0 shrink-0 items-center gap-2 sm:max-w-none sm:shrink',
-              middle.length === 0 ? 'sr-only' : 'flex',
+              middle.length === 0 || sectionTitleRepeated ? 'sr-only' : 'flex',
             )}
           >
             <Separator />

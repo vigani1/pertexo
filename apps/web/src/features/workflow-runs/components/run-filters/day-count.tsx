@@ -7,18 +7,16 @@ export function RunDayCount({
   detail: Readonly<{ runs: number; failed: number }>;
   display?: 'count' | 'activity';
 }>) {
+  let activity;
+  if (display === 'count') activity = runs.toLocaleString(FORMAT_LOCALE);
+  else if (runs > 0)
+    activity = <span className="size-1 rounded-full bg-current" />;
   return (
     <span
       aria-hidden="true"
       className="flex items-center gap-1 font-mono text-caption text-subtle-foreground"
     >
-      {display === 'activity' ? (
-        runs === 0 ? null : (
-          <span className="size-1 rounded-full bg-current" />
-        )
-      ) : (
-        runs.toLocaleString(FORMAT_LOCALE)
-      )}
+      {activity}
       {failed === 0 ? null : (
         <span className="text-destructive">
           {display === 'activity'

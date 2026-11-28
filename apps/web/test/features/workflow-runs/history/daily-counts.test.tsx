@@ -47,6 +47,9 @@ it('shows the same server counts in the day strip and calendar before loading mo
     .click(screen.getByRole('button', { name: 'When: Pick dates' }));
   const calendar = await screen.findByRole('grid');
   expect(
+    screen.getByRole('button', { name: 'Yesterday', exact: true }),
+  ).toBeVisible();
+  expect(
     within(calendar).getByRole('button', { name: /48 runs.*2 failed/u }),
   ).toBeVisible();
   const yesterday = new Date();
@@ -59,7 +62,7 @@ it('shows the same server counts in the day strip and calendar before loading mo
   const emptyDay = within(calendar).getByRole('button', {
     name: `${formatCalendarDay(yesterday)}, 0 runs`,
   });
-  expect(emptyDay.textContent?.trim()).toBe(String(yesterday.getDate()));
+  expect(emptyDay.textContent.trim()).toBe(String(yesterday.getDate()));
   expect(requests).toHaveLength(1);
   expect(requests[0]?.get('timeZone')).toBe(
     Intl.DateTimeFormat().resolvedOptions().timeZone,

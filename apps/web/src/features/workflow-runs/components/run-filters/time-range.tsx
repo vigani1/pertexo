@@ -1,3 +1,5 @@
+import { shiftDays } from '@/components/ui/date-time-parts';
+import { daySearch, pickedDay } from '../../model/list/recent-days';
 import { DayRangePicker } from '@/components/patterns/dates/day-range-picker';
 import type { CalendarDayDetails } from '@/components/ui/calendar';
 import {
@@ -8,7 +10,7 @@ import {
   customRangeInputs,
   customRangeSearch,
   presetRangeSearch,
-  runPresetRanges,
+  localDateValue,
   withoutTimeRange,
   type RunSearch,
 } from '../../model/list/run-search';
@@ -28,6 +30,10 @@ export function TimeRangeFilter({
   countScope: string;
   onSearchChange: (search: RunSearch) => void;
 }>) {
+  const today = localDateValue(Date.now());
+  const yesterday = shiftDays(today, -1);
+  const picked = pickedDay(search);
+  const rollingRanges = ['24h', '7d', '30d'] as const;
   return (
     <DayRangePicker
       title="When runs started"
@@ -35,13 +41,29 @@ export function TimeRangeFilter({
       label={timeRangeLabel(search)}
       emptyLabel="Pick dates"
       className="justify-start"
-      presets={runPresetRanges.map((range) => ({
-        label: presetRangeLabel(range),
-        selected: search.range === range,
-        apply: () => {
-          onSearchChange(presetRangeSearch(search, range, Date.now()));
+      presets={[
+        {
+          label: 'Today',
+          selected: picked === today,
+          apply: () => {
+            onSearchChange(daySearch(search, today));
+          },
         },
-      }))}
+        {
+          label: 'Yesterday',
+          selected: picked === yesterday,
+          apply: () => {
+            onSearchChange(daySearch(search, yesterday));
+          },
+        },
+        ...rollingRanges.map((range) => ({
+          label: presetRangeLabel(range),
+          selected: search.range === range,
+          apply: () => {
+            onSearchChange(presetRangeSearch(search, range, Date.now()));
+          },
+        })),
+      ]}
       initial={
         search.range === 'custom' ? customRangeInputs(search) : undefined
       }

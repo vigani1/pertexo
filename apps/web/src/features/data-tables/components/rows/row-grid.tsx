@@ -83,13 +83,10 @@ export function RowsGrid({
 }>) {
   return (
     <div className="@container/records relative max-w-full overflow-x-auto">
-      <table
-        role="table"
-        className="w-full text-left text-sm @max-2xl/records:block"
-      >
+      <table className="w-full text-left text-sm @max-2xl/records:block">
         <caption className="sr-only">{table.name} rows</caption>
-        <thead role="rowgroup" className="bg-select @max-2xl/records:sr-only">
-          <tr role="row" className="border-b border-surface-ink/8">
+        <thead className="bg-select @max-2xl/records:sr-only">
+          <tr className="border-b border-surface-ink/8">
             {table.columns.map((column) => {
               const look = COLUMN_TYPES[column.type];
               const Icon =
@@ -97,7 +94,6 @@ export function RowsGrid({
               return (
                 <th
                   key={column.name}
-                  role="columnheader"
                   scope="col"
                   className={cn(
                     'px-4 py-2.5 text-xs font-medium whitespace-nowrap text-muted-foreground',
@@ -118,13 +114,13 @@ export function RowsGrid({
               );
             })}
             {editable ? (
-              <th role="columnheader" scope="col" className="w-20 px-2 py-2.5">
+              <th scope="col" className="w-20 px-2 py-2.5">
                 <span className="sr-only">Actions</span>
               </th>
             ) : null}
           </tr>
         </thead>
-        <tbody role="rowgroup" className="@max-2xl/records:block">
+        <tbody className="@max-2xl/records:block">
           {pending
             ? Array.from({ length: 3 }, (_, index) => (
                 <tr
@@ -179,14 +175,10 @@ function DataRow({
   onDelete: (row: DataTableRow) => void;
 }>) {
   return (
-    <tr
-      role="row"
-      className="group/row @max-2xl/records:grid border-b border-surface-ink/5 transition-colors last:border-0 hover:bg-select motion-reduce:transition-none"
-    >
+    <tr className="group/row @max-2xl/records:grid border-b border-surface-ink/5 transition-colors last:border-0 hover:bg-select motion-reduce:transition-none">
       {table.columns.map((column) => (
         <td
           key={column.name}
-          role="cell"
           className={cn(
             'max-w-72 min-w-28 px-4 py-2.5 align-top @max-2xl/records:grid @max-2xl/records:max-w-none @max-2xl/records:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] @max-2xl/records:gap-3 @max-2xl/records:py-1.5 @max-2xl/records:break-words',
             column.type === 'number' && 'text-right',
@@ -205,7 +197,7 @@ function DataRow({
         </td>
       ))}
       {editable ? (
-        <td role="cell" className="px-2 py-1.5 align-top">
+        <td className="px-2 py-1.5 align-top">
           {/* Shown on hover or focus; always on touch screens. */}
           <div className="flex justify-end gap-0.5 opacity-0 transition-opacity group-hover/row:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100 motion-reduce:transition-none">
             <Button

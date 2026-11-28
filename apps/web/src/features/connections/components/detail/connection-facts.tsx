@@ -1,9 +1,7 @@
-import { useConnectionDefinitions } from '@/features/catalog/public';
 import type { ReactNode } from 'react';
 import type { ConnectionResponse } from '@pertexo/contracts';
 import { CopyButton } from '@/components/ui/copy-button';
 import { formatDate, formatDateTime, formatMoment } from '@/lib/format/time';
-import { connectionPresentation } from '../../model/connection-providers';
 import {
   grantSentence,
   isOAuth2Connection,
@@ -47,15 +45,7 @@ function testedWhen(value: string | null | undefined): string {
 export function ConnectionFacts({
   connection,
 }: Readonly<{ connection: ConnectionResponse }>) {
-  const definitions = useConnectionDefinitions();
-  const provider = connectionPresentation(
-    definitions,
-    connection.providerKey,
-    connection.authType,
-  );
   const { health } = connection;
-  const word = provider.savedCredential;
-  const credentialLabel = `${word.charAt(0).toUpperCase()}${word.slice(1)}`;
   // With no history at all the status line already says "never tested";
   // once a run has reported, "Last tested: Never" is the useful contrast.
   const anyHistory = [
@@ -70,7 +60,25 @@ export function ConnectionFacts({
   return (
     <div className="flex flex-col gap-4">
       <dl className="grid grid-cols-[7rem_minmax(0,1fr)] gap-x-4 gap-y-2.5 text-sm">
-        <Fact term="Credential">{credentialLabel}, stored encrypted</Fact>
+        {anyHistory ? (
+          <Fact term="Last tested">{testedWhen(health.lastTestedAt)}</Fact>
+        ) : null}
+        <Fact term="Added">{formatDate(connection.createdAt)}</Fact>
+        {edited ? (
+          <Fact term="Updated">{formatMoment(connection.updatedAt)}</Fact>
+        ) : null}
+      </dl>
+    </div>
+  );
+}
+
+export function ConnectionDetails({
+  connection,
+}: Readonly<{ connection: ConnectionResponse }>) {
+  const { health } = connection;
+  return (
+    <Disclosure summary="Details">
+      <dl className="grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-x-4 gap-y-1.5">
         {isOAuth2Connection(connection) ? (
           <>
             <Fact term="Token address">
@@ -87,9 +95,6 @@ export function ConnectionFacts({
               </Fact>
             ) : null}
           </>
-        ) : null}
-        {anyHistory ? (
-          <Fact term="Last tested">{testedWhen(health.lastTestedAt)}</Fact>
         ) : null}
         {health.lastHealthyAt == null ? null : (
           <Fact term="Last healthy">{testedWhen(health.lastHealthyAt)}</Fact>
@@ -116,21 +121,6 @@ export function ConnectionFacts({
             )}
           </Fact>
         )}
-        <Fact term="Added">{formatDate(connection.createdAt)}</Fact>
-        {edited ? (
-          <Fact term="Updated">{formatMoment(connection.updatedAt)}</Fact>
-        ) : null}
-      </dl>
-    </div>
-  );
-}
-
-export function ConnectionDetails({
-  connection,
-}: Readonly<{ connection: ConnectionResponse }>) {
-  return (
-    <Disclosure summary="Details">
-      <dl className="grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-x-4 gap-y-1.5">
         <IdentifierFact
           term="Connection ID"
           value={connection.id}

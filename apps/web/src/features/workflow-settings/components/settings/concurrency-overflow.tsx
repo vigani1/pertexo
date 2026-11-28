@@ -23,7 +23,7 @@ export function OverflowPicker({
   return (
     <LabelledField
       id="workflow-concurrency-overflow"
-      label="When the limit is reached"
+      label={<span className="sr-only">When the limit is reached</span>}
     >
       {(control) => (
         <Select
@@ -34,7 +34,7 @@ export function OverflowPicker({
             if (next === 'queue' || next === 'skip') onChange(next);
           }}
         >
-          <SelectTrigger {...control} className="w-full sm:w-48">
+          <SelectTrigger {...control} className="w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

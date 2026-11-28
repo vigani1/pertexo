@@ -36,9 +36,9 @@ export function SaveState({
     <span
       role="status"
       aria-live="polite"
-      className="inline-flex h-9 w-44 min-w-0 max-w-full shrink-0 items-center gap-1 max-sm:h-10 max-sm:w-auto xl:min-w-32 xl:shrink pointer-coarse:h-10"
+      className="inline-flex h-9 w-44 min-w-0 max-w-full shrink-0 items-center gap-1 max-sm:h-10 max-sm:flex-1 xl:min-w-32 xl:shrink pointer-coarse:h-10"
     >
-      <span aria-hidden="true" className="max-[380px]:hidden">
+      <span aria-hidden="true" className="max-sm:hidden">
         ·
       </span>
       <Sentence
@@ -112,7 +112,7 @@ function Sentence({
         <span>Saved</span>
       ) : (
         <span
-          className="min-w-0 truncate max-sm:shrink-0"
+          className="min-w-0 truncate max-sm:overflow-visible"
           title={author === undefined ? undefined : `Saved by ${author}`}
         >
           Saved{' '}

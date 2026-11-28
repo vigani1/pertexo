@@ -1,3 +1,4 @@
+import { NotificationsProvider } from '@/components/ui/toast';
 import type { PropsWithChildren } from 'react';
 import { act, renderHook } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -52,7 +53,9 @@ function render<Result>(hook: () => Result) {
   });
   return renderHook(hook, {
     wrapper: ({ children }: PropsWithChildren) => (
-      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      <QueryClientProvider client={client}>
+        <NotificationsProvider>{children}</NotificationsProvider>
+      </QueryClientProvider>
     ),
   }).result;
 }

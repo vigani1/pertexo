@@ -20,7 +20,7 @@ export function OAuth2OverviewActions({
   connection: OAuth2ConnectionResponse;
   canTest: boolean;
   canManage: boolean;
-  onMode: (mode: 'test' | 'replace' | 'sharing') => void;
+  onMode: (mode: 'test' | 'replace') => void;
 }>) {
   const notifications = useNotifications();
   const consent = useOAuth2Consent(scope, connection, () => {
@@ -62,15 +62,6 @@ export function OAuth2OverviewActions({
               }}
             >
               Edit settings
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                onMode('sharing');
-              }}
-            >
-              Share
             </Button>
           </>
         ) : null}

@@ -238,7 +238,21 @@ export async function installWorkflowTabRoutes(
   );
   await page.route(
     `${workflowApi}/triggers/*/schedule/occurrences?**`,
-    (route) => route.fulfill({ json: { items: [], nextCursor: null } }),
+    (route) =>
+      route.fulfill({
+        json: {
+          items: [
+            {
+              id: '23000000-0000-4000-8000-000000000337',
+              scheduledAt: '2026-11-27T07:00:00.000Z',
+              recordedAt: '2026-11-27T07:00:00.000Z',
+              outcome: 'accepted',
+              runId: null,
+            },
+          ],
+          nextCursor: null,
+        },
+      }),
   );
   await page.route(`${workflowApi}/mcp`, (route) =>
     route.fulfill({

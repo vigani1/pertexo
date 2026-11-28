@@ -2,10 +2,8 @@ import { Disclosure } from '@/components/ui/disclosure';
 import { formatCount } from '@/lib/format/count';
 import { useRunDetail } from '../hooks/use-run-detail';
 import { RunFailureNotice } from '../components/run-detail/failure-notice';
-import {
-  FailedStepNotice,
-  runFailureStep,
-} from '../components/run-detail/execution-history';
+import { FailedStepNotice } from '../components/run-detail/execution-history';
+import { runFailureStep } from '../model/presentation/run-failure';
 import { RunBusinessValues } from '../components/run-detail/business-values';
 import { RunVariables } from '../components/run-detail/variables';
 import { PendingTasks } from '@/features/pending-tasks/pending-tasks-views.public';
@@ -199,7 +197,7 @@ function RunInspection({
     nowMs,
     dataScope,
   } = runDetail;
-  const explainedStep =
+  const failedStep =
     snapshot.run.failureReasonCode == null
       ? runFailureStep(snapshot.run.status, view.rows)
       : undefined;
@@ -227,8 +225,9 @@ function RunInspection({
         <RunStepDetails
           {...lensProps}
           explainedCode={
-            selected?.key === explainedStep?.key
-              ? explainedStep?.safeErrorCode
+            selected?.key === failedStep?.key &&
+            failedStep?.safeErrorCode === 'provider.unavailable'
+              ? failedStep.safeErrorCode
               : undefined
           }
         />
