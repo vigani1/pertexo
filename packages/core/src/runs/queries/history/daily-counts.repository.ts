@@ -40,11 +40,11 @@ export function readDailyRunCounts(
     .catch(rethrowQueryFailure);
 }
 
-export function runCreationDay(timeZone: SQLWrapper) {
+function runCreationDay(timeZone: SQLWrapper) {
   return sql`(${workflowRuns.createdAt} at time zone ${timeZone})::date`;
 }
 
-export function runCreationDayRange(
+function runCreationDayRange(
   localDay: SQLWrapper,
   from: SQLWrapper,
   before: SQLWrapper,

@@ -156,7 +156,12 @@ function useInputCaseForm({
       return;
     }
     setExpectationError(undefined);
-    const body = workflowInputCaseUpdateRequestSchema.safeParse({
+    const selected = cases.selected;
+    const schema =
+      selected === undefined
+        ? workflowInputCaseCreateRequestSchema
+        : workflowInputCaseUpdateRequestSchema;
+    const body = schema.safeParse({
       name,
       input: value,
       expectations: parsedExpectations,
@@ -174,17 +179,17 @@ function useInputCaseForm({
       }
     if (!validation.submit(errors) || !body.success) return;
     let command: InputCaseIntent;
-    if (cases.selected !== undefined)
+    if (selected !== undefined)
       command = {
         kind: 'update',
-        caseId: cases.selected.id,
-        tag: cases.selected.representationTag,
+        caseId: selected.id,
+        tag: selected.representationTag,
         body: body.data,
       };
     else
       command = {
         kind: 'create',
-        body: workflowInputCaseCreateRequestSchema.parse(body.data),
+        body: body.data,
       };
     if (await cases.send({ command })) {
       onClose();
