@@ -7,15 +7,17 @@ export function SettingDetails({
   rules,
   editor,
 }: Readonly<{
-  summary: ReactNode;
+  summary?: ReactNode;
   rules?: ReactNode;
   editor?: ReactNode;
 }>) {
   return (
     <div className="flex min-w-0 max-w-xl flex-col gap-3">
-      <p className="text-sm leading-relaxed text-muted-foreground [&_b]:font-medium [&_b]:text-foreground">
-        {summary}
-      </p>
+      {summary === undefined ? null : (
+        <p className="text-sm leading-relaxed text-muted-foreground [&_b]:font-medium [&_b]:text-foreground">
+          {summary}
+        </p>
+      )}
       {editor}
       {rules === undefined ? null : (
         <Disclosure

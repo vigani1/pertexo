@@ -24,7 +24,6 @@ export function OverflowPicker({
     <LabelledField
       id="workflow-concurrency-overflow"
       label="When the limit is reached"
-      description="Queue: extra events wait their turn. Skip: extra trigger events start nothing, and manual starts are refused."
     >
       {(control) => (
         <Select

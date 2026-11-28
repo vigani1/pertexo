@@ -1,4 +1,5 @@
 import { RecentDays } from './recent-days';
+import { RunDayCount } from './day-count';
 import { CLOCK_TICK, useNow } from '@/lib/hooks/use-now';
 import { DATA_RETENTION_DAYS } from '@pertexo/workflow-model';
 import { useQuery } from '@tanstack/react-query';
@@ -96,6 +97,11 @@ export function RunFilters({
     now,
   );
   const chips = runFilterChips(search, workflowName);
+  const workflowId = scope.workflowId ?? search.workflowId;
+  const countScope =
+    workflowId === undefined
+      ? 'Daily totals for all workspace runs.'
+      : 'Daily totals for all runs of this workflow.';
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
@@ -107,22 +113,14 @@ export function RunFilters({
         <TimeRangeFilter
           search={search}
           onSearchChange={onSearchChange}
+          countScope={countScope}
           dayDetails={(day) => {
             const detail = detailFor(day);
             return detail === undefined
               ? undefined
               : {
                   label: detail.label,
-                  content: (
-                    <>
-                      {detail.count}
-                      {detail.failureCount === undefined ? null : (
-                        <span className="text-destructive">
-                          ·{detail.failureCount}
-                        </span>
-                      )}
-                    </>
-                  ),
+                  content: <RunDayCount detail={detail} display="activity" />,
                 };
           }}
         />
@@ -181,20 +179,11 @@ export function RunFilters({
       <RecentDays
         days={recentRunDays(now)}
         selected={pickedDay(search)}
+        countScope={countScope}
         describeDay={(day) => detailFor(day.value)?.label}
         renderDetail={(day) => {
           const detail = detailFor(day.value);
-          if (detail === undefined) return null;
-          return (
-            <span className="flex items-center gap-1 font-mono text-caption text-subtle-foreground">
-              {detail.count}
-              {detail.failureCount === undefined ? null : (
-                <span className="text-destructive">
-                  · {detail.failureCount}
-                </span>
-              )}
-            </span>
-          );
+          return detail === undefined ? null : <RunDayCount detail={detail} />;
         }}
         onPick={(day) => {
           onSearchChange(daySearch(search, day));
@@ -235,9 +224,8 @@ function useRunDayDetails(
         failed === 0
           ? label
           : `${label}, ${failed.toLocaleString(FORMAT_LOCALE)} failed`,
-      count: runs.toLocaleString(FORMAT_LOCALE),
-      failureCount:
-        failed === 0 ? undefined : failed.toLocaleString(FORMAT_LOCALE),
+      runs,
+      failed,
     };
   }
   return detailFor;

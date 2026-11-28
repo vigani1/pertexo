@@ -27,9 +27,6 @@ export const CANVAS_COVER_ATTRIBUTE = 'data-canvas-cover';
  */
 export const READABLE_ZOOM = 0.75;
 
-/** On tablets and wider canvases, fit more of a branched graph on opening. */
-export const INITIAL_FIT_MIN_ZOOM = 0.5;
-
 /** A sheet covering most of the width is a tray even if it is tall. */
 const TRAY_WIDTH_FRACTION = 0.8;
 

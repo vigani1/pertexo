@@ -20,6 +20,7 @@ const screenshots = process.env.PERTEXO_CANVAS_SHOTS;
 const viewports = [
   { width: 390, height: 844 },
   { width: 768, height: 1024 },
+  { width: 1024, height: 1366 },
   { width: 1024, height: 768 },
   { width: 1280, height: 900 },
   { width: 1440, height: 900 },
@@ -36,19 +37,41 @@ async function checkCanvas(page: Page, board: string, theme: string) {
   await page.waitForLoadState('networkidle');
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({
-    path: `${screenshots}/${board}-${String(page.viewportSize()?.width)}-${theme}.png`,
+    path: `${screenshots}/${board}-${String(page.viewportSize()?.width)}x${String(page.viewportSize()?.height)}-${theme}.png`,
     fullPage: true,
   });
 }
 
+async function expectBranchInFrame(page: Page) {
+  for (const step of ['intake', 'erp', 'receipt']) {
+    const node = page.getByTestId(`rf__node-${step}`);
+    await expect
+      .poll(() =>
+        node.evaluate((element) => {
+          const canvas = element.closest('[data-workflow-canvas]');
+          if (canvas === null) return false;
+          const frame = canvas.getBoundingClientRect();
+          const rect = element.getBoundingClientRect();
+          return (
+            rect.left >= frame.left &&
+            rect.right <= frame.right &&
+            rect.top >= frame.top &&
+            rect.bottom <= frame.bottom
+          );
+        }),
+      )
+      .toBe(true);
+  }
+}
+
 for (const viewport of screenshots === undefined
-  ? [viewports[0], viewports[2], viewports[4]]
+  ? [viewports[0], viewports[1], viewports[3], viewports[5]]
   : viewports) {
   if (viewport === undefined) continue;
   for (const theme of screenshots === undefined
     ? (['dark'] as const)
     : (['dark', 'light'] as const)) {
-    test.describe(`Weft Build at ${String(viewport.width)}px in ${theme}`, () => {
+    test.describe(`Weft Build at ${String(viewport.width)}x${String(viewport.height)} in ${theme}`, () => {
       test.beforeEach(async ({ page, context }) => {
         await page.setViewportSize(viewport);
         await page.emulateMedia({ colorScheme: theme });
@@ -97,27 +120,17 @@ for (const viewport of screenshots === undefined
         await expect(
           page.getByRole('button', { name: 'Stop', exact: true }),
         ).toBeVisible();
-        if (viewport.width === 1024) {
-          const receipt = page.getByTestId('rf__node-receipt');
-          await expect
-            .poll(() =>
-              receipt.evaluate((node) => {
-                const frame = node
-                  .closest('[data-workflow-canvas]')
-                  ?.getBoundingClientRect();
-                if (frame === undefined) return false;
-                const rect = node.getBoundingClientRect();
-                return (
-                  rect.left >= frame.left &&
-                  rect.right <= frame.right &&
-                  rect.top >= frame.top &&
-                  rect.bottom <= frame.bottom
-                );
-              }),
-            )
-            .toBe(true);
-        }
+        if (viewport.width >= 768) await expectBranchInFrame(page);
         await checkCanvas(page, 'build-live', theme);
+        if (viewport.width === 768) {
+          await page
+            .getByRole('button', { name: 'Zoom in', exact: true })
+            .click();
+          await page
+            .getByRole('button', { name: 'Fit workflow to screen' })
+            .click();
+          await expectBranchInFrame(page);
+        }
       });
 
       test('draws the assistant proposal and clears it on discard', async ({

@@ -6,6 +6,7 @@ import type { LocalDate } from '@/components/ui/date-time-parts';
 import {
   Popover,
   PopoverContent,
+  PopoverDescription,
   PopoverTitle,
   PopoverTrigger,
 } from '@/components/ui/popover';
@@ -31,10 +32,15 @@ type DayRangeOptionsProps = Readonly<{
 
 export function DayRangePicker({
   title,
+  description,
   className,
   ...options
 }: DayRangeOptionsProps &
-  Readonly<{ title: string; className?: string | undefined }>) {
+  Readonly<{
+    title: string;
+    description?: string;
+    className?: string | undefined;
+  }>) {
   const { label } = options;
   const [open, setOpen] = useState(false);
   return (
@@ -55,6 +61,9 @@ export function DayRangePicker({
       </PopoverTrigger>
       <PopoverContent className="w-[min(30rem,calc(100vw-2rem))]">
         <PopoverTitle>{title}</PopoverTitle>
+        {description === undefined ? null : (
+          <PopoverDescription>{description}</PopoverDescription>
+        )}
         <div className="mt-3">
           <DayRangeOptions
             {...options}

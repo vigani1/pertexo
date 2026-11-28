@@ -12,7 +12,6 @@ import {
   cleanEdgeZoom,
   EDGE_STEP_MIN_ZOOM,
   framedViewport,
-  INITIAL_FIT_MIN_ZOOM,
   inset,
   READABLE_ZOOM,
   revealedViewport,
@@ -72,9 +71,8 @@ export function useCanvasFraming(
       const bounds = flow.getNodesBounds(nodes);
       const frame = inset(area, FIT_PADDING);
       const compact = (containerRef.current?.clientWidth ?? 0) < 640;
-      const openingMinZoom = compact ? READABLE_ZOOM : INITIAL_FIT_MIN_ZOOM;
       let viewport = framedViewport(bounds, frame, {
-        minZoom: readable ? openingMinZoom : FIT_MIN_ZOOM,
+        minZoom: readable && compact ? READABLE_ZOOM : FIT_MIN_ZOOM,
         maxZoom: 1,
       });
       // Too wide to open whole: end the view between steps, not through one.
