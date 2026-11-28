@@ -76,6 +76,7 @@ describe('workflow-run public contracts', () => {
       '/v1/workspaces/{workspaceId}/usage-capacity',
       '/v1/workspaces/{workspaceId}/runs',
       '/v1/workspaces/{workspaceId}/run-statistics',
+      '/v1/workspaces/{workspaceId}/run-days',
       '/v1/workspaces/{workspaceId}/workflows/{workflowId}/runs',
       '/v1/workspaces/{workspaceId}/runs/{runId}',
       '/v1/workspaces/{workspaceId}/runs/{runId}/input',
