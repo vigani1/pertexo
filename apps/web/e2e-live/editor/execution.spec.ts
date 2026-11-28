@@ -1,10 +1,5 @@
-import {
-  expect,
-  type APIRequestContext,
-  type Browser,
-  type Page,
-} from '@playwright/test';
-import { test as browserTest } from '../support/browser-fixture';
+import { expect, type APIRequestContext, type Page } from '@playwright/test';
+import { isolatedPage, test as browserTest } from '../support/browser-fixture';
 import {
   createEditorWorkspace,
   registerEditorUser,
@@ -266,19 +261,4 @@ async function executeNestedWorkflowAndRecoverConflict(
     leafId: authored.leafId,
     ...recovery,
   };
-}
-
-async function isolatedPage(
-  { browser, baseURL }: { browser: Browser; baseURL: string | undefined },
-  runWithPage: (page: Page) => Promise<void>,
-) {
-  const context = await browser.newContext(
-    baseURL === undefined ? {} : { baseURL },
-  );
-  try {
-    await runWithPage(await context.newPage());
-  } finally {
-    // Playwright tears fixtures down after a test timeout, before closing the browser.
-    await context.close();
-  }
 }
