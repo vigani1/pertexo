@@ -6,6 +6,17 @@ import { useReadRetry } from '@/lib/hooks/use-read-retry';
 import { ProgressButton } from '@/components/ui/progress-button';
 import { CopyButton } from '@/components/ui/copy-button';
 
+const recoveryLooks = {
+  default: {
+    frame: 'flex min-w-0 flex-wrap items-center gap-2',
+    action: { variant: 'outline', size: 'sm' },
+  },
+  compact: {
+    frame: 'flex min-w-0 items-center gap-1',
+    action: { variant: 'ghost', size: 'xs', className: 'w-28 shrink-0' },
+  },
+} as const;
+
 export function ReadRecovery({
   error,
   resource,
@@ -35,7 +46,9 @@ export function ReadRecovery({
   appearance?: 'default' | 'compact';
 }>) {
   const waitSeconds = useReadRetry(error);
-  const reference = supportReference(error);
+  const reference =
+    appearance === 'default' ? supportReference(error) : undefined;
+  const look = recoveryLooks[appearance];
   const expired = isSessionExpired(error);
   const inaccessible =
     isApiError(error) && [403, 404].includes(error.status ?? 0);
@@ -50,9 +63,7 @@ export function ReadRecovery({
   const action = (
     <ProgressButton
       type="button"
-      variant={appearance === 'compact' ? 'ghost' : 'outline'}
-      size={appearance === 'compact' ? 'xs' : 'sm'}
-      className={appearance === 'compact' ? 'w-28 shrink-0' : undefined}
+      {...look.action}
       pending={retrying}
       pendingLabel={pendingLabel}
       disabled={disabled}
@@ -63,13 +74,7 @@ export function ReadRecovery({
     </ProgressButton>
   );
   return (
-    <div
-      className={
-        appearance === 'compact'
-          ? 'flex min-w-0 items-center gap-1'
-          : 'flex min-w-0 flex-wrap items-center gap-2'
-      }
-    >
+    <div className={look.frame}>
       <span className="min-w-0">
         {description}
         {note === undefined ? null : ` ${note}`}
@@ -81,7 +86,7 @@ export function ReadRecovery({
           Go to Home
         </a>
       ) : null}
-      {reference === undefined || appearance === 'compact' ? null : (
+      {reference === undefined ? null : (
         <CopyButton
           value={reference}
           label="Copy error ID"
