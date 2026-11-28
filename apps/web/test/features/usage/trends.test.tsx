@@ -113,9 +113,9 @@ describe('Usage trends', () => {
         predicate: (q) => q.queryKey.includes('usage-trends'),
       });
     });
-    await waitFor(() =>
-      expect(screen.queryByText('3 runs')).not.toBeInTheDocument(),
-    );
+    await waitFor(() => {
+      expect(screen.queryByText('3 runs')).not.toBeInTheDocument();
+    });
     handlers.setStatus(503);
     await userEvent.click(screen.getByRole('button', { name: '90 days' }));
     await waitFor(() => {

@@ -202,13 +202,13 @@ describe('workflow concurrency settings', () => {
         workflowId,
       ).queryKey,
     });
-    await waitFor(() =>
+    await waitFor(() => {
       expect(
         screen.getByText(
           sentence('Up to 7 runs at once. Extra events wait their turn.'),
         ),
-      ).toBeVisible(),
-    );
+      ).toBeVisible();
+    });
     await screen.findByText(/Couldn’t refresh/u);
   });
 });

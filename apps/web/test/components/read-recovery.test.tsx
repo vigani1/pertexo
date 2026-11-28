@@ -93,11 +93,11 @@ it('disables read retries until Retry-After has counted down', async () => {
     document.dispatchEvent(new Event('visibilitychange'));
   });
 
-  await waitFor(() =>
+  await waitFor(() => {
     expect(
       screen.getByRole('button', { name: /Try again in|Retry/ }),
-    ).toBeEnabled(),
-  );
+    ).toBeEnabled();
+  });
   expect(
     screen.getByText('Too many requests. You can try again now.'),
   ).toBeVisible();

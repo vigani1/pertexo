@@ -127,11 +127,11 @@ describe('workflow tags dialog', () => {
         name: 'Reload assignments and clear selection',
       }),
     );
-    await waitFor(() =>
+    await waitFor(() => {
       expect(
         screen.getByRole('checkbox', { name: 'Select Beta' }),
-      ).not.toHaveAttribute('aria-disabled', 'true'),
-    );
+      ).not.toHaveAttribute('aria-disabled', 'true');
+    });
     await event.click(
       await screen.findByRole('checkbox', { name: 'Select Beta' }),
     );

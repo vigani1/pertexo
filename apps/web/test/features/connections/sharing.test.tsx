@@ -136,11 +136,11 @@ it('keeps unsaved members on refetch and offers an explicit reload after a confl
   await event.click(
     screen.getByRole('button', { name: 'Discard edits and reload' }),
   );
-  await waitFor(() =>
+  await waitFor(() => {
     expect(
       screen.queryByRole('button', { name: 'Remove Jane' }),
-    ).not.toBeInTheDocument(),
-  );
+    ).not.toBeInTheDocument();
+  });
   await event.click(screen.getByRole('button', { name: 'Cancel' }));
   expect(f.done).toHaveBeenCalledOnce();
 });

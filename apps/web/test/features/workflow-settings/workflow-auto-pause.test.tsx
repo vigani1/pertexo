@@ -261,11 +261,11 @@ describe('workflow automatic pause controls', () => {
     await screen.findByText('Workflow triggers resumed');
     expect(body).toEqual({ expectedPauseRevision: '9007199254740993' });
     expect(key).toMatch(/^[a-f0-9-]{36}$/u);
-    await waitFor(() =>
+    await waitFor(() => {
       expect(
         screen.queryByText('Workflow triggers are paused'),
-      ).not.toBeInTheDocument(),
-    );
+      ).not.toBeInTheDocument();
+    });
   });
   it('keeps edited values after an unknown outcome and confirms them at the refreshed revision with a fresh key', async () => {
     installQueries();

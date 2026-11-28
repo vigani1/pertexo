@@ -125,11 +125,11 @@ describe('organization editing controls', () => {
       ),
     );
     setup();
-    await waitFor(() =>
+    await waitFor(() => {
       expect(
         screen.getByRole('button', { name: 'Move selected workflows' }),
-      ).toBeEnabled(),
-    );
+      ).toBeEnabled();
+    });
     await userEvent.click(screen.getByRole('button', { name: 'Replace tags' }));
     await userEvent.click(screen.getByRole('checkbox', { name: tag.key }));
     await userEvent.click(
@@ -146,11 +146,11 @@ describe('organization editing controls', () => {
     await userEvent.click(
       screen.getByRole('button', { name: 'Refresh for a new change' }),
     );
-    await waitFor(() =>
+    await waitFor(() => {
       expect(
         screen.getByRole('button', { name: 'Move selected workflows' }),
-      ).toBeEnabled(),
-    );
+      ).toBeEnabled();
+    });
     await userEvent.click(screen.getByRole('button', { name: 'Replace tags' }));
     expect(screen.getByRole('checkbox', { name: tag.key })).toBeChecked();
   });
@@ -166,11 +166,11 @@ describe('organization editing controls', () => {
       ),
     );
     setup({ multiple: true });
-    await waitFor(() =>
+    await waitFor(() => {
       expect(
         screen.getByRole('button', { name: 'Move selected workflows' }),
-      ).toBeEnabled(),
-    );
+      ).toBeEnabled();
+    });
     await userEvent.click(
       screen.getByRole('button', { name: 'Move selected workflows' }),
     );
@@ -202,7 +202,9 @@ describe('organization editing controls', () => {
     const submit = await screen.findByRole('button', {
       name: 'Move selected workflows',
     });
-    await waitFor(() => expect(submit).toBeEnabled());
+    await waitFor(() => {
+      expect(submit).toBeEnabled();
+    });
     expect(
       within(
         screen.getByRole('list', { name: 'Selected workflows' }),
@@ -227,11 +229,11 @@ describe('organization editing controls', () => {
       }),
     );
     setup();
-    await waitFor(() =>
+    await waitFor(() => {
       expect(
         screen.getByRole('button', { name: 'Move selected workflows' }),
-      ).toBeEnabled(),
-    );
+      ).toBeEnabled();
+    });
     await userEvent.click(screen.getByRole('button', { name: 'Replace tags' }));
     const checkbox = screen.getByRole('checkbox', { name: tag.key });
     expect(checkbox).toBeChecked();
@@ -265,11 +267,11 @@ describe('organization editing controls', () => {
       }),
     );
     const { onClose } = setup({ multiple: true });
-    await waitFor(() =>
+    await waitFor(() => {
       expect(
         screen.getByRole('button', { name: 'Move selected workflows' }),
-      ).toBeEnabled(),
-    );
+      ).toBeEnabled();
+    });
     await userEvent.click(
       screen.getByRole('button', { name: 'Move selected workflows' }),
     );
@@ -284,11 +286,11 @@ describe('organization editing controls', () => {
     await userEvent.click(
       screen.getByRole('button', { name: 'Refresh for a new change' }),
     );
-    await waitFor(() =>
+    await waitFor(() => {
       expect(
         screen.getByRole('button', { name: 'Move selected workflows' }),
-      ).toBeEnabled(),
-    );
+      ).toBeEnabled();
+    });
     expect(captures).toHaveLength(1);
     await userEvent.click(
       screen.getByRole('button', { name: 'Move selected workflows' }),
@@ -321,11 +323,11 @@ describe('organization editing controls', () => {
   );
   it('allows admin archived placement but not general archived tag replacement', async () => {
     setup({ role: 'admin', archived: true });
-    await waitFor(() =>
+    await waitFor(() => {
       expect(
         screen.getByRole('button', { name: 'Move selected workflows' }),
-      ).toBeEnabled(),
-    );
+      ).toBeEnabled();
+    });
     await userEvent.click(screen.getByRole('button', { name: 'Replace tags' }));
     expect(
       screen.getByRole('button', { name: 'Replace selected tags' }),

@@ -101,13 +101,15 @@ async function expectHiddenAndDismissible(
     screen.getByRole('button', { name: 'Start published version' }),
   ).toBeDisabled();
   const cancel = screen.getByRole('button', { name: 'Cancel' });
-  await waitFor(() => expect(cancel).toBeEnabled());
+  await waitFor(() => {
+    expect(cancel).toBeEnabled();
+  });
   await event.click(cancel);
-  await waitFor(() =>
+  await waitFor(() => {
     expect(
       screen.queryByRole('dialog', { name: 'Run with input' }),
-    ).not.toBeInTheDocument(),
-  );
+    ).not.toBeInTheDocument();
+  });
 }
 
 it.each([403, 404])(
@@ -117,11 +119,11 @@ it.each([403, 404])(
     await event.click(
       await screen.findByRole('button', { name: 'Load Denial fixture' }),
     );
-    await waitFor(() =>
+    await waitFor(() => {
       expect(screen.getByLabelText('Run input (JSON)')).toHaveValue(
         JSON.stringify({ private: 'denied synthetic payload' }, null, 2),
-      ),
-    );
+      );
+    });
     mockServer.use(
       http.get(`${path}/${caseId}`, () =>
         problem(

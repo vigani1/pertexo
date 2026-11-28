@@ -41,9 +41,13 @@ it('keeps focus and every typed character when a person chooses another field be
 
 it('keeps default first-control focus when nobody has chosen a field', async () => {
   render(<Form />);
-  await waitFor(() => expect(screen.getByLabelText('Name')).toHaveFocus());
+  await waitFor(() => {
+    expect(screen.getByLabelText('Name')).toHaveFocus();
+  });
 });
 it('preserves the caller’s explicit initial focus target', async () => {
   render(<Form focusAddress />);
-  await waitFor(() => expect(screen.getByLabelText('Address')).toHaveFocus());
+  await waitFor(() => {
+    expect(screen.getByLabelText('Address')).toHaveFocus();
+  });
 });

@@ -141,13 +141,11 @@ describe('alert destinations', () => {
     const channel = lens().getByLabelText('Channel ID');
     expect(channel).toHaveValue('C0123456789');
     expect(channel).toHaveAccessibleDescription(
-      expect.stringMatching(/^Posts to #ops-alerts\. In Slack/u),
+      /^Posts to #ops-alerts\. In Slack/u,
     );
     await actor.clear(channel);
     await actor.type(channel, 'C0000000001');
-    expect(channel).not.toHaveAccessibleDescription(
-      expect.stringContaining('#ops-alerts'),
-    );
+    expect(channel).not.toHaveAccessibleDescription(/#ops-alerts/u);
   });
   it('keeps the page and channel IDs when the name lookup fails', async () => {
     mockServer.use(
@@ -206,7 +204,7 @@ describe('alert destinations', () => {
     await actor.type(target, 'general');
     await actor.tab();
     expect(target).toHaveAccessibleDescription(
-      expect.stringContaining('Channel IDs start with C, G or D'),
+      /Channel IDs start with C, G or D/u,
     );
     await actor.clear(target);
     await actor.type(target, '#C0123456789');

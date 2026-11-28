@@ -248,11 +248,11 @@ describe('owned organization workflow list integration', () => {
     await waitFor(() => {
       expect(reads.at(-1)?.searchParams.get('favoritesOnly')).toBe('true');
     });
-    await waitFor(() =>
+    await waitFor(() => {
       expect(
         screen.getByRole('checkbox', { name: 'Select Daily intake' }),
-      ).not.toBeChecked(),
-    );
+      ).not.toBeChecked();
+    });
     expect(
       screen.queryByRole('button', { name: 'Organize selected…' }),
     ).not.toBeInTheDocument();

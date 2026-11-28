@@ -223,5 +223,10 @@ it('waits through the server cooldown before offering another alert test', async
   expect(send).toBeDisabled();
   await event.click(send);
   expect(calls).toHaveLength(1);
-  await vi.waitFor(() => expect(send).toBeEnabled(), { timeout: 5000 });
+  await vi.waitFor(
+    () => {
+      expect(send).toBeEnabled();
+    },
+    { timeout: 5000 },
+  );
 });

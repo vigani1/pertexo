@@ -39,9 +39,9 @@ describe('workspace Usage', () => {
       expect(screen.getByText('Old activity')).toBeVisible();
       status = denial;
       await refreshRuns();
-      await waitFor(() =>
-        expect(screen.queryByText('Old activity')).not.toBeInTheDocument(),
-      );
+      await waitFor(() => {
+        expect(screen.queryByText('Old activity')).not.toBeInTheDocument();
+      });
       status = 503;
       await refreshRuns();
       await screen.findByText('Runs per day couldn’t be loaded. Try again.');

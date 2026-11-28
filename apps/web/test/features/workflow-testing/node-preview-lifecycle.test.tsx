@@ -104,9 +104,9 @@ describe('node test panel', () => {
         name: 'I understand this test runs for real',
       }),
     );
-    await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Run test' })).toBeEnabled(),
-    );
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Run test' })).toBeEnabled();
+    });
     current = sampleResponse('pinned');
     await act(() => client.invalidateQueries());
     expect(

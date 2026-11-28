@@ -273,9 +273,9 @@ describe('Replay while the run’s input is still loading', () => {
         ),
       );
       await event.click(retry);
-      await waitFor(() =>
-        expect(dialog.getByLabelText(LABEL)).toHaveValue(RUN_INPUT_TEXT),
-      );
+      await waitFor(() => {
+        expect(dialog.getByLabelText(LABEL)).toHaveValue(RUN_INPUT_TEXT);
+      });
       await event.click(dialog.getByRole('button', { name: 'Replay run' }));
 
       await opened(router);
@@ -303,14 +303,16 @@ describe('Replay while the run’s input is still loading', () => {
     const retry = await dialog.findByRole('button', {
       name: 'Retry saved input',
     });
-    await waitFor(() => expect(retry).toBeEnabled());
+    await waitFor(() => {
+      expect(retry).toBeEnabled();
+    });
     expect(dialog.getByRole('button', { name: 'Replay run' })).toBeDisabled();
     expect(dialog.getByLabelText(LABEL)).toBeDisabled();
     expect(bodies).toEqual([]);
     await event.click(retry);
-    await waitFor(() =>
-      expect(dialog.getByLabelText(LABEL)).toHaveValue(RUN_INPUT_TEXT),
-    );
+    await waitFor(() => {
+      expect(dialog.getByLabelText(LABEL)).toHaveValue(RUN_INPUT_TEXT);
+    });
     await event.click(dialog.getByRole('button', { name: 'Replay run' }));
     await opened(router);
     expect(bodies).toEqual([sent(RUN_INPUT)]);

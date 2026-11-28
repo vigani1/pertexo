@@ -78,9 +78,9 @@ it('offers retry only when the failed file has room beside its replacement', asy
   await user.click(screen.getByRole('button', { name: 'Retry a.pdf' }));
   expect(starts).toBe(2);
   await user.click(screen.getByRole('button', { name: 'Remove b.pdf' }));
-  await waitFor(() =>
-    expect(screen.getByRole('button', { name: 'Retry a.pdf' })).toBeEnabled(),
-  );
+  await waitFor(() => {
+    expect(screen.getByRole('button', { name: 'Retry a.pdf' })).toBeEnabled();
+  });
 });
 
 it('keeps an attached file visible after a safe server refusal and focuses Remove so it can be replaced', async () => {

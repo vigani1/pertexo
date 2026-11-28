@@ -129,11 +129,11 @@ it('names people with email and role, marks admins, and keeps local edits across
   await event.click(
     screen.getByRole('button', { name: 'Discard edits and reload' }),
   );
-  await waitFor(() =>
+  await waitFor(() => {
     expect(
       screen.queryByRole('button', { name: 'Remove Jane' }),
-    ).not.toBeInTheDocument(),
-  );
+    ).not.toBeInTheDocument();
+  });
   // Nothing to save until something changes again.
   expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
 });
@@ -167,11 +167,11 @@ it('keeps unsaved grants through a temporary read failure and only discards them
   await event.click(
     screen.getByRole('button', { name: 'Discard edits and reload' }),
   );
-  await waitFor(() =>
+  await waitFor(() => {
     expect(
       screen.queryByRole('button', { name: 'Remove Jane' }),
-    ).not.toBeInTheDocument(),
-  );
+    ).not.toBeInTheDocument();
+  });
 });
 it('retains the exact sharing body and idempotency key after an uncertain response, then closes on success', async () => {
   const requests: { key: string | null; body: unknown }[] = [];

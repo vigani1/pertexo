@@ -65,7 +65,9 @@ it('requires new email consent after an unconfirmed connection test expires', as
   await user.click(consent);
   await user.click(screen.getByRole('button', { name: 'Send test email' }));
   const retry = await screen.findByRole('button', { name: 'Test again' });
-  await waitFor(() => expect(retry).toBeEnabled());
+  await waitFor(() => {
+    expect(retry).toBeEnabled();
+  });
   now += 86_400_000 - 1;
   await user.click(retry);
   await waitFor(() => {

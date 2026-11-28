@@ -43,11 +43,11 @@ describe('Import recovery across dialog dismissal and departure', () => {
       expect(attempts).toHaveLength(1);
     });
     await event.click(screen.getByRole('button', { name: 'Cancel' }));
-    await waitFor(() =>
+    await waitFor(() => {
       expect(
         screen.queryByRole('dialog', { name: 'Import workflow' }),
-      ).not.toBeInTheDocument(),
-    );
+      ).not.toBeInTheDocument();
+    });
     await event.click(screen.getByRole('button', { name: 'Import workflow…' }));
     release();
     const retry = await screen.findByRole('button', {
@@ -90,11 +90,11 @@ describe('Import recovery across dialog dismissal and departure', () => {
       expect(posted).toBe(1);
     });
     await event.click(screen.getByRole('button', { name: 'Cancel' }));
-    await waitFor(() =>
+    await waitFor(() => {
       expect(
         screen.queryByRole('dialog', { name: 'Import workflow' }),
-      ).not.toBeInTheDocument(),
-    );
+      ).not.toBeInTheDocument();
+    });
     await queryClient
       .query({
         queryKey: workflowKeys.detail(userId, workspaceId, workflowId),

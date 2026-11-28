@@ -124,11 +124,11 @@ describe('workflow list', () => {
       await within(dialog).findByText('Published invoice parent'),
     ).toBeVisible();
     expect(dialog).toHaveTextContent('Already accepted child runs continue.');
-    await waitFor(() =>
+    await waitFor(() => {
       expect(
         within(dialog).getByRole('button', { name: 'Archive' }),
-      ).toBeEnabled(),
-    );
+      ).toBeEnabled();
+    });
   });
   it('reports a stale archive as a conflict and confirms again with a new key', async () => {
     const { dialog, event, keys } = await archiveAgainstProblem({

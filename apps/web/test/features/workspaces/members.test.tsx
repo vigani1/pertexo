@@ -201,7 +201,7 @@ describe('team: invitations', () => {
     expect(lens().getByText('first@example.test')).toBeVisible();
     expect(field).toHaveValue('nope');
     expect(field).toHaveAccessibleDescription(
-      expect.stringContaining('“nope” isn’t a complete email address'),
+      /“nope” isn’t a complete email address/u,
     );
     await browser.clear(field);
     await browser.type(field, 'taken@example.test{Enter}');

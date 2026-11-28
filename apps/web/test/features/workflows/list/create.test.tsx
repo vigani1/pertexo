@@ -299,13 +299,13 @@ describe('ready-made examples', () => {
     const dialog = await screen.findByRole('dialog', {
       name: 'Start from an example',
     });
-    await waitFor(() =>
+    await waitFor(() => {
       expect(
         within(dialog).getByRole('button', {
           name: `Set up ${controlled.title}`,
         }),
-      ).toHaveAttribute('aria-pressed', 'true'),
-    );
+      ).toHaveAttribute('aria-pressed', 'true');
+    });
     expect(within(dialog).getByLabelText('New workflow name')).toHaveValue(
       'My invoice intake',
     );

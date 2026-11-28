@@ -128,20 +128,20 @@ it('keeps a conflicted schedule draft until an explicit fresh reload', async () 
   );
   await user.click(section.getByRole('button', { name: 'Save choices' }));
   await screen.findByText(/Someone changed these notification choices/u);
-  await waitFor(() =>
+  await waitFor(() => {
     expect(
       section.getByRole('button', { name: 'Discard changes' }),
-    ).not.toBeDisabled(),
-  );
+    ).not.toBeDisabled();
+  });
   expect(section.getByRole('textbox', { name: 'Time zone' })).toHaveValue(
     'Europe/Paris',
   );
   await user.click(section.getByRole('button', { name: 'Discard changes' }));
-  await waitFor(() =>
+  await waitFor(() => {
     expect(
       section.queryByRole('textbox', { name: 'Time zone' }),
-    ).not.toBeInTheDocument(),
-  );
+    ).not.toBeInTheDocument();
+  });
   expect(section.getByRole('combobox')).toHaveTextContent('Hourly digest');
 });
 it('loads private subject choices only when opened and saves a follow independently of mute', async () => {
