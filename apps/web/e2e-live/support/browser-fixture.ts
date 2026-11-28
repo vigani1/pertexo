@@ -1,3 +1,4 @@
+import type { Browser, Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { test as base } from '../../test/support/temporary-test-path';
 
@@ -70,3 +71,18 @@ export const test = base.extend<
     { scope: 'worker' },
   ],
 });
+
+export async function isolatedPage(
+  { browser, baseURL }: { browser: Browser; baseURL: string | undefined },
+  runWithPage: (page: Page) => Promise<void>,
+) {
+  const context = await browser.newContext(
+    baseURL === undefined ? {} : { baseURL },
+  );
+  try {
+    await runWithPage(await context.newPage());
+  } finally {
+    // Playwright tears fixtures down after a test timeout, before closing the browser.
+    await context.close();
+  }
+}
