@@ -205,7 +205,6 @@ export function ErrorWorkflowSection(scope: Scope) {
   return (
     <SettingRow
       title="Error workflow"
-      description="Another workflow to run when this one fails."
       action={
         editable && settings !== undefined ? (
           <ErrorWorkflowEditor scope={scope} settings={settings} />
@@ -221,25 +220,25 @@ export function ErrorWorkflowSection(scope: Scope) {
           {(settings) => (
             <SettingDetails
               summary={
-                editable ? undefined : (
-                  <>
-                    {settings.targetWorkflowId === null ? (
-                      <>
-                        <b>Nothing else runs</b> when this workflow fails.
-                      </>
-                    ) : (
-                      <>
-                        When this workflow fails, Pertexo runs{' '}
-                        <b>
-                          {settings.targetWorkflowName ??
-                            'a workflow you can’t open'}
-                        </b>
-                        .
-                      </>
-                    )}
-                    {' Changing it takes edit access to both workflows.'}
-                  </>
-                )
+                <>
+                  {settings.targetWorkflowId === null ? (
+                    <>
+                      <b>Nothing else runs</b> when this workflow fails.
+                    </>
+                  ) : (
+                    <>
+                      When this workflow fails, Pertexo runs{' '}
+                      <b>
+                        {settings.targetWorkflowName ??
+                          'a workflow you can’t open'}
+                      </b>
+                      .
+                    </>
+                  )}
+                  {editable
+                    ? null
+                    : ' Changing it takes edit access to both workflows.'}
+                </>
               }
               rules={
                 <>

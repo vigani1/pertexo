@@ -77,9 +77,7 @@ export function EditorLayout({
             {header.bar}
           </div>
           <div {...covers}>{header.banner}</div>
-          <div className="relative z-20" {...covers}>
-            {header.canvasTools}
-          </div>
+          <div {...covers}>{header.canvasTools}</div>
           <div className="relative min-h-0 flex-1">
             {editable ? (
               <aside

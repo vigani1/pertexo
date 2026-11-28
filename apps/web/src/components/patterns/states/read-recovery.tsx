@@ -51,7 +51,8 @@ export function ReadRecovery({
     <ProgressButton
       type="button"
       variant={appearance === 'compact' ? 'ghost' : 'outline'}
-      size="sm"
+      size={appearance === 'compact' ? 'xs' : 'sm'}
+      className={appearance === 'compact' ? 'w-28 shrink-0' : undefined}
       pending={retrying}
       pendingLabel={pendingLabel}
       disabled={disabled}
@@ -69,7 +70,7 @@ export function ReadRecovery({
           : 'flex min-w-0 flex-wrap items-center gap-2'
       }
     >
-      <span>
+      <span className="min-w-0">
         {description}
         {note === undefined ? null : ` ${note}`}
       </span>
