@@ -29,7 +29,6 @@ import {
   lockEndpointAuthentication,
   lockEndpointSecret,
   lockWebhookTrigger,
-  replaceEndpointAuthentication,
   rotateEndpointKey,
   rotateEndpointSecret,
   updateEndpointAuthentication,
@@ -59,7 +58,13 @@ export function configureWebhookAuthentication(
         const secret = requireWebhookTrigger(
           await insertSecret(client, input, input.secret),
         );
-        await replaceEndpointAuthentication(client, input, secret.id);
+        if (
+          !(await rotateEndpointKey(client, input, {
+            authentication: next,
+            secretId: secret.id,
+          }))
+        )
+          throw new WebhookTriggerNotFoundError();
       } else {
         await updateEndpointAuthentication(client, input);
       }

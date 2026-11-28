@@ -273,8 +273,9 @@ describe('generic webhook database seam', () => {
         webhook.provision({ ...provision, ...invalid }),
       ).rejects.toBeInstanceOf(WebhookTriggerNotFoundError);
     }
-    await expect(webhook.provision(provision)).resolves.toMatchObject({
-      trigger: { id: ids.webhookId },
+    const provisioned = await webhook.provision(provision);
+    expect(provisioned).toMatchObject({
+      trigger: { id: ids.webhookId, endpointReady: true },
       replayed: false,
     });
     await expect(webhook.provision(provision)).resolves.toMatchObject({
@@ -282,9 +283,14 @@ describe('generic webhook database seam', () => {
       replayed: true,
     });
 
-    const [current] = await webhook.getHealth(provision);
+    const current = (await webhook.getHealth(provision)).find(
+      (trigger) => trigger.id === ids.webhookId,
+    );
     if (current?.kind !== 'webhook' || current.addressRevision === undefined)
       throw new Error('Expected a revision for the provisioned address');
+    expect(provisioned.trigger).toMatchObject({
+      addressRevision: current.addressRevision,
+    });
     const endpointKeyHash = hash(randomUUID());
     const rotateEndpoint = {
       workspaceId,

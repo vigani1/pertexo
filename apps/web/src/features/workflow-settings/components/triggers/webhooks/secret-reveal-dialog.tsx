@@ -1,5 +1,5 @@
 import { ReceiptFooter } from '@/components/patterns/actions/receipt-footer';
-import type { WebhookManagementCommandResponse } from '@pertexo/contracts';
+import type { IssuedWebhookCredentials } from '../../../data/mutations/use-trigger-commands';
 import {
   Sheet,
   SheetContent,
@@ -13,9 +13,11 @@ function RevealContent({
   credentials,
   onDone,
 }: Readonly<{
-  credentials: WebhookManagementCommandResponse;
+  credentials: IssuedWebhookCredentials;
   onDone: () => void;
 }>) {
+  const { command, response } = credentials;
+  const { endpointKey, signingSecret, trigger } = response;
   return (
     <>
       <SheetTitle>Store these now</SheetTitle>
@@ -24,25 +26,25 @@ function RevealContent({
         rotate them later, but you can’t see them again.
       </SheetDescription>
       <div className="mt-5 flex flex-col gap-4">
-        {credentials.endpointKey === undefined ? null : (
+        {endpointKey === undefined ? null : (
           <>
             <CopyField
               label="Webhook address"
-              value={webhookAddress(credentials.endpointKey)}
+              value={webhookAddress(endpointKey)}
             />
-            {credentials.signingSecret === undefined ? null : (
-              <CopyField label="Endpoint key" value={credentials.endpointKey} />
+            {command === 'rotate-endpoint' ? null : (
+              <CopyField label="Endpoint key" value={endpointKey} />
             )}
           </>
         )}
-        {credentials.signingSecret === undefined ? null : (
+        {signingSecret === undefined ? null : (
           <CopyField
             label={
-              credentials.trigger.authentication.mode === 'header_secret'
+              trigger.authentication.mode === 'header_secret'
                 ? 'Header secret'
                 : 'Signing secret'
             }
-            value={credentials.signingSecret}
+            value={signingSecret}
           />
         )}
       </div>
@@ -59,7 +61,7 @@ export function SecretRevealDialog({
   credentials,
   onDone,
 }: Readonly<{
-  credentials: WebhookManagementCommandResponse | undefined;
+  credentials: IssuedWebhookCredentials | undefined;
   onDone: () => void;
 }>) {
   return (
