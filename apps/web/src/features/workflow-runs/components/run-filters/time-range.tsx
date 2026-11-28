@@ -24,13 +24,15 @@ export function TimeRangeFilter({
   onSearchChange,
   dayDetails,
   countScope,
+  now,
 }: Readonly<{
   search: RunSearch;
   dayDetails: CalendarDayDetails;
   countScope: string;
+  now: number;
   onSearchChange: (search: RunSearch) => void;
 }>) {
-  const today = localDateValue(Date.now());
+  const today = localDateValue(now);
   const yesterday = shiftDays(today, -1);
   const picked = pickedDay(search);
   const rollingRanges = ['24h', '7d', '30d'] as const;

@@ -1,3 +1,4 @@
+import { CANVAS_MIN_ZOOM } from '../../model/canvas/framing';
 import { CanvasNote } from './notes/card';
 import { useNoteProjection } from '../../hooks/canvas/use-notes-projection';
 import {
@@ -145,7 +146,7 @@ export function WorkflowCanvas(props: WorkflowCanvasProps) {
               .closest<HTMLElement>('[data-workflow-canvas]')
               ?.focus();
           }}
-          minZoom={0.2}
+          minZoom={CANVAS_MIN_ZOOM}
           maxZoom={1.8}
           deleteKeyCode={null}
           multiSelectionKeyCode={multiSelectionKeys}

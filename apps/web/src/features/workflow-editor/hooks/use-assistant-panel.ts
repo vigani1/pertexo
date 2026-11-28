@@ -1,5 +1,11 @@
 import type { DraftProposalResult } from '@pertexo/contracts';
-import { useEffect, useState, type RefObject } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from 'react';
 import { isApiError } from '@/lib/api/error';
 import { useDraftProposal } from '../data/draft-proposal.mutations';
 
@@ -127,4 +133,37 @@ function proposalActivity({
   if (proposal.isPending) return 'Waiting for the model…';
   if (disclosure.isPending) return 'Checking the assistant settings…';
   return undefined;
+}
+
+export function useAssistantPanelFocus({
+  canRequest,
+  requestRef,
+  review,
+}: Readonly<{
+  canRequest: boolean;
+  requestRef: RefObject<HTMLTextAreaElement | null>;
+  review: ReturnType<typeof useAssistantPanel>['review'];
+}>) {
+  const panelRef = useRef<HTMLElement>(null);
+  const reviewRef = useRef<HTMLElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    panelRef.current?.focus();
+  }, []);
+  useLayoutEffect(() => {
+    if (
+      canRequest &&
+      (document.activeElement === panelRef.current ||
+        document.activeElement === document.body)
+    )
+      requestRef.current?.focus();
+  }, [canRequest, requestRef]);
+  useLayoutEffect(() => {
+    const proposal = reviewRef.current;
+    const scroll = scrollRef.current;
+    if (review === undefined || proposal === null || scroll === null) return;
+    proposal.focus({ preventScroll: true });
+    scroll.scrollTop = proposal.offsetTop;
+  }, [review]);
+  return { panelRef, reviewRef, scrollRef };
 }
