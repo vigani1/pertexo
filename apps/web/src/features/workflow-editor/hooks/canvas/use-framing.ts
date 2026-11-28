@@ -30,8 +30,8 @@ const REVEAL_MARGIN = 24;
 
 /**
  * Frames the workflow between the editor's lenses: it opens fitted into
- * the area no lens covers (at a readable zoom, starting from the left when
- * it's too wide), Fit shows every step, and a newly selected step that the
+ * the area no lens covers. A narrow phone starts from the left at a readable
+ * zoom. Fit shows every step, and a newly selected step that the
  * inspector or another lens would hide is panned into view. Moves are
  * straight pans: the default "fly" zooms out and back in on the way, which
  * makes the steps look like they grow and shrink.
@@ -55,8 +55,8 @@ export function useCanvasFraming(
     [containerRef],
   );
 
-  // Opening frames at a readable zoom, starting from the left when the
-  // workflow is too wide; Fit shows every step, however small that makes them.
+  // Phone opening prioritizes legible cards. Fit and wider opening can zoom
+  // further out to show the whole graph.
   const fit = useCallback(
     ({
       animate,
