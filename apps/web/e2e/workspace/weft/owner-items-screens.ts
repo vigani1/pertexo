@@ -1,3 +1,4 @@
+import { createWorkflowInputCaseTag } from '@pertexo/contracts';
 import { openAssistant } from '../../workflow-editor/actions';
 import { installAssistantProposal } from '../core-flow-assistant-fixture';
 import { chooseTestAction } from '../../support/fixtures';
@@ -8,6 +9,7 @@ import {
   workflowId,
   workspaceId,
 } from '../../workflow-editor/support';
+import { installWorkflowTabRoutes } from './workflow-data';
 import type { Screen } from './screens';
 
 const hub = editorUrl.replace(/\/$/u, '');
@@ -71,6 +73,44 @@ export const ownerItemsScreens: readonly Screen[] = [
       page
         .getByRole('dialog', { name: 'Test workflow' })
         .getByLabel('Case name'),
+  },
+  {
+    name: 'published-run-input-case',
+    path: hub,
+    prepare: async (page) => {
+      await installWorkflowTabRoutes(page, 'manual-only');
+      const api = `**/v1/workspaces/${workspaceId}/workflows/${workflowId}/input-cases`;
+      const id = '50000000-0000-4000-8000-000000000010';
+      const record = {
+        id,
+        workspaceId,
+        workflowId,
+        revision: 1,
+        name: 'Sample invoice',
+        representationTag: createWorkflowInputCaseTag(id, 1),
+        createdAt: '2026-11-28T10:00:00.000Z',
+        updatedAt: '2026-11-28T10:00:00.000Z',
+      };
+      await page.route(`${api}?**`, (route) =>
+        route.fulfill({ json: { items: [record] } }),
+      );
+      await page.route(`${api}/${id}`, (route) =>
+        route.fulfill({
+          headers: { ETag: record.representationTag },
+          json: { case: { ...record, input: { invoice: 'SAMPLE-01' } } },
+        }),
+      );
+    },
+    open: async (page) => {
+      await page
+        .getByRole('button', { name: 'Test and run actions', exact: true })
+        .click();
+      await page
+        .getByRole('menuitem', { name: 'Run with input…', exact: true })
+        .click();
+      await page.getByRole('button', { name: 'Load Sample invoice' }).click();
+    },
+    ready: (page) => page.getByText(/with “Sample invoice”/u),
   },
 ];
 
