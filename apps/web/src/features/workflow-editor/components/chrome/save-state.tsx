@@ -11,8 +11,8 @@ import { useEditorStore } from '../../model/state/context';
  * The save state as a sentence under the workflow name: Saved 14:31,
  * Saving…, Unsaved, Couldn't save · Retry, Changed elsewhere · Review, and
  * Offline · changes kept while unsaved work waits for the connection.
- * Reserve room for recovery actions so changing the sentence cannot move
- * the header. Failures read as destructive and conflicts as a warning.
+ * Reserve room for recovery actions on wider screens. On phones the label
+ * fits the available space and recovery buttons set their own touch size.
  */
 export function SaveState({
   onRetry,
@@ -36,7 +36,7 @@ export function SaveState({
     <span
       role="status"
       aria-live="polite"
-      className="inline-flex h-9 w-44 min-w-0 max-w-full shrink-0 items-center gap-1 max-sm:h-10 max-sm:flex-1 xl:min-w-32 xl:shrink pointer-coarse:h-10"
+      className="inline-flex h-9 w-44 min-w-0 max-w-full shrink-0 items-center gap-1 max-sm:h-auto max-sm:w-auto max-sm:flex-auto sm:pointer-coarse:h-10 xl:min-w-32 xl:shrink"
     >
       <span aria-hidden="true" className="max-sm:hidden">
         ·

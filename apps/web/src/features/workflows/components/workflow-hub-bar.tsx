@@ -215,7 +215,7 @@ function HubTitle({
         className={cn(
           'flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-0.5 font-mono text-caption text-subtle-foreground max-sm:relative max-sm:z-10 max-sm:flex-nowrap max-sm:gap-x-1',
           activeTab === 'build' &&
-            'max-sm:flex-wrap xl:flex-nowrap xl:max-2xl:gap-x-1',
+            'max-sm:flex-wrap max-sm:gap-y-0 max-sm:leading-3 xl:flex-nowrap xl:max-2xl:gap-x-1',
         )}
       >
         <WorkflowActivationState
