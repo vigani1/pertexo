@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { AccessibleWorkspace } from '@pertexo/contracts';
-import { useMatchRoute, type LinkProps } from '@tanstack/react-router';
+import type { LinkProps } from '@tanstack/react-router';
 import { WORKSPACE_PLACES, canOpenPlace } from './places';
 
 type WorkspacePath = Extract<
@@ -71,15 +71,4 @@ export function spineDestinations(
 
 function badge(count: number | undefined, badgeNoun: string) {
   return count === undefined || count === 0 ? {} : { badge: count, badgeNoun };
-}
-
-/** Whether the open page is one the destination includes, like Requests in Inbox. */
-export function useIncludedPage(
-  workspaceId: string,
-  destination: SpineDestination,
-): boolean {
-  const matchRoute = useMatchRoute();
-  return (destination.includes ?? []).some((to) =>
-    Boolean(matchRoute({ to, params: { workspaceId }, fuzzy: true })),
-  );
 }

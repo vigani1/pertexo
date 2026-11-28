@@ -1,3 +1,4 @@
+import { useIncludedPage } from '../../hooks/use-included-page';
 import { HelpLinks } from './help-menu';
 import { useState, type ReactNode, type Ref } from 'react';
 import type { AccessibleWorkspace } from '@pertexo/contracts';
@@ -18,7 +19,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
-import { spineDestinations, useIncludedPage } from './spine-destinations';
+import { spineDestinations } from './spine-destinations';
 
 const AWAY_WHILE_TYPING =
   'transition-[visibility] delay-300 typing:invisible typing:delay-0 typing:duration-0';

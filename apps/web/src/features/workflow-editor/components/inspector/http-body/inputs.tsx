@@ -22,7 +22,7 @@ import { useEditorStoreApi } from '../../../model/state/context';
 import { useHttpBodyDraft } from '../../../hooks/inspector/use-http-body-draft';
 import { MultipartParts } from './parts';
 import { formPartFocusId } from './focus';
-import { useBodyConfirmation } from './confirmation';
+import { useBodyConfirmation } from '../../../hooks/inspector/use-body-confirmation';
 
 type Props = Readonly<{
   node: WorkflowNode;

@@ -13,7 +13,7 @@ import {
   portDropSource,
   type PortDropLocation,
 } from '../../model/quick-add';
-import type { Position } from './projection';
+import type { Position } from './use-canvas-projection';
 
 /**
  * Links drawn on the canvas: only between steps on the same level (a

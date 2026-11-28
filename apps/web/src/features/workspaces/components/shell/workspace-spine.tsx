@@ -1,10 +1,11 @@
+import { useIncludedPage } from '../../hooks/use-included-page';
 import { HelpMenu } from './help-menu';
 import type { ReactNode, Ref } from 'react';
 import type { AccessibleWorkspace } from '@pertexo/contracts';
 import { Link } from '@tanstack/react-router';
 import { SearchIcon } from 'lucide-react';
 import { CORE_IDLE_ENERGY, CoreOrb } from '@/components/patterns/core/orb';
-import { ThemeSwitchButton } from '@/components/patterns/appearance/theme-switch';
+import { ThemeSwitchButton } from '@/features/workspaces/components/shell/theme-switch';
 import { navigationTileClass } from '@/components/ui/button-variants';
 import { Kbd } from '@/components/ui/kbd';
 import {
@@ -13,11 +14,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { cn } from '@/lib/class-names';
-import {
-  spineDestinations,
-  useIncludedPage,
-  type SpineDestination,
-} from './spine-destinations';
+import { spineDestinations, type SpineDestination } from './spine-destinations';
 import { shortcut } from '@/lib/shortcut-keys';
 
 function formatBadge(count: number): string {

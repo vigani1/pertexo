@@ -11,7 +11,10 @@ import type { Ref } from 'react';
 import { StepHistoryPanel } from '@/features/workflow-runs/workflow-runs-views.public';
 
 import type { useLastTest } from '../hooks/use-last-test';
-import type { useStepAdding, useSelectionCommands } from './workspace-canvas';
+import type {
+  useStepAdding,
+  useSelectionCommands,
+} from '../hooks/use-workspace-canvas';
 import { EditorInspector } from './inspector/editor';
 
 type WorkspaceInspectorProps = Readonly<{

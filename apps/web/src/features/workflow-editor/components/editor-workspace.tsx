@@ -20,7 +20,10 @@ import { WorkspaceSurface, WorkspaceOverlay } from './workspace-surfaces';
 import { WorkspaceInspector } from './workspace-inspector';
 import { useEditorWorkflowTests } from '../hooks/publication/use-editor-workflow-tests';
 
-import { useCanvasOverlays, useCanvasEditing } from './workspace-canvas';
+import {
+  useCanvasOverlays,
+  useCanvasEditing,
+} from '../hooks/use-workspace-canvas';
 import { useWorkspaceChrome } from '../hooks/use-workspace-chrome';
 
 export type EditorChrome = Readonly<{
