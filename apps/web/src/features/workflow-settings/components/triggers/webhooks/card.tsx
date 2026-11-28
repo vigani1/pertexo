@@ -181,15 +181,15 @@ function WebhookActions({
         type="button"
         variant="outline"
         size="sm"
-        pendingLabel="Rotating…"
+        pendingLabel="Regenerating…"
         icon={<RefreshCwIcon aria-hidden="true" data-icon="inline-start" />}
         pending={pendingCommand === 'rotate-endpoint'}
-        disabled={blocked}
+        disabled={blocked || trigger.addressRevision === undefined}
         onClick={() => {
           onCommand('rotate-endpoint');
         }}
       >
-        Rotate URL
+        Regenerate address
       </ProgressButton>
       <Button
         type="button"

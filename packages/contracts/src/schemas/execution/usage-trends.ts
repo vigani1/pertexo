@@ -6,7 +6,12 @@ import { storedTimestampSchema } from '../shared/stored-timestamp.js';
 import { RESOURCE_NAME_MAX_LENGTH } from '@pertexo/workflow-model';
 import { responseSchema } from '../shared/response-schema.js';
 import { z } from 'zod';
-import { workflowRunStatisticsResponseSchema } from './run-statistics.js';
+import {
+  localRunDaySchema,
+  runDaysTimeZoneSchema,
+  runDayRangeFits,
+  workflowRunStatisticsResponseSchema,
+} from './run-statistics.js';
 
 const USAGE_TRENDS_BOUNDS = Object.freeze({
   workflowNameCharacters: RESOURCE_NAME_MAX_LENGTH,
@@ -17,8 +22,25 @@ const USAGE_TRENDS_BOUNDS = Object.freeze({
 
 export const usageTrendPeriodSchema = z.enum(['30d', '90d']);
 export const usageTrendsQuerySchema = z
-  .object({ period: usageTrendPeriodSchema.optional() })
-  .strict();
+  .object({
+    period: usageTrendPeriodSchema.optional(),
+    timeZone: runDaysTimeZoneSchema.optional(),
+    from: localRunDaySchema.optional(),
+    before: localRunDaySchema.optional(),
+  })
+  .strict()
+  .refine(
+    ({ from, before }) =>
+      (from === undefined && before === undefined) ||
+      (from !== undefined &&
+        before !== undefined &&
+        runDayRangeFits(from, before, USAGE_TREND_PERIOD_DAYS['90d'])),
+    {
+      path: ['before'],
+      message: 'Choose a valid range within the usage history limit.',
+    },
+  );
+export type UsageTrendsQuery = z.output<typeof usageTrendsQuerySchema>;
 const count = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 const duration = z
   .number()

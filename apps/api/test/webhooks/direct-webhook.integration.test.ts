@@ -942,13 +942,15 @@ describe.runIf(enabled)('direct webhook HTTP integration', () => {
   });
 
   it('returns no endpoint credential on a completed endpoint-rotation replay', async () => {
-    const { actorId, trigger, workflowId } = await seedWebhook('management');
+    const { actorId, trigger, workflowId, provisioned } =
+      await seedWebhook('management');
     const endpointRotation = {
       workspaceId,
       workflowId,
       actorId,
       triggerId: trigger.id,
       idempotencyKey: 'direct-webhook-rotate-endpoint',
+      expectedRevision: requireString(provisioned.trigger.addressRevision),
     };
     const rotatedEndpoint = await service.rotateEndpoint(endpointRotation);
     expect(rotatedEndpoint.endpointKey).toMatch(/^[A-Za-z0-9_-]{43}$/u);
@@ -1618,8 +1620,15 @@ describe.runIf(enabled)('direct webhook HTTP integration', () => {
 
       const rotateSecret = url.replace(/[^/]+$/u, 'rotate-secret');
       for (const target of [url, rotateSecret]) {
+        const bodies = {
+          provision: {},
+          'rotate-endpoint': {
+            expectedRevision: seeded.provisioned.trigger.addressRevision,
+          },
+          'rotate-secret': { endpointKey: 'a'.repeat(43) },
+        };
         const body =
-          target === rotateSecret ? { endpointKey: 'a'.repeat(43) } : {};
+          bodies[target === rotateSecret ? 'rotate-secret' : command];
         for (const [requestUrl, requestHeaders, status] of [
           [target, {}, 401],
           [
@@ -1665,24 +1674,47 @@ describe.runIf(enabled)('direct webhook HTTP integration', () => {
       expect(await receipts()).toBe(receiptsBefore);
 
       if (command === 'rotate-endpoint') {
-        const withEmptyObject = await application.inject({
+        const payload = {
+          expectedRevision: requireString(
+            seeded.provisioned.trigger.addressRevision,
+          ),
+        };
+        const key = randomUUID();
+        const first = await application.inject({
+          method: 'POST',
+          url,
+          headers: headers(key),
+          payload,
+        });
+        expect(first.statusCode, first.body).toBe(200);
+        expect(first.headers['cache-control']).toBe('no-store');
+        const firstHash = (await endpointOf(seeded)).endpoint_key_hash;
+        expect(firstHash).not.toBe(endpoint.endpoint_key_hash);
+
+        const replay = await application.inject({
+          method: 'POST',
+          url,
+          headers: headers(key),
+          payload,
+        });
+        expect(replay.statusCode, replay.body).toBe(200);
+        expect(replay.json()).toMatchObject({ replayed: true });
+        expect(replay.json()).not.toHaveProperty('endpointKey');
+
+        const stale = await application.inject({
           method: 'POST',
           url,
           headers: headers(randomUUID()),
-          payload: {},
+          payload,
         });
-        expect(withEmptyObject.statusCode, withEmptyObject.body).toBe(200);
-        const firstHash = (await endpointOf(seeded)).endpoint_key_hash;
-        expect(firstHash).not.toBe(endpoint.endpoint_key_hash);
+        expect(stale.statusCode, stale.body).toBe(409);
         const withNoBody = await application.inject({
           method: 'POST',
           url,
           headers: headers(randomUUID()),
         });
-        expect(withNoBody.statusCode, withNoBody.body).toBe(200);
-        expect((await endpointOf(seeded)).endpoint_key_hash).not.toBe(
-          firstHash,
-        );
+        expect(withNoBody.statusCode, withNoBody.body).toBe(400);
+        expect((await endpointOf(seeded)).endpoint_key_hash).toBe(firstHash);
         return;
       }
       // Provisioned already, so the same request is its receipt, with or without a body.

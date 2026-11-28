@@ -11,7 +11,6 @@ export function runInputAvailability(
       locked: boolean;
       editing: boolean;
       accessLost: boolean;
-      stale: boolean;
     }>;
     review: Readonly<{ pending: boolean; waiting: boolean }>;
   }>,
@@ -28,7 +27,7 @@ export function runInputAvailability(
     input.publicationConflict ||
     input.review.pending ||
     input.review.waiting ||
-    (!input.retryAvailable && (input.cases.stale || publicationUnavailable));
+    (!input.retryAvailable && publicationUnavailable);
   return {
     locked,
     fieldsBlocked: locked || input.retryAvailable || input.review.waiting,

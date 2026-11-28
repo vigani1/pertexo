@@ -33,6 +33,7 @@ export class UsageTrendsController {
     return withRequestOperationSignal(request, (signal) =>
       this.trends.execute({
         ...serviceCaller(caller),
+        ...query,
         period: query.period ?? DEFAULT_TRENDS_PERIOD,
         signal,
       }),

@@ -197,6 +197,7 @@ describe('run history limited by folder', () => {
         day: page.items[0]?.createdAt.toISOString().slice(0, 10),
         runs: 1,
         failed: 0,
+        finished: 1,
       },
     ]);
 

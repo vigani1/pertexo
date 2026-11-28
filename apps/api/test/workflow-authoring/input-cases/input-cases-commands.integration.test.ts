@@ -22,7 +22,7 @@ describe.runIf(betterAuthIntegrationEnabled)(
   'authenticated bounded manual run-input case HTTP commands',
   () => {
     const api = useBetterAuthRealApi('workflow_input_cases');
-    async function fixture() {
+    async function fixture(published = true) {
       const { owner } = await signedInAccount(api);
       const actorId = (
         await api.send('GET', '/v1/users/me', { browser: owner })
@@ -36,46 +36,72 @@ describe.runIf(betterAuthIntegrationEnabled)(
         name: 'Synthetic input workflow',
       });
       const versionId = randomUUID();
-      const graph = {
-        nodes: [],
-        edges: [],
-        settings: {},
-      };
-      const compiled = testExecutableCompiler(parseWorkflowGraphDraft(graph));
-      await api
-        .database()
-        .query(
-          'insert into app.workflow_versions(id,workspace_id,workflow_id,version_number,graph_json,checksum,executable_json,published_by) values($1,$2,$3,1,$4::json,$5,$6::json,$7)',
-          [
-            versionId,
-            workspaceId,
-            workflowId,
-            JSON.stringify(graph),
-            compiled.checksum,
-            JSON.stringify(compiled.executableJson),
-            actorId,
-          ],
-        );
-      await api
-        .database()
-        .query('update app.workflows set published_version_id=$2 where id=$1', [
-          workflowId,
-          versionId,
-        ]);
+      async function publish() {
+        const graph = {
+          nodes: [],
+          edges: [],
+          settings: {},
+        };
+        const compiled = testExecutableCompiler(parseWorkflowGraphDraft(graph));
+        await api
+          .database()
+          .query(
+            'insert into app.workflow_versions(id,workspace_id,workflow_id,version_number,graph_json,checksum,executable_json,published_by) values($1,$2,$3,1,$4::json,$5,$6::json,$7)',
+            [
+              versionId,
+              workspaceId,
+              workflowId,
+              JSON.stringify(graph),
+              compiled.checksum,
+              JSON.stringify(compiled.executableJson),
+              actorId,
+            ],
+          );
+        await api
+          .database()
+          .query(
+            'update app.workflows set published_version_id=$2 where id=$1',
+            [workflowId, versionId],
+          );
+      }
+      if (published) await publish();
       return {
         owner,
         actorId,
         workspaceId,
         workflowId,
         versionId,
+        publish,
         route: `/v1/workspaces/${workspaceId}/workflows/${workflowId}/input-cases`,
       };
     }
+    it('keeps the same HTTP input case through first publication', async () => {
+      const { owner, route, publish } = await fixture(false);
+      const created = await api.send('POST', route, {
+        browser: owner,
+        headers: { 'idempotency-key': randomUUID() },
+        payload: { name: 'Draft example', input: { order: 1 } },
+      });
+      expect(created.statusCode, created.payload).toBe(201);
+      const { caseId } = workflowInputCaseCommandResponseSchema.parse(
+        created.json(),
+      );
+      const read = () =>
+        api.send('GET', `${route}/${caseId}`, { browser: owner });
+      const before = await read();
+      expect(before.statusCode, before.payload).toBe(200);
+      expect(before.json()).toMatchObject({
+        case: { id: caseId, input: { order: 1 } },
+      });
+      await publish();
+      const after = await read();
+      expect(after.statusCode, after.payload).toBe(200);
+      expect(after.json()).toEqual(before.json());
+    });
     it('creates once, pages metadata, loads current JSON, CAS edits and recovers deletion without resurrecting', async () => {
-      const { owner, route, versionId, workspaceId } = await fixture();
+      const { owner, route, workflowId, workspaceId } = await fixture();
       const key = randomUUID();
       const payload = {
-        workflowVersionId: versionId,
         name: ' Synthetic only ',
         input: { n: 1, text: '🧪' },
       };
@@ -107,7 +133,7 @@ describe.runIf(betterAuthIntegrationEnabled)(
       const current = workflowInputCaseResponseSchema.parse(loaded.json()).case;
       expect(current).toMatchObject({
         name: 'Synthetic only',
-        workflowVersionId: versionId,
+        workflowId,
         input: payload.input,
       });
       expect(loaded.headers.etag).toBe(current.representationTag);
@@ -229,20 +255,14 @@ describe.runIf(betterAuthIntegrationEnabled)(
         ].map((input) => ({ ...payload, input })),
         { ...payload, name: ' ' },
         { ...payload, pins: [] },
-        { ...payload, workflowVersionId: randomUUID() },
+        { ...payload, workflowVersionId: 'not a version id' },
       ]) {
         const response = await api.send('POST', route, {
           browser: owner,
           headers: { 'idempotency-key': randomUUID() },
           payload: bad,
         });
-        expectProblem(
-          response,
-          bad.workflowVersionId === versionId ? 400 : 404,
-          bad.workflowVersionId === versionId
-            ? 'request.invalid'
-            : 'resource.not_found',
-        );
+        expectProblem(response, 400, 'request.invalid');
       }
       expectProblem(
         await api.send('POST', route, {

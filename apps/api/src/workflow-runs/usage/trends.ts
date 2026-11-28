@@ -1,4 +1,8 @@
-import type { UsageTrendPeriod, UsageTrendsResponse } from '@pertexo/contracts';
+import type {
+  UsageTrendsQuery,
+  UsageTrendPeriod,
+  UsageTrendsResponse,
+} from '@pertexo/contracts';
 import {
   authorizeWorkspaceOperation,
   hasCapability,
@@ -17,6 +21,7 @@ export class GetUsageTrendsService {
   ) {}
   async execute(
     input: WorkflowRunApplicationInput &
+      UsageTrendsQuery &
       Readonly<{ period: UsageTrendPeriod; signal?: AbortSignal }>,
   ): Promise<UsageTrendsResponse> {
     const access = await authorizeWorkspaceOperation({
@@ -35,6 +40,11 @@ export class GetUsageTrendsService {
       actorId: input.actor.actorId,
       workspaceId: input.routeWorkspaceId,
       period: input.period,
+      timeZone: input.timeZone,
+      range:
+        input.from === undefined || input.before === undefined
+          ? undefined
+          : { from: input.from, before: input.before },
       includeWorkflowNames: hasCapability(access.role, 'workflow:read'),
       ...(input.signal === undefined ? {} : { signal: input.signal }),
     });

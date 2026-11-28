@@ -76,7 +76,6 @@ export function WorkflowTestDialog(props: WorkflowTestDialogProps) {
                 </p>
                 {model.workflow === undefined ? null : (
                   <InputCasesPanel
-                    readOnly
                     cases={model.cases}
                     disabled={model.locked}
                     editing={model.editingCase}
@@ -263,7 +262,10 @@ function useWorkflowTestForm({
     userId: tests.scope.userId,
     workspaceId: workspace.id,
     workflowId: tests.scope.workflowId,
-    canWrite: false,
+    canWrite:
+      workspace.status === 'active' &&
+      workflow?.lifecycleStatus === 'active' &&
+      workspace.capabilities.includes('workflow:update'),
     enabled: tests.open && tests.enabled,
   });
   const locked = tests.start.pending || tests.start.uncertain;

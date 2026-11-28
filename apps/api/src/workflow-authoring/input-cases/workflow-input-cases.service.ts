@@ -145,8 +145,6 @@ function metadata(item: WorkflowInputCaseMetadata) {
     id: item.id,
     workspaceId: item.workspaceId,
     workflowId: item.workflowId,
-    workflowVersionId: item.workflowVersionId,
-    versionChecksum: item.versionChecksum,
     name: item.name,
     revision: item.revision,
     representationTag: createWorkflowInputCaseTag(item.id, item.revision),

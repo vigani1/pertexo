@@ -166,6 +166,15 @@ export function getWebhookDeliveriesPage({
   });
 }
 
+export type WebhookCommandIntent =
+  | Readonly<{ command: 'provision' }>
+  | Readonly<{ command: 'rotate-endpoint'; expectedRevision: string }>
+  | Readonly<{
+      command: 'authentication';
+      authentication: WebhookAuthentication;
+    }>
+  | Readonly<{ command: 'rotate-secret'; endpointKey: string }>;
+
 export function commandWebhook({
   apiClient,
   workspaceId,
@@ -177,21 +186,7 @@ export function commandWebhook({
   workspaceId: string;
   workflowId: string;
   triggerId: string;
-  input:
-    | Readonly<{
-        command: 'provision' | 'rotate-endpoint';
-        idempotencyKey: string;
-      }>
-    | Readonly<{
-        command: 'authentication';
-        authentication: WebhookAuthentication;
-        idempotencyKey: string;
-      }>
-    | Readonly<{
-        command: 'rotate-secret';
-        endpointKey: string;
-        idempotencyKey: string;
-      }>;
+  input: WebhookCommandIntent & Readonly<{ idempotencyKey: string }>;
 }>): Promise<WebhookManagementCommandResponse> {
   const body = webhookCommandBody(input);
   return apiClient.request({
@@ -262,11 +257,11 @@ export function clearFailureNotificationPolicy(
   });
 }
 
-function webhookCommandBody(
-  input: Parameters<typeof commandWebhook>[0]['input'],
-) {
+function webhookCommandBody(input: WebhookCommandIntent) {
   if (input.command === 'authentication')
     return webhookAuthenticationSchema.parse(input.authentication);
+  if (input.command === 'rotate-endpoint')
+    return { expectedRevision: input.expectedRevision };
   if (input.command === 'rotate-secret')
     return webhookRotateSecretRequestSchema.parse({
       endpointKey: input.endpointKey,

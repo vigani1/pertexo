@@ -1,4 +1,5 @@
 import type { WorkflowDraftAttributionResponse } from '@pertexo/contracts';
+import { formatCount } from '@/lib/format/count';
 import { memberAttributionLabel } from '@/lib/format/member-attribution';
 import { Link } from '@tanstack/react-router';
 import {
@@ -23,6 +24,7 @@ export function VersionList({
   onSelect,
   draftLink,
   draft,
+  changeCount,
 }: Readonly<{
   versions: readonly HistoryVersion[];
   liveVersionId: string | null;
@@ -31,6 +33,7 @@ export function VersionList({
   onSelect: (version: HistoryVersion) => void;
   draftLink: Readonly<{ workspaceId: string; workflowId: string }>;
   draft: WorkflowDraftAttributionResponse | undefined;
+  changeCount?: number | undefined;
 }>) {
   return (
     <nav aria-label="Versions" className="flex flex-col">
@@ -38,6 +41,7 @@ export function VersionList({
       <RowList className="mt-2">
         <DraftVersionRow
           draft={draft}
+          changeCount={changeCount}
           draftLink={draftLink}
           previousVersionNumber={versions[0]?.versionNumber}
         />
@@ -87,8 +91,10 @@ export function DraftVersionRow({
   draft,
   draftLink,
   previousVersionNumber,
+  changeCount,
 }: Readonly<{
   draft: WorkflowDraftAttributionResponse | undefined;
+  changeCount?: number | undefined;
   draftLink: Readonly<{ workspaceId: string; workflowId: string }>;
   previousVersionNumber?: number | undefined;
 }>) {
@@ -107,6 +113,9 @@ export function DraftVersionRow({
               : `Draft · candidate v${String(previousVersionNumber + 1)}`}
           </span>
           <span className="block text-meta text-subtle-foreground">
+            {changeCount === undefined
+              ? null
+              : `${formatCount(changeCount, 'unpublished change')} · `}
             {draft === undefined ? (
               'Edit it in Build, then publish'
             ) : (

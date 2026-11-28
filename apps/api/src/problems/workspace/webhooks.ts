@@ -45,6 +45,7 @@ export const webhooksProblems = [
 const SETUP_RETRY_AFTER_SECONDS = 5;
 
 const TRIGGER_STATE_COPY = {
+  address_changed: 'This webhook changed. Refresh Triggers and try again.',
   setting_up:
     'This webhook is still being set up after publishing. Try again in a few seconds.',
   provisioned:

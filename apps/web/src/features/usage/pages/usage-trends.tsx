@@ -36,7 +36,7 @@ export function UsageTrendsPage({
 }>) {
   const allowed = workspace.capabilities.includes('run:read');
   const query = useQuery({
-    ...usageTrendsQueryOptions(apiClient, user.id, workspace.id, period),
+    ...usageTrendsQueryOptions(apiClient, user.id, workspace.id, { period }),
     enabled: allowed,
   });
   const data =

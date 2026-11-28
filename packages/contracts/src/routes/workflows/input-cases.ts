@@ -53,7 +53,7 @@ export const inputCaseRoutes = {
     rateLimit: 'authenticated_read',
     cacheControl: noStore,
     description:
-      'List shared version-contextual case metadata only. Requires current workflow:read; no-store. Loading never starts a run.',
+      'List shared workflow case metadata only. Requires current workflow:read; no-store. Loading never starts a run.',
     success: {
       status: 200,
       description: 'Bounded case metadata page',
@@ -73,7 +73,7 @@ export const inputCaseRoutes = {
     rateLimit: 'ordinary_mutation',
     idempotent: true,
     cacheControl: noStore,
-    description: `Create a manually entered synthetic run-input case bound to a retained published version. Requires workflow:update; never runs a workflow. Exact retries recover the original identifiers for ${String(IDEMPOTENCY_KEY_RETENTION_HOURS)} hours.`,
+    description: `Create a manually entered synthetic run-input case for the workflow. Requires workflow:update; never runs a workflow. Exact retries recover the original identifiers for ${String(IDEMPOTENCY_KEY_RETENTION_HOURS)} hours.`,
     body: projected(
       'WorkflowInputCaseCreateRequest',
       schemas.workflowInputCaseCreateRequestSchema,

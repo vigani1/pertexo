@@ -6,7 +6,6 @@ import { rethrowQueryFailure } from '@pertexo/database/primitives';
 import {
   workflowInputCasePayloads,
   workflowInputCases,
-  workflowVersions,
 } from '@pertexo/database/schema';
 import type {
   CreateInputCaseInput,
@@ -14,32 +13,12 @@ import type {
   UpdateInputCaseInput,
 } from '../workflow-input-case.types.js';
 
-export async function readVersionChecksum(
-  client: PoolClient,
-  input: CreateInputCaseInput,
-): Promise<string | undefined> {
-  const db = drizzle(client);
-  const [version] = await db
-    .select({ checksum: workflowVersions.checksum })
-    .from(workflowVersions)
-    .where(
-      and(
-        eq(workflowVersions.workspaceId, input.workspaceId),
-        eq(workflowVersions.workflowId, input.workflowId),
-        eq(workflowVersions.id, input.workflowVersionId),
-      ),
-    )
-    .catch(rethrowQueryFailure);
-  return version?.checksum;
-}
-
 /** Adds the case at revision 1 with its first payload. */
 export async function insertCase(
   client: PoolClient,
   input: CreateInputCaseInput,
   stored: Readonly<{
     caseId: string;
-    versionChecksum: string;
     json: Readonly<{ text: string; bytes: number }>;
     expectations: string | null;
   }>,
@@ -53,8 +32,6 @@ export async function insertCase(
       id: caseId,
       workspaceId: input.workspaceId,
       workflowId: input.workflowId,
-      workflowVersionId: input.workflowVersionId,
-      versionChecksum: stored.versionChecksum,
       name,
     })
     .catch(rethrowQueryFailure);

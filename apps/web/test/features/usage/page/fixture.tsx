@@ -46,7 +46,7 @@ export function install(
     state?: string;
     snapshot?: unknown;
     capacityResponse?: () => Response;
-    trendsResponse?: () => Response;
+    trendsResponse?: (query: URLSearchParams) => Response;
   }> = {},
 ) {
   let reads = 0;
@@ -79,7 +79,7 @@ export function install(
       const query = new URL(request.url).searchParams;
       seen.push(query);
       return (
-        options.trendsResponse?.() ??
+        options.trendsResponse?.(query) ??
         HttpResponse.json(
           fixtureUsageTrends(
             query.get('period') === '90d' ? '90d' : '30d',

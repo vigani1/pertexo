@@ -45,6 +45,11 @@ it('counts ordinary runs and failures by local creation day across a daylight-sa
     createdAt: '2026-03-08T07:00:00Z',
   });
 
+  await addRun(busyWorkspace, intake, {
+    status: 'queued',
+    createdAt: '2026-03-08T20:00:00Z',
+  });
+
   const range = {
     actorId: person,
     workspaceId: busyWorkspace,
@@ -54,18 +59,31 @@ it('counts ordinary runs and failures by local creation day across a daylight-sa
   };
   await expect(runs.dailyCounts(range)).resolves.toEqual({
     items: [
-      { day: '2026-03-07', runs: 1, failed: 1 },
-      { day: '2026-03-08', runs: 2, failed: 1 },
+      { day: '2026-03-07', runs: 1, failed: 1, finished: 1 },
+      { day: '2026-03-08', runs: 3, failed: 1, finished: 2 },
     ],
   });
   await expect(
     runs.dailyCounts({ ...range, workflowId: intake }),
   ).resolves.toEqual({
     items: [
-      { day: '2026-03-07', runs: 1, failed: 1 },
-      { day: '2026-03-08', runs: 1, failed: 0 },
+      { day: '2026-03-07', runs: 1, failed: 1, finished: 1 },
+      { day: '2026-03-08', runs: 2, failed: 0, finished: 1 },
     ],
   });
+  const ranking = await runs.usageTrends({
+    actorId: person,
+    workspaceId: busyWorkspace,
+    period: '30d',
+    timeZone: range.timeZone,
+    range: { from: '2026-03-08', before: '2026-03-09' },
+    includeWorkflowNames: true,
+  });
+  expect(ranking.days).toMatchObject([{ day: '2026-03-08', total: 3 }]);
+  expect(ranking.busiest).toMatchObject([
+    { workflowId: intake, runs: 2 },
+    { workflowId: sync, runs: 1 },
+  ]);
   await expect(
     runs.dailyCounts({ ...range, actorId: randomUUID() }),
   ).resolves.toEqual({ items: [] });
@@ -79,7 +97,7 @@ async function addRun(
     createdAt,
     triggerType = 'api',
   }: Readonly<{
-    status: 'failed' | 'succeeded';
+    status: 'failed' | 'succeeded' | 'queued';
     createdAt: string;
     triggerType?: 'api' | 'test';
   }>,

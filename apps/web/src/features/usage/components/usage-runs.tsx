@@ -3,14 +3,10 @@ import { USAGE_TREND_PERIOD_DAYS } from '@pertexo/workflow-model';
 import { Link } from '@tanstack/react-router';
 import { DayRangePicker } from '@/components/patterns/dates/day-range-picker';
 import type { ReadQuery } from '@/components/patterns/states/query-view';
-import { shiftDays, type LocalDate } from '@/components/ui/date-time-parts';
+import type { LocalDate } from '@/components/ui/date-time-parts';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { formatCount } from '@/lib/format/count';
-import {
-  countFailureOutcomes,
-  usageInWindow,
-  RECENT_USAGE_DAYS,
-} from '../model/chart-window';
+import { countFailureOutcomes, RECENT_USAGE_DAYS } from '../model/chart-window';
 import { DailyChart } from './trends/daily-chart';
 import { UsageSnapshot } from './usage-snapshot';
 
@@ -32,23 +28,23 @@ export function UsageRuns({
   onPeriod,
   onDates,
   trends,
-  trendData,
+  bounds,
+  timeZone,
 }: UsageRange &
   Readonly<{
     workspaceId: string;
     trends: ReadQuery<UsageTrendsResponse>;
-    trendData: UsageTrendsResponse | undefined;
+    bounds: UsageDates;
+    timeZone: string;
   }>) {
-  const firstDay = trendData?.days[0]?.day;
-  const lastDay = trendData?.days.at(-1)?.day;
-  const bounds =
-    firstDay === undefined || lastDay === undefined
-      ? undefined
-      : { from: firstDay, to: lastDay };
   return (
     <UsageSnapshot
       title="Runs per day"
-      description={`Over ${String(recent ? RECENT_USAGE_DAYS : USAGE_TREND_PERIOD_DAYS[period])} UTC days. Today is partial; test runs are left out.`}
+      description={`${
+        dates === undefined
+          ? `Over ${String(recent ? RECENT_USAGE_DAYS : USAGE_TREND_PERIOD_DAYS[period])} days.`
+          : `${dates.from} – ${dates.to}.`
+      } Dates use your time zone. Today is partial and test runs are left out.`}
       controls={
         <UsageRangeControls
           period={period}
@@ -61,16 +57,18 @@ export function UsageRuns({
       }
       query={trends}
     >
-      {(data) => {
-        const window =
-          recent || dates !== undefined ? usageInWindow(data, dates) : data;
+      {(window) => {
         const failures = countFailureOutcomes(window.byStatus);
         return (
           <div className="flex flex-col gap-4">
             <p className="font-mono text-meta text-muted-foreground">
               {formatCount(window.total, 'run')} · {String(failures)} failed
             </p>
-            <DailyChart snapshot={window} appearance="failure-share" />
+            <DailyChart
+              snapshot={window}
+              appearance="failure-share"
+              timeZone={timeZone}
+            />
             <p className="text-meta text-subtle-foreground">
               Red shows runs that failed, timed out or ended with an unknown
               outcome.{' '}
@@ -92,8 +90,8 @@ export function UsageRuns({
                     search={{
                       status: 'failed',
                       range: 'custom',
-                      createdAtFrom: `${window.days[0]?.day ?? ''}T00:00:00.000Z`,
-                      createdAtBefore: `${shiftDays(window.days.at(-1)?.day ?? '', 1)}T00:00:00.000Z`,
+                      createdAtFrom: window.from,
+                      createdAtBefore: window.before,
                     }}
                     className="inline-link"
                   >
@@ -116,7 +114,7 @@ function UsageRangeControls({
   bounds,
   onPeriod,
   onDates,
-}: UsageRange & Readonly<{ bounds: UsageDates | undefined }>) {
+}: UsageRange & Readonly<{ bounds: UsageDates }>) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <ToggleGroup
@@ -138,9 +136,9 @@ function UsageRangeControls({
           {USAGE_TREND_PERIOD_DAYS['90d']} days
         </ToggleGroupItem>
       </ToggleGroup>
-      {bounds === undefined ? null : (
+      {
         <DayRangePicker
-          title="Choose dates in UTC"
+          title="Choose dates"
           label={
             dates === undefined ? 'Choose dates' : `${dates.from} – ${dates.to}`
           }
@@ -157,7 +155,7 @@ function UsageRangeControls({
             onDates(undefined);
           }}
         />
-      )}
+      }
     </div>
   );
 }

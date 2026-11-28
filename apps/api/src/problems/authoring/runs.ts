@@ -78,9 +78,8 @@ export const runProblems = [
     }),
   ),
   errorRegistration(CallableInputInvalidError, () => {
-    return applicationError('request.invalid', {
-      safeDetail:
-        'The input does not satisfy this workflow’s callable contract.',
+    return applicationError('workflow.input_contract_mismatch', {
+      safeDetail: 'This input doesn’t match the current inputs.',
     });
   }),
 ];

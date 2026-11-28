@@ -96,10 +96,23 @@ for (const [width, height] of viewports) {
             await expect(
               draft.getByText('Saved', { exact: false }),
             ).toBeVisible();
+            await expect(draft).toContainText(/\d+ unpublished changes/u);
             await expect(draft.locator('time')).toHaveAttribute(
               'datetime',
               /T/u,
             );
+          }
+          if (screen.name === 'home' && width < 768) {
+            const today = page.getByRole('region', { name: 'Today' });
+            await expect(
+              today.getByRole('link', { name: '38 runs finished' }),
+            ).toBeVisible();
+            await expect(today.getByText('Read the invoice')).toBeVisible();
+          }
+          if (screen.name === 'build') {
+            const count =
+              width < 640 ? /^\d+ changes$/u : /\d+ unpublished changes/u;
+            await expect(page.getByText(count)).toBeVisible();
           }
           await page.evaluate(() => document.fonts.ready);
           if (capture) {
@@ -344,7 +357,12 @@ test('separates workspace day counts from the filtered run archive', async ({
       await route.fulfill({
         json: {
           items: [
-            { day: today.toISOString().slice(0, 10), runs: 48, failed: 1 },
+            {
+              day: today.toISOString().slice(0, 10),
+              runs: 48,
+              failed: 1,
+              finished: 47,
+            },
           ],
         },
       });

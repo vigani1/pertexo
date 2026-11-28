@@ -31,7 +31,7 @@ export function commandErrorMessage(error: unknown, action: string): string {
     isApiError(error) &&
     error.problem?.code === 'workflow.published_version_conflict'
   )
-    return 'The published version changed. No run started. Review the current publication and create or load a new input case, then explicitly confirm a new run. The old case has not been rebound.';
+    return 'The published version changed. No run started. Review the current publication and confirm a new run.';
   if (isApiError(error) && error.problem?.code === 'workflow.revision_conflict')
     return (
       error.problem.detail ??
@@ -64,7 +64,12 @@ function workflowIssueFailure(error: ApiError, action: string): string {
 
 /** Admission refusal is shared by manual starts, replay and step recovery. */
 export function runAdmissionError(error: unknown): string | undefined {
-  return isApiError(error) && error.problem?.code === 'workflow.already_running'
+  if (!isApiError(error)) return undefined;
+  if (error.problem?.code === 'workflow.input_contract_mismatch')
+    return (
+      error.problem.detail ?? 'This input doesn’t match the current inputs.'
+    );
+  return error.problem?.code === 'workflow.already_running'
     ? 'This workflow is already running. Try again shortly.'
     : undefined;
 }

@@ -8,8 +8,6 @@ export type WorkflowInputCaseMetadata = Readonly<
     | 'id'
     | 'workspaceId'
     | 'workflowId'
-    | 'workflowVersionId'
-    | 'versionChecksum'
     | 'name'
     | 'revision'
     | 'createdAt'
@@ -49,7 +47,7 @@ export interface InputCaseDetail {
   };
 }
 export type CreateInputCaseInput = Command & {
-  workflowVersionId: string;
+  workflowVersionId?: string | undefined;
   name: string;
   input: unknown;
   expectations?: WorkflowTestExpectations;

@@ -1,6 +1,5 @@
 import { WORKFLOW_INPUT_CASE_LIMITS } from '@pertexo/workflow-model';
 import { responseSchema } from '../shared/response-schema.js';
-import { workflowExecutableChecksumSchema } from '@pertexo/workflow-model';
 import { utf8ByteLength } from '@pertexo/workflow-model';
 import { z } from 'zod';
 import {
@@ -161,8 +160,6 @@ export const workflowInputCaseMetadataSchema = z
     id: z.uuid(),
     workspaceId: z.uuid(),
     workflowId: z.uuid(),
-    workflowVersionId: z.uuid(),
-    versionChecksum: workflowExecutableChecksumSchema,
     name: workflowInputCaseNameSchema,
     revision: workflowInputCaseRevisionSchema,
     representationTag: workflowInputCaseTagSchema,
@@ -209,7 +206,7 @@ export const workflowInputCaseParamSchema = z
   .strict();
 export const workflowInputCaseCreateRequestSchema = z
   .object({
-    workflowVersionId: z.uuid(),
+    workflowVersionId: z.uuid().optional().meta({ deprecated: true }),
     name: workflowInputCaseNameSchema,
     input: workflowInputCaseJsonSchema,
     expectations: workflowTestExpectationsSchema.optional(),

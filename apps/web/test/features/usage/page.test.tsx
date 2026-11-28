@@ -1,12 +1,15 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse } from 'msw/http';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { coldStart, fixtureIds } from '../../support/fixtures/run';
 import { renderLoadedApp } from '../../support/render-app';
+import { fixtureUsageTrends } from '../../support/fixtures/usage-trends';
+import { localTimeZone } from '@/lib/format/time';
 import { capacity, install, path } from './page/fixture';
 
 describe('workspace Usage', () => {
+  afterEach(() => vi.restoreAllMocks());
   it('says how much room is left, then runs per day and the busiest workflows', async () => {
     const { seen } = install();
     await renderLoadedApp(`${path}?period=90d&ignored=secret`);
@@ -32,9 +35,9 @@ describe('workspace Usage', () => {
     expect(
       await within(perDay).findByText(/^3 runs · \d+ failed$/u),
     ).toBeVisible();
-    expect(perDay).toHaveTextContent('Over 90 UTC days.');
+    expect(perDay).toHaveTextContent('Over 90 days.');
     expect(
-      within(perDay).getByRole('img', { name: /Daily runs by outcome, UTC/u }),
+      within(perDay).getByRole('img', { name: /Daily runs by outcome/u }),
     ).toBeVisible();
     expect(
       await within(
@@ -83,7 +86,30 @@ describe('workspace Usage', () => {
   });
 
   it('shows the seven latest days and narrows the failure link to the chosen dates', async () => {
-    install();
+    vi.spyOn(Date, 'now').mockReturnValue(new Date(2026, 9, 17, 12).getTime());
+    const { seen } = install({
+      trendsResponse(query) {
+        const snapshot = fixtureUsageTrends();
+        const from = query.get('from');
+        const before = query.get('before');
+        if (from === null || before === null)
+          return HttpResponse.json(snapshot);
+        const days = snapshot.days.filter(
+          ({ day }) => day >= from && day < before,
+        );
+        return HttpResponse.json({
+          ...snapshot,
+          days,
+          from: `${from}T00:00:00.000000Z`,
+          before: `${before}T00:00:00.000000Z`,
+          busiest: snapshot.busiest.map((row) => ({
+            ...row,
+            workflowName:
+              days.length === 7 ? 'Recent workflow' : 'Selected workflow',
+          })),
+        });
+      },
+    });
     await renderLoadedApp(path);
     const perDay = within(
       await screen.findByRole('region', { name: 'Runs per day' }),
@@ -94,6 +120,7 @@ describe('workspace Usage', () => {
       await perDay.findByText('Daily data', { selector: 'summary' }),
     );
     expect(perDay.getAllByRole('row')).toHaveLength(8);
+    expect(await screen.findByText('Recent workflow')).toBeVisible();
     await actor.click(
       perDay.getByRole('button', { name: 'When: Choose dates' }),
     );
@@ -101,6 +128,13 @@ describe('workspace Usage', () => {
     await actor.click(
       screen.getByRole('button', { name: 'Saturday, October 17, 2026' }),
     );
+    expect(await screen.findByText('Selected workflow')).toBeVisible();
+    expect(screen.queryByText('Recent workflow')).not.toBeInTheDocument();
+    expect(seen.at(-1)?.get('timeZone')).toBe(localTimeZone());
+    expect(seen.at(-1)?.get('from')).toBe('2026-10-17');
+    expect(seen.at(-1)?.get('before')).toBe('2026-10-18');
+    const data = await perDay.findByText('Daily data', { selector: 'summary' });
+    if (perDay.queryAllByRole('row').length === 0) await actor.click(data);
     const failures = perDay.getByRole('link', { name: 'View failed runs' });
     expect(failures).toHaveAttribute(
       'href',

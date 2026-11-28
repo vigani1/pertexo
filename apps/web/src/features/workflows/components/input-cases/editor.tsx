@@ -7,7 +7,6 @@ import { useId, useState } from 'react';
 import {
   workflowInputCaseCreateRequestSchema,
   workflowInputCaseUpdateRequestSchema,
-  type WorkflowSummary,
 } from '@pertexo/contracts';
 import { Button } from '@/components/ui/button';
 import { FieldGroup, LabelledField } from '@/components/ui/field';
@@ -26,7 +25,6 @@ type CaseCommands = Pick<
 /** A local draft survives revision conflicts and current-case reads. */
 type InputCaseEditorProps = Readonly<{
   cases: CaseCommands;
-  workflow: WorkflowSummary;
   locked: boolean;
   writable: boolean;
   onClose: () => void;
@@ -36,17 +34,6 @@ export function InputCaseEditor(props: InputCaseEditorProps) {
   const fieldsDisabled = model.locked || model.deleting || !model.writable;
   return (
     <>
-      <p className="text-xs text-muted-foreground">
-        {model.cases.selected === undefined
-          ? 'New case for the current published version.'
-          : 'Editing does not change the case’s published version.'}
-        {model.cases.selected === undefined &&
-        model.creatingVersionId !== undefined ? (
-          <span className="block break-all font-mono">
-            Bound version: {model.creatingVersionId}
-          </span>
-        ) : null}
-      </p>
       <FieldGroup>
         <LabelledField
           id={`${model.id}-name`}
@@ -135,7 +122,6 @@ export function InputCaseEditor(props: InputCaseEditorProps) {
 }
 function useInputCaseForm({
   cases,
-  workflow,
   locked,
   writable,
   onClose,
@@ -149,9 +135,6 @@ function useInputCaseForm({
   );
   const [expectationError, setExpectationError] = useState<string>();
   const [deleting, setDeleting] = useState(false);
-  const [creatingVersionId] = useState(
-    workflow.publishedVersionId ?? undefined,
-  );
   const validation = useFieldValidation<'name' | 'input'>();
   const notifications = useNotifications();
   const id = useId();
@@ -198,16 +181,11 @@ function useInputCaseForm({
         tag: cases.selected.representationTag,
         body: body.data,
       };
-    else {
-      if (creatingVersionId === undefined) return;
+    else
       command = {
         kind: 'create',
-        body: workflowInputCaseCreateRequestSchema.parse({
-          ...body.data,
-          workflowVersionId: creatingVersionId,
-        }),
+        body: workflowInputCaseCreateRequestSchema.parse(body.data),
       };
-    }
     if (await cases.send({ command })) {
       onClose();
       notifications.success({ title: 'Input case saved' });
@@ -215,7 +193,6 @@ function useInputCaseForm({
   }
   return {
     cases,
-    creatingVersionId,
     id,
     validation,
     name,

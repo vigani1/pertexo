@@ -282,12 +282,16 @@ describe('generic webhook database seam', () => {
       replayed: true,
     });
 
+    const [current] = await webhook.getHealth(provision);
+    if (current?.kind !== 'webhook' || current.addressRevision === undefined)
+      throw new Error('Expected a revision for the provisioned address');
     const endpointKeyHash = hash(randomUUID());
     const rotateEndpoint = {
       workspaceId,
       workflowId: target.created.workflowId,
       actorId,
       triggerId: ids.webhookId,
+      expectedRevision: current.addressRevision,
       endpointKeyHash,
       idempotencyKey: randomUUID(),
       requestHash: hash(randomUUID()),
@@ -412,6 +416,7 @@ describe('generic webhook database seam', () => {
         workflowId: created.workflowId,
         actorId,
         triggerId: provisioned.webhookId,
+        expectedRevision: provisioned.addressRevision,
         endpointKeyHash: hash(`archived-rotation-${randomUUID()}`),
         idempotencyKey: randomUUID(),
         requestHash: hash(randomUUID()),
@@ -1683,6 +1688,7 @@ describe('generic webhook database seam', () => {
       workflowId: scenarioWorkflowId,
       actorId,
       triggerId: resources.webhookId,
+      expectedRevision: resources.addressRevision,
       endpointKeyHash: nextEndpointHash,
       idempotencyKey: 'rotate-endpoint',
       requestHash: hash('rotate-endpoint'),

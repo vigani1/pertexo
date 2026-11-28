@@ -320,6 +320,14 @@ it('identifies both endpoints when a link changes destination', () => {
   const before = graph(steps, [{ id: 'link', source, target: previous }]);
   const after = graph(steps, [{ id: 'link', source, target: next }]);
   expect(diffWorkflowGraphs(before, after)).toMatchObject({
+    total: 1,
+    changedLinks: [
+      {
+        id: 'link',
+        before: { source, target: previous },
+        after: { source, target: next },
+      },
+    ],
     addedLinks: [{ source, target: next }],
     removedLinks: [{ source, target: previous }],
     linksAdded: 1,

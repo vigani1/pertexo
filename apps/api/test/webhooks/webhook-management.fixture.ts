@@ -23,6 +23,7 @@ export const input = {
   triggerId: health.id,
   workflowId: health.workflowId,
   idempotencyKey: 'command-1',
+  expectedRevision: '2026-09-21T10:00:00.000000Z',
 };
 
 export function setup(original: boolean) {

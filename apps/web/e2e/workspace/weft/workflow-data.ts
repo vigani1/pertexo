@@ -109,6 +109,7 @@ const webhooks = {
       lastErrorCode: null,
       authentication: { mode: 'signed', allowedOrigins: [] },
       endpointReady: true,
+      addressRevision: at(-0.5),
       reconciledAt: at(-0.5),
     },
   ],
@@ -265,6 +266,17 @@ export async function installWorkflowTabRoutes(
   );
   await page.route(`${workflowApi}/failure-notification-policy`, (route) =>
     route.fulfill({ json: { destination: null } }),
+  );
+  await page.route(
+    `${workflowApi}/triggers/*/webhook/rotate-endpoint`,
+    (route) =>
+      route.fulfill({
+        json: {
+          trigger: { ...webhooks.items[0], addressRevision: at(0) },
+          replayed: false,
+          endpointKey: 'k'.repeat(43),
+        },
+      }),
   );
   await page.route(`${workflowApi}/triggers/*/webhook/deliveries?**`, (route) =>
     route.fulfill({ json: { items: [], nextCursor: null } }),

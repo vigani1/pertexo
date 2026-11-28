@@ -28,6 +28,7 @@ import {
 import { WorkflowNotFoundError } from '../../../src/authoring/workflows/workflow-authoring.errors.js';
 import { WorkflowRunNotExecutableError } from '../../../src/runs/workflow-run.errors.js';
 import { lockReplaySource } from '../../../src/runs/commands/replay-run.js';
+import { CallableInputInvalidError } from '@pertexo/workflow-model';
 import { CORE_NODE_CATALOG } from '@pertexo/nodes-core';
 import {
   buildWorkflowExecutable,
@@ -39,6 +40,33 @@ import { createWorkflowAuthoringFixtureDatabase as createWorkflowAuthoringStore 
 beforeAll(beforeAllFixture1);
 afterAll(afterAllFixture2);
 describe('whole-draft test admission', () => {
+  it('rejects JSON that no longer matches the draft input declaration', async () => {
+    const f = await fixture();
+    const graph = {
+      ...f.graph,
+      callable: {
+        input: { type: 'string' },
+        resultType: { type: 'string' },
+        result: { kind: 'run_input', path: '$' },
+      },
+    };
+    await execute(
+      'update app.workflow_drafts set graph_json=$2::json where workflow_id=$1',
+      [f.scope.workflowId, JSON.stringify(graph)],
+    );
+    const intent = await command(f);
+    await expect(database.workflowTests.start(intent)).rejects.toBeInstanceOf(
+      CallableInputInvalidError,
+    );
+    await expect(
+      database.workflowTests.start({
+        ...intent,
+        idempotencyKey: randomUUID(),
+        request: { ...intent.request, input: 'valid draft input' },
+      }),
+    ).resolves.toHaveProperty('runId');
+  });
+
   it('freezes an unpublished draft without creating a publication and uses ordinary capacity', async () => {
     const f = await fixture();
     const intent = await command(f);

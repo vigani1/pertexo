@@ -110,6 +110,7 @@ export function EditorCommandBar({
                 userId={userId}
                 workspaceId={workspace.id}
                 workflow={workflow}
+                graph={graph}
               />
               <SaveState
                 onRetry={onRetrySave}

@@ -56,6 +56,7 @@ export const webhookTriggerHealthSchema = z
       .max(WEBHOOKS_BOUNDS.lastErrorCodeCharacters)
       .nullable(),
     endpointReady: z.boolean(),
+    addressRevision: z.iso.datetime().optional(),
     authentication: webhookAuthenticationSchema,
     reconciledAt: z.iso.datetime().nullable(),
   })
@@ -69,6 +70,9 @@ export const webhookTriggerListResponseSchema = responseSchema(
     })
     .strict(),
 );
+export const webhookRotateEndpointRequestSchema = z.strictObject({
+  expectedRevision: z.iso.datetime(),
+});
 export const webhookRotateSecretRequestSchema = z
   .object({ endpointKey: webhookCredentialSchema })
   .strict();

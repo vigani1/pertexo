@@ -30,7 +30,9 @@ function RevealContent({
               label="Webhook address"
               value={webhookAddress(credentials.endpointKey)}
             />
-            <CopyField label="Endpoint key" value={credentials.endpointKey} />
+            {credentials.signingSecret === undefined ? null : (
+              <CopyField label="Endpoint key" value={credentials.endpointKey} />
+            )}
           </>
         )}
         {credentials.signingSecret === undefined ? null : (

@@ -1,3 +1,9 @@
+import {
+  CallableInputInvalidError,
+  canonicalizeJson,
+  validateCallableValue,
+  type CallableDeclaration,
+} from '@pertexo/workflow-model';
 import type { WorkflowActor } from '../../shared/access/workflow-actor.types.js';
 import { databaseSchema } from '@pertexo/database/schema';
 import {
@@ -102,8 +108,12 @@ export async function startTestSuite(
     evaluation === undefined
       ? await readSuiteCasePayloads(client, input)
       : await snapshotTableCases(client, role, input.workspaceId, evaluation);
-  if (evaluation === undefined && cases.length !== current.cases.length)
-    throw new WorkflowTestError('cases_changed');
+  if (evaluation === undefined)
+    requireCurrentCaseInputs(
+      cases,
+      current.cases.length,
+      snapshot.graph.callable,
+    );
   for (const entry of cases) {
     if (
       entry.expectations.assertions.some(
@@ -178,4 +188,21 @@ export async function startTestSuite(
   const result = { suiteId };
   await completeCommand(client, command, result);
   return result;
+}
+
+function requireCurrentCaseInputs(
+  cases: readonly Readonly<{ input: unknown }>[],
+  expectedCount: number,
+  callable: CallableDeclaration | undefined,
+) {
+  if (cases.length !== expectedCount)
+    throw new WorkflowTestError('cases_changed');
+  if (callable === undefined) return;
+  for (const entry of cases) {
+    const issue = validateCallableValue(
+      callable.input,
+      canonicalizeJson(entry.input),
+    );
+    if (issue !== undefined) throw new CallableInputInvalidError(issue);
+  }
 }
