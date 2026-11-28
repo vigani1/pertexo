@@ -1,14 +1,10 @@
+import {
+  useRunDayDetails,
+  type RunDayScope,
+} from '../../hooks/use-run-day-details';
 import { RecentDays } from './recent-days';
 import { RunDayCount } from './day-count';
 import { CLOCK_TICK, useNow } from '@/lib/hooks/use-now';
-import { DATA_RETENTION_DAYS } from '@pertexo/workflow-model';
-import { useQuery } from '@tanstack/react-query';
-import type { ApiClient } from '@/lib/api/client';
-import { localTimeZone } from '@/lib/format/time';
-import { formatCount } from '@/lib/format/count';
-import { FORMAT_LOCALE } from '@/lib/format/locale';
-import { shiftDays } from '@/components/ui/date-time-parts';
-import { runDaysQueryOptions } from '../../data/statistics.queries';
 import { localDateValue } from '../../model/list/run-search';
 import { BusinessValueFilter } from './business-value';
 import { DismissibleFilterChip } from '@/components/patterns/lists/filter-chip';
@@ -65,13 +61,6 @@ const triggerItems = [
   })),
 ];
 
-type RunFilterScope = Readonly<{
-  apiClient: ApiClient;
-  userId: string;
-  workspaceId: string;
-  workflowId?: string | undefined;
-}>;
-
 /**
  * The filter bar. Every value lives in the URL: status and time are sent to
  * the API, the trigger narrows the loaded runs. The workflow control is a
@@ -88,16 +77,12 @@ export function RunFilters({
   onSearchChange: (search: RunSearch) => void;
   workflowFilter?: ReactNode;
   workflowName?: string;
-  scope: RunFilterScope;
+  scope: RunDayScope;
 }>) {
   const now = useNow({ intervalMs: CLOCK_TICK.relativeTime });
-  const detailFor = useRunDayDetails(
-    scope,
-    scope.workflowId ?? search.workflowId,
-    now,
-  );
-  const chips = runFilterChips(search, workflowName);
   const workflowId = scope.workflowId ?? search.workflowId;
+  const detailFor = useRunDayDetails(scope, workflowId, now);
+  const chips = runFilterChips(search, workflowName);
   const countScope =
     workflowId === undefined
       ? 'Daily totals for all workspace runs.'
@@ -153,28 +138,9 @@ export function RunFilters({
             ))}
           </SelectContent>
         </Select>
-        <Select
-          items={triggerItems}
-          value={search.trigger ?? null}
-          onValueChange={(value: RunTriggerType | null) => {
-            const rest = withoutRunFilter(search, 'trigger');
-            onSearchChange(value === null ? rest : { ...rest, trigger: value });
-          }}
-        >
-          <SelectTrigger
-            aria-label="Trigger"
-            className="w-full sm:w-32 lg:w-40"
-          >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {triggerItems.map((item) => (
-              <SelectItem key={item.value ?? 'any'} value={item.value}>
-                {item.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        {scope.workflowId === undefined ? null : (
+          <RunTriggerFilter search={search} onSearchChange={onSearchChange} />
+        )}
       </div>
       <RecentDays
         days={recentRunDays(now)}
@@ -198,37 +164,34 @@ export function RunFilters({
   );
 }
 
-function useRunDayDetails(
-  scope: RunFilterScope,
-  workflowId: string | undefined,
-  now: number,
-) {
-  const today = localDateValue(now);
-  const from = shiftDays(today, 1 - DATA_RETENTION_DAYS.runSummaries);
-  const days = useQuery(
-    runDaysQueryOptions(scope.apiClient, scope, {
-      from,
-      before: shiftDays(today, 1),
-      timeZone: localTimeZone(),
-      ...(workflowId === undefined ? {} : { workflowId }),
-    }),
+export function RunTriggerFilter({
+  search,
+  onSearchChange,
+}: Readonly<{
+  search: RunSearch;
+  onSearchChange: (search: RunSearch) => void;
+}>) {
+  return (
+    <Select
+      items={triggerItems}
+      value={search.trigger ?? null}
+      onValueChange={(value: RunTriggerType | null) => {
+        const rest = withoutRunFilter(search, 'trigger');
+        onSearchChange(value === null ? rest : { ...rest, trigger: value });
+      }}
+    >
+      <SelectTrigger aria-label="Trigger" className="w-full sm:w-32 lg:w-40">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {triggerItems.map((item) => (
+          <SelectItem key={item.value ?? 'any'} value={item.value}>
+            {item.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
-  const counts = new Map(days.data?.items.map((count) => [count.day, count]));
-  function detailFor(day: string) {
-    if (days.isError || days.data === undefined || day < from || day > today)
-      return undefined;
-    const { runs, failed } = counts.get(day) ?? { runs: 0, failed: 0 };
-    const label = formatCount(runs, 'run');
-    return {
-      label:
-        failed === 0
-          ? label
-          : `${label}, ${failed.toLocaleString(FORMAT_LOCALE)} failed`,
-      runs,
-      failed,
-    };
-  }
-  return detailFor;
 }
 
 function RunDatePresets({

@@ -1,3 +1,4 @@
+import { cn } from '@/lib/class-names';
 import { InfoIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
@@ -12,7 +13,7 @@ import {
  * A small (i) beside a term that explains it. A popover rather than a
  * tooltip, so a tap on a phone and the keyboard open it too.
  */
-export function InfoHint({
+function InfoHint({
   title,
   children,
   className,
@@ -39,5 +40,24 @@ export function InfoHint({
         </div>
       </PopoverContent>
     </Popover>
+  );
+}
+
+export function StepSectionHeading({
+  title,
+  hint,
+  className,
+}: Readonly<{ title: string; hint?: ReactNode; className?: string }>) {
+  return (
+    <div className={cn('flex items-center gap-1', className)}>
+      <h3 className="font-sans text-xs font-semibold text-subtle-foreground">
+        {title}
+      </h3>
+      {hint === undefined ? null : (
+        <InfoHint title={title} className="-my-1">
+          {hint}
+        </InfoHint>
+      )}
+    </div>
   );
 }

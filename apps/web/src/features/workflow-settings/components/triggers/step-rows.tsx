@@ -121,14 +121,14 @@ export function TriggerFootnotes({
         <p>Webhook addresses and deliveries are shown to {readers}.</p>
       )}
       <p>
-        Schedules can be switched off one by one. To stop webhooks and forms
-        too,{' '}
+        Schedules can be switched off one by one. To stop all new trigger
+        events,{' '}
         <Link
           to="/w/$workspaceId/workflows/$workflowId/settings"
           params={{ workspaceId, workflowId }}
           className="inline-link"
         >
-          archive the workflow in Settings
+          pause triggers in Settings
         </Link>
         .
       </p>

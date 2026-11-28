@@ -23,10 +23,13 @@ function definitionOf(key: string) {
 }
 
 /** The setup a person sees for a new step, with what it stores. */
-export function NewStep({ stepKey }: Readonly<{ stepKey: string }>) {
+export function NewStep({
+  stepKey,
+  savedConfig,
+}: Readonly<{ stepKey: string; savedConfig?: NodeConfig }>) {
   const definition = definitionOf(stepKey);
-  const [config, setConfig] = useState<NodeConfig>(() =>
-    startingConfig(definition, []),
+  const [config, setConfig] = useState<NodeConfig>(
+    () => savedConfig ?? startingConfig(definition, []),
   );
   const form: NodeFormApi = {
     nodeId: 'step',

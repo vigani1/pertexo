@@ -88,7 +88,42 @@ for (const [width, height] of viewports) {
           }
           if (screen.name === 'workflow-settings')
             await checkSettingsLayout(page, width);
-          if (screen.name === 'audit') await checkAuditTime(page);
+          if (screen.name === 'audit') {
+            await checkAuditTime(page);
+            if (touch) {
+              const eventLink = page
+                .getByRole('link', { name: 'Open workflow' })
+                .first();
+              await expect(eventLink).toBeVisible();
+              expect(
+                (await eventLink.boundingBox())?.height,
+              ).toBeGreaterThanOrEqual(40);
+            }
+          }
+          if (screen.name === 'sign-in' && width >= 1280) {
+            await expect(page.locator('canvas:visible')).toHaveCount(1);
+          }
+          if (screen.name === 'workspaces')
+            await expect(
+              page.getByText('Active', { exact: true }).first(),
+            ).toBeVisible();
+          if (screen.name === 'table-detail' && width === 390) {
+            const records = page.getByRole('table', { name: /rows$/u });
+            await expect(records).toBeVisible();
+            expect(
+              await records.evaluate((table) => {
+                const bounds = table.getBoundingClientRect();
+                return [...table.querySelectorAll('td')].every((cell) => {
+                  const box = cell.getBoundingClientRect();
+                  return (
+                    box.left >= bounds.left &&
+                    box.right <= bounds.right &&
+                    box.right <= innerWidth
+                  );
+                });
+              }),
+            ).toBe(true);
+          }
           if (screen.name === 'versions') {
             const draft = page.getByRole('link', {
               name: /^Draft · candidate/u,
@@ -299,4 +334,22 @@ test('separates workspace day counts from the filtered run archive', async ({
   await expect(
     dayStrip.getByRole('button', { name: /Today.*48 runs/u }),
   ).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Trigger' })).toBeHidden();
+  await page.getByText('History options', { exact: true }).click();
+  await expect(page.getByRole('combobox', { name: 'Trigger' })).toBeVisible();
+});
+
+test('moves focus between connection records with the arrow keys', async ({
+  page,
+}) => {
+  await installWorkspaceRoutes(page);
+  await page.goto(`/w/${workspaceId}/connections`);
+  const list = page.getByRole('list', { name: 'Connections' });
+  const first = list.getByRole('button').first();
+  const second = list.getByRole('button').nth(1);
+  await first.focus();
+  await first.press('ArrowDown');
+  await expect(second).toBeFocused();
+  await second.press('ArrowUp');
+  await expect(first).toBeFocused();
 });

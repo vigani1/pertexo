@@ -62,7 +62,13 @@ export function ReadRecovery({
     </ProgressButton>
   );
   return (
-    <div className="flex min-w-0 flex-wrap items-center gap-2">
+    <div
+      className={
+        appearance === 'compact'
+          ? 'flex min-w-0 items-center gap-1'
+          : 'flex min-w-0 flex-wrap items-center gap-2'
+      }
+    >
       <span>
         {description}
         {note === undefined ? null : ` ${note}`}
@@ -74,7 +80,7 @@ export function ReadRecovery({
           Go to Home
         </a>
       ) : null}
-      {reference === undefined ? null : (
+      {reference === undefined || appearance === 'compact' ? null : (
         <CopyButton
           value={reference}
           label="Copy error ID"

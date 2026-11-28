@@ -21,13 +21,19 @@ export function StepError({
   workspace,
   summary,
   definitionKey,
+  codeOnly = false,
 }: Readonly<{
   code: string;
+  codeOnly?: boolean;
   summary?: string | undefined;
   workspace: AccessibleWorkspace;
   /** The step's type, so an expiry names what expired. */
   definitionKey?: string | undefined;
 }>) {
+  if (codeOnly)
+    return (
+      <code className="font-mono text-caption text-destructive">{code}</code>
+    );
   const copy = describeStepError(code, definitionKey);
   const canOpenConnections = workspace.capabilities.includes('connection:read');
   return (
@@ -59,8 +65,10 @@ function StoryEntry({
   errorSummary,
   definitionKey,
   usage,
+  explainedCode,
 }: Readonly<{
   usage?: ReactNode;
+  explainedCode?: string | undefined;
   errorSummary?: string | undefined;
   definitionKey?: string | undefined;
   entry: StepStoryEntry;
@@ -88,6 +96,7 @@ function StoryEntry({
         {entry.safeErrorCode === undefined ? null : (
           <StepError
             code={entry.safeErrorCode}
+            codeOnly={entry.safeErrorCode === explainedCode}
             summary={errorSummary}
             workspace={workspace}
             definitionKey={definitionKey}
@@ -103,8 +112,10 @@ export function StepExecutionHistory({
   nowMs,
   workspace,
   attemptUsage,
+  explainedCode,
 }: Readonly<{
   attemptUsage?: (attemptNumber: number) => ReactNode;
+  explainedCode?: string | undefined;
   row: RunTimelineRow;
   nowMs: number;
   workspace: AccessibleWorkspace;
@@ -162,6 +173,7 @@ export function StepExecutionHistory({
                   : undefined
               }
               definitionKey={row.definitionKey}
+              explainedCode={explainedCode}
               usage={
                 entry.kind === 'attempt' &&
                 entry.endedAt !== undefined &&
@@ -177,6 +189,7 @@ export function StepExecutionHistory({
       !row.story.some((entry) => entry.safeErrorCode !== undefined) ? (
         <StepError
           code={row.safeErrorCode}
+          codeOnly={row.safeErrorCode === explainedCode}
           summary={row.errorSummary}
           workspace={workspace}
           definitionKey={row.definitionKey}
@@ -187,7 +200,7 @@ export function StepExecutionHistory({
 }
 
 /** The step whose error explains a failed run, for the run story. */
-function failureRow(
+export function runFailureStep(
   status: string,
   rows: readonly RunTimelineRow[],
 ): (RunTimelineRow & { safeErrorCode: string }) | undefined {
@@ -216,7 +229,7 @@ export function FailedStepNotice({
   workspace: AccessibleWorkspace;
 }>) {
   const headingId = useId();
-  const row = failureRow(run.status, rows);
+  const row = runFailureStep(run.status, rows);
   if (row === undefined) return null;
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-1">

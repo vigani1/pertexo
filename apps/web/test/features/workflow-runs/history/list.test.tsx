@@ -92,7 +92,7 @@ describe('workspace runs', () => {
       expect(latest(requests).get('workflowNamePrefix')).toBe('Cust');
     });
 
-    await event.click(screen.getByRole('button', { name: 'When: Any time' }));
+    await event.click(screen.getByRole('button', { name: 'When: Pick dates' }));
     // One click selects a range of just that day.
     const today = await screen.findByRole('button', { current: 'date' });
     await event.click(today);

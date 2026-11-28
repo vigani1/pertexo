@@ -60,7 +60,7 @@ test('explains disabled webhook encryption to an owner at phone width', async ({
     page.getByRole('button', { name: 'Create endpoint' }),
   ).toHaveCount(0);
   await expect(
-    page.getByRole('link', { name: 'archive the workflow in Settings' }),
+    page.getByRole('link', { name: 'pause triggers in Settings' }),
   ).toHaveAttribute('href', `${editorUrl}/settings`);
   expect(
     await page.evaluate(

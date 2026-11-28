@@ -90,7 +90,9 @@ function AssistantPanel({
       </AssistantDisclosure>
     ) : null;
   useLayoutEffect(() => {
-    if (review !== undefined) reviewRef.current?.focus();
+    if (review === undefined) return;
+    reviewRef.current?.focus({ preventScroll: true });
+    reviewRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
   }, [review]);
   const canRequest = destination?.kind === 'ready' && !stale;
   useLayoutEffect(() => {

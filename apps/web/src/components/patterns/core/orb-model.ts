@@ -35,6 +35,38 @@ export const EDGE_FADE_START = 0.85;
 export const ASSEMBLY_SECONDS = 1.5;
 export const HALO_INNER_RADIUS = 0.2;
 
+export const PARTICLE_TUNING = {
+  rotationY: 0.1,
+  rotationX: 0.05,
+  waveAcross: 2,
+  waveAcrossRateX: 1.5,
+  waveAcrossRateY: 1.2,
+  waveAcrossWeight: 0.15,
+  waveDepth: 3,
+  waveDepthRate: 2,
+  waveDepthWeight: 0.1,
+  waveRadial: 4,
+  waveRadialWeight: 0.05,
+  breatheBase: 0.95,
+  breatheRate: 0.5,
+  breatheWeight: 0.05,
+  looseSeed: 0.8,
+  looseRate: 1.3,
+  loosePhase: 40,
+  looseWeight: 0.45,
+  perspectiveDepth: 0.9,
+  twinkleFloor: 0.06,
+  twinkleBase: 0.35,
+  twinkleWeight: 0.55,
+  twinkleRate: 2,
+  twinklePhase: 10,
+  shadedAlpha: 0.35,
+  depthWeight: 0.65,
+  scatteredAlpha: 0.25,
+  assemblyWeight: 0.75,
+  beadSeedScale: 1.2,
+} as const;
+
 export const SPRITE_STOPS = {
   light: [
     [0, 1],

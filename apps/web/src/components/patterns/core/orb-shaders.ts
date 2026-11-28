@@ -2,8 +2,14 @@ import {
   CAMERA_DISTANCE,
   EDGE_FADE_START,
   HALO_INNER_RADIUS,
+  PARTICLE_TUNING,
   SPRITE_STOPS,
 } from './orb-model';
+
+function tune(name: keyof typeof PARTICLE_TUNING): string {
+  const value = PARTICLE_TUNING[name];
+  return Number.isInteger(value) ? value.toFixed(1) : String(value);
+}
 
 export const orbVertexShader = `#version 300 es
 precision highp float;
@@ -45,34 +51,34 @@ void main() {
     float t = u_frame.x * u_motion.x;
     float amplitude = u_motion.y * u_frame.y;
     float wave =
-      sin(point.x * 2.0 + t * 1.5) * cos(point.y * 2.0 + t * 1.2) * 0.15 +
-      sin(point.z * 3.0 - t * 2.0) * 0.1 +
-      sin(length(point.xy) * 4.0 + t) * 0.05;
-    float breathe = 0.95 + sin(t * 0.5) * 0.05 * amplitude;
+      sin(point.x * ${tune('waveAcross')} + t * ${tune('waveAcrossRateX')}) * cos(point.y * ${tune('waveAcross')} + t * ${tune('waveAcrossRateY')}) * ${tune('waveAcrossWeight')} +
+      sin(point.z * ${tune('waveDepth')} - t * ${tune('waveDepthRate')}) * ${tune('waveDepthWeight')} +
+      sin(length(point.xy) * ${tune('waveRadial')} + t) * ${tune('waveRadialWeight')};
+    float breathe = ${tune('breatheBase')} + sin(t * ${tune('breatheRate')}) * ${tune('breatheWeight')} * amplitude;
     float scale = (1.0 + wave * amplitude) * breathe;
-    if (u_motion.z > 0.5 && seed > 0.8)
-      scale += (sin(t * 1.3 + seed * 40.0) * 0.5 + 0.5) * 0.45;
+    if (u_motion.z > 0.5 && seed > ${tune('looseSeed')})
+      scale += (sin(t * ${tune('looseRate')} + seed * ${tune('loosePhase')}) * 0.5 + 0.5) * ${tune('looseWeight')};
 
     vec3 p = point * scale;
-    float cosY = cos(t * 0.1);
-    float sinY = sin(t * 0.1);
-    float cosX = cos(t * 0.05);
-    float sinX = sin(t * 0.05);
+    float cosY = cos(t * ${tune('rotationY')});
+    float sinY = sin(t * ${tune('rotationY')});
+    float cosX = cos(t * ${tune('rotationX')});
+    float sinX = sin(t * ${tune('rotationX')});
     float rotatedX = p.x * cosY + p.z * sinY;
     float rotatedZ = -p.x * sinY + p.z * cosY;
     float projectedY = p.y * cosX - rotatedZ * sinX;
     float depth = p.y * sinX + rotatedZ * cosX;
-    float perspective = ${String(CAMERA_DISTANCE)} / (${String(CAMERA_DISTANCE)} - depth * 0.9);
+    float perspective = ${String(CAMERA_DISTANCE)} / (${String(CAMERA_DISTANCE)} - depth * ${tune('perspectiveDepth')});
     vec2 offset = vec2(rotatedX, projectedY) * radius * perspective +
                   a_swatchAndScatter.yz * u_frame.w;
     float reach = length(offset) / halfSide;
     float edge = clamp((1.0 - reach) / (1.0 - ${String(EDGE_FADE_START)}), 0.0, 1.0);
 
-    float alpha = max(0.06, 0.35 + 0.55 * sin(t * 2.0 + seed * 10.0));
-    alpha *= (0.35 + 0.65 * ((depth + 1.0) / 2.0)) * u_motion.w;
-    alpha *= (0.25 + 0.75 * u_frame.z) * edge * u_grain.z;
+    float alpha = max(${tune('twinkleFloor')}, ${tune('twinkleBase')} + ${tune('twinkleWeight')} * sin(t * ${tune('twinkleRate')} + seed * ${tune('twinklePhase')}));
+    alpha *= (${tune('shadedAlpha')} + ${tune('depthWeight')} * ((depth + 1.0) / 2.0)) * u_motion.w;
+    alpha *= (${tune('scatteredAlpha')} + ${tune('assemblyWeight')} * u_frame.z) * edge * u_grain.z;
     v_ink = vec4(u_palette[int(a_swatchAndScatter.x)], clamp(alpha, 0.0, 1.0));
-    float size = u_grain.x * u_grain.y * (1.0 + seed * 1.2) * perspective;
+    float size = u_grain.x * u_grain.y * (1.0 + seed * ${tune('beadSeedScale')}) * perspective;
     centre += offset + corner * size;
   }
   gl_Position = vec4(centre / u_backingSize * vec2(2.0, -2.0) + vec2(-1.0, 1.0), 0.0, 1.0);

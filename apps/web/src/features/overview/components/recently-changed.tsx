@@ -75,7 +75,7 @@ export function RecentlyChanged({
         <Link
           to="/w/$workspaceId/workflows"
           params={{ workspaceId }}
-          className="text-xs text-subtle-foreground hover:text-foreground"
+          className="inline-flex items-center text-xs text-subtle-foreground hover:text-foreground pointer-coarse:min-h-10 pointer-coarse:min-w-10"
         >
           All workflows
         </Link>

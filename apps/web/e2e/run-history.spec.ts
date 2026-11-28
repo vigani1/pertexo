@@ -53,7 +53,7 @@ test('filters and paginates workspace history, then opens the exact run', async 
   await page.getByLabel('Workflow name').fill('Customer');
   await page.getByLabel('Workflow name').press('Enter');
   await expect(page).toHaveURL(/workflowNamePrefix=Customer/u);
-  await page.getByRole('button', { name: 'When: Any time' }).click();
+  await page.getByRole('button', { name: 'When: Pick dates' }).click();
   // One click selects a range of just that day.
   const today = page.locator('button[aria-current="date"]');
   await today.click();

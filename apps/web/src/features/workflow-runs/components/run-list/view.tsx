@@ -10,10 +10,9 @@ import type { ApiClient } from '@/lib/api/client';
 import { groupRunsByDay, runDurationMs } from '../../model/list/runs';
 import { isActiveRunStatus } from '../../model/presentation/run-status';
 import { CLOCK_TICK, useNow } from '@/lib/hooks/use-now';
-import { cn } from '@/lib/class-names';
 import { admissionBlockerWords } from '../../model/presentation/admission';
 import { RunRow } from './row';
-import { RUN_ROW_LAYOUT, type RunListVariant } from './row-layout';
+import type { RunListVariant } from './row-layout';
 
 const DAY_PREVIEW_COUNT = 6;
 
@@ -75,14 +74,12 @@ export function RunList({
           <section key={group.key} aria-labelledby={`runs-day-${group.key}`}>
             <RuleHeading id={`runs-day-${group.key}`} className="mb-2 px-3">
               {group.heading}
-              {complete ? (
-                <span className="ml-2 font-mono text-xs font-normal text-subtle-foreground">
-                  {formatCount(group.runs.length, 'run')}
-                  {failures === 0 ? '' : ` · ${String(failures)} failed`}
-                </span>
-              ) : null}
+              <span className="ml-2 font-mono text-xs font-normal text-subtle-foreground">
+                {formatCount(group.runs.length, 'run')}
+                {failures === 0 ? '' : ` · ${String(failures)} failed`}
+                {complete ? '' : ' loaded'}
+              </span>
             </RuleHeading>
-            <ColumnHeadings variant={variant} />
             <ul
               id={`runs-rows-${group.key}`}
               aria-label={`Runs from ${group.heading}`}
@@ -130,27 +127,6 @@ export function RunList({
           </section>
         );
       })}
-    </div>
-  );
-}
-
-function ColumnHeadings({ variant }: Readonly<{ variant: RunListVariant }>) {
-  return (
-    <div
-      aria-hidden="true"
-      className={cn(
-        'mb-1 hidden gap-x-4 border-b border-border px-3 pb-2 font-mono text-caption text-subtle-foreground md:grid',
-        RUN_ROW_LAYOUT[variant].grid,
-      )}
-    >
-      <span>Status</span>
-      <span>{variant === 'workspace' ? 'Workflow' : 'Started'}</span>
-      {/* A tablet's table drops Trigger; so does its name. */}
-      <span className="max-lg:hidden">Trigger</span>
-      {variant === 'workspace' ? <span>Started</span> : null}
-      <span>Took</span>
-      <span>Run</span>
-      <span />
     </div>
   );
 }

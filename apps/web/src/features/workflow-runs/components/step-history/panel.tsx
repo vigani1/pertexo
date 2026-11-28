@@ -8,7 +8,7 @@ import type {
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
-import { InfoHint } from '../step-section-heading';
+import { StepSectionHeading } from '../step-section-heading';
 import { QueryView } from '@/components/patterns/states/query-view';
 import { SkeletonRows } from '@/components/patterns/states/loading';
 import { StatusMark } from '@/components/patterns/status/status-mark';
@@ -38,16 +38,7 @@ function Section({
 }: Readonly<{ title: string; hint?: ReactNode; children: ReactNode }>) {
   return (
     <section className="flex flex-col gap-2">
-      <div className="flex items-center gap-1">
-        <h3 className="font-sans text-xs font-semibold text-subtle-foreground">
-          {title}
-        </h3>
-        {hint === undefined ? null : (
-          <InfoHint title={title} className="-my-1">
-            {hint}
-          </InfoHint>
-        )}
-      </div>
+      <StepSectionHeading title={title} hint={hint} />
       {children}
     </section>
   );

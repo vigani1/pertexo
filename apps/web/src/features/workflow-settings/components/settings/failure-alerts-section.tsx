@@ -161,10 +161,10 @@ function DestinationPicker({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = options.find((option) => option.value === selectedId);
   return (
-    <div className="flex flex-wrap items-end gap-3">
+    <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:max-w-72 sm:justify-end">
       {options.length === 0 ? null : (
         <>
-          <Field className="min-w-0 sm:w-56">
+          <Field className="min-w-0 flex-1">
             <FieldLabel id="failure-destination-label" className="sr-only">
               Send failure alerts to
             </FieldLabel>
@@ -253,7 +253,6 @@ export function FailureAlertsSection({
   return (
     <SettingRow
       title="Failure alerts"
-      description="Where Pertexo tells you when a run of this workflow fails."
       action={
         !canSet ||
         (choices.options.length === 0 &&

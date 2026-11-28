@@ -10,7 +10,7 @@ import { LoadingOrb } from '@/components/ui/loading-orb';
 import { Notice } from '@/components/patterns/notices/inline-notice';
 import { StatusMark } from '@/components/patterns/status/status-mark';
 import { Switch } from '@/components/ui/switch';
-import { formatDateTime, formatRelativeTime } from '@/lib/format/time';
+import { formatDateTime, formatShortTime } from '@/lib/format/time';
 import { describeScheduleHold } from '../../../model/triggers/occurrence-outcome';
 import { describeTriggerState } from '../../../model/triggers/trigger-state';
 import { TriggerRow } from '../trigger-row';
@@ -74,12 +74,12 @@ export function ScheduleCard({
               'Not run yet'
             ) : (
               <>
-                Last run{' '}
                 <time
+                  aria-label={`Last run ${formatDateTime(trigger.lastFireAt)}`}
                   dateTime={trigger.lastFireAt}
                   title={formatDateTime(trigger.lastFireAt)}
                 >
-                  {formatRelativeTime(trigger.lastFireAt)}
+                  {formatShortTime(trigger.lastFireAt)}
                 </time>
               </>
             )}

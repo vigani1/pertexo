@@ -3,6 +3,7 @@ import {
   CAMERA_DISTANCE,
   EDGE_FADE_START,
   HALO_INNER_RADIUS,
+  PARTICLE_TUNING as tuning,
   SPRITE_STOPS,
   orbInkGrain,
   type OrbAppearance,
@@ -64,11 +65,13 @@ export class CoreOrbScene implements OrbPainter {
     const centreY = height / 2;
     const time = timeSeconds * motion.speed;
     const amplitude = motion.amplitude * energy;
-    const cosY = Math.cos(time * 0.1);
-    const sinY = Math.sin(time * 0.1);
-    const cosX = Math.cos(time * 0.05);
-    const sinX = Math.sin(time * 0.05);
-    const breathe = 0.95 + Math.sin(time * 0.5) * 0.05 * amplitude;
+    const cosY = Math.cos(time * tuning.rotationY);
+    const sinY = Math.sin(time * tuning.rotationY);
+    const cosX = Math.cos(time * tuning.rotationX);
+    const sinX = Math.sin(time * tuning.rotationX);
+    const breathe =
+      tuning.breatheBase +
+      Math.sin(time * tuning.breatheRate) * tuning.breatheWeight * amplitude;
     if (ink) {
       const glow = context.createRadialGradient(
         centreX,
@@ -87,27 +90,43 @@ export class CoreOrbScene implements OrbPainter {
     for (const { x, y, z, seed, swatch, scatterX, scatterY } of this
       .#particles) {
       const wave =
-        Math.sin(x * 2 + time * 1.5) * Math.cos(y * 2 + time * 1.2) * 0.15 +
-        Math.sin(z * 3 - time * 2) * 0.1 +
-        Math.sin(Math.hypot(x, y) * 4 + time) * 0.05;
+        Math.sin(x * tuning.waveAcross + time * tuning.waveAcrossRateX) *
+          Math.cos(y * tuning.waveAcross + time * tuning.waveAcrossRateY) *
+          tuning.waveAcrossWeight +
+        Math.sin(z * tuning.waveDepth - time * tuning.waveDepthRate) *
+          tuning.waveDepthWeight +
+        Math.sin(Math.hypot(x, y) * tuning.waveRadial + time) *
+          tuning.waveRadialWeight;
       let scale = (1 + wave * amplitude) * breathe;
-      if (motion.loosen && seed > 0.8)
-        scale += (Math.sin(time * 1.3 + seed * 40) * 0.5 + 0.5) * 0.45;
+      if (motion.loosen && seed > tuning.looseSeed)
+        scale +=
+          (Math.sin(time * tuning.looseRate + seed * tuning.loosePhase) * 0.5 +
+            0.5) *
+          tuning.looseWeight;
       const rotatedX = x * scale * cosY + z * scale * sinY;
       const rotatedZ = -x * scale * sinY + z * scale * cosY;
       const projectedY = y * scale * cosX - rotatedZ * sinX;
       const depth = y * scale * sinX + rotatedZ * cosX;
-      const perspective = CAMERA_DISTANCE / (CAMERA_DISTANCE - depth * 0.9);
+      const perspective =
+        CAMERA_DISTANCE / (CAMERA_DISTANCE - depth * tuning.perspectiveDepth);
       const offsetX = rotatedX * radius * perspective + scatterX * spread;
       const offsetY = projectedY * radius * perspective + scatterY * spread;
-      let alpha = Math.max(0.06, 0.35 + 0.55 * Math.sin(time * 2 + seed * 10));
-      alpha *= (0.35 + 0.65 * ((depth + 1) / 2)) * motion.glow;
-      alpha *= 0.25 + 0.75 * assembly;
+      let alpha = Math.max(
+        tuning.twinkleFloor,
+        tuning.twinkleBase +
+          tuning.twinkleWeight *
+            Math.sin(time * tuning.twinkleRate + seed * tuning.twinklePhase),
+      );
+      alpha *=
+        (tuning.shadedAlpha + tuning.depthWeight * ((depth + 1) / 2)) *
+        motion.glow;
+      alpha *= tuning.scatteredAlpha + tuning.assemblyWeight * assembly;
       const reach = Math.hypot(offsetX, offsetY) / half;
       if (reach > EDGE_FADE_START)
         alpha *= Math.max(0, (1 - reach) / (1 - EDGE_FADE_START));
       if (alpha <= 0) continue;
-      const size = baseSize * beadScale * (1 + seed * 1.2) * perspective;
+      const size =
+        baseSize * beadScale * (1 + seed * tuning.beadSeedScale) * perspective;
       const sprite = this.#sprites[swatch];
       if (sprite === undefined) continue;
       context.globalAlpha = Math.min(1, alpha * strength);

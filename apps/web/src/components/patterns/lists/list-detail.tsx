@@ -1,4 +1,9 @@
-import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import {
+  useLayoutEffect,
+  useRef,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { ChevronLeftIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/class-names';
@@ -41,6 +46,22 @@ export function ListDetail({
       listPane.current?.focus();
     }
   }, [showing]);
+  function moveRowFocus(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
+      return;
+    const controls = Array.from(
+      event.currentTarget.querySelectorAll<HTMLElement>(
+        '[data-slot="detail-row-control"]:not(:disabled):not([aria-disabled="true"])',
+      ),
+    );
+    const index = controls.findIndex((control) => control === event.target);
+    if (index === -1) return;
+    event.preventDefault();
+    const next = controls[index + (event.key === 'ArrowDown' ? 1 : -1)];
+    next?.focus();
+  }
+
   return (
     <div
       className={cn(
@@ -54,6 +75,7 @@ export function ListDetail({
       <div
         ref={listPane}
         tabIndex={-1}
+        onKeyDown={moveRowFocus}
         onClickCapture={(event) => {
           if (event.target instanceof Element)
             selectedControl.current =

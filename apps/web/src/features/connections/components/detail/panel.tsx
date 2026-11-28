@@ -132,15 +132,6 @@ function OverviewActions({
             >
               Replace credential
             </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                onMode('sharing');
-              }}
-            >
-              Share
-            </Button>
           </>
         ) : null}
       </div>
@@ -178,14 +169,26 @@ function DetailBody({
             onMode={setMode}
           />
           <ConnectionState connection={connection} />
-          <ConnectionFacts connection={connection} />
           <ConnectionUsage
             scope={scope}
             connectionId={connection.id}
             connectionName={connection.name}
             canRead={permissions.canReadUsage ?? false}
           />
+          <ConnectionFacts connection={connection} />
           <ConnectionDetails connection={connection} />
+          {permissions.canManage &&
+          connection.status !== 'revoked' &&
+          !isOAuth2Connection(connection) ? (
+            <Button
+              type="button"
+              variant="outline"
+              className="self-start"
+              onClick={() => setMode('sharing')}
+            >
+              Share
+            </Button>
+          ) : null}
           {permissions.canFollow === false ? null : (
             <>
               <NoticeSubjectActions

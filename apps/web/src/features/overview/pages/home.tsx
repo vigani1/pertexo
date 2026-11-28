@@ -21,7 +21,11 @@ import { workflowsInfiniteQueryOptions } from '@/features/workflows/workflows-qu
 import type { ApiClient } from '@/lib/api/client';
 import { AttentionSection } from '../components/attention-section';
 import { FirstThreadSection } from '../components/first-thread-section';
-import { HomeHeader, HomeHeaderActions } from '../components/home-header';
+import {
+  HomeHeader,
+  HomeHeaderActions,
+  HomeRefresh,
+} from '../components/home-header';
 import { HomeLoom } from '../components/home-loom';
 import { RecentlyChanged } from '../components/recently-changed';
 import { isNewWorkspace, type FirstThreadFacts } from '../model/first-thread';
@@ -84,13 +88,7 @@ export function HomePage({
     onNeedsReview: onReviewExamples,
   });
 
-  const headerActions = (
-    <HomeHeaderActions
-      workspace={workspace}
-      refreshing={refreshing}
-      onRefresh={refresh}
-    />
-  );
+  const headerActions = <HomeHeaderActions workspace={workspace} />;
 
   if (!canReadRuns && !canReadWorkflows)
     return (
@@ -173,7 +171,12 @@ export function HomePage({
       ) : (
         <SkeletonLines label="Loading Home" lines={4} className="min-h-80" />
       )}
-      {narrow && settled ? headerActions : null}
+      {settled ? (
+        <div className="flex flex-wrap items-center gap-2">
+          {narrow ? headerActions : null}
+          <HomeRefresh refreshing={refreshing} onRefresh={refresh} />
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -44,7 +44,6 @@ function stringVisitors(inspect) {
 
 const tokenCanvasFiles = new Set([
   'src/lib/canvas-scene.ts',
-  'src/features/auth/components/stage/converging-threads-scene.ts',
   'src/features/workflow-runs/components/run-detail/timeline/loading-wave-renderer.ts',
 ]);
 

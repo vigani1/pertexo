@@ -1,8 +1,7 @@
-import { useRef, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { CoreOrb } from '@/components/patterns/core/orb';
 import { StatusMark } from '@/components/patterns/status/status-mark';
 import { cn } from '@/lib/class-names';
-import { ConvergingThreads } from './converging-threads';
 import { Wordmark } from './wordmark';
 import { WAIT_MAXIMUM_SECONDS } from '@pertexo/workflow-model';
 import { formatTimeSpan } from '@/lib/format/time';
@@ -73,7 +72,7 @@ function ProductFacts() {
 
 /**
  * The full-bleed stage shared by sign in, sign up, recovery, migration and
- * invitations: the Core with threads converging into it, the wordmark and a
+ * invitations: the Core, the wordmark and a
  * glass lens holding the page's one job. `docked` puts the lens on the right
  * with the product facts; `centered` floats it over the Core.
  */
@@ -81,7 +80,6 @@ export function AuthStage({
   layout = 'docked',
   children,
 }: Readonly<{ layout?: StageLayout; children: ReactNode }>) {
-  const coreRef = useRef<HTMLDivElement>(null);
   return (
     // flow-root keeps the centred Core's top margin inside the stage, so it
     // doesn't carry the stage (and the wordmark pinned to it) down with it.
@@ -91,16 +89,11 @@ export function AuthStage({
         className="pointer-events-none fixed inset-0 -z-10"
       >
         <div className="ambient" />
-        <ConvergingThreads
-          coreRef={coreRef}
-          className="absolute inset-0 size-full opacity-35 max-[899px]:hidden"
-        />
       </div>
       <header className="relative z-10 px-6 pt-6 min-[900px]:absolute min-[900px]:top-9 min-[900px]:left-11 min-[900px]:p-0">
         <Wordmark />
       </header>
       <div
-        ref={coreRef}
         aria-hidden="true"
         className={cn(
           'pointer-events-none relative mx-auto size-[clamp(4.5rem,calc(100dvh-34rem),11.25rem)]',

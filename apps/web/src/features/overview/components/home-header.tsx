@@ -22,7 +22,7 @@ import { homeGreeting } from '../model/home-greeting';
 /**
  * The workspace's name and, in mono, exact figures from one statistics
  * snapshot: running, waiting and queued runs, failures in the last day and
- * when the server read them. Actions: New workflow and Refresh.
+ * when the server read them. The main action is New workflow.
  */
 export function HomeHeader({
   name,
@@ -72,40 +72,41 @@ export function HomeHeader({
   );
 }
 
-export function HomeHeaderActions({
-  workspace,
+export function HomeRefresh({
   refreshing,
   onRefresh,
-}: Readonly<{
-  workspace: AccessibleWorkspace;
-  refreshing: boolean;
-  onRefresh: () => void;
-}>) {
+}: Readonly<{ refreshing: boolean; onRefresh: () => void }>) {
+  return (
+    <ProgressButton
+      type="button"
+      variant="ghost"
+      size="sm"
+      className="self-start"
+      pending={refreshing}
+      pendingLabel="Refreshing…"
+      icon={<RefreshCwIcon data-icon="inline-start" aria-hidden="true" />}
+      onClick={onRefresh}
+    >
+      Refresh
+    </ProgressButton>
+  );
+}
+
+export function HomeHeaderActions({
+  workspace,
+}: Readonly<{ workspace: AccessibleWorkspace }>) {
+  if (!workspace.capabilities.includes('workflow:create')) return null;
   return (
     <PageHeaderActions>
-      <ProgressButton
-        type="button"
-        variant="ghost"
-        size="sm"
-        className="max-md:order-last"
-        pending={refreshing}
-        pendingLabel="Refreshing…"
-        icon={<RefreshCwIcon data-icon="inline-start" aria-hidden="true" />}
-        onClick={onRefresh}
+      <Link
+        to="/w/$workspaceId/workflows"
+        params={{ workspaceId: workspace.id }}
+        search={{ create: true }}
+        className={buttonVariants({ variant: 'primary' })}
       >
-        Refresh
-      </ProgressButton>
-      {workspace.capabilities.includes('workflow:create') ? (
-        <Link
-          to="/w/$workspaceId/workflows"
-          params={{ workspaceId: workspace.id }}
-          search={{ create: true }}
-          className={buttonVariants({ variant: 'primary' })}
-        >
-          <PlusIcon data-icon="inline-start" aria-hidden="true" />
-          New workflow
-        </Link>
-      ) : null}
+        <PlusIcon data-icon="inline-start" aria-hidden="true" />
+        New workflow
+      </Link>
     </PageHeaderActions>
   );
 }
