@@ -2,7 +2,7 @@ import type { WorkflowCallSummary } from '@pertexo/contracts';
 import { useQuery } from '@tanstack/react-query';
 import { dataTableIdentity, matchesDataTableIdentity } from '@pertexo/node-sdk';
 import { tablesQuery } from '@/features/data-tables/public';
-import { formatAiStepUsage } from '../../model/presentation/ai-usage';
+import { formatAiStepUsage } from '../../../../lib/format/ai-usage';
 import { AgentActivity } from './timeline/agent-activity';
 import {
   AGENT_STEP,

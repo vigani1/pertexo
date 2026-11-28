@@ -38,10 +38,10 @@ import { ForEachNodeCard } from './cards/for-each';
 import { WorkflowEdge } from './workflow-edge';
 import { WorkflowNodeCard } from './cards/node';
 import { stepCardLabel } from './cards/style';
-import type { Position } from './projection';
-import type { CanvasOverlays } from './projection';
-import { useCanvasProjection } from './projection';
-import { useLinkGestures } from './gestures';
+import type { Position } from '../../hooks/canvas/use-canvas-projection';
+import type { CanvasOverlays } from '../../hooks/canvas/use-canvas-projection';
+import { useCanvasProjection } from '../../hooks/canvas/use-canvas-projection';
+import { useLinkGestures } from '../../hooks/canvas/use-link-gestures';
 
 // Module-level so React Flow never sees new node types between renders.
 const nodeTypes = Object.freeze({

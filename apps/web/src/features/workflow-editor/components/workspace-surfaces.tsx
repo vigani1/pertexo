@@ -9,7 +9,7 @@ import { StartPicker } from './canvas/start-picker';
 import { ValidationSweep } from './canvas/validation-sweep';
 import { WorkflowCanvas } from './canvas/workflow-canvas';
 import { useEditorSession } from '../model/state/context';
-import type { useCanvasEditing } from './workspace-canvas';
+import type { useCanvasEditing } from '../hooks/use-workspace-canvas';
 
 type CanvasEditing = ReturnType<typeof useCanvasEditing>;
 type SurfaceProps = Readonly<{

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { changeAndFocusFormPart } from './focus';
+import { changeAndFocusFormPart } from '../../components/inspector/http-body/focus';
 
 type BodyChange = Readonly<{
   apply: () => void;

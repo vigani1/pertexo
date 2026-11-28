@@ -22,4 +22,3 @@ export {
   isActiveRunStatus,
 } from './model/presentation/run-status';
 export { useRunEvents } from './data/run-events';
-export { formatAiStepUsage } from './model/presentation/ai-usage';

@@ -3,7 +3,7 @@ import type {
   WorkflowRunSummary,
 } from '@pertexo/contracts';
 import { formatDurationMs } from '@/lib/format/time';
-import { formatAiStepUsage } from '@/features/workflow-runs/public';
+import { formatAiStepUsage } from '@/lib/format/ai-usage';
 import { formatCount } from '@/lib/format/count';
 import { findStep, type GraphLevel } from '../graph/scopes';
 import { stepTitle } from '../graph/step-title';

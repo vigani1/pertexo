@@ -9,14 +9,14 @@ import { useCallback, useMemo, useRef, useState, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
 import type { WorkflowIssuesView } from '@/features/workflow-publish/public';
 import { useEditorStore, useEditorStoreApi } from '../model/state/context';
-import { useEditorShortcuts } from '../hooks/use-editor-shortcuts';
+import { useEditorShortcuts } from './use-editor-shortcuts';
 import type { NodeTestHandle } from '@/features/workflow-testing/workflow-testing-views.public';
-import type { useCanvasEffects } from '../hooks/use-canvas-effects';
-import type { useEditorActions } from '../hooks/use-editor-actions';
-import type { MobilePanel } from '../hooks/use-inspector-navigation';
-import { useQuickAdd } from '../hooks/add-step/use-quick';
+import type { useCanvasEffects } from './use-canvas-effects';
+import type { useEditorActions } from './use-editor-actions';
+import type { MobilePanel } from './use-inspector-navigation';
+import { useQuickAdd } from './add-step/use-quick';
 import type { LastRunOverlay } from '../model/canvas/last-run';
-import { useStepPlacement } from '../hooks/add-step/use-placement';
+import { useStepPlacement } from './add-step/use-placement';
 
 /** The add-step lens's fold and its search field, which "/" focuses. */
 function useAddStepFold({
