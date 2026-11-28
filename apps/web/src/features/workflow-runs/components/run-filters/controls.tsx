@@ -106,9 +106,13 @@ export function RunFilters({
     const { runs, failed } = counts.get(day) ?? { runs: 0, failed: 0 };
     const label = formatCount(runs, 'run');
     return {
-      label: failed === 0 ? label : `${label}, ${failed.toLocaleString(FORMAT_LOCALE)} failed`,
+      label:
+        failed === 0
+          ? label
+          : `${label}, ${failed.toLocaleString(FORMAT_LOCALE)} failed`,
       count: runs.toLocaleString(FORMAT_LOCALE),
-      failureCount: failed === 0 ? undefined : failed.toLocaleString(FORMAT_LOCALE),
+      failureCount:
+        failed === 0 ? undefined : failed.toLocaleString(FORMAT_LOCALE),
     };
   }
   const chips = runFilterChips(search, workflowName);
