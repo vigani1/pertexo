@@ -207,6 +207,13 @@ export function installQueries(
     ),
     http.get(workflowApi, () => HttpResponse.json({ workflow: summary })),
     http.get(`${workflowApi}/draft`, () => draftResponse(emptyGraph, etag)),
+    http.get(`${workflowApi}/draft/attribution`, () =>
+      HttpResponse.json({
+        revision: draftRevision(etag),
+        updatedAt: summary.updatedAt,
+        updatedBy: null,
+      }),
+    ),
     http.get(`${workflowApi}/versions`, () =>
       HttpResponse.json({
         items: [version(versionId, 1)],

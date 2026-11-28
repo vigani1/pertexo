@@ -39,41 +39,11 @@ export function VersionList({
     <nav aria-label="Versions" className="flex flex-col">
       <RuleHeading count={versions.length + 1}>Versions</RuleHeading>
       <RowList className="mt-2">
-        <Row frame="bare">
-          <DetailRowControl
-            render={
-              <Link
-                to="/w/$workspaceId/workflows/$workflowId"
-                params={draftLink}
-              />
-            }
-          >
-            <StatusMark tone="neutral" display="mark" />
-            <span className="min-w-0">
-              <span className="block text-lead font-semibold">
-                {versions[0] === undefined
-                  ? 'Draft'
-                  : `Draft · candidate v${String(versions[0].versionNumber + 1)}`}
-              </span>
-              <span className="block text-meta text-subtle-foreground">
-                {draft === undefined ? (
-                  'Edit it in Build, then publish'
-                ) : (
-                  <>
-                    Saved{' '}
-                    <time
-                      dateTime={draft.updatedAt}
-                      title={formatDateTime(draft.updatedAt)}
-                    >
-                      {formatMoment(draft.updatedAt)}
-                    </time>{' '}
-                    by {memberAttributionLabel(draft.updatedBy)}
-                  </>
-                )}
-              </span>
-            </span>
-          </DetailRowControl>
-        </Row>
+        <DraftVersionRow
+          draft={draft}
+          draftLink={draftLink}
+          previousVersionNumber={versions[0]?.versionNumber}
+        />
         {versions.map((version) => {
           const live = version.id === liveVersionId;
           const selected = version.id === selectedId;
@@ -113,5 +83,50 @@ export function VersionList({
         })}
       </RowList>
     </nav>
+  );
+}
+
+export function DraftVersionRow({
+  draft,
+  draftLink,
+  previousVersionNumber,
+}: Readonly<{
+  draft: WorkflowDraftAttributionResponse | undefined;
+  draftLink: Readonly<{ workspaceId: string; workflowId: string }>;
+  previousVersionNumber?: number | undefined;
+}>) {
+  return (
+    <Row frame="bare">
+      <DetailRowControl
+        render={
+          <Link to="/w/$workspaceId/workflows/$workflowId" params={draftLink} />
+        }
+      >
+        <StatusMark tone="neutral" display="mark" />
+        <span className="min-w-0">
+          <span className="block text-lead font-semibold">
+            {previousVersionNumber === undefined
+              ? 'Draft'
+              : `Draft · candidate v${String(previousVersionNumber + 1)}`}
+          </span>
+          <span className="block text-meta text-subtle-foreground">
+            {draft === undefined ? (
+              'Edit it in Build, then publish'
+            ) : (
+              <>
+                Saved{' '}
+                <time
+                  dateTime={draft.updatedAt}
+                  title={formatDateTime(draft.updatedAt)}
+                >
+                  {formatMoment(draft.updatedAt)}
+                </time>{' '}
+                by {memberAttributionLabel(draft.updatedBy)}
+              </>
+            )}
+          </span>
+        </span>
+      </DetailRowControl>
+    </Row>
   );
 }

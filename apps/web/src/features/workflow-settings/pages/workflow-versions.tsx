@@ -29,7 +29,10 @@ import { RestoreVersionDialog } from '../components/versions/restore-dialog';
 import { VersionCompareSheet } from '../components/versions/compare-sheet';
 import { VersionPreviewSheet } from '../components/versions/preview-sheet';
 import { VersionDetail } from '../components/versions/version-detail';
-import { VersionList } from '../components/versions/version-list';
+import {
+  DraftVersionRow,
+  VersionList,
+} from '../components/versions/version-list';
 import {
   previousVersion,
   shownVersion,
@@ -124,15 +127,7 @@ export function WorkflowVersionsPage({
         isEmpty={(listed) => listed.items.length === 0}
         empty={
           <div className="flex flex-col gap-6">
-            <VersionList
-              versions={[]}
-              liveVersionId={null}
-              liveLabel={liveLabel}
-              selectedId={undefined}
-              onSelect={() => undefined}
-              draftLink={draftLink}
-              draft={shownData(draft)}
-            />
+            <DraftVersionRow draft={shownData(draft)} draftLink={draftLink} />
             <NothingPublished
               workspaceId={workspace.id}
               workflowId={workflowId}
