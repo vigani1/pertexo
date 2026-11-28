@@ -1,3 +1,4 @@
+import { Row } from '@/components/patterns/lists/row';
 import type { AccountSecuritySessionsResponse } from '@pertexo/contracts';
 import { useQuery } from '@tanstack/react-query';
 import { LaptopIcon, SmartphoneIcon } from 'lucide-react';
@@ -39,7 +40,12 @@ function SessionRow({
     ? SmartphoneIcon
     : LaptopIcon;
   return (
-    <li className="flex items-center justify-between gap-4 py-3 first:pt-0">
+    <Row
+      frame="bare"
+      lift="none"
+      transition="none"
+      className="flex items-center justify-between gap-4 py-3 first:pt-0"
+    >
       <div className="flex min-w-0 items-center gap-3">
         <span className="grid size-9 shrink-0 place-items-center rounded-md border border-surface-ink/10 bg-select text-muted-foreground">
           <Icon aria-hidden="true" className="size-4" />
@@ -79,7 +85,7 @@ function SessionRow({
           Sign out
         </Button>
       )}
-    </li>
+    </Row>
   );
 }
 
@@ -97,10 +103,7 @@ function SessionList({
   const hasOthers = items.some((session) => !session.current);
   return (
     <>
-      <ul
-        aria-label="Signed-in devices"
-        className="flex flex-col divide-y divide-border"
-      >
+      <ul aria-label="Signed-in devices" className="flex flex-col">
         {orderSessions(items)
           .slice(0, showAll ? undefined : SHOWN_SESSIONS)
           .map((session) => (

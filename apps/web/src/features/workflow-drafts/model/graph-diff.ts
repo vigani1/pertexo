@@ -45,6 +45,8 @@ export type WorkflowGraphDiff = Readonly<{
   removedLinks: readonly LinkEndpoints[];
   linksAdded: number;
   linksRemoved: number;
+  contractChanged: boolean;
+  settingsChanged: boolean;
 }>;
 
 type GraphEdge = WorkflowGraphContract['edges'][number];
@@ -153,6 +155,11 @@ export function diffWorkflowGraphs(
     removedLinks,
     linksAdded: addedLinks.length,
     linksRemoved: removedLinks.length,
+    contractChanged:
+      canonicalJson(before.callable ?? null) !==
+      canonicalJson(after.callable ?? null),
+    settingsChanged:
+      canonicalJson(before.settings) !== canonicalJson(after.settings),
   };
 }
 

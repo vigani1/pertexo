@@ -1,4 +1,3 @@
-import { memberAttributionLabel } from '@/lib/format/member-attribution';
 import type { WorkflowVersionResponse } from '@pertexo/contracts';
 
 /** A published version as the history lists it, with who published it. */
@@ -7,10 +6,6 @@ export type HistoryVersion = WorkflowVersionResponse &
     graphDigest: string;
     publishedBy: Exclude<WorkflowVersionResponse['publishedBy'], undefined>;
   }>;
-
-export function publisherLabel(version: HistoryVersion): string {
-  return memberAttributionLabel(version.publishedBy);
-}
 
 /** The version shown first: the chosen one, else the live one, else the newest. */
 export function shownVersion(

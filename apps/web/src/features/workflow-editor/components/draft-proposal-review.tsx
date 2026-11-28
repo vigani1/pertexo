@@ -1,3 +1,4 @@
+import { Row } from '@/components/patterns/lists/row';
 import { IssuesList } from '@/features/workflow-publish/workflow-publish-views.public';
 import {
   groupWorkflowIssues,
@@ -180,9 +181,12 @@ function DraftChanges({
             <h4 className="text-meta font-medium text-muted-foreground">
               {label}
             </h4>
-            <ul className="divide-y divide-border">
+            <ul>
               {items.map(({ id, text, fields }) => (
-                <li
+                <Row
+                  frame="bare"
+                  lift="none"
+                  transition="none"
                   key={id}
                   className="grid min-w-0 grid-cols-[0.875rem_minmax(0,1fr)] gap-2 py-2 [overflow-wrap:anywhere]"
                 >
@@ -196,7 +200,7 @@ function DraftChanges({
                     {text}
                     {fields}
                   </div>
-                </li>
+                </Row>
               ))}
             </ul>
           </div>
@@ -206,12 +210,8 @@ function DraftChanges({
           Note {kind} · {label}
         </p>
       ))}
-      {JSON.stringify(before.settings) !== JSON.stringify(after.settings) ? (
-        <p>Workflow settings changed.</p>
-      ) : null}
-      {JSON.stringify(before.callable) !== JSON.stringify(after.callable) ? (
-        <p>Workflow contract changed.</p>
-      ) : null}
+      {diff.settingsChanged ? <p>Workflow settings changed.</p> : null}
+      {diff.contractChanged ? <p>Workflow contract changed.</p> : null}
     </section>
   );
 }

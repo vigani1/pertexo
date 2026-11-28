@@ -1,3 +1,4 @@
+import { Row } from '@/components/patterns/lists/row';
 import type { AccountSecurityResponse } from '@pertexo/contracts';
 import { KeyRoundIcon, PlusIcon } from 'lucide-react';
 import { useState } from 'react';
@@ -190,12 +191,12 @@ function SignInMethods({
 }>) {
   const onlyMethod = methods.length <= 1;
   return (
-    <ul
-      aria-label="Sign-in methods"
-      className="flex flex-col divide-y divide-border"
-    >
+    <ul aria-label="Sign-in methods" className="flex flex-col">
       {methods.map((method) => (
-        <li
+        <Row
+          frame="bare"
+          lift="none"
+          transition="none"
           key={method.id}
           className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 first:pt-0"
         >
@@ -228,7 +229,7 @@ function SignInMethods({
               Remove
             </Button>
           )}
-        </li>
+        </Row>
       ))}
     </ul>
   );

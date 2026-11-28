@@ -1,3 +1,4 @@
+import { Row } from '@/components/patterns/lists/row';
 import { StatusMark } from '@/components/patterns/status/status-mark';
 import { Link } from '@tanstack/react-router';
 import { ArrowRightIcon, PlayIcon } from 'lucide-react';
@@ -128,7 +129,13 @@ export function FirstThread({
         Read the first-workflow guide
       </GuideLink>
       {firstRun === undefined ? null : (
-        <div className="mt-5 flex flex-col items-start gap-2 row-divider py-3 sm:flex-row sm:items-center sm:justify-between">
+        <Row
+          render={<div />}
+          frame="bare"
+          lift="none"
+          transition="none"
+          className="mt-5 flex flex-col items-start gap-2 py-3 sm:flex-row sm:items-center sm:justify-between"
+        >
           <p className="text-sm">
             <span className="font-semibold">See a run in about a minute.</span>{' '}
             <span className="text-muted-foreground">
@@ -147,7 +154,7 @@ export function FirstThread({
           >
             Try the example
           </ProgressButton>
-        </div>
+        </Row>
       )}
       <ol
         className={cn('flex flex-col', compact ? 'mt-4 gap-3' : 'mt-6 gap-5')}

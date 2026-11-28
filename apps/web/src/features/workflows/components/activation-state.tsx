@@ -29,11 +29,7 @@ export function WorkflowActivationState({
     <StatusMark
       tone={state.tone}
       typography="label"
-      className={
-        activeTab === 'build'
-          ? 'max-[380px]:[&>[data-slot=status-glyph]]:hidden'
-          : undefined
-      }
+      display={activeTab === 'build' ? 'compact' : 'word'}
     >
       {state.label}
     </StatusMark>

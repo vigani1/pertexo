@@ -5,7 +5,6 @@ import { StatusMark } from '@/components/patterns/status/status-mark';
 import { Notice } from '@/components/patterns/notices/inline-notice';
 import { shownData } from '@/lib/api/error-copy';
 import { QueryView } from '@/components/patterns/states/query-view';
-import { useNotifications } from '@/components/ui/use-notifications';
 import { ProgressButton } from '@/components/ui/progress-button';
 import type { ApiClient } from '@/lib/api/client';
 import { workflowAutoPauseQueryOptions } from '../data/auto-pause.queries';
@@ -28,21 +27,7 @@ export function TriggerPauseRow({
     workflowAutoPauseQueryOptions(apiClient, userId, workspace.id, workflow.id),
   );
   const command = useAutoPauseCommand(apiClient, userId, workspace.id);
-  const notifications = useNotifications();
   const canPublish = canControlWorkflowTriggers(workspace, workflow);
-  async function changePause(paused: boolean, expectedPauseRevision: string) {
-    const saved = await command.send({
-      kind: paused ? 'resume' : 'pause',
-      workflowId: workflow.id,
-      body: { expectedPauseRevision },
-    });
-    if (saved)
-      notifications.success({
-        title: paused
-          ? 'Workflow triggers resumed'
-          : 'Workflow triggers paused',
-      });
-  }
   if (
     workflow.publishedVersionId === null &&
     shownData(query)?.pauseState !== 'paused'
@@ -74,9 +59,15 @@ export function TriggerPauseRow({
                       pending={command.pending}
                       pendingLabel={paused ? 'Resuming…' : 'Pausing…'}
                       disabled={query.isError}
-                      onClick={() =>
-                        void changePause(paused, settings.pauseRevision)
-                      }
+                      onClick={() => {
+                        void command.send({
+                          kind: paused ? 'resume' : 'pause',
+                          workflowId: workflow.id,
+                          body: {
+                            expectedPauseRevision: settings.pauseRevision,
+                          },
+                        });
+                      }}
                     >
                       {paused ? 'Resume triggers' : 'Pause triggers'}
                     </ProgressButton>

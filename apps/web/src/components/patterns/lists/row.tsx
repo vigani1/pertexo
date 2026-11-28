@@ -58,17 +58,20 @@ export function Row({
   frame,
   transition,
   typography,
+  render,
   ...props
-}: ComponentProps<'li'> & VariantProps<typeof rowVariants>) {
-  return (
-    <li
-      className={cn(
+}: useRender.ComponentProps<'li'> & VariantProps<typeof rowVariants>) {
+  return useRender({
+    defaultTagName: 'li',
+    render,
+    props: {
+      ...props,
+      className: cn(
         rowVariants({ lift, selected, frame, transition, typography }),
         className,
-      )}
-      {...props}
-    />
-  );
+      ),
+    },
+  });
 }
 
 export function DetailRowControl({

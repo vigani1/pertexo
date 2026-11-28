@@ -1,3 +1,4 @@
+import { RunInputFields } from '@/features/workflow-runs/workflow-runs-views.public';
 import { RunPublicationReview } from './publication-review';
 import { usePublicationReview } from '../../hooks/use-publication-review';
 import { RunInputUpload } from './file-input';
@@ -13,10 +14,7 @@ import {
 } from '@/features/workflows/workflows-views.public';
 import { useInputCases } from '@/features/workflows/public';
 import type { ApiClient } from '@/lib/api/client';
-import { FieldGroup, LabelledField } from '@/components/ui/field';
-import { Textarea } from '@/components/ui/textarea';
 import { type RunIntent, useRunInput } from '@/features/workflow-runs/public';
-import { DeadlineField } from '@/components/patterns/dates/deadline-field';
 import { runInputAvailability } from '../../model/run-input/availability';
 import { expectedRunVersion } from '../../model/run-input/version';
 import { IDEMPOTENCY_KEY_RETENTION_HOURS } from '@pertexo/contracts';
@@ -155,47 +153,25 @@ function RunInputDialogContent(props: RunInputDialogContentProps) {
           />
         ) : null}
         {model.caseAccessLost ? null : (
-          <FieldGroup>
-            <LabelledField
-              id="run-input"
-              label="Run input (JSON)"
-              description="Use {} if the workflow doesn’t read any input."
-              error={model.runInput.validation.error('input')}
-            >
-              {(control) => (
-                <Textarea
-                  {...control}
-                  ref={model.runInput.validation.register('input')}
-                  name="run-input"
-                  autoComplete="off"
-                  spellCheck={false}
-                  typography="code"
-                  className="min-h-32"
-                  disabled={model.availability.fieldsBlocked}
-                  value={model.runInput.input}
-                  onChange={(event) => {
-                    model.runInput.changeInput(event.currentTarget.value);
-                  }}
+          <RunInputFields
+            idPrefix="run"
+            inputLabel="Run input (JSON)"
+            runInput={model.runInput}
+            disabled={model.availability.fieldsBlocked}
+            attachments={
+              model.open ? (
+                <RunInputUpload
+                  scope={model.caseScope}
+                  versionId={model.expectedVersion}
+                  input={model.runInput.input}
+                  disabled={
+                    model.availability.fieldsBlocked || model.caseEditing
+                  }
+                  onChange={model.runInput.changeInput}
                 />
-              )}
-            </LabelledField>
-            {model.open ? (
-              <RunInputUpload
-                scope={model.caseScope}
-                versionId={model.expectedVersion}
-                input={model.runInput.input}
-                disabled={model.availability.fieldsBlocked || model.caseEditing}
-                onChange={model.runInput.changeInput}
-              />
-            ) : null}
-            <DeadlineField
-              value={model.runInput.deadline}
-              error={model.runInput.validation.error('deadline')}
-              disabled={model.availability.fieldsBlocked}
-              register={model.runInput.validation.register('deadline')}
-              onChange={model.runInput.changeDeadline}
-            />
-          </FieldGroup>
+              ) : null
+            }
+          />
         )}
       </ConfirmationDetails>
     </ConfirmDialog>

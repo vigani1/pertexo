@@ -1,3 +1,4 @@
+import { memberAttributionLabel } from '@/lib/format/member-attribution';
 import { Link } from '@tanstack/react-router';
 import {
   CopyIcon,
@@ -22,7 +23,6 @@ import {
 import { formatDateTime } from '@/lib/format/time';
 import {
   shortChecksum,
-  publisherLabel,
   type HistoryVersion,
 } from '../../model/versions/history';
 import { stepCountLabel } from '../../model/versions/steps';
@@ -78,7 +78,7 @@ export function VersionDetail({
         <time dateTime={version.publishedAt}>
           {formatDateTime(version.publishedAt)}
         </time>{' '}
-        by {publisherLabel(version)} ·{' '}
+        by {memberAttributionLabel(version.publishedBy)} ·{' '}
         {stepCountLabel(version.graph.nodes.length)}
       </p>
       <p className="mt-1 truncate font-mono text-caption text-subtle-foreground">

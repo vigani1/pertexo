@@ -1,3 +1,4 @@
+import { useNotifications } from '@/components/ui/use-notifications';
 import {
   workflowKeys,
   workflowOrganizationKeys,
@@ -18,6 +19,7 @@ export function useAutoPauseCommand(
   userId: string,
   workspaceId: string,
 ) {
+  const notifications = useNotifications();
   const cache = useQueryClient();
   const mutation = useLowEffectMutation({
     send: (command: AutoPauseCommand, key) =>
@@ -71,6 +73,15 @@ export function useAutoPauseCommand(
     if (mutation.isPending) return false;
     try {
       await mutation.mutateAsync(command);
+      if (command.kind === 'pause') {
+        notifications.success({ title: 'Workflow triggers paused' });
+      }
+      if (command.kind === 'resume') {
+        notifications.success({
+          title: 'Workflow triggers resumed',
+          description: 'Triggers you turned off stay off.',
+        });
+      }
       return true;
     } catch {
       return false;
