@@ -42,7 +42,7 @@ function ErrorWorkflowEditor(props: ErrorWorkflowEditorProps) {
   const model = useErrorWorkflowForm(props);
   return (
     <form
-      className="flex w-full min-w-0 flex-col gap-2 sm:w-56"
+      className="flex w-full min-w-0 flex-col gap-2 sm:w-64"
       onSubmit={(event) => {
         event.preventDefault();
         void model.submit();

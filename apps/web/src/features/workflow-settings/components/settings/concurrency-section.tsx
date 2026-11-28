@@ -105,7 +105,7 @@ function ConcurrencyEditor({
   }
   return (
     <form
-      className="grid w-full min-w-0 grid-cols-[4rem_minmax(0,1fr)] items-start gap-2 sm:w-56"
+      className="grid w-full min-w-0 grid-cols-[5.5rem_minmax(0,1fr)] items-start gap-2 sm:w-56"
       onSubmit={(event) => {
         event.preventDefault();
         void submit();
