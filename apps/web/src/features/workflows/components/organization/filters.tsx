@@ -69,7 +69,7 @@ export function WorkflowOrganizationFilters({
       aria-label="Find and organize workflows"
       className="flex flex-col gap-3"
     >
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-end gap-2">
         <WorkflowStateFilter
           search={search}
           onChange={(next) => {
@@ -82,8 +82,6 @@ export function WorkflowOrganizationFilters({
           search={search}
           onChange={(next) => void change(next)}
         />
-      </div>
-      <div className="flex flex-wrap items-end gap-2">
         <div className="min-w-48 flex-1">
           <OrganizationNameFilter
             query={search.query ?? ''}

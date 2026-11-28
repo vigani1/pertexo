@@ -33,6 +33,7 @@ export function TimeRangeFilter({
       title="When runs started"
       description={countScope}
       label={timeRangeLabel(search)}
+      emptyLabel="Pick dates"
       className="justify-start"
       presets={runPresetRanges.map((range) => ({
         label: presetRangeLabel(range),

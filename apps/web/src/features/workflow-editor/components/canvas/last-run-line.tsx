@@ -49,7 +49,7 @@ function LastRunLine({ lastRun }: Readonly<{ lastRun: LastRun }>) {
       ? look.label
       : `Live run started ${formatShortTime(run.startedAt)}`;
   return (
-    <div className="pointer-events-auto flex min-w-0 flex-wrap items-center gap-x-3 font-mono text-caption text-subtle-foreground">
+    <div className="pointer-events-auto flex min-w-0 flex-wrap items-center gap-x-3 font-mono max-sm:rounded-lg max-sm:bg-background max-sm:px-1.5 text-caption text-subtle-foreground">
       <StatusMark tone={look.tone}>
         {live ? (
           liveLabel

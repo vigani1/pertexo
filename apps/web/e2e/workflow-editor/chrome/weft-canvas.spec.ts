@@ -145,6 +145,9 @@ for (const viewport of screenshots === undefined
           .getByLabel('What should the workflow do?')
           .fill('If the receipt email fails, post a Slack message.');
         await panel.getByRole('button', { name: 'Send to model' }).click();
+        await expect(
+          panel.getByText('Update the workflow steps.', { exact: true }),
+        ).toBeInViewport();
         const proposed = page.getByTestId('rf__node-slack');
         await expect(proposed).toContainText('Proposed step');
         const link = page.getByTestId(
@@ -188,6 +191,11 @@ for (const viewport of screenshots === undefined
         await expect(
           inspector.getByText('Last run: Succeeded', { exact: true }),
         ).toBeAttached();
+        await expect(
+          inspector
+            .getByRole('region', { name: 'Last run' })
+            .getByText(/3 tool calls.*1,240 tokens/u),
+        ).toBeAttached();
         await checkCanvas(page, 'build-ai-steps', theme);
         await inspector.getByRole('button', { name: 'Edit in Inputs' }).click();
         await expect(
@@ -218,6 +226,13 @@ test('the phone hub keeps identity and commands above the tabs and fits from the
     exact: true,
   });
   await expect(title).toBeVisible();
+  const saved = page.getByText(/^Saved/u).first();
+  await expect(saved).toBeVisible();
+  expect(
+    await saved.evaluate(
+      (element) => element.scrollWidth <= element.clientWidth,
+    ),
+  ).toBe(true);
   expect(
     await title.evaluate(
       (heading) => heading.scrollWidth <= heading.clientWidth,

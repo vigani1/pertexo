@@ -79,7 +79,6 @@ export function DataTablesPage({
           onBack={() => {
             onOpen(undefined);
           }}
-          className="min-[56.25rem]:grid-cols-[16.25rem_minmax(0,1fr)] min-[56.25rem]:gap-12"
           list={
             <TableList
               tables={data.tables}

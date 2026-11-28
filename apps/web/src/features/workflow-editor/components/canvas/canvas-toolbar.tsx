@@ -1,11 +1,14 @@
 import type { RefObject } from 'react';
 import { NoteTools } from './notes/tools';
-import { Panel, useReactFlow, useViewportStore } from '@xyflow/react';
-import { ListTreeIcon, MinusIcon, PlusIcon } from 'lucide-react';
+import { Panel } from '@xyflow/react';
+import { ListTreeIcon } from 'lucide-react';
 import { cn } from '@/lib/class-names';
 import { Button } from '@/components/ui/button';
 import { Kbd } from '@/components/ui/kbd';
-import { usePrefersReducedMotion } from '@/lib/hooks/use-prefers-reduced-motion';
+import {
+  FlowZoomButton,
+  FlowZoomReadout,
+} from '@/components/patterns/flow-zoom-lens';
 import { useEditorStoreApi } from '../../model/state/context';
 import { tidyLanePositions } from '../../model/graph/lanes';
 import { moveWorkflowNodes } from '../../model/graph/workflow-graph-commands';
@@ -26,10 +29,6 @@ export function CanvasToolbar({
   onAddStep: () => void;
   onFit: () => void;
 }>) {
-  const { zoomIn, zoomOut } = useReactFlow();
-  const zoom = useViewportStore((state) => state.transform[2]);
-  const duration = usePrefersReducedMotion() ? 0 : 200;
-
   return (
     <Panel
       position="bottom-center"
@@ -60,30 +59,9 @@ export function CanvasToolbar({
         >
           Fit
         </Button>
-        <Button
-          type="button"
-          size="icon-sm"
-          variant="ghost"
-          aria-label="Zoom out"
-          onClick={() => void zoomOut({ duration })}
-        >
-          <MinusIcon />
-        </Button>
-        <output
-          aria-label="Zoom"
-          className="w-11 text-center font-mono text-caption text-subtle-foreground"
-        >
-          {Math.round(zoom * 100)}%
-        </output>
-        <Button
-          type="button"
-          size="icon-sm"
-          variant="ghost"
-          aria-label="Zoom in"
-          onClick={() => void zoomIn({ duration })}
-        >
-          <PlusIcon />
-        </Button>
+        <FlowZoomButton direction="out" size="icon-sm" />
+        <FlowZoomReadout className="w-11 text-center" />
+        <FlowZoomButton direction="in" size="icon-sm" />
       </div>
       {editable ? (
         <NoteTools editable={editable} containerRef={containerRef} />

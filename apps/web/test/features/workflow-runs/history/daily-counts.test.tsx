@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { expect, it } from 'vitest';
+import { formatCalendarDay } from '@/lib/format/time';
 import {
   apiBase,
   coldStart,
@@ -43,11 +44,22 @@ it('shows the same server counts in the day strip and calendar before loading mo
   expect(day).toHaveTextContent('48');
   await userEvent
     .setup()
-    .click(screen.getByRole('button', { name: 'When: Any time' }));
+    .click(screen.getByRole('button', { name: 'When: Pick dates' }));
   const calendar = await screen.findByRole('grid');
   expect(
     within(calendar).getByRole('button', { name: /48 runs.*2 failed/u }),
   ).toBeVisible();
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  if (yesterday.getDate() > new Date().getDate()) {
+    await userEvent
+      .setup()
+      .click(screen.getByRole('button', { name: 'Previous month' }));
+  }
+  const emptyDay = within(calendar).getByRole('button', {
+    name: `${formatCalendarDay(yesterday)}, 0 runs`,
+  });
+  expect(emptyDay.textContent?.trim()).toBe(String(yesterday.getDate()));
   expect(requests).toHaveLength(1);
   expect(requests[0]?.get('timeZone')).toBe(
     Intl.DateTimeFormat().resolvedOptions().timeZone,

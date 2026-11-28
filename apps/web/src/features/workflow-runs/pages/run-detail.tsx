@@ -2,7 +2,10 @@ import { Disclosure } from '@/components/ui/disclosure';
 import { formatCount } from '@/lib/format/count';
 import { useRunDetail } from '../hooks/use-run-detail';
 import { RunFailureNotice } from '../components/run-detail/failure-notice';
-import { FailedStepNotice } from '../components/run-detail/execution-history';
+import {
+  FailedStepNotice,
+  runFailureStep,
+} from '../components/run-detail/execution-history';
 import { RunBusinessValues } from '../components/run-detail/business-values';
 import { RunVariables } from '../components/run-detail/variables';
 import { PendingTasks } from '@/features/pending-tasks/pending-tasks-views.public';
@@ -196,17 +199,19 @@ function RunInspection({
     nowMs,
     dataScope,
   } = runDetail;
-  const lens = (
-    <RunStepDetails
-      onSelectStep={selectStep}
-      row={selected}
-      calls={snapshot.calls}
-      rows={view.rows}
-      upstream={upstream}
-      nowMs={nowMs}
-      scope={dataScope}
-    />
-  );
+  const explainedStep =
+    snapshot.run.failureReasonCode == null
+      ? runFailureStep(snapshot.run.status, view.rows)
+      : undefined;
+  const lensProps = {
+    onSelectStep: selectStep,
+    row: selected,
+    calls: snapshot.calls,
+    rows: view.rows,
+    upstream,
+    nowMs,
+    scope: dataScope,
+  };
   return (
     <>
       <aside
@@ -219,7 +224,14 @@ function RunInspection({
             {selected.label}
           </h2>
         )}
-        {lens}
+        <RunStepDetails
+          {...lensProps}
+          explainedCode={
+            selected?.key === explainedStep?.key
+              ? explainedStep?.safeErrorCode
+              : undefined
+          }
+        />
       </aside>
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
         {/* On a phone the step rises from the bottom, only as tall as it
@@ -228,7 +240,9 @@ function RunInspection({
           <SheetHeader>
             <SheetTitle>{selected?.label ?? 'Step'}</SheetTitle>
           </SheetHeader>
-          <SheetBody>{lens}</SheetBody>
+          <SheetBody>
+            <RunStepDetails {...lensProps} />
+          </SheetBody>
         </SheetContent>
       </Sheet>
     </>

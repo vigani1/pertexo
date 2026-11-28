@@ -186,7 +186,9 @@ for (const [width, height] of viewports)
         await shot(name);
         if (name === 'settings-audit' || name === 'runs') {
           if (name === 'runs')
-            await page.getByRole('button', { name: 'When: Any time' }).click();
+            await page
+              .getByRole('button', { name: 'When: Pick dates' })
+              .click();
           const day = page.locator('button[aria-current="date"]');
           await day.click();
           await expect(day).toHaveAttribute('aria-pressed', 'true');

@@ -84,6 +84,7 @@ export function DetailRowControl({
     render,
     props: {
       ...props,
+      'data-slot': 'detail-row-control',
       className: cn(
         'grid w-full grid-cols-[1.5rem_minmax(0,1fr)] items-center gap-x-3 rounded-lg px-3.5 py-3 text-left outline-none focus-ring',
         className,

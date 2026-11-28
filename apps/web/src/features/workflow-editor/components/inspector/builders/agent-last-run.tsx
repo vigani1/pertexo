@@ -1,3 +1,4 @@
+import { formatAiStepUsage } from '@/lib/format/ai-usage';
 import { use } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { WorkflowNodeRunSummary } from '@pertexo/contracts';
@@ -29,9 +30,12 @@ export function AgentLastRun({ nodeId }: Readonly<{ nodeId: string }>) {
       {step.status === 'succeeded' ? (
         <AgentOutput runId={lastRun.run.id} step={step} />
       ) : null}
-      <div className="flex items-center gap-2 text-meta text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-2 text-meta text-muted-foreground">
         <StatusMark tone={status.tone}>Last run: {status.label}</StatusMark>
         {elapsed === null ? null : <span>{elapsed}</span>}
+        {step.aiUsage === undefined || step.aiUsage === null ? null : (
+          <span>{formatAiStepUsage(step.aiUsage)}</span>
+        )}
       </div>
     </section>
   );

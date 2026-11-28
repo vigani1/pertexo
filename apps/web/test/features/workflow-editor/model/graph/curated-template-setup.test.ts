@@ -2,7 +2,10 @@ import { readSchemaUnion } from '@pertexo/workflow-model';
 import { CURATED_WORKFLOW_TEMPLATES } from '@pertexo/templates';
 import { isRecord } from '@pertexo/workflow-model';
 import { describe, expect, it } from 'vitest';
-import { reopenFieldValue } from '@/features/workflow-editor/model/inspector/field-text';
+import {
+  formatFieldText,
+  parseFieldText,
+} from '@/features/workflow-editor/model/inspector/field-text';
 import {
   readFieldValue,
   schemaFields,
@@ -66,7 +69,15 @@ describe('curated templates in the schema-drawn setup', () => {
       (config, field) => {
         const stored = readFieldValue(step.config, field);
         if (stored === undefined) return config;
-        const shown = reopenFieldValue(field, stored);
+        if (field.kind === 'boolean') {
+          expect(typeof stored, `${step.id} ${field.key}`).toBe('boolean');
+          return withFieldValue(config, field, stored);
+        }
+        if (field.options !== undefined) {
+          expect(field.options, `${step.id} ${field.key}`).toContain(stored);
+          return withFieldValue(config, field, stored);
+        }
+        const shown = parseFieldText(field, formatFieldText(field, stored));
         expect(shown, `${step.id} ${field.key}`).toEqual({
           ok: true,
           value: stored,

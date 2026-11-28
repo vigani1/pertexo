@@ -18,7 +18,10 @@ import {
   workflowSummaryQueryOptions,
 } from '@/features/workflows/workflows-queries.public';
 import type { ApiClient } from '@/lib/api/client';
-import { RunFilters } from '../components/run-filters/controls';
+import {
+  RunFilters,
+  RunTriggerFilter,
+} from '../components/run-filters/controls';
 import { WorkflowPicker } from '../components/run-filters/workflow-picker';
 import { NoRunsYet, RunsForbidden } from '../components/run-list/states';
 import { RunResults } from '../components/run-list/results';
@@ -111,6 +114,24 @@ export function RunHistoryPage({
   const workflowName =
     search.workflowId === undefined ? undefined : selected.data?.name;
 
+  const historyOptions = (
+    <Disclosure summary="History options">
+      <div className="flex flex-wrap items-center gap-3">
+        {statistics.data === undefined ? null : (
+          <LiveRunCounts current={statistics.data.current} />
+        )}
+        <RunTriggerFilter search={search} onSearchChange={onSearchChange} />
+        <RunsToolbar
+          live={live}
+          onLiveChange={setLive}
+          view={search.view ?? 'list'}
+          onViewChange={(view) => {
+            onSearchChange(withRunView(search, view));
+          }}
+        />
+      </div>
+    </Disclosure>
+  );
   return (
     <div className="flex flex-col gap-8">
       <PageHeader>
@@ -141,21 +162,6 @@ export function RunHistoryPage({
               ) : undefined
             }
           />
-          <Disclosure summary="History options">
-            <div className="flex flex-wrap items-center gap-3">
-              {statistics.data === undefined ? null : (
-                <LiveRunCounts current={statistics.data.current} />
-              )}
-              <RunsToolbar
-                live={live}
-                onLiveChange={setLive}
-                view={search.view ?? 'list'}
-                onViewChange={(view) => {
-                  onSearchChange(withRunView(search, view));
-                }}
-              />
-            </div>
-          </Disclosure>
           <RunResults
             search={search}
             onSearchChange={onSearchChange}
@@ -172,6 +178,7 @@ export function RunHistoryPage({
             }
             scope={{ apiClient, userId: user.id, workspace }}
           />
+          {historyOptions}
         </>
       ) : (
         <RunsForbidden role={workspace.role} />

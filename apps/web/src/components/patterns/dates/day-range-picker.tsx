@@ -33,12 +33,14 @@ type DayRangeOptionsProps = Readonly<{
 export function DayRangePicker({
   title,
   description,
+  emptyLabel = 'Any time',
   className,
   ...options
 }: DayRangeOptionsProps &
   Readonly<{
     title: string;
     description?: string;
+    emptyLabel?: string;
     className?: string | undefined;
   }>) {
   const { label } = options;
@@ -51,12 +53,12 @@ export function DayRangePicker({
             type="button"
             variant="outline"
             className={className}
-            aria-label={`When: ${label ?? 'Any time'}`}
+            aria-label={`When: ${label ?? emptyLabel}`}
           />
         }
       >
         <CalendarRangeIcon aria-hidden="true" />
-        <span className="max-w-48 truncate">{label ?? 'Any time'}</span>
+        <span className="max-w-48 truncate">{label ?? emptyLabel}</span>
         <ChevronDownIcon aria-hidden="true" />
       </PopoverTrigger>
       <PopoverContent className="w-[min(30rem,calc(100vw-2rem))]">

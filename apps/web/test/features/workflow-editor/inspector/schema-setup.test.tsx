@@ -88,6 +88,22 @@ describe('step setup drawn from the catalog schema', () => {
     );
   });
 
+  it('reopens saved select and switch values and saves changes through the setup fields', async () => {
+    const user = userEvent.setup();
+    const initial = { ...savedNumberSetup, grouping: false };
+    render(<NewStep stepKey="core.number" savedConfig={initial} />);
+    expect(screen.getByRole('combobox', { name: 'Locale' })).toHaveTextContent(
+      'de-DE',
+    );
+    const grouping = screen.getByRole('switch', { name: 'Grouping' });
+    expect(grouping).not.toBeChecked();
+    expect(saved()).toEqual(initial);
+    await user.click(grouping);
+    expect(saved()).toEqual({ ...initial, grouping: true });
+    await choose('Locale', 'en-US');
+    expect(saved()).toEqual({ ...initial, grouping: true, locale: 'en-US' });
+  });
+
   it('keeps the values two operations share and drops the rest', async () => {
     const user = userEvent.setup();
     render(<NewStep stepKey="core.date" />);
@@ -144,3 +160,9 @@ describe('step setup drawn from the catalog schema', () => {
     expect(screen.queryByText(/only be edited as JSON/u)).toBeNull();
   });
 });
+
+const savedNumberSetup = {
+  operation: 'decimal',
+  locale: 'de-DE',
+  maximumFractionDigits: 2,
+};

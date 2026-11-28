@@ -1,3 +1,8 @@
+import { shiftDays } from '@/components/ui/date-time-parts';
+import { DATA_RETENTION_DAYS } from '@pertexo/workflow-model';
+import { formatCount } from '@/lib/format/count';
+import { FORMAT_LOCALE } from '@/lib/format/locale';
+import { localTimeZone } from '@/lib/format/time';
 import { formatCalendarDay, formatWeekdayDate } from '@/lib/format/time';
 import {
   customRangeInputs,
@@ -53,4 +58,35 @@ export function daySearch<Search extends RunSearch>(
   const next = customRangeSearch(search, day, day);
   // A day from the strip is always a valid local date.
   return next.ok ? next.search : search;
+}
+
+export function runDayWindow(now: number) {
+  const today = localDateValue(now);
+  return {
+    from: shiftDays(today, 1 - DATA_RETENTION_DAYS.runSummaries),
+    before: shiftDays(today, 1),
+    timeZone: localTimeZone(),
+  };
+}
+
+type RunDayTotals = Readonly<{ runs: number; failed: number }>;
+
+export function runDayDetails(
+  { from, before }: ReturnType<typeof runDayWindow>,
+  items: readonly (RunDayTotals & Readonly<{ day: string }>)[] | undefined,
+) {
+  const counts = new Map(items?.map((count) => [count.day, count]));
+  return (day: string) => {
+    if (items === undefined || day < from || day >= before) return undefined;
+    const { runs, failed } = counts.get(day) ?? { runs: 0, failed: 0 };
+    const total = formatCount(runs, 'run');
+    return {
+      label:
+        failed === 0
+          ? total
+          : `${total}, ${failed.toLocaleString(FORMAT_LOCALE)} failed`,
+      runs,
+      failed,
+    };
+  };
 }

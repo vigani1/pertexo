@@ -14,7 +14,8 @@ function TargetLink({
   workspaceId,
   event,
 }: Readonly<{ workspaceId: string; event: AuditEvent }>) {
-  const className = 'inline-link py-0.5 text-xs';
+  const className =
+    'inline-link inline-flex items-center py-0.5 text-xs pointer-coarse:min-h-10 pointer-coarse:min-w-10';
   const workflowId = workflowTarget(event);
   if (workflowId !== null)
     return (

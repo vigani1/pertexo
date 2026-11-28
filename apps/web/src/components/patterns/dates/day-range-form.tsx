@@ -57,10 +57,13 @@ export function DayRangeForm({
 
   return (
     <div className="min-w-0">
-      <p aria-live="polite" className="text-meta text-muted-foreground">
+      <p
+        aria-live="polite"
+        className="text-meta text-muted-foreground empty:hidden"
+      >
         {rangeCaption(from, to)}
       </p>
-      <div className="mt-2">
+      <div>
         <Calendar
           value={undefined}
           {...(bounds === undefined ? {} : { min: bounds.from })}
@@ -74,7 +77,7 @@ export function DayRangeForm({
           onSelect={pick}
         />
       </div>
-      <p className="mt-2 text-xs text-subtle-foreground">
+      <p className="sr-only">
         Dates shown in {bounds === undefined ? localTimeZone() : 'UTC'}.{' '}
         {extending ? ' Pick another day to extend the range.' : null}
       </p>
@@ -92,7 +95,7 @@ function ordered(a: LocalDate, b: LocalDate): readonly [LocalDate, LocalDate] {
 
 function rangeCaption(from: LocalDate, to: LocalDate): string {
   if (from === '') {
-    return 'Pick the first day.';
+    return '';
   }
   if (to === '') {
     return `From ${dayWords(from)}. Now pick the last day.`;

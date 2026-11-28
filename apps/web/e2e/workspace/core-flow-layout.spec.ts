@@ -24,6 +24,7 @@ test.describe.configure({ mode: 'parallel' });
 const viewports = [
   [390, 844],
   [768, 1024],
+  [1024, 1366],
   [1024, 768],
   [1280, 900],
   [1440, 900],
@@ -159,6 +160,14 @@ async function assertCoreFlow(page: Page, name: string, width: number) {
         name: width < 768 ? 'Today' : 'The last hour',
       }),
     ).toBeVisible();
+    const greeting = page.getByRole('heading', { level: 1 });
+    const refresh = page.getByRole('button', { name: 'Refresh', exact: true });
+    await expect(refresh).toBeVisible();
+    expect(
+      await greeting.evaluate((heading) =>
+        heading.closest('header')?.textContent.includes('Refresh'),
+      ),
+    ).toBe(false);
     if (width < 768)
       await expect(
         page.getByRole('region', { name: 'Today' }).getByText('Post to ERP'),
@@ -195,6 +204,19 @@ async function assertCoreFlow(page: Page, name: string, width: number) {
     await expect(
       summary.getByText(/keeps earlier steps from running again/u),
     ).toBeVisible();
+    if (width >= 1024) {
+      const reason = 'Resend answered 503 Service Unavailable.';
+      await expect(
+        page
+          .getByRole('region', { name: 'Why Send receipt failed' })
+          .getByText(reason),
+      ).toBeVisible();
+      await expect(
+        page
+          .getByRole('complementary', { name: 'Step details' })
+          .getByText(reason),
+      ).toHaveCount(0);
+    }
     if (width < 768) {
       await expect(page.getByText(/^See all .* and the error$/u)).toBeVisible();
       await expect(page.getByRole('tab', { name: 'Timeline' })).toBeHidden();

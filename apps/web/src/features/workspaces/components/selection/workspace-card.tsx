@@ -51,11 +51,9 @@ export function WorkspaceCard({
               {ROLE_NAMES[workspace.role]}
               {lastOpened ? ' · Last opened' : ''}
             </span>
-            {workspace.status === 'active' ? null : (
-              <StatusMark tone={availability.tone}>
-                {availability.status}
-              </StatusMark>
-            )}
+            <StatusMark tone={availability.tone}>
+              {availability.status}
+            </StatusMark>
           </span>
           {availability.note === undefined ? null : (
             <span id={noteId} className="text-meta text-muted-foreground">

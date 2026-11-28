@@ -1,4 +1,10 @@
-import { MiniMap, Panel, useReactFlow, type Node } from '@xyflow/react';
+import {
+  MiniMap,
+  Panel,
+  useReactFlow,
+  useViewportStore,
+  type Node,
+} from '@xyflow/react';
 import type { ReactNode } from 'react';
 import { MaximizeIcon, MinusIcon, PlusIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -43,9 +49,8 @@ export function FlowZoomLens<NodeType extends Node>({
   /** Graph-specific actions beside the compact zoom controls. */
   children?: ReactNode;
 }>) {
-  const { fitView, zoomIn, zoomOut } = useReactFlow();
-  const reducedMotion = usePrefersReducedMotion();
-  const duration = reducedMotion ? 0 : 200;
+  const { fitView } = useReactFlow();
+  const duration = useZoomDuration();
   return (
     <Panel
       position="bottom-left"
@@ -71,24 +76,8 @@ export function FlowZoomLens<NodeType extends Node>({
         />
       ) : null}
       <div className={cn('flex flex-col gap-1', controlsClassName)}>
-        <Button
-          type="button"
-          size="icon-xs"
-          variant="ghost"
-          aria-label="Zoom in"
-          onClick={() => void zoomIn({ duration })}
-        >
-          <PlusIcon />
-        </Button>
-        <Button
-          type="button"
-          size="icon-xs"
-          variant="ghost"
-          aria-label="Zoom out"
-          onClick={() => void zoomOut({ duration })}
-        >
-          <MinusIcon />
-        </Button>
+        <FlowZoomButton direction="in" size="icon-xs" />
+        <FlowZoomButton direction="out" size="icon-xs" />
         <Button
           type="button"
           size="icon-xs"
@@ -106,5 +95,43 @@ export function FlowZoomLens<NodeType extends Node>({
         {children}
       </div>
     </Panel>
+  );
+}
+
+function useZoomDuration() {
+  return usePrefersReducedMotion() ? 0 : 200;
+}
+
+export function FlowZoomButton({
+  direction,
+  size,
+}: Readonly<{ direction: 'in' | 'out'; size: 'icon-xs' | 'icon-sm' }>) {
+  const { zoomIn, zoomOut } = useReactFlow();
+  const duration = useZoomDuration();
+  const increase = direction === 'in';
+  return (
+    <Button
+      type="button"
+      size={size}
+      variant="ghost"
+      aria-label={increase ? 'Zoom in' : 'Zoom out'}
+      onClick={() => void (increase ? zoomIn : zoomOut)({ duration })}
+    >
+      {increase ? <PlusIcon /> : <MinusIcon />}
+    </Button>
+  );
+}
+
+export function FlowZoomReadout({
+  className,
+}: Readonly<{ className?: string }>) {
+  const zoom = useViewportStore((state) => state.transform[2]);
+  return (
+    <output
+      aria-label="Zoom"
+      className={cn('font-mono text-caption text-subtle-foreground', className)}
+    >
+      {Math.round(zoom * 100)}%
+    </output>
   );
 }

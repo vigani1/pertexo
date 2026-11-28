@@ -2,7 +2,7 @@ import type { WorkflowCallSummary } from '@pertexo/contracts';
 import { useQuery } from '@tanstack/react-query';
 import { dataTableIdentity, matchesDataTableIdentity } from '@pertexo/node-sdk';
 import { tablesQuery } from '@/features/data-tables/public';
-import { formatAiStepUsage } from '../../../../lib/format/ai-usage';
+import { formatAiStepUsage } from '@/lib/format/ai-usage';
 import { AgentActivity } from './timeline/agent-activity';
 import {
   AGENT_STEP,
@@ -22,7 +22,7 @@ import { stepTag } from '../../model/step-inspection/copy';
 import type { RunTimelineRow } from '../../model/timeline/runs';
 import { shortRunId } from '../../model/list/runs';
 import { CopyButton } from '@/components/ui/copy-button';
-import { InfoHint } from '../step-section-heading';
+import { StepSectionHeading } from '../step-section-heading';
 import { StepInputData } from './data/inputs';
 import { StepOutputData } from './data/outputs';
 import type { RunDataScope } from './data/value';
@@ -37,16 +37,7 @@ function StepDetailsSection({
 }: Readonly<{ title: string; hint?: ReactNode; children: ReactNode }>) {
   return (
     <section className="mt-6">
-      <div className="mb-2 flex items-center gap-1">
-        <h3 className="font-sans text-xs font-semibold text-subtle-foreground">
-          {title}
-        </h3>
-        {hint === undefined ? null : (
-          <InfoHint title={title} className="-my-1">
-            {hint}
-          </InfoHint>
-        )}
-      </div>
+      <StepSectionHeading title={title} hint={hint} className="mb-2" />
       {children}
     </section>
   );
@@ -65,8 +56,10 @@ export function RunStepDetails({
   scope,
   onSelectStep,
   calls,
+  explainedCode,
 }: Readonly<{
   calls?: readonly WorkflowCallSummary[] | undefined;
+  explainedCode?: string | undefined;
   onSelectStep?: (key: string) => void;
   row: RunTimelineRow | undefined;
   rows: readonly RunTimelineRow[];
@@ -102,7 +95,12 @@ export function RunStepDetails({
         </span>
       </div>
       <FindRowsTable binding={row.findRowsTable} scope={scope} />
-      <StepHistory row={row} scope={scope} nowMs={nowMs} />
+      <StepHistory
+        row={row}
+        scope={scope}
+        nowMs={nowMs}
+        explainedCode={explainedCode}
+      />
       {onSelectStep === undefined ? null : (
         <AgentActivity
           parentKey={row.key}
@@ -285,12 +283,14 @@ function StepInputs({
 }
 
 function StepHistory({
+  explainedCode,
   row,
   scope,
   nowMs,
 }: Readonly<{
   row: RunTimelineRow;
   scope: RunDataScope;
+  explainedCode?: string | undefined;
   nowMs: number;
 }>) {
   const { nodeRunId } = row;
@@ -302,6 +302,7 @@ function StepHistory({
         </p>
       )}
       <StepExecutionHistory
+        explainedCode={explainedCode}
         row={row}
         nowMs={nowMs}
         workspace={scope.workspace}

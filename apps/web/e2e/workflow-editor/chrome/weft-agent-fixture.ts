@@ -52,6 +52,7 @@ export async function installAgentRun(page: Page) {
             completedAt: run.completedAt,
             resumeAt: null,
             safeErrorCode: null,
+            aiUsage: { kind: 'agent', toolCalls: 3, tokens: 1240 },
           },
         ],
       },
