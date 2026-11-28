@@ -1,3 +1,4 @@
+import { runFailureStep } from '../../model/presentation/run-failure';
 import { RuleHeading } from '@/components/patterns/lists/rule-heading';
 import { useId, type ReactNode } from 'react';
 import { formatDateTime } from '@/lib/format/time';
@@ -197,22 +198,6 @@ export function StepExecutionHistory({
       ) : null}
     </>
   );
-}
-
-/** The step whose error explains a failed run, for the run story. */
-export function runFailureStep(
-  status: string,
-  rows: readonly RunTimelineRow[],
-): (RunTimelineRow & { safeErrorCode: string }) | undefined {
-  if (status !== 'failed' && status !== 'timed_out') return undefined;
-  const explained = rows.filter(
-    (row): row is RunTimelineRow & { safeErrorCode: string } =>
-      row.safeErrorCode !== undefined,
-  );
-  const failed = explained.filter(
-    (row) => row.status === 'failed' || row.status === 'timed_out',
-  );
-  return failed.at(-1) ?? explained.at(-1);
 }
 
 /**

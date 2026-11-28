@@ -64,38 +64,41 @@ export function SchedulesSection({
         </li>
       )}
       {triggers.map((trigger) => (
-        <ScheduleCard
+        <ScheduleOccurrences
           key={trigger.id}
-          trigger={trigger}
-          stepName={stepNameFor(trigger)}
-          editable={editable}
-          pending={schedule.pendingTriggerId === trigger.id}
-          disabled={schedule.pendingTriggerId !== undefined}
-          onEnabledChange={(enabled) => {
-            if (enabled) void setEnabled({ trigger, enabled: true });
-            else setPausing(trigger);
-          }}
-          nextRuns={
-            trigger.recurrence === null ? undefined : (
-              <ScheduleNextRuns
-                apiClient={apiClient}
-                userId={userId}
-                workspaceId={workspaceId}
-                workflowId={workflowId}
-                trigger={trigger}
-              />
-            )
-          }
-          history={
-            <ScheduleOccurrences
-              apiClient={apiClient}
-              userId={userId}
-              workspaceId={workspaceId}
-              workflowId={workflowId}
-              triggerId={trigger.id}
+          apiClient={apiClient}
+          userId={userId}
+          workspaceId={workspaceId}
+          workflowId={workflowId}
+          triggerId={trigger.id}
+        >
+          {(latest, history) => (
+            <ScheduleCard
+              trigger={trigger}
+              stepName={stepNameFor(trigger)}
+              editable={editable}
+              pending={schedule.pendingTriggerId === trigger.id}
+              disabled={schedule.pendingTriggerId !== undefined}
+              onEnabledChange={(enabled) => {
+                if (enabled) void setEnabled({ trigger, enabled: true });
+                else setPausing(trigger);
+              }}
+              nextRuns={
+                trigger.recurrence === null ? undefined : (
+                  <ScheduleNextRuns
+                    apiClient={apiClient}
+                    userId={userId}
+                    workspaceId={workspaceId}
+                    workflowId={workflowId}
+                    trigger={trigger}
+                  />
+                )
+              }
+              latestOccurrence={latest}
+              history={history}
             />
-          }
-        />
+          )}
+        </ScheduleOccurrences>
       ))}
       <ConfirmDialog
         state={{

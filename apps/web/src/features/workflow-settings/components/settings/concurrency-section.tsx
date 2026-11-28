@@ -105,7 +105,7 @@ function ConcurrencyEditor({
   }
   return (
     <form
-      className="flex w-full min-w-0 flex-col items-start gap-2 sm:w-56"
+      className="grid w-full min-w-0 grid-cols-[4rem_minmax(0,1fr)] items-start gap-2 sm:w-56"
       onSubmit={(event) => {
         event.preventDefault();
         void submit();
@@ -147,7 +147,7 @@ function ConcurrencyEditor({
           setDraft({ ...current, overflow });
         }}
       />
-      <div>
+      <div className="col-span-full">
         <ProgressButton
           type="submit"
           variant="outline"
@@ -158,7 +158,9 @@ function ConcurrencyEditor({
           Save concurrency limit
         </ProgressButton>
       </div>
-      <ConcurrencyProblem command={command} />
+      <div className="col-span-full empty:hidden">
+        <ConcurrencyProblem command={command} />
+      </div>
     </form>
   );
 }
@@ -203,14 +205,12 @@ function ConcurrencyPolicy({
     <div className="flex flex-col gap-5">
       <SettingDetails
         summary={
-          canUpdate && settings.limit !== null ? undefined : (
-            <>
-              {limitSummary(settings)}
-              {canUpdate
-                ? null
-                : ' Your role or the workspace’s state doesn’t allow changing it.'}
-            </>
-          )
+          <>
+            {limitSummary(settings)}
+            {canUpdate
+              ? null
+              : ' Your role or the workspace’s state doesn’t allow changing it.'}
+          </>
         }
         rules={
           <>

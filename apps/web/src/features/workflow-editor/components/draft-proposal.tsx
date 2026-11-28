@@ -71,6 +71,7 @@ function AssistantPanel({
   const panelRef = useRef<HTMLElement>(null);
   const requestRef = useRef<HTMLTextAreaElement>(null);
   const reviewRef = useRef<HTMLElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const panel = useAssistantPanel({ requestRef, onApplied: onClose });
   const { destination, review, pending, stale } = panel;
   const preview =
@@ -90,9 +91,14 @@ function AssistantPanel({
       </AssistantDisclosure>
     ) : null;
   useLayoutEffect(() => {
-    if (review === undefined) return;
-    reviewRef.current?.focus({ preventScroll: true });
-    reviewRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    if (
+      review === undefined ||
+      reviewRef.current === null ||
+      scrollRef.current === null
+    )
+      return;
+    reviewRef.current.focus({ preventScroll: true });
+    scrollRef.current.scrollTop = reviewRef.current.offsetTop;
   }, [review]);
   const canRequest = destination?.kind === 'ready' && !stale;
   useLayoutEffect(() => {
@@ -120,7 +126,10 @@ function AssistantPanel({
       className="lens pointer-events-auto absolute inset-x-0 top-[22%] bottom-16 z-50 flex flex-col overflow-hidden rounded-xl md:top-0 md:left-auto md:w-[min(26rem,100%)] lg:bottom-0"
     >
       <AssistantHeader titleId={titleId} pending={pending} onClose={close} />
-      <div className="grid min-h-0 flex-1 content-start gap-6 overflow-y-auto overscroll-contain px-4.5 pt-2 pb-4.5">
+      <div
+        ref={scrollRef}
+        className="relative grid min-h-0 flex-1 content-start gap-6 overflow-y-auto overscroll-contain px-4.5 pt-2 pb-4.5"
+      >
         {review === undefined ? disclosure : null}
         {panel.asked === undefined ? null : (
           <AskedRequest

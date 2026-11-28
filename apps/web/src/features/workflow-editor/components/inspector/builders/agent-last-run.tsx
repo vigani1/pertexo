@@ -33,7 +33,7 @@ export function AgentLastRun({ nodeId }: Readonly<{ nodeId: string }>) {
       <div className="flex flex-wrap items-center gap-2 text-meta text-muted-foreground">
         <StatusMark tone={status.tone}>Last run: {status.label}</StatusMark>
         {elapsed === null ? null : <span>{elapsed}</span>}
-        {step.aiUsage === undefined || step.aiUsage === null ? null : (
+        {step.aiUsage === undefined ? null : (
           <span>{formatAiStepUsage(step.aiUsage)}</span>
         )}
       </div>

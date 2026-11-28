@@ -177,14 +177,14 @@ function DetailBody({
           />
           <ConnectionFacts connection={connection} />
           <ConnectionDetails connection={connection} />
-          {permissions.canManage &&
-          connection.status !== 'revoked' &&
-          !isOAuth2Connection(connection) ? (
+          {permissions.canManage && connection.status !== 'revoked' ? (
             <Button
               type="button"
               variant="outline"
               className="self-start"
-              onClick={() => setMode('sharing')}
+              onClick={() => {
+                setMode('sharing');
+              }}
             >
               Share
             </Button>

@@ -1,5 +1,8 @@
 import type { ReactNode } from 'react';
-import type { ScheduleTriggerHealthResponse } from '@pertexo/contracts';
+import type {
+  ScheduleOccurrenceResponse,
+  ScheduleTriggerHealthResponse,
+} from '@pertexo/contracts';
 import { StepTile } from '@/features/catalog/catalog-views.public';
 import {
   describeStep,
@@ -11,7 +14,10 @@ import { Notice } from '@/components/patterns/notices/inline-notice';
 import { StatusMark } from '@/components/patterns/status/status-mark';
 import { Switch } from '@/components/ui/switch';
 import { formatDateTime, formatShortTime } from '@/lib/format/time';
-import { describeScheduleHold } from '../../../model/triggers/occurrence-outcome';
+import {
+  describeOccurrence,
+  describeScheduleHold,
+} from '../../../model/triggers/occurrence-outcome';
 import { describeTriggerState } from '../../../model/triggers/trigger-state';
 import { TriggerRow } from '../trigger-row';
 
@@ -28,6 +34,7 @@ export function ScheduleCard({
   onEnabledChange,
   nextRuns,
   history,
+  latestOccurrence,
 }: Readonly<{
   trigger: ScheduleTriggerHealthResponse;
   stepName: string;
@@ -39,9 +46,15 @@ export function ScheduleCard({
   nextRuns?: ReactNode;
   /** Recorded run times, composed by the section that can read them. */
   history?: ReactNode;
+  latestOccurrence?: ScheduleOccurrenceResponse | undefined;
 }>) {
   const state = describeTriggerState(trigger);
   const hold = describeScheduleHold(trigger);
+  const outcome =
+    latestOccurrence === undefined
+      ? undefined
+      : describeOccurrence(latestOccurrence);
+  const latestAt = latestOccurrence?.scheduledAt ?? trigger.lastFireAt;
   const enabled = trigger.status !== 'disabled';
   return (
     <TriggerRow
@@ -69,21 +82,25 @@ export function ScheduleCard({
       state={
         <>
           <StatusMark tone={state.tone}>{state.label}</StatusMark>
-          <span className="text-meta text-subtle-foreground">
-            {trigger.lastFireAt === null ? (
-              'Not run yet'
-            ) : (
-              <>
-                <time
-                  aria-label={`Last run ${formatDateTime(trigger.lastFireAt)}`}
-                  dateTime={trigger.lastFireAt}
-                  title={formatDateTime(trigger.lastFireAt)}
-                >
-                  {formatShortTime(trigger.lastFireAt)}
-                </time>
-              </>
-            )}
-          </span>
+          {outcome === undefined ? null : (
+            <StatusMark tone={outcome.tone} still>
+              {outcome.label}
+            </StatusMark>
+          )}
+          {latestAt === null ? (
+            <span className="text-meta text-subtle-foreground">
+              Not run yet
+            </span>
+          ) : (
+            <time
+              dateTime={latestAt}
+              title={formatDateTime(latestAt)}
+              aria-label={`Latest scheduled occurrence ${formatDateTime(latestAt)}`}
+              className="font-mono text-meta text-subtle-foreground"
+            >
+              {formatShortTime(latestAt)}
+            </time>
+          )}
         </>
       }
       control={

@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+import { shownData } from '@/lib/api/error-copy';
 import type { ScheduleOccurrenceResponse } from '@pertexo/contracts';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import {
@@ -17,7 +19,8 @@ function OccurrenceEntry({
   workspaceId,
 }: Readonly<{ occurrence: ScheduleOccurrenceResponse; workspaceId: string }>) {
   const outcome = describeOccurrence(occurrence);
-  return (
+  return children(
+    shownData(occurrences)?.pages[0]?.items[0],
     <RecentLogEntry
       tone={outcome.tone}
       label={outcome.label}
@@ -29,7 +32,7 @@ function OccurrenceEntry({
       }
       at={occurrence.scheduledAt}
       meta={formatDateTime(occurrence.scheduledAt)}
-    />
+    />,
   );
 }
 
@@ -43,12 +46,17 @@ export function ScheduleOccurrences({
   workspaceId,
   workflowId,
   triggerId,
+  children,
 }: Readonly<{
   apiClient: ApiClient;
   userId: string;
   workspaceId: string;
   workflowId: string;
   triggerId: string;
+  children: (
+    latest: ScheduleOccurrenceResponse | undefined,
+    log: ReactNode,
+  ) => ReactNode;
 }>) {
   const occurrences = useInfiniteQuery(
     scheduleOccurrencesInfiniteQueryOptions({
@@ -59,7 +67,8 @@ export function ScheduleOccurrences({
       triggerId,
     }),
   );
-  return (
+  return children(
+    shownData(occurrences)?.pages[0]?.items[0],
     <RecentLog
       query={occurrences}
       items={occurrences.data?.pages.flatMap(({ items }) => items)}
@@ -75,6 +84,6 @@ export function ScheduleOccurrences({
         empty:
           'No run times yet. Each time this schedule comes due, it shows up here with the run it started.',
       }}
-    />
+    />,
   );
 }

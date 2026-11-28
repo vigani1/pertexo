@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useLayoutEffect,
   useRef,
   type KeyboardEvent,
@@ -46,22 +47,29 @@ export function ListDetail({
       listPane.current?.focus();
     }
   }, [showing]);
-  function moveRowFocus(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
-      return;
-    const controls = Array.from(
-      event.currentTarget.querySelectorAll<HTMLElement>(
-        '[data-slot="detail-row-control"]:not(:disabled):not([aria-disabled="true"])',
-      ),
-    );
-    const index = controls.findIndex((control) => control === event.target);
-    if (index === -1) return;
-    event.preventDefault();
-    const next = controls[index + (event.key === 'ArrowDown' ? 1 : -1)];
-    next?.focus();
-  }
-
+  useEffect(() => {
+    const pane = listPane.current;
+    if (pane === null) return;
+    const moveRowFocus = (event: KeyboardEvent) => {
+      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
+        return;
+      if (!(event.target instanceof HTMLElement)) return;
+      const controls = Array.from(
+        pane.querySelectorAll<HTMLElement>(
+          '[data-slot="detail-row-control"]:not(:disabled):not([aria-disabled="true"])',
+        ),
+      );
+      const index = controls.indexOf(event.target);
+      if (index === -1) return;
+      event.preventDefault();
+      controls[index + (event.key === 'ArrowDown' ? 1 : -1)]?.focus();
+    };
+    pane.addEventListener('keydown', moveRowFocus);
+    return () => {
+      pane.removeEventListener('keydown', moveRowFocus);
+    };
+  }, []);
   return (
     <div
       className={cn(
@@ -75,7 +83,6 @@ export function ListDetail({
       <div
         ref={listPane}
         tabIndex={-1}
-        onKeyDown={moveRowFocus}
         onClickCapture={(event) => {
           if (event.target instanceof Element)
             selectedControl.current =
