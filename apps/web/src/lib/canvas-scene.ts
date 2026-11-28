@@ -1,6 +1,6 @@
 import type { CanvasRenderer } from './hooks/use-canvas-renderer';
 
-// The shared plumbing of every Canvas 2D drawing (the Core, the sign-in
+// The shared plumbing of Canvas 2D drawings (the Core fallback, sign-in
 // threads, the Loom, the loading wave): a context whose backing store follows
 // its element's size and pixel density, and theme colours read from the
 // design tokens so drawings follow the theme. `useCanvasRenderer` owns the
@@ -38,6 +38,16 @@ export function rgba(color: Rgb, alpha: number): string {
   return `rgba(${color.join(',')},${String(alpha)})`;
 }
 
+export function resizeCanvas(
+  canvas: HTMLCanvasElement,
+  width: number,
+  height: number,
+  pixelRatio: number,
+): void {
+  canvas.width = Math.max(1, Math.round(width * pixelRatio));
+  canvas.height = Math.max(1, Math.round(height * pixelRatio));
+}
+
 /** A Canvas 2D drawing sized in CSS pixels; subclasses draw each frame. */
 export abstract class CanvasScene implements CanvasRenderer {
   protected readonly particleComposition: GlobalCompositeOperation;
@@ -64,8 +74,7 @@ export abstract class CanvasScene implements CanvasRenderer {
     this.width = width;
     this.height = height;
     this.#pixelRatio = pixelRatio;
-    this.#canvas.width = Math.max(1, Math.round(width * pixelRatio));
-    this.#canvas.height = Math.max(1, Math.round(height * pixelRatio));
+    resizeCanvas(this.#canvas, width, height, pixelRatio);
   }
 
   public abstract render(timeSeconds: number, deltaSeconds: number): void;

@@ -1,8 +1,10 @@
 import { usePrefersReducedMotion } from '@/lib/hooks/use-prefers-reduced-motion';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useAppearance } from '@/lib/appearance/use-choice';
 import { cn } from '@/lib/class-names';
 import { useCanvasRenderer } from '@/lib/hooks/use-canvas-renderer';
-import { CoreOrbScene, type CoreOrbState } from './orb-scene';
+import type { CoreOrbState } from './orb-model';
+import { OrbRenderer, type OrbSurface } from './orb-renderer';
 
 export type { CoreOrbState };
 
@@ -27,20 +29,26 @@ export function CoreOrb({
   className?: string;
 }>) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const fallbackRef = useRef<HTMLCanvasElement>(null);
+  const [surface, setSurface] = useState<OrbSurface>('primary');
+  const { theme } = useAppearance();
   const deviceStill = usePrefersReducedMotion();
   const { renderer: sceneRef, refresh } = useCanvasRenderer({
     canvasRef,
+    recreateOnThemeChange: false,
     createRenderer: (canvas) => {
-      const scene = new CoreOrbScene(canvas, state);
+      const fallback = fallbackRef.current;
+      if (!fallback) throw new Error('Core fallback canvas is missing.');
+      const scene = new OrbRenderer(state, canvas, fallback, setSurface);
       scene.setEnergy(energy);
       return scene;
     },
   });
 
   useEffect(() => {
-    sceneRef.current?.setState(state);
+    sceneRef.current?.setAppearance(state);
     refresh();
-  }, [sceneRef, refresh, state]);
+  }, [sceneRef, refresh, state, theme]);
 
   useEffect(() => {
     sceneRef.current?.setEnergy(energy);
@@ -53,12 +61,25 @@ export function CoreOrb({
   }, [sceneRef, assemble, deviceStill]);
 
   return (
-    <canvas
-      ref={canvasRef}
-      data-slot="core-orb"
-      data-state={state}
-      aria-hidden="true"
-      className={cn('pointer-events-none block', className)}
-    />
+    <span className={cn('pointer-events-none relative block', className)}>
+      <canvas
+        ref={canvasRef}
+        data-slot={surface === 'primary' ? 'core-orb' : undefined}
+        data-state={state}
+        aria-hidden="true"
+        className={cn(
+          'absolute inset-0 size-full',
+          surface === 'fallback' && 'invisible',
+        )}
+      />
+      <canvas
+        ref={fallbackRef}
+        data-slot={surface === 'fallback' ? 'core-orb' : undefined}
+        data-state={state}
+        aria-hidden="true"
+        hidden={surface === 'primary'}
+        className="absolute inset-0 size-full"
+      />
+    </span>
   );
 }
