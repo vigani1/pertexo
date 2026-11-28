@@ -176,9 +176,12 @@ test('repaints still canvases and the editor when appearance changes', async ({
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' });
   await installEditorRoutes(page, remoteDraft(mappingGraph()));
   await page.goto(editorUrl);
-  await expect(page.locator('.react-flow__node').first()).toBeVisible();
+  const canvas = page.locator('.react-flow');
+  await expect(canvas.locator('.react-flow__node').first()).toBeVisible();
+  await expect(canvas).toHaveCSS('color-scheme', 'dark');
   await page.evaluate(() => window.pertexoAppearance?.setPreference('light'));
-  await expect(page.locator('.react-flow')).toHaveClass(/light/);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(canvas).toHaveCSS('color-scheme', 'light');
   // A still sign-in Core must also redraw, rather than keep dark additive ink.
   await page.route('**/v1/users/me', (route) =>
     route.fulfill({
