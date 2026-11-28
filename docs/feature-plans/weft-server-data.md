@@ -6,9 +6,13 @@ existing role and workflow access rules at each read or write boundary.
 1. **Webhook address.** If the existing address can be recovered safely,
    let trigger editors read and copy it and audit the read. Stop if the
    secret is stored only as a hash.
+   **Stopped.** The address key is persisted only as a SHA-256 hash.
 2. **Test inputs.** Let editors save and use shared Run-input cases before
    first publication. Use the existing case model and keep cases when the
    workflow is published.
+   **Stopped.** Every existing case requires an immutable published version
+   and checksum. A draft binding would require a new stored representation
+   and first-publish semantics for checked manual starts.
 3. **Runs.** Read one bounded date range of daily run and failure counts
    in the viewer's time zone. Show them in the day strip and calendar.
 4. **Assistant.** Ask for a short explanation in the existing structured
