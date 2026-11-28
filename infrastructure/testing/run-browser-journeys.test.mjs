@@ -88,6 +88,24 @@ test('the journey that starts containers runs before the others, with none besid
   assert.deepEqual(journeyPhases(['security']), [['security']]);
 });
 
+test('deadline-sensitive editor journeys have the runner to themselves', () => {
+  assert.deepEqual(
+    journeyPhases([
+      'collaboration',
+      'nested-conflict',
+      'approvals',
+      'security',
+      'connection-health',
+    ]),
+    [
+      ['security'],
+      ['nested-conflict'],
+      ['approvals'],
+      ['collaboration', 'connection-health'],
+    ],
+  );
+});
+
 test('runs each kind of journey under its own switch', () => {
   assert.equal(journeyCommand('forms').env.EDITOR_BROWSER_CASE, 'forms');
   assert.equal(

@@ -14,6 +14,10 @@ import {
   summary,
 } from './side-by-side.mjs';
 
+// On slower CI runners, both editor journeys have exhausted their Playwright
+// deadline while another live stack was actively driving Chromium and a worker.
+const DEADLINE_SENSITIVE_JOURNEYS = new Set(['nested-conflict', 'approvals']);
+
 /** What one journey runs. Each has its own switch, so nothing runs by accident. */
 export function journeyCommand(journey) {
   const api = [
@@ -89,14 +93,22 @@ export function journeyCommand(journey) {
  * Starting or removing a container adds or drops a network interface on the
  * runner, and Chromium answers by closing every open connection, loopback
  * included, with ERR_NETWORK_CHANGED. So a journey that does so runs first,
- * with no other browser beside it; the rest share the stacks.
+ * with no other browser beside it. Give deadline-sensitive journeys their own
+ * phases too, then use both stacks for the remaining journeys.
  */
 export function journeyPhases(journeys) {
   const changesNetwork = (journey) =>
     journeyCommand(journey).changesNetwork === true;
-  const shared = journeys.filter((journey) => !changesNetwork(journey));
+  const exclusive = journeys.filter(
+    (journey) =>
+      changesNetwork(journey) || DEADLINE_SENSITIVE_JOURNEYS.has(journey),
+  );
+  const shared = journeys.filter((journey) => !exclusive.includes(journey));
+  exclusive.sort(
+    (a, b) => Number(changesNetwork(b)) - Number(changesNetwork(a)),
+  );
   return [
-    ...journeys.filter(changesNetwork).map((journey) => [journey]),
+    ...exclusive.map((journey) => [journey]),
     ...(shared.length > 0 ? [shared] : []),
   ];
 }
