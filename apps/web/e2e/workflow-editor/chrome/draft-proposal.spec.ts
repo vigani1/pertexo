@@ -51,6 +51,7 @@ test('reviews the removed and added link endpoints and the changed configuration
   };
   const result = {
     kind: 'inspected',
+    explanation: 'Update the workflow steps.',
     base,
     draft: {
       ...base,
@@ -150,6 +151,7 @@ test('shows field changes within the width of a phone', async ({
   };
   await requestProposal(page, {
     kind: 'inspected',
+    explanation: 'Update the workflow steps.',
     base,
     draft: {
       ...base,

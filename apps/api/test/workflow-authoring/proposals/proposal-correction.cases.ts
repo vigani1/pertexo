@@ -15,6 +15,7 @@ export function proposalCorrectionCases({
     script: {
       graph: unknown;
       text?: string;
+      explanation?: string;
       outputTokens?: number;
       waitMillis?: number;
       hold?: boolean;
@@ -35,10 +36,14 @@ export function proposalCorrectionCases({
   it('sends the setting issue to the model and returns a corrected draft with one usage record', async () => {
     const path = await workflow();
     const start = requests.length;
-    const result = await propose(path, [candidate(invalid), candidate(valid)]);
+    const result = await propose(path, [
+      { graph: invalid, explanation: 'Use the proposed request method.' },
+      { graph: valid, explanation: 'Fetch orders with a GET request.' },
+    ]);
     expect(result).toMatchObject({
       kind: 'inspected',
       rounds: 1,
+      explanation: 'Fetch orders with a GET request.',
       validation: { valid: true },
       usage: { kind: 'complete', inputTokens: 80, outputTokens: 20 },
     });

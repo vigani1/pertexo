@@ -54,6 +54,7 @@ export async function installAssistantProposal(page: Page) {
               }
             : {
                 kind: 'inspected',
+                explanation: 'Update the workflow steps.',
                 base,
                 draft,
                 representationTag: currentEtag(remoteDraft(graph)),

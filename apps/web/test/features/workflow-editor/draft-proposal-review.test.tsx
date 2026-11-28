@@ -27,6 +27,7 @@ it('shows the before and after values of changed settings and mappings', () => {
       onFix={() => undefined}
       result={{
         kind: 'inspected',
+        explanation: 'Update the workflow steps.',
         base,
         draft: {
           ...base,
@@ -106,6 +107,7 @@ it('shows the catalog field title and selects the step when asked to fix an issu
         }}
         result={{
           kind: 'inspected',
+          explanation: 'Update the workflow steps.',
           base: draft,
           draft,
           representationTag: '"draft-1"',

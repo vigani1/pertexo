@@ -179,9 +179,16 @@ describe.runIf(betterAuthIntegrationEnabled)('draft proposals', () => {
     const path = await workflow();
     const original = await draft(path);
     const firstRequest = requests.length;
-    const result = await propose(path, [{ graph: httpWorkflow }]);
+    const explanation = 'Start manually and fetch orders with an HTTP step.';
+    const result = await propose(path, [
+      {
+        graph: httpWorkflow,
+        text: JSON.stringify({ draft: httpWorkflow, explanation }),
+      },
+    ]);
     expect(result).toMatchObject({
       kind: 'inspected',
+      explanation,
       validation: { valid: false },
       rounds: 0,
       usage: { kind: 'complete', inputTokens: 40, outputTokens: 10 },
@@ -217,6 +224,24 @@ describe.runIf(betterAuthIntegrationEnabled)('draft proposals', () => {
     expect(
       (await api.send('GET', `${path}/versions`, { browser: owner })).json(),
     ).toMatchObject({ items: [] });
+  });
+
+  it('refuses an explanation that echoes the model credential', async () => {
+    const browser = (await newUser()).browser;
+    const { path: workspace } = await workspaceFor(browser);
+    const path = await workflow(workspace, browser);
+    const result = await propose(
+      path,
+      [
+        {
+          graph: httpWorkflow,
+          explanation: `The credential is ${credentialSentinel}.`,
+        },
+      ],
+      browser,
+    );
+    expect(result.kind).toBe('provider_failure');
+    expect(JSON.stringify(result)).not.toContain(credentialSentinel);
   });
 
   it('starts a new HTTP step with catalog defaults and preserves supplied settings', async () => {

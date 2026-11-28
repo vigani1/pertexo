@@ -20,6 +20,13 @@ export const DRAFT_PROPOSAL_TIMING = {
   generationMillis: 90_000,
   requestMillis: 95_000,
 } as const;
+const PROPOSAL_EXPLANATION_CHARACTERS = 600;
+export const draftProposalExplanationSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(PROPOSAL_EXPLANATION_CHARACTERS)
+  .describe('Brief plain-text description of the proposed changes.');
 const rounds = z.int().min(0).max(PROPOSAL_CORRECTION_ROUNDS);
 
 export const draftProposalDisclosureSchema = z.union([
@@ -54,6 +61,7 @@ export const draftProposalResultSchema = z.union([
   }),
   z.strictObject({
     kind: z.literal('inspected'),
+    explanation: draftProposalExplanationSchema,
     base: workflowDraftResponseSchema,
     draft: workflowDraftResponseSchema,
     representationTag: strongEtagSchema,
