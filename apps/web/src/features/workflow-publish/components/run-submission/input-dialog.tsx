@@ -141,7 +141,6 @@ function RunInputDialogContent(props: RunInputDialogContentProps) {
             onEditingChange={model.setCaseEditing}
             onAccessLost={model.hideCaseInput}
             onLoad={(value) => {
-              model.review.clear();
               model.setLoaded(value);
               model.runInput.reset(JSON.stringify(value.input, null, 2));
             }}

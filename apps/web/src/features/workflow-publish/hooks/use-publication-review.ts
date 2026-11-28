@@ -35,8 +35,5 @@ export function usePublicationReview({
     ready,
     waiting: target !== undefined && !ready && !recovering,
     review,
-    clear: () => {
-      setTarget(undefined);
-    },
   };
 }
