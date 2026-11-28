@@ -1,7 +1,5 @@
 import { StatusMark } from '@/components/patterns/status/status-mark';
 import { countWorkflowStates } from '../../model/list-view';
-import { StatusGuide } from '@/components/patterns/guidance/status-guide';
-import { WORKFLOW_LIST_GUIDE } from '../../model/guide';
 import {
   COLLAPSED_LIST_COUNT,
   ShowAll,
@@ -189,7 +187,7 @@ export function WorkflowOrganizedResults({
         loadedCount={items.length}
         onLoadMore={() => void workflows.fetchNextPage()}
       />
-      <WorkflowResultsGuide items={items} partial={workflows.hasNextPage} />
+      <WorkflowResultCounts items={items} partial={workflows.hasNextPage} />
       {editing === undefined ? null : (
         <WorkflowOrganizationDialog
           apiClient={apiClient}
@@ -255,17 +253,15 @@ function WorkflowPreview({
   );
 }
 
-function WorkflowResultsGuide({
+function WorkflowResultCounts({
   items,
   partial,
 }: Readonly<{
   items: WorkflowOrganizedResultsProps['items'];
   partial: boolean;
 }>) {
-  if (items.length === 0) return null;
-  const counts = partial
-    ? []
-    : countWorkflowStates(items.map(({ workflow }) => workflow));
+  if (items.length === 0 || partial) return null;
+  const counts = countWorkflowStates(items.map(({ workflow }) => workflow));
   return (
     <div className="flex flex-wrap items-center gap-3">
       {counts.map((state) => (
@@ -273,7 +269,6 @@ function WorkflowResultsGuide({
           {state.count} {state.label}
         </StatusMark>
       ))}
-      <StatusGuide sections={WORKFLOW_LIST_GUIDE} />
     </div>
   );
 }

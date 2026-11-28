@@ -1,3 +1,5 @@
+import { StatusGuide } from '@/components/patterns/guidance/status-guide';
+import { WORKFLOW_LIST_GUIDE } from '../../model/guide';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { OrganizationVocabularyControls } from './vocabulary';
 import { isAdministrativeRole } from '@pertexo/policy';
@@ -153,6 +155,10 @@ export function WorkflowOrganizationFilters({
                 </SelectGroup>
               </SelectContent>
             </Select>
+            <StatusGuide
+              sections={WORKFLOW_LIST_GUIDE}
+              className="self-start"
+            />
           </PopoverContent>
         </Popover>
       </div>

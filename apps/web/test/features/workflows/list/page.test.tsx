@@ -112,7 +112,7 @@ describe('workflow list', () => {
     ).not.toBeInTheDocument();
     expect(orders.every((order) => order === 'updated_desc')).toBe(true);
   });
-  it('explains workflow states next to the results', async () => {
+  it('explains workflow states from the filters', async () => {
     mockServer.use(
       ...discoveryHandlers(),
       draftHandler(),
@@ -123,9 +123,12 @@ describe('workflow list', () => {
     );
     await renderLoadedApp(`/w/${workspaceId}/workflows`);
     expect(await screen.findByText('Daily intake')).toBeVisible();
-    await userEvent
-      .setup()
-      .click(screen.getByRole('button', { name: 'What these mean' }));
+    const user = userEvent.setup();
+    expect(
+      screen.queryByRole('button', { name: 'What these mean' }),
+    ).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Filters' }));
+    await user.click(screen.getByRole('button', { name: 'What these mean' }));
     const guide = await screen.findByRole('dialog', {
       name: 'What these mean',
     });
