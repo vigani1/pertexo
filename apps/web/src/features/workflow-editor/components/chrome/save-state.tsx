@@ -112,7 +112,7 @@ function Sentence({
         <span>Saved</span>
       ) : (
         <span
-          className="min-w-0 truncate max-sm:overflow-visible"
+          className="min-w-0 truncate max-sm:shrink-0"
           title={author === undefined ? undefined : `Saved by ${author}`}
         >
           Saved{' '}
