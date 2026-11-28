@@ -35,9 +35,13 @@ it('reads retained AI diagnostics by invocation and hides data from other worksp
     work: 'model_turn',
   });
   await addInvocation(runId, 'agent', 'tool-one', { work: 'tool_call' });
+  await addInvocation(runId, 'agent', 'claimed-tool', {
+    work: 'tool_call',
+    status: 'failed',
+  });
   await addInvocation(runId, 'agent', 'unstarted-tool', {
     work: 'tool_call',
-    unstarted: true,
+    status: 'ready',
   });
   await addInvocation(runId, 'model', 'model', { tokens: [4, 2] });
   await addInvocation(runId, 'model-without-total', 'model-without-total', {
@@ -80,7 +84,7 @@ it('reads retained AI diagnostics by invocation and hides data from other worksp
     values: [runId],
   });
   const expired = await runs.get(read);
-  expect(expired?.nodes).toHaveLength(7);
+  expect(expired?.nodes).toHaveLength(8);
   expect(expired?.nodes.every(({ aiUsage }) => aiUsage === undefined)).toBe(
     true,
   );
@@ -93,17 +97,26 @@ async function addInvocation(
   options: {
     tokens?: readonly [number, number | null];
     work?: 'tool_call' | 'model_turn';
-    unstarted?: boolean;
+    status?: 'ready' | 'failed' | 'succeeded';
   } = {},
 ) {
   const id = randomUUID();
+  const status = options.status ?? 'succeeded';
   await inWorkspace('owner', busyWorkspace, {
     text: `insert into app.node_runs
       (id, workspace_id, workflow_run_id, node_id, invocation_key, status, side_effect_class, started_at)
-      values ($1, $2, $3, $4, $5, 'succeeded', 'safe',
-        case when $6::boolean then null else statement_timestamp() end)`,
-    values: [id, busyWorkspace, runId, nodeId, key, options.unstarted ?? false],
+      values ($1, $2, $3, $4, $5, $6, 'safe',
+        case when $6::varchar = 'ready' then null else statement_timestamp() end)`,
+    values: [id, busyWorkspace, runId, nodeId, key, status],
   });
+  if (options.work === 'tool_call' && status !== 'ready')
+    await inWorkspace('owner', busyWorkspace, {
+      text: `insert into app.node_attempts
+        (id, workspace_id, node_run_id, attempt_number, status, side_effect_class, started_at, dispatch_marked_at)
+        values (gen_random_uuid(), $1, $2, 1, $3, 'safe', statement_timestamp(),
+          case when $3::varchar = 'succeeded' then statement_timestamp() end)`,
+      values: [busyWorkspace, id, status],
+    });
   if (options.tokens !== undefined) {
     const [inputTokens, outputTokens] = options.tokens;
     await inWorkspace('owner', busyWorkspace, {

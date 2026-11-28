@@ -22,6 +22,7 @@ describe.runIf(betterAuthIntegrationEnabled)('daily run counts', () => {
       range.replace('2026-10-26', '2026-01-01'),
       range.replace('2026-10-26', '2026-11-01'),
       range.replace('Europe%2FBelgrade', 'Mars%2FOlympus'),
+      range.replace('Europe%2FBelgrade', 'CST'),
     ]) {
       const invalid = await api.send('GET', `${root}/run-days?${query}`, {
         browser,

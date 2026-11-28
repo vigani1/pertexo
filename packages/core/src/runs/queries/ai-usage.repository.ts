@@ -5,7 +5,7 @@ import {
   runEvents,
   workflowRuns,
 } from '@pertexo/database/schema';
-import { and, eq, isNotNull, sql } from 'drizzle-orm';
+import { and, eq, exists, isNotNull, sql } from 'drizzle-orm';
 import type { ResourceTransaction } from '../../shared/access/folder-access.types.js';
 import { runDetailsAvailableSql } from '../../shared/run-records/run-retention.repository.js';
 
@@ -49,13 +49,26 @@ export function readAgentWork(
   { db, workspaceId }: ResourceTransaction,
   runId: string,
 ) {
+  const kind = sql<
+    'tool_call' | 'model_turn'
+  >`${runEvents.payload}#>>'{agentWork,work,kind}'`;
+  const dispatched = exists(
+    db
+      .select({ id: nodeAttempts.id })
+      .from(nodeAttempts)
+      .where(
+        and(
+          eq(nodeAttempts.workspaceId, nodeRuns.workspaceId),
+          eq(nodeAttempts.nodeRunId, nodeRuns.id),
+          isNotNull(nodeAttempts.dispatchMarkedAt),
+        ),
+      ),
+  );
   return db
     .select({
       invocationKey: nodeRuns.invocationKey,
       parent: sql<string>`${runEvents.payload}#>>'{agentWork,parentInvocationKey}'`,
-      kind: sql<
-        'tool_call' | 'model_turn'
-      >`${runEvents.payload}#>>'{agentWork,work,kind}'`,
+      kind,
     })
     .from(workflowRuns)
     .innerJoin(
@@ -80,7 +93,9 @@ export function readAgentWork(
         runDetailsAvailableSql('workflow_runs'),
         eq(runEvents.type, 'node.ready'),
         sql`${runEvents.payload}->'agentWork' is not null`,
-        isNotNull(nodeRuns.startedAt),
+        // The worker claims a lease before preparing inputs. Only dispatch
+        // records tool execution, and retries still belong to the same child.
+        sql`case when ${kind} = 'tool_call' then ${dispatched} else ${isNotNull(nodeRuns.startedAt)} end`,
       ),
     )
     .catch(rethrowQueryFailure);

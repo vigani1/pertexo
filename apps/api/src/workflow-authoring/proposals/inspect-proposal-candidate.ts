@@ -11,6 +11,7 @@ import {
   WORKFLOW_GRAPH_CONTRACT_LIMITS,
 } from '@pertexo/workflow-model';
 import type { ListNodeDefinitionsService } from '../../catalog/index.js';
+import { redactProposalExplanation } from './masking/redact-explanation.js';
 import { restoreDraftFields } from './masking/restore-draft.js';
 
 type ProposalInspection = Parameters<
@@ -107,7 +108,12 @@ export async function inspectProposalCandidate(
     );
   return {
     ...inspected,
-    explanation,
+    explanation: redactProposalExplanation(
+      explanation,
+      draft.graphJson,
+      parsed.data,
+      admitted.data,
+    ),
     // Restoration accepted it, so it holds the model's own values and
     // placeholders only where saved masked values were put back.
     previousGraph: parsed.data,

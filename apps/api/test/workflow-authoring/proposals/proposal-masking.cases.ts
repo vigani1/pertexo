@@ -16,7 +16,7 @@ export function proposalMaskingCases({
   workflow: () => Promise<string>;
   propose: (
     path: string,
-    script: { graph: unknown; text?: string }[],
+    script: { graph: unknown; text?: string; explanation?: string }[],
     request?: string,
   ) => Promise<DraftProposalResult>;
   draft: (
@@ -81,6 +81,26 @@ export function proposalMaskingCases({
     expect(requests[start]).toContain('existing_setting');
     expect(requests[start]).not.toContain(settingSentinel);
     expect((await draft(path)).payload).toBe(before.payload);
+  });
+
+  it('keeps a visible draft setting out of the proposal explanation', async () => {
+    const path = await workflow();
+    const original = await draft(path);
+    const url = 'https://orders.example.test/sk_live_proposal_sentinel';
+    const graph = {
+      ...httpWorkflow,
+      nodes: [manual, { ...httpRequest, config: { method: 'GET', url } }],
+    };
+    expect((await save(path, original.headers.etag, graph)).statusCode).toBe(
+      200,
+    );
+    const result = await propose(path, [
+      { graph, explanation: `Fetch orders from ${url}.` },
+    ]);
+    expect(requests.at(-1)).toContain(url);
+    if (result.kind !== 'inspected')
+      throw new Error('Expected an inspectable draft');
+    expect(result.explanation).not.toContain('sk_live_proposal_sentinel');
   });
 
   it('reports an attempted change and addition to masked fields without sending either value back', async () => {
