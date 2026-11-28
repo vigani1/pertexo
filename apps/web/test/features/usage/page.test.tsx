@@ -246,11 +246,11 @@ describe('workspace Usage', () => {
       expect(screen.getByText('8 PB', { selector: 'span' })).toBeVisible();
       status = denial;
       await refresh();
-      await waitFor(() =>
+      await waitFor(() => {
         expect(
           screen.queryByText('8 PB', { selector: 'span' }),
-        ).not.toBeInTheDocument(),
-      );
+        ).not.toBeInTheDocument();
+      });
       expect(screen.getByText('Order intake')).toBeVisible();
       status = 503;
       await refresh();

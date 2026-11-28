@@ -236,7 +236,9 @@ describe('authentication and workspace entry', () => {
     const changeEmail = await screen.findByRole('button', {
       name: 'Change email',
     });
-    await waitFor(() => expect(changeEmail).toBeEnabled());
+    await waitFor(() => {
+      expect(changeEmail).toBeEnabled();
+    });
     await actor.click(changeEmail);
     const emailDrawer = within(
       screen.getByRole('dialog', { name: 'Change email' }),

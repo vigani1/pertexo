@@ -274,9 +274,9 @@ it('shows a captured Form response as read-only and links new input to the publi
   await renderLoadedApp(`/w/${workspaceId}/runs/${sourceRunId}`);
   const dialog = await openReplay();
   const input = within(dialog).getByLabelText('Replay input (JSON)');
-  await waitFor(() =>
-    expect(input).toHaveValue(JSON.stringify(captured, null, 2)),
-  );
+  await waitFor(() => {
+    expect(input).toHaveValue(JSON.stringify(captured, null, 2));
+  });
   expect(input).toHaveAttribute('readonly');
   expect(
     within(dialog).getByRole('link', { name: 'Open workflow form' }),

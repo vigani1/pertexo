@@ -46,7 +46,9 @@ it('requires fresh effects consent after a step test retry expires', async () =>
   });
   await user.click(consent);
   const run = await screen.findByRole('button', { name: 'Run test' });
-  await waitFor(() => expect(run).toBeEnabled());
+  await waitFor(() => {
+    expect(run).toBeEnabled();
+  });
   await user.click(run);
   const retry = await screen.findByRole('button', {
     name: 'Retry the same test',

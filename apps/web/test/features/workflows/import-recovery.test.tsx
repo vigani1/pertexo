@@ -94,11 +94,11 @@ describe('Retrying an import whose outcome is unknown', () => {
 
     // Close and reopen keep it too, and nothing retries on its own.
     await event.click(screen.getByRole('button', { name: 'Close' }));
-    await waitFor(() =>
+    await waitFor(() => {
       expect(
         screen.queryByRole('dialog', { name: 'Import workflow' }),
-      ).not.toBeInTheDocument(),
-    );
+      ).not.toBeInTheDocument();
+    });
     await event.click(screen.getByRole('button', { name: 'Import workflow…' }));
     const retry = await screen.findByRole('button', {
       name: 'Retry exact import',

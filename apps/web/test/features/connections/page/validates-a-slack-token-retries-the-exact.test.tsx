@@ -91,9 +91,7 @@ describe('connections page', () => {
     await event.clear(nameInput);
     await event.click(lens().getByRole('button', { name: 'Save and test' }));
     expect(nameInput).toHaveFocus();
-    expect(nameInput).toHaveAccessibleDescription(
-      expect.stringContaining('Name this connection'),
-    );
+    expect(nameInput).toHaveAccessibleDescription(/Name this connection/u);
     await event.type(nameInput, '  Operations Slack  ');
     await event.click(lens().getByRole('button', { name: 'Save and test' }));
     expect(await lens().findByRole('alert')).toHaveTextContent(
@@ -236,9 +234,7 @@ describe('connections page', () => {
     await event.click(
       lens().getByRole('button', { name: 'Call this address' }),
     );
-    expect(address).toHaveAccessibleDescription(
-      expect.stringContaining('full https:// address'),
-    );
+    expect(address).toHaveAccessibleDescription(/full https:\/\/ address/u);
     await event.clear(address);
     await event.type(address, 'https://billing.example.test/me');
     await event.click(

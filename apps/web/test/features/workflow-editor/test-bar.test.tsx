@@ -186,9 +186,9 @@ describe('the last test bar', { timeout: 30_000 }, () => {
       'aria-selected',
       'true',
     );
-    await waitFor(() =>
-      expect(screen.getByRole('region', { name: 'Test result' })).toHaveFocus(),
-    );
+    await waitFor(() => {
+      expect(screen.getByRole('region', { name: 'Test result' })).toHaveFocus();
+    });
 
     fireEvent.click(canvas.getByText('Manual input'));
     await event.click(screen.getByRole('tab', { name: 'Setup' }));

@@ -160,7 +160,9 @@ describe('Curated template setup in the existing import session', () => {
     const choose = await screen.findByRole('button', {
       name: `Set up ${controlled.title}`,
     });
-    await waitFor(() => expect(choose).toBeEnabled());
+    await waitFor(() => {
+      expect(choose).toBeEnabled();
+    });
     await event.click(choose);
     expect(screen.getByLabelText('HTTPS endpoint')).toHaveValue('');
     expect(screen.getByLabelText('HTTPS endpoint')).toHaveAccessibleDescription(
@@ -218,7 +220,9 @@ describe('Curated template setup in the existing import session', () => {
     const choose = await screen.findByRole('button', {
       name: `Set up ${first.title}`,
     });
-    await waitFor(() => expect(choose).toBeEnabled());
+    await waitFor(() => {
+      expect(choose).toBeEnabled();
+    });
     await event.click(choose);
     // An example without setup is checked as soon as it's chosen.
     await waitFor(() => {
@@ -258,9 +262,9 @@ describe('Curated template setup in the existing import session', () => {
     await event.click(
       screen.getByRole('button', { name: 'Start another import' }),
     );
-    await waitFor(() =>
-      expect(screen.getByLabelText('New workflow name')).toHaveValue(''),
-    );
+    await waitFor(() => {
+      expect(screen.getByLabelText('New workflow name')).toHaveValue('');
+    });
     expect(
       screen.queryByText(/remembers which example/u),
     ).not.toBeInTheDocument();

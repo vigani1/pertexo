@@ -43,7 +43,6 @@ it('the actual Vitest error formatter never emits endpoint, signature or connect
   // Use the reporter's public logger with real streams, without running another
   // test engine. Middleware mode and disabled API/watch open no listening port.
   const reporter = await createVitest(
-    'test',
     {
       config: false,
       watch: false,

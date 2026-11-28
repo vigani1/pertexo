@@ -62,8 +62,8 @@ it('removes Home header counts after the statistics refresh authoritatively lose
       'Your role no longer has access to recent runs here.',
     ),
   ).toBeVisible();
-  await waitFor(() =>
-    expect(screen.getByRole('button', { name: 'Refresh' })).toBeEnabled(),
-  );
+  await waitFor(() => {
+    expect(screen.getByRole('button', { name: 'Refresh' })).toBeEnabled();
+  });
   expect(screen.queryByText('118', { selector: 'b' })).not.toBeInTheDocument();
 });

@@ -293,9 +293,9 @@ describe('failed-step recovery confirmation', () => {
     );
     await renderLoadedApp(`/w/${workspaceId}/runs/${sourceRunId}`);
     const dialog = await open();
-    await waitFor(() =>
-      expect(dialog).toHaveAccessibleDescription(/does not yet support/u),
-    );
+    await waitFor(() => {
+      expect(dialog).toHaveAccessibleDescription(/does not yet support/u);
+    });
     await userEvent
       .setup()
       .click(within(dialog).getByRole('button', { name: 'Use full replay…' }));

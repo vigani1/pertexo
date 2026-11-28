@@ -200,11 +200,11 @@ it('shows a stale publication decision’s recovery detail and refreshes the rev
     await screen.findByRole('button', { name: 'Approve and publish' }),
   );
   expect(await screen.findByText(detail)).toBeVisible();
-  await waitFor(() =>
+  await waitFor(() => {
     expect(
       screen.queryByRole('button', { name: 'Approve and publish' }),
-    ).not.toBeInTheDocument(),
-  );
+    ).not.toBeInTheDocument();
+  });
   expect(
     screen.getByRole('link', { name: 'Open workflow editor' }),
   ).toHaveAttribute('href', `/w/${workspaceId}/workflows/${workflowId}`);

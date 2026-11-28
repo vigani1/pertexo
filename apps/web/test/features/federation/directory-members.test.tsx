@@ -82,9 +82,9 @@ describe('directory-managed team access', () => {
         name: 'Change role',
       }),
     );
-    await waitFor(() =>
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
-    );
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
     expect(
       await screen.findByText(
         /The organization directory controls this membership/u,

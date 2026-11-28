@@ -97,7 +97,9 @@ describe('shared workflow input cases', () => {
     });
     await screen.findByRole('alert');
     expect(reads).toBe(1);
-    await waitFor(() => expect(load).toBeEnabled());
+    await waitFor(() => {
+      expect(load).toBeEnabled();
+    });
     await event.click(load);
     await waitFor(() => {
       expect(onLoad).toHaveBeenCalledOnce();
@@ -173,11 +175,11 @@ describe('shared workflow input cases', () => {
     await event.click(
       screen.getByRole('button', { name: 'Read current case; keep my edits' }),
     );
-    await waitFor(() =>
+    await waitFor(() => {
       expect(
         screen.getByRole('button', { name: 'Save input case' }),
-      ).toBeEnabled(),
-    );
+      ).toBeEnabled();
+    });
     expect(input).toHaveValue('{"customer":"changed"}');
   });
   it('keeps edits and the opaque tag after a lost update and resends the unchanged update with its key', async () => {
