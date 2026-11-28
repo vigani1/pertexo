@@ -94,6 +94,16 @@ function AssistantPanel({
     requestRef,
     review,
   });
+  const requestForm = canRequest ? (
+    <RequestForm
+      requestRef={requestRef}
+      request={panel.request}
+      replacing={review !== undefined}
+      pending={pending}
+      onChange={panel.setRequest}
+      onSend={panel.send}
+    />
+  ) : null;
   const close = () => {
     if (!pending) onClose();
   };
@@ -166,6 +176,7 @@ function AssistantPanel({
             {stale ? 'Regenerate' : 'Check again'}
           </Button>
         ) : null}
+        {review === undefined ? null : requestForm}
       </div>
       {review?.kind === 'inspected' && !stale ? (
         <div className="border-t border-border px-4.5 py-3">
@@ -178,16 +189,7 @@ function AssistantPanel({
           />
         </div>
       ) : null}
-      {canRequest ? (
-        <RequestForm
-          requestRef={requestRef}
-          request={panel.request}
-          replacing={review !== undefined}
-          pending={pending}
-          onChange={panel.setRequest}
-          onSend={panel.send}
-        />
-      ) : null}
+      {review === undefined ? requestForm : null}
     </aside>
   );
 }
