@@ -255,6 +255,19 @@ export const workflowRunListResponseSchema = responseSchema(
     .strict(),
 );
 
+const aiStepUsageSchema = z.discriminatedUnion('kind', [
+  z.strictObject({
+    kind: z.literal('model'),
+    tokens: z.int().nonnegative().nullable(),
+  }),
+  z.strictObject({
+    kind: z.literal('agent'),
+    tokens: z.int().nonnegative().nullable(),
+    toolCalls: z.int().nonnegative(),
+  }),
+]);
+export type AiStepUsage = z.output<typeof aiStepUsageSchema>;
+
 export const workflowNodeRunSummarySchema = responseSchema(
   z
     .object({
@@ -263,6 +276,8 @@ export const workflowNodeRunSummarySchema = responseSchema(
       invocationKey: z.string().min(1).max(RUN_BOUNDS.invocationKeyCharacters),
       status: workflowNodeRunStatusSchema,
       currentAttemptNumber: z.number().int().nonnegative(),
+      aiUsage: aiStepUsageSchema.optional(),
+      agentChild: z.literal(true).optional(),
       agentApproval: pendingTaskStatusSchema.exclude(['submitted']).optional(),
       dispatchMarkedAt: z.iso.datetime({ offset: true }).optional(),
       reused: workflowNodeReuseSchema.optional(),

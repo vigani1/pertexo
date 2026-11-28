@@ -43,6 +43,10 @@ export function retainedTestRunSql(
       : sql`clock_timestamp()`;
   return sql`(${ordinaryRunSql(alias)} or ${column(alias, 'createdAt')}>${now}-${TEST_RETENTION_SQL})`;
 }
+export function runDetailsAvailableSql(alias: RunAlias) {
+  const run = tableAlias(workflowRuns, alias);
+  return sql`(${run.detailsPurgedAt} is null and (${run.completedAt} is null or ${run.completedAt}>statement_timestamp()-${RUN_DETAILS_RETENTION_SQL}) and ${retainedTestRunSql(alias)})`;
+}
 export function runRetentionIntervalSql(
   alias?: RunAlias,
   kind: RetentionKind = 'details',

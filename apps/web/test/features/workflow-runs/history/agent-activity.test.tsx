@@ -91,6 +91,7 @@ it('shows the Agent before its model turn with the same duration in the timeline
       nodes: [
         node('agent', 'succeeded', {
           invocationKey: parentInvocationKey,
+          aiUsage: { kind: 'agent', toolCalls: 3, tokens: 1_240 },
           startedAt: at(9),
           completedAt: at(9),
         }),
@@ -170,6 +171,11 @@ it('shows the Agent before its model turn with the same duration in the timeline
       </section>
     </>,
   );
+  expect(
+    await within(
+      await screen.findByRole('region', { name: 'Inspector' }),
+    ).findByText('3 tool calls · 1,240 tokens'),
+  ).toBeVisible();
   expect(
     await screen.findByRole('button', { name: 'agent: Succeeded, 7s' }),
   ).toBeVisible();
