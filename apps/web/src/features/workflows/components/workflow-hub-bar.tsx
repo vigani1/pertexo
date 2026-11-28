@@ -93,16 +93,15 @@ export function WorkflowHubBar({
     // Intermediate widths put the tabs on their own row instead of squeezing saves.
     <header
       className={cn(
-        'lens relative z-30 flex min-h-14 flex-wrap items-center gap-x-4 gap-y-0 rounded-xl px-2 py-1 sm:gap-y-1 sm:py-2',
-        activeTab === 'build'
-          ? 'max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:gap-x-1 max-sm:py-0.5 xl:grid xl:grid-cols-[minmax(0,1fr)_auto_auto]'
-          : 'min-[1728px]:grid min-[1728px]:grid-cols-[minmax(20rem,1fr)_auto_auto]',
+        'lens relative z-30 flex min-h-14 flex-wrap items-center gap-x-4 gap-y-0 rounded-xl px-2 py-1 sm:gap-y-1 sm:py-2 min-[1728px]:grid min-[1728px]:grid-cols-[minmax(20rem,1fr)_auto_auto]',
+        build &&
+          'max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:gap-x-1 max-sm:py-0.5',
       )}
     >
       <div
         className={cn(
           'flex min-w-[min(100%,20rem)] flex-1 items-center gap-3 min-[1728px]:min-w-0',
-          build && 'max-sm:min-w-0 max-sm:gap-1 xl:min-w-0',
+          build && 'max-sm:min-w-0 max-sm:gap-1',
         )}
       >
         <Link
