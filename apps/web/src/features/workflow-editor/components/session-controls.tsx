@@ -119,12 +119,12 @@ export function SessionCommandBar({
                   {...{ [ASSISTANT_TRIGGER_ATTRIBUTE]: '' }}
                   variant="outline"
                   size="sm"
-                  className="max-sm:hidden"
+                  className="max-sm:hidden xl:max-2xl:px-2"
                   aria-label="Ask the assistant"
                   onClick={chrome.openProposal}
                 >
                   <SparklesIcon aria-hidden="true" />
-                  Ask the assistant
+                  <span className="xl:max-2xl:hidden">Ask the assistant</span>
                 </Button>
               ) : null}
               <WorkflowCommandActions
