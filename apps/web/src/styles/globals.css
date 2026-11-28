@@ -1,3 +1,4 @@
+@layer theme, base, xyflow, components, utilities;
 @import 'tailwindcss';
 
 /* Weft: Pertexo's visual language. Five materials, one rule each:

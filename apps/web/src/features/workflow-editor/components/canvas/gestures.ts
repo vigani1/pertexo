@@ -8,7 +8,11 @@ import {
 } from '../../model/graph/workflow-graph-commands';
 import type { useEditorStoreApi } from '../../model/state/context';
 import { canLinkSteps } from '../../model/graph/scopes';
-import { gestureEndPoint, portDropSource } from '../../model/quick-add';
+import {
+  gestureEndPoint,
+  portDropSource,
+  type PortDropLocation,
+} from '../../model/quick-add';
 import type { Position } from './projection';
 
 /**
@@ -25,7 +29,7 @@ export function useLinkGestures({
   store: ReturnType<typeof useEditorStoreApi>;
   definitions: readonly NodeDefinitionCatalogItem[];
   editable: boolean;
-  onPortDrop: (from: PortRef, point: Position) => void;
+  onPortDrop: (from: PortRef, drop: PortDropLocation) => void;
 }>) {
   const isValidConnection = useCallback(
     (link: Connection | Edge) => {
@@ -57,14 +61,14 @@ export function useLinkGestures({
   );
   const onConnectEnd = useCallback(
     (event: MouseEvent | TouchEvent, state: FinalConnectionState) => {
-      const point = gestureEndPoint(event);
-      if (!editable || point === null) return;
-      const from = portDropSource({ state, endedOverStep: isOverStep(point) });
+      const anchor = gestureEndPoint(event);
+      if (!editable || anchor === null || state.to === null) return;
+      const from = portDropSource({ state, endedOverStep: isOverStep(anchor) });
       if (
         from !== null &&
         canStartWorkflowLink(store.getState().graph, from, definitions)
       )
-        onPortDrop(from, point);
+        onPortDrop(from, { anchor, position: state.to });
     },
     [editable, onPortDrop, store, definitions],
   );

@@ -1,11 +1,14 @@
 import { useCallback, useMemo, useState } from 'react';
-import type { NodeChange } from '@xyflow/react';
+import type {
+  DimensionChange,
+  PositionChange,
+  SelectionChange,
+} from '@xyflow/react';
 import { useEditorStore, useEditorStoreApi } from '../../model/state/context';
 import { moveWorkflowNotes } from '../../model/notes/note-commands';
 import {
   noteIdFromFlowId,
   noteFlowId,
-  type CanvasFlowNode,
   type NoteFlowNode,
 } from '../../components/canvas/notes/canvas-note-identity';
 
@@ -43,14 +46,13 @@ export function useNoteProjection({
     [notes, editable, dragging, resizing],
   );
   const onChanges = useCallback(
-    (changes: NodeChange<CanvasFlowNode>[]) => {
+    (changes: (DimensionChange | PositionChange | SelectionChange)[]) => {
       if (!editable) return;
       const moving = new Map<string, Point>(),
         settled = new Map<string, Point>();
       const sized = new Map<string, Size>(),
         finished = new Set<string>();
       for (const change of changes) {
-        if (change.type === 'add' || change.type === 'replace') continue;
         const id = noteIdFromFlowId(change.id);
         if (change.type === 'position' && change.position !== undefined) {
           // React Flow's resize moves have no dragging flag. Only a finished

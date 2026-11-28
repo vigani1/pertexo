@@ -1,6 +1,5 @@
 import { useStepDescriptions } from '@/features/catalog/public';
-import { useAppearance } from '@/lib/appearance/use-choice';
-import '@xyflow/react/dist/style.css';
+import '@xyflow/react/style.css';
 import type { WorkflowGraphContract } from '@pertexo/contracts';
 import {
   BaseEdge,
@@ -9,15 +8,18 @@ import {
   ReactFlow,
   getSmoothStepPath,
   useReactFlow,
-  useStore,
-  useStoreApi,
+  useOptionsStore,
+  useReactFlowStoreApi,
   type Edge,
   type EdgeProps,
   type Node,
   type NodeProps,
 } from '@xyflow/react';
 import { useEffect, useEffectEvent, useMemo, useState } from 'react';
-import { FlowZoomLens } from '@/components/patterns/flow-zoom-lens';
+import {
+  FLOW_FIT_PADDING,
+  FlowZoomLens,
+} from '@/components/patterns/flow-zoom-lens';
 import {
   StatusMark,
   type StatusTone,
@@ -73,7 +75,7 @@ const edgeTypes = Object.freeze({ runEdge: WorkflowRunEdge });
 /** Below this zoom, step names get too small to read. */
 const READABLE_ZOOM = 0.72;
 const FIT_OPTIONS = {
-  padding: 0.12,
+  padding: FLOW_FIT_PADDING,
   maxZoom: 1,
   minZoom: READABLE_ZOOM,
 } as const;
@@ -96,10 +98,8 @@ function clampCentre(
 }
 
 /**
- * The map first fits whole (the `fitView` prop, once its steps are
- * measured). When that shrinks them past reading size, this zooms back to a
- * readable size around the focused step; people can still zoom out or pan
- * to see the rest.
+ * Refine the initial fit around the focused step when the whole run would
+ * be too small to read. A phone keeps the full map in view.
  */
 function ReadableFit({
   focusId,
@@ -107,18 +107,17 @@ function ReadableFit({
   onFitted,
 }: Readonly<{
   focusId: string | undefined;
-  /** Keep the whole run in view instead of zooming to readable. */
   wholeRun: boolean;
   onFitted: () => void;
 }>) {
   const flow = useReactFlow();
-  const store = useStoreApi();
-  const initialFitDone = useStore((state) => !state.fitViewQueued);
+  const { viewportStore } = useReactFlowStoreApi();
+  const initialFitDone = useOptionsStore((state) => !state.fitViewQueued);
   const refine = useEffectEvent(async () => {
     const focus =
       focusId === undefined ? undefined : flow.getInternalNode(focusId);
     if (!wholeRun && flow.getZoom() < READABLE_ZOOM && focus !== undefined) {
-      const { width, height } = store.getState();
+      const { width, height } = viewportStore.getState();
       const bounds = flow.getNodesBounds(flow.getNodes());
       const { x, y } = focus.internals.positionAbsolute;
       await flow.setCenter(
@@ -175,10 +174,8 @@ export function RunGraphView({
     [graph, rows, describeStep],
   );
   const [fitted, setFitted] = useState(false);
-  const { theme } = useAppearance();
   const phone = useMediaQuery(PHONE_MEDIA_QUERY);
-  // React Flow measures each step; the overview map only draws steps whose
-  // own objects carry that size, so the measurements come back in here.
+  // Keep the measured dimensions on the step objects for the minimap.
   const [sizes, setSizes] = useState<ReadonlyMap<string, NodeSize>>(
     () => new Map(),
   );
@@ -233,15 +230,17 @@ export function RunGraphView({
           onSelectNode(node.id);
         }}
         onNodesChange={(changes) => {
-          const measured = changes.flatMap((change) =>
-            change.type === 'dimensions' && change.dimensions !== undefined
-              ? [[change.id, change.dimensions] as const]
-              : [],
-          );
+          const measured = changes
+            .getByType('dimensions')
+            .flatMap((change) =>
+              change.dimensions !== undefined
+                ? [[change.id, change.dimensions] as const]
+                : [],
+            );
           if (measured.length > 0)
             setSizes((current) => new Map([...current, ...measured]));
         }}
-        colorMode={theme}
+        elevateEdgesOnSelect={false}
         fitView
         fitViewOptions={phone ? PHONE_FIT_OPTIONS : FIT_OPTIONS}
         minZoom={0.2}

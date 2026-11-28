@@ -9,6 +9,13 @@ import type { GraphLevel } from './graph/scopes';
 
 type Point = Readonly<{ x: number; y: number }>;
 
+export type PortDropLocation = Readonly<{
+  /** Viewport coordinates for the quick-add lens. */
+  anchor: Point;
+  /** Flow coordinates where the new step will land. */
+  position: Point;
+}>;
+
 /**
  * The output a link drag started from, when it ended over empty
  * canvas. Drags that start from an input, or end on or near a step, are

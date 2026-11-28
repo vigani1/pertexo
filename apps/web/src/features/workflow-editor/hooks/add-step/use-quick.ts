@@ -26,7 +26,7 @@ import {
   type GraphLevel,
   type WorkflowEdge,
 } from '../../model/graph/scopes';
-import { openOutputPort } from '../../model/quick-add';
+import { openOutputPort, type PortDropLocation } from '../../model/quick-add';
 import { shownPorts } from '../../model/step-card';
 
 type Point = Readonly<{ x: number; y: number }>;
@@ -77,13 +77,11 @@ export function useQuickAdd({
     target: QuickAddTarget,
   ) => void;
 }>) {
-  const { screenToFlowPosition, flowToScreenPosition, getInternalNode } =
-    useReactFlow();
+  const { flowToScreenPosition, getInternalNode } = useReactFlow();
   const [request, setRequest] = useState<QuickAddRequest>();
 
-  function openAtDrop(from: PortRef, point: Point) {
-    const flow = screenToFlowPosition(point);
-    const corner = { x: flow.x, y: flow.y - STEP_CARD.height / 2 };
+  function openAtDrop(from: PortRef, { anchor, position }: PortDropLocation) {
+    const corner = { x: position.x, y: position.y - STEP_CARD.height / 2 };
     const loopId = loopOf(scopeOf(store.getState().graph, from.nodeId) ?? []);
     const container =
       loopId === undefined
@@ -101,7 +99,7 @@ export function useQuickAdd({
               x: corner.x - container.x,
               y: corner.y - container.y,
             }),
-      anchor: point,
+      anchor,
       returnFocus: null,
     });
   }
