@@ -10,6 +10,7 @@ import { EditorStoreContext } from '@/features/workflow-editor/model/state/conte
 import { createEditorStore } from '@/features/workflow-editor/model/state/workflow-editor.store';
 import { PublishChanges } from '@/features/workflow-publish/components/publication/publish-changes';
 import { ReviewCandidate } from '@/features/workflow-publish/components/reviews/candidate';
+import { diffWorkflowGraphs as diffGraphs } from '@/features/workflow-drafts/public';
 import { summarizePublish } from '@/features/workflow-publish/model/publication/summary';
 import { PromotionReview } from '@/features/workflow-promotions/components/promotion-review';
 import { VersionDiffSummary } from '@/features/workflow-settings/components/versions/diff-summary';
@@ -280,5 +281,37 @@ describe('every compare counts the same', () => {
     ]);
     const diff = diffWorkflowGraphs(first, second);
     expect(diff.lines.map(({ label }) => label)).toContain('Call the shop');
+  });
+
+  it('counts a removed link and an added link separately when different bodies reuse its id', () => {
+    const firstNodes = [shop, mail, step('record', 'Record the order')];
+    const secondNodes = [
+      step('quote', 'Fetch a quote'),
+      step('invoice', 'Send the invoice'),
+      step('archive', 'Archive the invoice'),
+    ];
+    const firstChain = [link('shop', 'mail'), link('mail', 'record')];
+    const secondChain = [link('quote', 'invoice'), link('invoice', 'archive')];
+    const oldShortcut = { ...link('shop', 'record'), id: 'shortcut' };
+    const newShortcut = { ...link('quote', 'archive'), id: 'shortcut' };
+    const before = graph([
+      forEach('orders', 'Each order', firstNodes, [...firstChain, oldShortcut]),
+      forEach('quotes', 'Each quote', secondNodes, secondChain),
+    ]);
+    const after = graph([
+      forEach('orders', 'Each order', firstNodes, firstChain),
+      forEach('quotes', 'Each quote', secondNodes, [
+        ...secondChain,
+        newShortcut,
+      ]),
+    ]);
+    expect(diffGraphs(before, after)).toMatchObject({
+      total: 2,
+      changedLinks: [],
+      addedLinks: [{ source: newShortcut.source, target: newShortcut.target }],
+      removedLinks: [
+        { source: oldShortcut.source, target: oldShortcut.target },
+      ],
+    });
   });
 });
