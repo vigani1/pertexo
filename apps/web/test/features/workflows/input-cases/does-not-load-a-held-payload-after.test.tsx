@@ -8,7 +8,7 @@ import { mockServer } from '../../../support/mock-server';
 
 import { caseId, metadata, open, path } from './fixture';
 
-import { problem, versionId } from '../list/fixtures';
+import { problem } from '../list/fixtures';
 
 describe('shared workflow input cases', () => {
   it('does not load a held payload after its component owner is disposed', async () => {
@@ -62,7 +62,6 @@ describe('shared workflow input cases', () => {
     });
     expect(onLoad).toHaveBeenCalledWith({
       name: metadata.name,
-      workflowVersionId: versionId,
       input: { customer: 'synthetic' },
     });
     expect(
@@ -218,7 +217,7 @@ describe('shared workflow input cases', () => {
     expect(writes[1]?.tag).toBe(writes[0]?.tag);
     expect(writes[1]?.key).toBe(writes[0]?.key);
   });
-  it('keeps one key for an unchanged case create after a lost response and a new key once it changes', async () => {
+  it('saves a case on an unpublished workflow and keeps the request key across exact retries', async () => {
     const creates: { body: unknown; key: string | null }[] = [];
     mockServer.use(
       http.post(path, async ({ request }) => {
@@ -234,7 +233,7 @@ describe('shared workflow input cases', () => {
             );
       }),
     );
-    const { event } = open();
+    const { event } = open(true, null);
     await event.click(
       await screen.findByRole('button', { name: 'New input case' }),
     );
@@ -247,6 +246,7 @@ describe('shared workflow input cases', () => {
     });
     await screen.findByText(/couldn’t confirm whether the case was saved/u);
     expect(creates[1]).toEqual(creates[0]);
+    expect(creates[0]?.body).not.toHaveProperty('workflowVersionId');
     await event.type(screen.getByLabelText('Case name'), ' renamed');
     await event.click(screen.getByRole('button', { name: 'Save input case' }));
     await waitFor(() => {

@@ -24,6 +24,7 @@ const triggerId = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
 const route = { workspaceId, workflowId, triggerId };
 const triggers = `/v1/workspaces/${workspaceId}/workflows/${workflowId}/triggers`;
 const webhook = `${triggers}/${triggerId}/webhook`;
+const expectedRevision = '2026-09-21T10:00:00.000000Z';
 const endpointKey = 'a'.repeat(43);
 const authentication = { mode: 'signed', allowedOrigins: [] };
 const trigger = {
@@ -121,7 +122,12 @@ describe('webhook management routes', () => {
 
   it.each([
     ['provision', 'provision', undefined, {}],
-    ['rotateEndpoint', 'rotate-endpoint', undefined, {}],
+    [
+      'rotateEndpoint',
+      'rotate-endpoint',
+      { expectedRevision },
+      { expectedRevision },
+    ],
     ['rotateSecret', 'rotate-secret', { endpointKey }, { endpointKey }],
     [
       'configureAuthentication',
@@ -149,6 +155,7 @@ describe('webhook management routes', () => {
   it.each([
     ['provision', { endpointKey }],
     ['rotate-endpoint', { force: true }],
+    ['rotate-endpoint', {}],
     ['rotate-secret', {}],
     ['rotate-secret', { endpointKey: 'short' }],
     ['authentication', { mode: 'none' }],

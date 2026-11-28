@@ -17,8 +17,6 @@ export const metadataProjection = {
   id: workflowInputCases.id,
   workspaceId: workflowInputCases.workspaceId,
   workflowId: workflowInputCases.workflowId,
-  workflowVersionId: workflowInputCases.workflowVersionId,
-  versionChecksum: workflowInputCases.versionChecksum,
   name: workflowInputCases.name,
   revision: workflowInputCases.revision,
   createdAt: workflowInputCases.createdAt,

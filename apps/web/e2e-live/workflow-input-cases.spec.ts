@@ -132,8 +132,6 @@ test('real cases CRUD, detached input, stale checked start and frozen accepted-c
   );
   const workflowId = path.split('/').at(-1);
   if (workflowId === undefined) throw new Error('Workflow identity missing');
-  const first = await publish(page, path, 'Initial input proof');
-  await page.reload();
   await openWorkflowList(page);
   await page
     .getByRole('region', { name: 'Workspace workflows', exact: true })
@@ -173,6 +171,8 @@ test('real cases CRUD, detached input, stale checked start and frozen accepted-c
   if (original === undefined) throw new Error('Created case missing');
   expect(original.revision).toBeGreaterThanOrEqual(3);
   await manager.getByRole('button', { name: 'Close input cases' }).click();
+  const first = await publish(page, path, 'Initial input proof');
+  await page.reload();
   await page
     .getByRole('button', { name: 'Test and run actions', exact: true })
     .click();
@@ -195,7 +195,7 @@ test('real cases CRUD, detached input, stale checked start and frozen accepted-c
   });
   let second: Awaited<ReturnType<typeof publish>> | undefined;
   // Publish after the browser commits its checked intent, before API admission.
-  // Publishing before the click lets the summary poll disable the stale case.
+  // This checks the race at admission, after the displayed version was confirmed.
   await page.route(
     `**${path}/runs`,
     async (route) => {
@@ -264,7 +264,7 @@ test('real cases CRUD, detached input, stale checked start and frozen accepted-c
     await replacementResponse.json(),
   ).items[0];
   if (replacement === undefined) throw new Error('Replacement case missing');
-  expect(replacement.workflowVersionId).toBe(second.versionId);
+  expect(replacement.workflowId).toBe(workflowId);
   const submitted: { body: unknown; key: string | undefined }[] = [];
   let acceptedRunId: string | undefined;
   await page.route(`${path}/runs`, async (route) => {

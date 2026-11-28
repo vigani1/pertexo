@@ -2,10 +2,8 @@ import {
   useLowEffectMutation,
   lowEffectError,
 } from '@/lib/api/commands/low-effect-mutation';
-import type {
-  WebhookManagementCommandResponse,
-  WebhookAuthentication,
-} from '@pertexo/contracts';
+import type { WebhookManagementCommandResponse } from '@pertexo/contracts';
+import { canonicalJson } from '@pertexo/workflow-model';
 import { useRef, useState } from 'react';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { workflowKeys } from '@/features/workflows/workflows-queries.public';
@@ -18,6 +16,7 @@ import {
 } from '@/lib/api/commands/command-retry';
 import {
   commandWebhook,
+  type WebhookCommandIntent,
   type getScheduleTriggers,
   setScheduleEnabled,
 } from '../workflow-settings.api';
@@ -106,22 +105,19 @@ export type IssuedWebhookCredentials = Readonly<{
 export type WebhookCommandOutcome =
   'blocked' | 'complete' | 'credentials' | 'failed' | 'updated';
 
-export type WebhookCommand =
-  'provision' | 'rotate-endpoint' | 'rotate-secret' | 'authentication';
+export type WebhookCommand = WebhookCommandIntent['command'];
 
 /** What each command does, as the noun phrase used in feedback. */
 export const WEBHOOK_ACTIONS: Readonly<Record<WebhookCommand, string>> = {
   provision: 'creating the endpoint',
   authentication: 'updating authentication',
-  'rotate-endpoint': 'rotating the URL',
+  'rotate-endpoint': 'regenerating the address',
   'rotate-secret': 'rotating the webhook secret',
 };
 
 type WebhookCommandAttempt = Readonly<{
   triggerId: string;
-  command: WebhookCommand;
-  endpointKey: string;
-  authentication?: WebhookAuthentication;
+  body: WebhookCommandIntent;
   intent: string;
 }> &
   CommandKey;
@@ -172,16 +168,11 @@ export function useWebhookCommand({
   const [error, setError] =
     useState<Readonly<{ triggerId: string; message: string }>>();
 
-  async function execute(
-    triggerId: string,
-    command: WebhookCommand,
-    endpointKey: string,
-    authentication?: WebhookAuthentication,
-  ) {
+  async function execute(triggerId: string, body: WebhookCommandIntent) {
     if (locked.current || unresolvedAttemptRef.current !== undefined)
       return 'blocked' satisfies WebhookCommandOutcome;
     const scope = `webhook:${triggerId}`;
-    const intent = `${command}:${endpointKey.trim()}:${authentication === undefined ? '' : JSON.stringify(authentication)}`;
+    const intent = canonicalJson(body);
     const attempt = commands.begin(scope, intent);
     if (attempt.kind === 'refused') {
       setError({ triggerId, message: attempt.message });
@@ -189,9 +180,7 @@ export function useWebhookCommand({
     }
     return dispatch({
       triggerId,
-      command,
-      endpointKey: endpointKey.trim(),
-      ...(authentication === undefined ? {} : { authentication }),
+      body,
       intent,
       idempotencyKey: attempt.idempotencyKey,
       createdAt: attempt.createdAt,
@@ -213,7 +202,7 @@ export function useWebhookCommand({
     locked.current = true;
     let awaitingAcknowledgement = false;
     const scope = `webhook:${attempt.triggerId}`;
-    setPending({ triggerId: attempt.triggerId, command: attempt.command });
+    setPending({ triggerId: attempt.triggerId, command: attempt.body.command });
     setError(undefined);
     try {
       const response = await commandWebhook({
@@ -221,7 +210,7 @@ export function useWebhookCommand({
         workspaceId,
         workflowId,
         triggerId: attempt.triggerId,
-        input: webhookCommandInput(attempt),
+        input: { ...attempt.body, idempotencyKey: attempt.idempotencyKey },
       });
       commands.complete(scope, attempt.intent);
       unresolvedAttemptRef.current = undefined;
@@ -230,7 +219,7 @@ export function useWebhookCommand({
         awaitingAcknowledgement = true;
         setCredentials({
           triggerId: attempt.triggerId,
-          command: attempt.command,
+          command: attempt.body.command,
           response,
         });
       }
@@ -253,7 +242,7 @@ export function useWebhookCommand({
         unresolvedAttemptRef.current = attempt;
         setUnresolvedAttempt({
           triggerId: attempt.triggerId,
-          command: attempt.command,
+          command: attempt.body.command,
         });
       } else {
         commands.complete(scope, attempt.intent);
@@ -262,7 +251,10 @@ export function useWebhookCommand({
       }
       setError({
         triggerId: attempt.triggerId,
-        message: settingsCommandError(cause, WEBHOOK_ACTIONS[attempt.command]),
+        message: settingsCommandError(
+          cause,
+          WEBHOOK_ACTIONS[attempt.body.command],
+        ),
       });
       return 'failed' satisfies WebhookCommandOutcome;
     } finally {
@@ -288,30 +280,5 @@ export function useWebhookCommand({
     execute,
     retryUncertain,
     acknowledgeCredentials,
-  };
-}
-
-function webhookCommandInput(
-  attempt: WebhookCommandAttempt,
-): Parameters<typeof commandWebhook>[0]['input'] {
-  if (attempt.command === 'authentication') {
-    if (attempt.authentication === undefined)
-      throw new Error('Webhook authentication intent is missing');
-    return {
-      command: attempt.command,
-      authentication: attempt.authentication,
-      idempotencyKey: attempt.idempotencyKey,
-    };
-  }
-  if (attempt.command === 'rotate-secret') {
-    return {
-      command: attempt.command,
-      endpointKey: attempt.endpointKey,
-      idempotencyKey: attempt.idempotencyKey,
-    };
-  }
-  return {
-    command: attempt.command,
-    idempotencyKey: attempt.idempotencyKey,
   };
 }

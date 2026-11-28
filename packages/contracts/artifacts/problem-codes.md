@@ -112,6 +112,7 @@ Generated from the problem manifest; run `pnpm contracts:generate`. Branch on th
 | `workflow.folder_revision_conflict` | 409 | Workflow folder revision conflict |
 | `workflow.input_case_limit_exceeded` | 409 | Run-input case storage limit exceeded |
 | `workflow.input_case_revision_conflict` | 412 | Run-input case revision conflict |
+| `workflow.input_contract_mismatch` | 400 | Workflow input does not match |
 | `workflow.invalid` | 422 | Invalid workflow |
 | `workflow.lifecycle_conflict` | 409 | Workflow lifecycle conflict |
 | `workflow.name_conflict` | 409 | Workflow name conflict |

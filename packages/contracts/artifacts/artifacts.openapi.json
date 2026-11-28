@@ -164,6 +164,7 @@
               "workflow.portability_invalid",
               "workflow.template_origin_unavailable",
               "workflow.validation_unavailable",
+              "workflow.input_contract_mismatch",
               "workflow.published_version_conflict",
               "workflow.not_published",
               "workflow.activation_failed",

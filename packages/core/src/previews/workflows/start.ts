@@ -1,3 +1,7 @@
+import {
+  CallableInputInvalidError,
+  validateCallableValue,
+} from '@pertexo/workflow-model';
 import type { PoolClient } from 'pg';
 import type { Role } from '@pertexo/policy';
 import { claimCommand, completeCommand } from '@pertexo/database/primitives';
@@ -52,6 +56,13 @@ export async function startWorkflowTest(
     )
   )
     throw new WorkflowTestError('samples_changed');
+  if (snapshot.graph.callable !== undefined) {
+    const issue = validateCallableValue(
+      snapshot.graph.callable.input,
+      input.request.input,
+    );
+    if (issue !== undefined) throw new CallableInputInvalidError(issue);
+  }
   assertEffectsAcknowledged(input.request, snapshot.preparation.effectfulSteps);
   if (snapshot.usesConnections) requireTestCapability(role, 'connection:use');
   await requireNoActiveSuite(client, input);

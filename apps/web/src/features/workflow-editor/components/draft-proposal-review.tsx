@@ -100,6 +100,10 @@ function DraftChanges({
     const label = node.label?.trim();
     return label === undefined || label === '' ? node.definition.key : label;
   };
+  const beforeLink = linkDescription(before, name);
+  const afterLink = linkDescription(after, name);
+  const changedBefore = new Set(diff.changedLinks.map(({ before }) => before));
+  const changedAfter = new Set(diff.changedLinks.map(({ after }) => after));
   const groups: readonly {
     label: string;
     glyph: string;
@@ -158,12 +162,26 @@ function DraftChanges({
     {
       label: 'Links added',
       glyph: '→',
-      items: linkChanges(after, diff.addedLinks, name),
+      items: linkChanges(
+        diff.addedLinks.filter((link) => !changedAfter.has(link)),
+        afterLink,
+      ),
+    },
+    {
+      label: 'Links changed',
+      glyph: '~',
+      items: diff.changedLinks.map((link) => ({
+        id: link.id,
+        text: `${beforeLink(link.before)} becomes ${afterLink(link.after)}`,
+      })),
     },
     {
       label: 'Links removed',
       glyph: '×',
-      items: linkChanges(before, diff.removedLinks, name),
+      items: linkChanges(
+        diff.removedLinks.filter((link) => !changedBefore.has(link)),
+        beforeLink,
+      ),
     },
   ];
   return (
@@ -264,24 +282,34 @@ function formatValue(value: unknown): string {
   return typeof value === 'string' ? value : JSON.stringify(value);
 }
 
-function linkChanges(
+type LinkEndpoints = ReturnType<
+  typeof diffWorkflowGraphs
+>['addedLinks'][number];
+
+function linkDescription(
   graph: WorkflowGraphContract,
-  links: ReturnType<typeof diffWorkflowGraphs>['addedLinks'],
   name: (node: DraftNode) => string,
 ) {
-  if (links.length === 0) return [];
   const steps = new Map(
     graphSteps(graph).map(({ node }) => [node.id, name(node)]),
   );
-  const endpoint = ({ nodeId, port }: (typeof links)[number]['source']) =>
+  const endpoint = ({ nodeId, port }: LinkEndpoints['source']) =>
     `${steps.get(nodeId) ?? nodeId} (${port})`;
-  return links.map(({ source, target }) => ({
+  return ({ source, target }: LinkEndpoints) =>
+    `${endpoint(source)} → ${endpoint(target)}`;
+}
+
+function linkChanges(
+  links: readonly LinkEndpoints[],
+  describe: (link: LinkEndpoints) => string,
+) {
+  return links.map((link) => ({
     id: JSON.stringify([
-      source.nodeId,
-      source.port,
-      target.nodeId,
-      target.port,
+      link.source.nodeId,
+      link.source.port,
+      link.target.nodeId,
+      link.target.port,
     ]),
-    text: `${endpoint(source)} → ${endpoint(target)}`,
+    text: describe(link),
   }));
 }

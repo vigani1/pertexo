@@ -68,8 +68,8 @@ export async function seedReferenceIndexOwners(admin: Pool) {
     [workspaceId, suiteId, caseId, JSON.stringify(authored)],
   );
   await admin.query(
-    "insert into app.workflow_input_cases(id,workspace_id,workflow_id,workflow_version_id,version_checksum,name,revision) values($1,$2,$3,$4,$5,'Retained input',1)",
-    [caseId, workspaceId, workflowId, versionId, 'wf:sha256:' + 'a'.repeat(64)],
+    "insert into app.workflow_input_cases(id,workspace_id,workflow_id,name,revision) values($1,$2,$3,'Retained input',1)",
+    [caseId, workspaceId, workflowId],
   );
   const input = JSON.stringify(authored);
   await admin.query(

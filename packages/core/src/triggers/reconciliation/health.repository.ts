@@ -97,6 +97,9 @@ export async function readHealth(
       nextPollAt: triggerPolls.nextPollAt,
       paused: sql<boolean>`${workflows.triggerPauseState} = 'paused'`,
       authentication: endpoints.authentication,
+      addressRevision: sql<
+        string | null
+      >`to_char(${endpoints.updatedAt} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`,
       endpointReady: sql<boolean>`(${endpoints.id} is not null and ${endpoints.status}='active')`,
     })
     .from(workflowTriggers)
@@ -141,6 +144,7 @@ export async function readHealth(
         nextPollAt,
         paused,
         endpointReady,
+        addressRevision,
         ...row
       }) => {
         if (kind === 'polling')
@@ -157,6 +161,7 @@ export async function readHealth(
           endpointReady,
           ...(kind === 'webhook'
             ? {
+                ...(addressRevision === null ? {} : { addressRevision }),
                 authentication:
                   authentication ??
                   ({

@@ -28,8 +28,6 @@ export const metadata = {
   id: caseId,
   workspaceId,
   workflowId,
-  workflowVersionId: versionId,
-  versionChecksum: `wf:sha256:${'a'.repeat(64)}`,
   name: 'Synthetic customer',
   revision: 1,
   representationTag: `"wic1.${caseId.replaceAll('-', '')}.1"`,
@@ -37,7 +35,10 @@ export const metadata = {
   updatedAt: '2026-10-01T12:00:00.000Z',
 };
 
-export function open(canWrite = true) {
+export function open(
+  canWrite = true,
+  publishedVersionId: string | null = versionId,
+) {
   mockServer.use(
     ...discoveryHandlers(canWrite ? ['workflow:update'] : ['run:start']),
     http.get(path, () => HttpResponse.json({ items: [metadata] })),
@@ -64,7 +65,7 @@ export function open(canWrite = true) {
         ),
         workflow: workflowSummarySchema.parse(
           summary(workflowId, 'Case workflow', {
-            publishedVersionId: versionId,
+            publishedVersionId,
           }),
         ),
       }}

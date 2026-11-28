@@ -130,6 +130,7 @@ export const COMMANDS = [
     run: (s: Scenario, actor: string, triggerId = s.resources.webhookId) =>
       webhook.rotateEndpoint({
         ...scope(s, actor),
+        expectedRevision: s.resources.addressRevision,
         triggerId,
         endpointKeyHash: hash(randomUUID()),
         ...receipt(),

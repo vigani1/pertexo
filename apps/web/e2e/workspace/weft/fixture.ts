@@ -94,6 +94,17 @@ export async function installWorkspaceRoutes(page: Page) {
 const workspaceApi = `**/v1/workspaces/${workspaceId}`;
 
 async function installWorkspaceDataRoutes(page: Page) {
+  await page.route(`${workspaceApi}/run-days?**`, (route) => {
+    const day = new URL(route.request().url()).searchParams.get('from');
+    return route.fulfill({
+      json:
+        day === null
+          ? { items: [] }
+          : {
+              items: [{ day, runs: 39, failed: 1, finished: 38 }],
+            },
+    });
+  });
   await page.route(`${workspaceApi}/data-tables`, (route) =>
     route.fulfill({ json: { tables, quotas: tableQuotas } }),
   );

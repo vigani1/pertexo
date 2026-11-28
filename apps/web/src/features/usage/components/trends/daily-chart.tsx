@@ -56,9 +56,11 @@ function segments(
 export function DailyChart({
   snapshot,
   appearance = 'outcomes',
+  timeZone = 'UTC',
 }: Readonly<{
   snapshot: Pick<UsageTrendsResponse, 'days' | 'byStatus'>;
   appearance?: 'outcomes' | 'failure-share';
+  timeZone?: string;
 }>) {
   const title = useId();
   const scale = 156 / Math.max(1, ...snapshot.days.map((day) => day.total));
@@ -66,7 +68,8 @@ export function DailyChart({
     <figure className="min-w-0 max-w-full space-y-4">
       <div role="img" aria-labelledby={title} className="space-y-2">
         <p id={title} className="sr-only">
-          Daily runs by outcome, UTC. Exact counts are in Daily data below.
+          Daily runs by outcome, {timeZone}. Exact counts are in Daily data
+          below.
         </p>
         <p className="text-xs text-muted-foreground">
           Peak{' '}

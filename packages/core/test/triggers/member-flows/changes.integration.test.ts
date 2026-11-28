@@ -2,7 +2,10 @@ import { randomUUID } from 'node:crypto';
 
 import { describe, expect, it } from 'vitest';
 
-import { WebhookTriggerNotFoundError } from '../../../src/triggers/webhooks/webhook-trigger.errors.js';
+import {
+  WebhookTriggerNotFoundError,
+  WebhookTriggerStateError,
+} from '../../../src/triggers/webhooks/webhook-trigger.errors.js';
 import { sqlStates } from '../webhooks/ingress/lock-holder.js';
 import {
   actorId,
@@ -168,6 +171,7 @@ describe('an exact retry of a trigger command', () => {
     const command = {
       ...scope(scenario, actorId),
       triggerId: scenario.resources.webhookId,
+      expectedRevision: scenario.resources.addressRevision,
       endpointKeyHash,
       ...receipt(),
     };
@@ -178,6 +182,13 @@ describe('an exact retry of a trigger command', () => {
       replayed: true,
     });
     const before = await writes(scenario);
+    await expect(
+      webhook.rotateEndpoint({
+        ...command,
+        ...receipt(),
+        endpointKeyHash: hash(randomUUID()),
+      }),
+    ).rejects.toBeInstanceOf(WebhookTriggerStateError);
     await expect(
       webhook.rotateEndpoint({ ...command, requestHash: hash(randomUUID()) }),
     ).rejects.toThrow();

@@ -10,6 +10,7 @@ import {
   type WorkflowTestStartRequest,
 } from '@pertexo/contracts';
 import { useRetainedCommand } from '@/lib/api/commands/use-retained';
+import { runAdmissionError } from '@/lib/workflows/command-errors';
 import { describeCommandError } from '@/lib/api/error-copy';
 import { isApiError, UserFacingError } from '@/lib/api/error';
 import {
@@ -19,6 +20,11 @@ import {
   type WorkflowTestScope,
 } from './workflow-tests.api';
 import { workflowTestsKey } from './workflow-tests.queries';
+
+const TEST_START_FEEDBACK = {
+  action: 'starting the workflow test',
+  failureMessage: runAdmissionError,
+};
 
 export function useWorkflowTests({
   scope,
@@ -74,7 +80,7 @@ export function useWorkflowTests({
         exact: true,
       });
     },
-    { action: 'starting the workflow test' },
+    TEST_START_FEEDBACK,
   );
   const cancel = useRetainedCommand<string, undefined>(
     async (runId) => {

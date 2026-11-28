@@ -1,9 +1,6 @@
 import { WebhookAuthenticationDialog } from './authentication-dialog';
 import { useState } from 'react';
-import type {
-  WebhookTriggerHealthResponse,
-  WebhookAuthentication,
-} from '@pertexo/contracts';
+import type { WebhookTriggerHealthResponse } from '@pertexo/contracts';
 import { ConfirmDialog } from '@/components/patterns/actions/confirm-dialog';
 import { useNotifications } from '@/components/ui/use-notifications';
 import type { ApiClient } from '@/lib/api/client';
@@ -11,6 +8,7 @@ import {
   useWebhookCommand,
   type WebhookCommand,
 } from '../../../data/mutations/use-trigger-commands';
+import type { WebhookCommandIntent } from '../../../data/workflow-settings.api';
 import { RotateSecretDialog } from './rotate-secret-dialog';
 import { SecretRevealDialog } from './secret-reveal-dialog';
 import { WebhookCard } from './card';
@@ -19,7 +17,7 @@ import { WebhookDeliveries } from './deliveries';
 const DONE: Readonly<Record<WebhookCommand, string>> = {
   provision: 'Endpoint created',
   authentication: 'Authentication updated',
-  'rotate-endpoint': 'URL rotated',
+  'rotate-endpoint': 'Address regenerated',
   'rotate-secret': 'Webhook secret rotated',
 };
 
@@ -72,8 +70,15 @@ export function WebhooksSection(props: WebhooksSectionProps) {
             onCommand: (command) => {
               if (command === 'authentication') model.setConfiguring(trigger);
               else if (command === 'provision')
-                void model.run(trigger.id, command);
-              else model.setConfirming({ triggerId: trigger.id, command });
+                void model.run(trigger.id, { command });
+              else if (command === 'rotate-secret')
+                model.setConfirming({ triggerId: trigger.id, command });
+              else if (trigger.addressRevision !== undefined)
+                model.setConfirming({
+                  triggerId: trigger.id,
+                  command,
+                  expectedRevision: trigger.addressRevision,
+                });
             },
             onRetryUnresolved: () => void model.retry(),
             failure:
@@ -95,7 +100,10 @@ export function WebhooksSection(props: WebhooksSectionProps) {
               : undefined
           }
           onSave={(authentication) =>
-            model.run(configuring.id, 'authentication', '', authentication)
+            model.run(configuring.id, {
+              command: 'authentication',
+              authentication,
+            })
           }
           onClose={() => {
             model.setConfiguring(undefined);
@@ -110,27 +118,32 @@ export function WebhooksSection(props: WebhooksSectionProps) {
           },
           locked: model.webhook.pending?.command === 'rotate-endpoint',
         }}
-        title="Rotate this webhook’s URL?"
-        description="Senders using the current address stop being accepted right away. You’ll get a new endpoint key to give them."
+        title="Regenerate webhook address?"
+        description="The old address stops working immediately. Update every caller with the new address."
         onSubmit={() =>
-          model.confirming === undefined
+          model.confirming?.command !== 'rotate-endpoint'
             ? undefined
-            : model.run(model.confirming.triggerId, 'rotate-endpoint')
+            : model.run(model.confirming.triggerId, {
+                command: 'rotate-endpoint',
+                expectedRevision: model.confirming.expectedRevision,
+              })
         }
         submitDisabled={model.webhook.pending?.command === 'rotate-endpoint'}
         actions={{
           cancel: {
             kind: 'close',
             label: 'Cancel',
+            className: 'min-h-10',
             variant: 'ghost',
             disabled: model.webhook.pending?.command === 'rotate-endpoint',
           },
           confirm: {
-            label: 'Rotate URL',
+            label: 'Regenerate address',
+            className: 'min-h-10',
             type: 'submit',
             variant: 'destructive',
             pending: model.webhook.pending?.command === 'rotate-endpoint',
-            pendingLabel: 'Rotating…',
+            pendingLabel: 'Regenerating…',
           },
         }}
       ></ConfirmDialog>
@@ -145,11 +158,10 @@ export function WebhooksSection(props: WebhooksSectionProps) {
         onRotate={(endpointKey) =>
           model.confirming === undefined
             ? Promise.resolve()
-            : model.run(
-                model.confirming.triggerId,
-                'rotate-secret',
-                endpointKey,
-              )
+            : model.run(model.confirming.triggerId, {
+                command: 'rotate-secret',
+                endpointKey: endpointKey.trim(),
+              })
         }
         onClose={() => {
           model.setConfirming(undefined);
@@ -185,31 +197,27 @@ function useWebhookActions({
     workflowId,
   });
   const [confirming, setConfirming] = useState<
-    Readonly<{
-      triggerId: string;
-      command: 'rotate-endpoint' | 'rotate-secret';
-    }>
+    | Readonly<{
+        triggerId: string;
+        command: 'rotate-secret';
+      }>
+    | Readonly<{
+        triggerId: string;
+        command: 'rotate-endpoint';
+        expectedRevision: string;
+      }>
   >();
 
   const [configuring, setConfiguring] =
     useState<WebhookTriggerHealthResponse>();
 
-  async function run(
-    triggerId: string,
-    command: WebhookCommand,
-    key = '',
-    authentication?: WebhookAuthentication,
-  ) {
-    const outcome = await webhook.execute(
-      triggerId,
-      command,
-      key,
-      authentication,
-    );
+  async function run(triggerId: string, body: WebhookCommandIntent) {
+    const outcome = await webhook.execute(triggerId, body);
     setConfirming(undefined);
     if (outcome !== 'failed' && outcome !== 'blocked')
       setConfiguring(undefined);
-    if (outcome === 'updated') notifications.success({ title: DONE[command] });
+    if (outcome === 'updated')
+      notifications.success({ title: DONE[body.command] });
     if (outcome === 'complete')
       notifications.info({
         title: 'That change was already made',

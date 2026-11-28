@@ -189,7 +189,7 @@ export class WebhookManagementService {
   }
 
   public async rotateEndpoint(
-    input: WebhookCommandInput,
+    input: WebhookCommandInput & Readonly<{ expectedRevision: string }>,
   ): Promise<WebhookManagementCommandResponse> {
     const signal = commandSignal(input);
     let endpointBytes: Buffer | undefined;
@@ -200,7 +200,8 @@ export class WebhookManagementService {
       const endpointKeyHash = sha256(endpointKey);
       signal.throwIfAborted();
       const result = await this.database.rotateEndpoint({
-        ...commandBase('rotateEndpoint', input),
+        ...commandBase('rotateEndpoint', input, input.expectedRevision),
+        expectedRevision: input.expectedRevision,
         endpointKeyHash,
       });
       const trigger = publicHealth(result.trigger);
@@ -257,7 +258,7 @@ function commandSignal(input: WebhookCommandInput): AbortSignal {
 function commandBase(
   operation: Operation,
   input: WebhookCommandInput,
-  endpointKeyHash = '',
+  intent = '',
 ) {
   return {
     workspaceId: input.workspaceId,
@@ -269,7 +270,7 @@ function commandBase(
       ? {}
       : { commandCredentialId: input.commandCredentialId }),
     requestHash: sha256(
-      `${operation}\0${input.workspaceId}\0${input.workflowId}\0${input.triggerId}\0${endpointKeyHash}`,
+      `${operation}\0${input.workspaceId}\0${input.workflowId}\0${input.triggerId}\0${intent}`,
     ),
   };
 }
@@ -301,6 +302,9 @@ function publicHealth(
     healthStatus: trigger.healthStatus,
     lastErrorCode: trigger.lastErrorCode,
     endpointReady: trigger.endpointReady,
+    ...(trigger.addressRevision === undefined
+      ? {}
+      : { addressRevision: trigger.addressRevision }),
     authentication: trigger.authentication ?? {
       mode: 'signed',
       allowedOrigins: [],

@@ -125,7 +125,6 @@ function RunInputDialogContent(props: RunInputDialogContentProps) {
         <RunPublicationReview
           expectedVersion={model.expectedVersion}
           loadedName={model.loaded?.name}
-          staleCase={model.staleCase}
           retryAvailable={model.retryAvailable}
           review={model.review}
           publicationConflict={model.publicationConflict}
@@ -216,14 +215,10 @@ function useRunInputDialog({
   const expectedVersion = expectedRunVersion({
     retryAvailable,
     recoveryVersion: recoveryIntent?.expectedPublishedVersionId,
-    loadedCaseVersion: loaded?.workflowVersionId,
     reviewedVersion: review.target,
     submittedVersion,
     publishedVersion: caseScope?.workflow.publishedVersionId,
   });
-  const staleCase =
-    loaded !== undefined &&
-    loaded.workflowVersionId !== caseScope?.workflow.publishedVersionId;
   const availability = runInputAvailability({
     pending,
     retryAvailable,
@@ -233,7 +228,6 @@ function useRunInputDialog({
       locked: caseLocked,
       editing: caseEditing,
       accessLost: caseAccessLost,
-      stale: staleCase,
     },
     review,
   });
@@ -274,7 +268,6 @@ function useRunInputDialog({
     submit,
     expectedVersion,
     loaded,
-    staleCase,
     publicationConflict,
     onReviewPublication,
     caseScope,

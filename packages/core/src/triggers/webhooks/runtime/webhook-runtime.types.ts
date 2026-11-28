@@ -81,7 +81,7 @@ export type ProvisionWebhookInput = Command &
   }>;
 
 export type RotateWebhookEndpointInput = Command &
-  Readonly<{ endpointKeyHash: string }>;
+  Readonly<{ endpointKeyHash: string; expectedRevision: string }>;
 
 export type RotateWebhookSecretInput = Command &
   Readonly<{ endpointKeyHash: string; secret: SealedWebhookTriggerSecret }>;

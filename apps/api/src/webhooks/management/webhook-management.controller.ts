@@ -78,10 +78,13 @@ export class WebhookManagementController {
   public rotateEndpoint(
     @Req() request: Request,
     @Caller() caller: WorkspaceCaller,
-    @In() input: Command,
+    @In() input: RouteInput<typeof routes.rotateEndpoint>,
   ) {
     return withRequestOperationSignal(request, (signal) =>
-      this.service.rotateEndpoint(command(caller, input, signal)),
+      this.service.rotateEndpoint({
+        ...command(caller, input, signal),
+        expectedRevision: input.body.expectedRevision,
+      }),
     );
   }
 

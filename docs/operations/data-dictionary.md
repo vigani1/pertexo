@@ -156,7 +156,7 @@ than being copied into a second definition.
 | `workflow_folders`                                | Workspace workflow folder hierarchy.                                                                    |
 | `workflow_forms`                                  | Public form definition and opaque capability identity.                                                  |
 | `workflow_input_case_payloads`                    | Stored JSON payload and expectations for a run-input case.                                              |
-| `workflow_input_cases`                            | Named reusable manual-run input cases.                                                                  |
+| `workflow_input_cases`                            | Named workflow input cases for draft tests and manual runs.                                                                  |
 | `workflow_integration_usage`                      | Published-version connection/integration usage projection.                                              |
 | `workflow_manual_start_rejections`                | Durable evidence of rejected manual admission.                                                          |
 | `workflow_organization_state`                     | Revision for workflow organization metadata changes.                                                    |

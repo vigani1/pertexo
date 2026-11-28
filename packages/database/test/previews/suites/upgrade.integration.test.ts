@@ -65,8 +65,8 @@ it('upgrades a populated standalone test without changing its source identity or
       [run, workspace, checksum, workflow],
     );
     await admin.query(
-      "insert into app.workflow_input_cases(id,workspace_id,workflow_id,workflow_version_id,version_checksum,name) values($1,$2,$3,$4,$5,'Legacy input')",
-      [inputCase, workspace, workflow, version, checksum],
+      "insert into app.workflow_input_cases(id,workspace_id,workflow_id,name) values($1,$2,$3,'Legacy input')",
+      [inputCase, workspace, workflow],
     );
     await admin.query(
       "insert into app.workflow_input_case_payloads(workspace_id,case_id,revision,input,canonical_bytes) values($1,$2,1,'{}',2)",

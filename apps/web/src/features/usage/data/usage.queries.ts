@@ -1,5 +1,5 @@
 import { QUERY_FRESHNESS, QUERY_POLLING } from '@/lib/api/query-timings';
-import type { UsageTrendPeriod } from '@pertexo/contracts';
+import type { UsageTrendsQuery } from '@pertexo/contracts';
 import { queryOptions } from '@tanstack/react-query';
 import type { ApiClient } from '@/lib/api/client';
 import { getUsageCapacity, getUsageTrends } from './usage.api';
@@ -37,7 +37,7 @@ export function usageTrendsQueryOptions(
   apiClient: ApiClient,
   userId: string,
   workspaceId: string,
-  period: UsageTrendPeriod,
+  query: UsageTrendsQuery,
 ) {
   const scope = [
     'identity',
@@ -46,12 +46,12 @@ export function usageTrendsQueryOptions(
     workspaceId,
     'usage-trends',
   ] as const;
-  const queryKey = [...scope, period] as const;
+  const queryKey = [...scope, query] as const;
   return queryOptions({
     queryKey,
     queryFn: async ({ signal, client }) => {
       try {
-        return await getUsageTrends(apiClient, workspaceId, period, signal);
+        return await getUsageTrends(apiClient, workspaceId, query, signal);
       } catch (error: unknown) {
         await forgetDeniedSnapshots(client, scope, queryKey, error);
         throw error;

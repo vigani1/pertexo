@@ -150,6 +150,7 @@ export const COMMANDS = [
         actorId,
         workflowId: verification.workflowId,
         triggerId: resources.webhookId,
+        expectedRevision: resources.addressRevision,
         endpointKeyHash: hash(randomUUID()),
         idempotencyKey: randomUUID(),
         requestHash: hash(randomUUID()),

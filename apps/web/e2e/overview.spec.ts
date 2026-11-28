@@ -33,6 +33,13 @@ async function installRoutes(page: Page) {
       });
     },
   );
+  await page.route(`**/v1/workspaces/${workspaceId}/run-days?**`, (route) =>
+    route.fulfill({
+      json: {
+        items: [{ day: '2026-09-21', runs: 39, failed: 1, finished: 38 }],
+      },
+    }),
+  );
   await page.route('**/v1/users/me', (route) =>
     route.fulfill({
       json: createUserFixture({
@@ -226,9 +233,7 @@ test('shows a compact Today block after what needs attention on mobile', async (
     attention.getByRole('link', { name: 'Open run' }),
   ).toHaveAttribute('href', `/w/${workspaceId}/runs/${failedRunId}`);
   const today = page.getByRole('region', { name: 'Today' });
-  await expect(
-    today.getByText('1 run started today and finished.'),
-  ).toBeVisible();
+  await expect(today.getByText('38 runs finished')).toBeVisible();
   await expect(
     today.getByRole('link', { name: 'Daily intake Succeeded' }),
   ).toHaveAttribute('href', `/w/${workspaceId}/runs/${runId}`);

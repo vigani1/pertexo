@@ -20,16 +20,17 @@ const metadata = {
   id: caseId,
   workspaceId: caseId,
   workflowId: caseId,
-  workflowVersionId: caseId,
-  versionChecksum: `wf:sha256:${'a'.repeat(64)}`,
   name: 'Example',
   revision: 1,
   representationTag: createWorkflowInputCaseTag(caseId, 1),
   createdAt: '2026-10-01T00:00:00.000Z',
   updatedAt: '2026-10-01T00:00:00.000Z',
 };
-describe('bounded version-contextual input case contracts', () => {
-  it('accepts only strict manually entered JSON commands and preserves version binding', () => {
+describe('bounded workflow input case contracts', () => {
+  it('accepts strict manually entered JSON before publication and validates legacy requests', () => {
+    expect(
+      workflowInputCaseCreateRequestSchema.parse({ name: 'Draft', input: {} }),
+    ).toEqual({ name: 'Draft', input: {} });
     expect(
       workflowInputCaseCreateRequestSchema.parse({
         workflowVersionId: caseId,

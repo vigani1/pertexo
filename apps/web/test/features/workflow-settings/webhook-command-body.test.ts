@@ -18,13 +18,22 @@ const sent = async (
 };
 
 describe('what the web app sends a webhook command', () => {
-  it.each(['provision', 'rotate-endpoint'] as const)(
-    'sends %s no body, because the API refuses one that names anything',
-    async (command) => {
-      const request = await sent({ command, idempotencyKey: 'key' });
-      expect(request).not.toHaveProperty('body');
-      expect(request.path).toMatch(new RegExp(`/webhook/${command}$`, 'u'));
-      expect(request.headers).toEqual({ 'Idempotency-Key': 'key' });
-    },
-  );
+  it('keeps provisioning bodyless', async () => {
+    const request = await sent({ command: 'provision', idempotencyKey: 'key' });
+    expect(request).not.toHaveProperty('body');
+    expect(request.path).toMatch(/\/webhook\/provision$/u);
+    expect(request.headers).toEqual({ 'Idempotency-Key': 'key' });
+  });
+
+  it('guards address regeneration with the revision confirmed by the editor', async () => {
+    const expectedRevision = '2026-09-21T10:00:00.000000Z';
+    const request = await sent({
+      command: 'rotate-endpoint',
+      idempotencyKey: 'key',
+      expectedRevision,
+    });
+    expect(request.body).toEqual({ expectedRevision });
+    expect(request.path).toMatch(/\/webhook\/rotate-endpoint$/u);
+    expect(request.headers).toEqual({ 'Idempotency-Key': 'key' });
+  });
 });
