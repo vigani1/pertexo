@@ -89,6 +89,7 @@ it('offers Regenerate after a draft conflict and prevents resubmitting the stale
     http.post(proposalPath, () =>
       HttpResponse.json({
         kind: 'inspected',
+        explanation: 'Check the order before sending the receipt.',
         base,
         draft: base,
         representationTag: etagA,
@@ -127,6 +128,9 @@ it('offers Regenerate after a draft conflict and prevents resubmitting the stale
   const request = await screen.findByRole('textbox', { name: requestLabel });
   await actor.type(request, 'Check the order');
   await actor.click(screen.getByRole('button', { name: 'Send to model' }));
+  expect(
+    await screen.findByText('Check the order before sending the receipt.'),
+  ).toBeVisible();
   await actor.click(
     await screen.findByRole('button', { name: 'Apply to draft' }),
   );

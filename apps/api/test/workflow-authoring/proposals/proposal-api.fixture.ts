@@ -25,6 +25,7 @@ export const credentialSentinel = 'proposal-credential-sentinel';
 export interface ProposalReply {
   graph: unknown;
   text?: string;
+  explanation?: string;
   outputTokens?: number;
   /** `length` is a reply the model cut off at its output limit. */
   finishReason?: 'stop' | 'length';
@@ -73,7 +74,13 @@ export function useProposalApi(name: string) {
         return;
       }
       if (reply.hold) return;
-      const { graph, text, outputTokens = 10, finishReason = 'stop' } = reply;
+      const {
+        graph,
+        text,
+        explanation = 'Update the workflow steps.',
+        outputTokens = 10,
+        finishReason = 'stop',
+      } = reply;
       if (reply.waitMillis === undefined) {
         sendReply();
       } else {
@@ -90,7 +97,10 @@ export function useProposalApi(name: string) {
             choices: [
               {
                 finish_reason: finishReason,
-                message: { content: text ?? JSON.stringify({ draft: graph }) },
+                message: {
+                  content:
+                    text ?? JSON.stringify({ draft: graph, explanation }),
+                },
               },
             ],
             usage: {

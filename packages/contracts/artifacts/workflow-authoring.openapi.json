@@ -13070,6 +13070,12 @@
                 "type": "string",
                 "const": "inspected"
               },
+              "explanation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 600,
+                "description": "Brief plain-text description of the proposed changes."
+              },
               "base": {
                 "type": "object",
                 "properties": {
@@ -15257,6 +15263,7 @@
             },
             "required": [
               "kind",
+              "explanation",
               "base",
               "draft",
               "representationTag",

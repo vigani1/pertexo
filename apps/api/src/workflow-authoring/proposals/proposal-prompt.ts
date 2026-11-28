@@ -1,3 +1,4 @@
+import { draftProposalExplanationSchema } from '@pertexo/contracts';
 import { boundedNodeJsonRecordSchema } from '@pertexo/node-sdk';
 import type { WorkflowGraph } from '@pertexo/workflow-model';
 import { z } from 'zod';
@@ -6,11 +7,10 @@ import type { proposalCatalog } from './proposal-catalog.js';
 const CATALOG_LOOKUP_QUERY_CHARACTERS = 160;
 
 export const proposalAnswer = z
-  .strictObject({
-    // The authorized draft parser validates the graph after this envelope.
-    draft: z
-      .unknown()
-      .meta({
+  .union([
+    z.strictObject({
+      // The authorized draft parser validates the graph after this envelope.
+      draft: z.unknown().meta({
         type: 'object',
         properties: {
           nodes: { type: 'array', items: { type: 'object' } },
@@ -18,33 +18,24 @@ export const proposalAnswer = z
           settings: { type: 'object' },
         },
         required: ['nodes', 'edges', 'settings'],
-      })
-      .optional(),
-    catalogLookup: z
-      .string()
-      .trim()
-      .min(1)
-      .max(CATALOG_LOOKUP_QUERY_CHARACTERS)
-      .describe('Search terms for a missing workflow step or integration.')
-      .optional(),
-    maskedSetting: z
-      .literal(true)
-      .describe('The request only asks to change a protected setting.')
-      .optional(),
-  })
-  .refine(
-    ({ draft, catalogLookup, maskedSetting }) =>
-      [draft, catalogLookup, maskedSetting].filter(
-        (value) => value !== undefined,
-      ).length === 1,
-  )
-  .meta({
-    oneOf: [
-      { required: ['draft'] },
-      { required: ['catalogLookup'] },
-      { required: ['maskedSetting'] },
-    ],
-  });
+      }),
+      explanation: draftProposalExplanationSchema,
+    }),
+    z.strictObject({
+      catalogLookup: z
+        .string()
+        .trim()
+        .min(1)
+        .max(CATALOG_LOOKUP_QUERY_CHARACTERS)
+        .describe('Search terms for a missing workflow step or integration.'),
+    }),
+    z.strictObject({
+      maskedSetting: z
+        .literal(true)
+        .describe('The request only asks to change a protected setting.'),
+    }),
+  ])
+  .meta({ type: 'object' });
 const { $schema: _dialect, ...graphOutput } = z.toJSONSchema(proposalAnswer, {
   target: 'draft-7',
 });
@@ -70,7 +61,8 @@ export function proposalPrompt({
   lookup?: 'found' | 'no_matches';
 }>) {
   return [
-    'Create or edit a workflow for the request. Return compact JSON of the form {"draft":{"nodes":[],"edges":[],"settings":{}}}, populated with the complete graph. Use step identities, versions, and settings from the catalog.',
+    'Create or edit a workflow for the request. Return compact JSON of the form {"draft":{"nodes":[],"edges":[],"settings":{}},"explanation":"Brief summary of the proposed changes."}, populated with the complete graph. Use step identities, versions, and settings from the catalog.',
+    'Write the explanation as one to three short plain-text sentences describing what the proposed workflow will do. Leave out credentials, protected settings, placeholders and literal input or output values.',
     'Reuse existing node and edge IDs exactly. Keep unrelated steps, links and positions. Settings and mappings with real values can be edited. On existing steps, copy placeholders (existing_setting, existing_mapping, @existing or @existing_connection) exactly, and never add or change protected fields such as HTTP headers or request bodies. Leave connectionRefs empty for new steps.',
     'If the request only asks to change a protected setting, return {"maskedSetting":true}. The user must edit that setting in the editor. Leave unknown settings unset.',
     'New node shape: {"id":"step-id","label":"Step name","definition":{"key":"catalog key","version":1},"configVersion":1,"position":{"x":0,"y":0},"config":{},"inputMappings":{},"connectionRefs":{}}. Use the exact label requested. Give new nodes distinct positions.',

@@ -37,7 +37,12 @@ export function DraftProposalReview({
   return (
     <div className="grid gap-4">
       {result.kind === 'inspected' ? (
-        <DraftChanges before={result.base.graph} after={result.draft.graph} />
+        <>
+          <p className="text-sm leading-relaxed text-muted-foreground wrap-anywhere">
+            {result.explanation}
+          </p>
+          <DraftChanges before={result.base.graph} after={result.draft.graph} />
+        </>
       ) : null}
       <PublicationCheck
         result={result}

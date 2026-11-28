@@ -155,6 +155,7 @@ export class ProposeDraftService {
     if (result.kind !== 'inspected') return { ...result, rounds, usage };
     return {
       kind: 'inspected' as const,
+      explanation: result.explanation,
       base: (await serializeWorkflowDraft(result.base)).body,
       draft: (await serializeWorkflowDraft(result.draft)).body,
       representationTag: result.representationTag,
@@ -204,7 +205,12 @@ export class ProposeDraftService {
       return { result: { kind: 'request_too_large' as const }, rounds: 0 };
     let rounds = 0;
     let remainingOutputTokens = PROPOSAL_OUTPUT_TOKENS;
-    let lastCandidate: CandidateInspection | undefined;
+    let lastCandidate:
+      | Exclude<CandidateInspection, { kind: 'inspected' }>
+      | (Extract<CandidateInspection, { kind: 'inspected' }> & {
+          explanation: string;
+        })
+      | undefined;
     let correction = '';
     let lookupUsed = false;
     for (;;) {
@@ -238,7 +244,11 @@ export class ProposeDraftService {
         return { result, rounds };
       }
 
-      const candidate = await inspect(turn.graph);
+      const inspection = await inspect(turn.graph);
+      const candidate =
+        inspection.kind === 'inspected'
+          ? { ...inspection, explanation: turn.explanation }
+          : inspection;
       lastCandidate = candidate;
       remainingOutputTokens -= turn.outputTokens;
       if (
@@ -259,7 +269,7 @@ export class ProposeDraftService {
           message,
         })),
       });
-      correction = `\nFix the listed issues while retaining the requested changes. Return the complete corrected graph in draft.\n${feedback}`;
+      correction = `\nFix the listed issues while retaining the requested changes. Return the complete corrected graph in draft and update the explanation to match.\n${feedback}`;
       if (Buffer.byteLength(`${prompt}${correction}`) > PROPOSAL_PROMPT_BYTES)
         return { result: candidate, rounds };
       rounds += 1;
@@ -303,13 +313,18 @@ export class ProposeDraftService {
       const parsed = proposalAnswer.safeParse(answer);
       if (!parsed.success) return { kind: 'invalid_response' as const };
       const outputTokens = usage?.outputTokens ?? maxOutputTokens;
-      if (parsed.data.maskedSetting === true)
+      if ('maskedSetting' in parsed.data)
         return {
           kind: 'rejected' as const,
           issues: [protectedSettingRequested],
         };
-      return parsed.data.catalogLookup === undefined
-        ? { kind: 'graph' as const, graph: parsed.data.draft, outputTokens }
+      return 'draft' in parsed.data
+        ? {
+            kind: 'graph' as const,
+            graph: parsed.data.draft,
+            explanation: parsed.data.explanation,
+            outputTokens,
+          }
         : {
             kind: 'catalog_lookup' as const,
             query: parsed.data.catalogLookup,
