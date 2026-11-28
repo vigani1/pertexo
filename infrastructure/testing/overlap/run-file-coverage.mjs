@@ -142,12 +142,7 @@ function findWorkspace(name) {
 async function readLane(workspace, lane, directory, config) {
   // Globbing only: no global setup runs, so listing needs no test stack.
   const { createVitest } = await import('vitest/node');
-  const lister = await createVitest(
-    'test',
-    { root: directory, config, watch: false },
-    {},
-    {},
-  );
+  const lister = await createVitest({ root: directory, config, watch: false });
   try {
     const specifications = await lister.globTestSpecifications();
     const excluded = [
