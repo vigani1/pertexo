@@ -1,4 +1,4 @@
-import { expect, type Browser, type Page, type Route } from '@playwright/test';
+import { expect, type Page, type Route } from '@playwright/test';
 import {
   strongEtagSchema,
   workflowDraftResponseSchema,
@@ -9,14 +9,12 @@ import {
   workflowNodeRunOutputResponseSchema,
   workflowRunResponseSchema,
 } from '@pertexo/contracts';
-import { signInEditorUser } from './ordinary-editor-session';
 
 /** Holds dispatch, not the response: the server itself must reject the stale ETag. */
 export async function verifyEditorConflictAndImmutableRun(
-  browser: Browser,
   page: Page,
+  second: Page,
   input: Readonly<{
-    email: string;
     workspaceId: string;
     workflowId: string;
     rootId: string;
@@ -27,9 +25,6 @@ export async function verifyEditorConflictAndImmutableRun(
   const workflowPath = `/v1/workspaces/${input.workspaceId}/workflows/${input.workflowId}`;
   const draftPath = `${workflowPath}/draft`;
   const editorUrl = `/w/${input.workspaceId}/workflows/${input.workflowId}`;
-  const context = await browser.newContext({
-    baseURL: new URL(page.url()).origin,
-  });
   let releaseDispatch: () => void = () => {
     throw new Error('Dispatch gate not initialized');
   };
@@ -65,10 +60,7 @@ export async function verifyEditorConflictAndImmutableRun(
     await target.keyboard.press('Tab');
   }
   try {
-    const second = await context.newPage();
-    await signInEditorUser(second, input.email, `/w/${input.workspaceId}`);
-    await second.goto(editorUrl);
-    await page.goto(editorUrl);
+    await Promise.all([second.goto(editorUrl), page.goto(editorUrl)]);
     await expect(page.locator('.react-flow__node')).toHaveCount(4);
     await expect(second.locator('.react-flow__node')).toHaveCount(4);
     const baseline = await saved();
@@ -204,6 +196,5 @@ export async function verifyEditorConflictAndImmutableRun(
   } finally {
     releaseDispatch();
     await page.unroute(draftPath, holdFirstSave);
-    await context.close();
   }
 }

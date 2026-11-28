@@ -1,12 +1,21 @@
-import { expect } from '@playwright/test';
-import { test } from '../support/browser-fixture';
+import {
+  expect,
+  type APIRequestContext,
+  type Browser,
+  type Page,
+} from '@playwright/test';
+import { test as browserTest } from '../support/browser-fixture';
 import {
   createEditorWorkspace,
   registerEditorUser,
+  signInEditorUser,
 } from '../support/ordinary-editor-session';
 import { authorNestedMappingGraph } from '../support/authoring/nested';
 import { verifyEditorConflictAndImmutableRun } from '../support/editor-conflict-recovery';
-import { verifyEditorWorkspaceIsolation } from '../support/editor-workspace-isolation';
+import {
+  prepareIsolatedEditorWorkspace,
+  verifyEditorWorkspaceIsolation,
+} from '../support/editor-workspace-isolation';
 import {
   workflowDraftResponseSchema,
   workflowVersionsResponseSchema,
@@ -15,14 +24,47 @@ import {
   workflowRunResponseSchema,
 } from '@pertexo/contracts';
 
+const test = browserTest.extend<{ secondEditor: Page; outsider: Page }>({
+  secondEditor: isolatedPage,
+  outsider: isolatedPage,
+});
+
 test('real nested execution, two-context conflict, immutable version and workspace isolation', async ({
-  browser,
   page,
   request,
+  secondEditor,
+  outsider,
 }) => {
   const mailOrigin = process.env.PERTEXO_LIVE_MAIL_ORIGIN;
   if (mailOrigin === undefined)
     throw new Error('Run through the owned API integration fixture');
+  const [execution, outsiderWorkspaceId] = await Promise.all([
+    executeNestedWorkflowAndRecoverConflict(
+      page,
+      secondEditor,
+      request,
+      mailOrigin,
+    ),
+    prepareIsolatedEditorWorkspace(outsider, request, mailOrigin),
+  ]);
+  await verifyEditorWorkspaceIsolation(outsider, {
+    ownWorkspaceId: outsiderWorkspaceId,
+    workspaceId: execution.workspaceId,
+    workflowId: execution.workflowId,
+    runId: execution.runId,
+  });
+  const response = await request.post(`${mailOrigin}/evidence`, {
+    data: { ...execution, outsiderWorkspaceId },
+  });
+  expect(response.status()).toBe(204);
+});
+
+async function executeNestedWorkflowAndRecoverConflict(
+  page: Page,
+  secondEditor: Page,
+  request: APIRequestContext,
+  mailOrigin: string,
+) {
   const email = await registerEditorUser(
     page,
     request,
@@ -122,19 +164,23 @@ test('real nested execution, two-context conflict, immutable version and workspa
   await expect(page).toHaveURL(/\/runs\/[^/]+/u);
   const runId = new URL(page.url()).pathname.split('/')[4];
   if (runId === undefined) throw new Error('Run URL has no identifier');
-  await expect
-    .poll(
-      async () => {
-        const response = await page.request.get(
-          `/v1/workspaces/${workspaceId}/runs/${runId}`,
-        );
-        expect(response.ok()).toBe(true);
-        const body = workflowRunResponseSchema.parse(await response.json());
-        return body.run.status;
-      },
-      { timeout: 20_000 },
-    )
-    .toBe('succeeded');
+  // The second editor can sign in while the worker runs.
+  await Promise.all([
+    signInEditorUser(secondEditor, email, `/w/${workspaceId}`),
+    expect
+      .poll(
+        async () => {
+          const response = await page.request.get(
+            `/v1/workspaces/${workspaceId}/runs/${runId}`,
+          );
+          expect(response.ok()).toBe(true);
+          const body = workflowRunResponseSchema.parse(await response.json());
+          return body.run.status;
+        },
+        { timeout: 20_000 },
+      )
+      .toBe('succeeded'),
+  ]);
   const acceptedRun = workflowRunResponseSchema.parse(
     await (
       await page.request.get(`/v1/workspaces/${workspaceId}/runs/${runId}`)
@@ -198,38 +244,41 @@ test('real nested execution, two-context conflict, immutable version and workspa
       ),
     ),
   );
-  const recovery = await verifyEditorConflictAndImmutableRun(browser, page, {
-    email,
-    workspaceId,
-    workflowId,
-    rootId: authored.rootId,
-    runId,
-    version,
-  });
-  const outsiderWorkspaceId = await verifyEditorWorkspaceIsolation(
-    browser,
-    request,
+  const recovery = await verifyEditorConflictAndImmutableRun(
+    page,
+    secondEditor,
     {
-      origin: new URL(page.url()).origin,
-      mailOrigin,
       workspaceId,
       workflowId,
+      rootId: authored.rootId,
       runId,
+      version,
     },
   );
-  const response = await request.post(`${mailOrigin}/evidence`, {
-    data: {
-      workspaceId,
-      workflowId,
-      runId,
-      workflowVersionId: version.id,
-      rootId: authored.rootId,
-      outerId: authored.outerId,
-      innerId: authored.innerId,
-      leafId: authored.leafId,
-      ...recovery,
-      outsiderWorkspaceId,
-    },
-  });
-  expect(response.status()).toBe(204);
-});
+  return {
+    workspaceId,
+    workflowId,
+    runId,
+    workflowVersionId: version.id,
+    rootId: authored.rootId,
+    outerId: authored.outerId,
+    innerId: authored.innerId,
+    leafId: authored.leafId,
+    ...recovery,
+  };
+}
+
+async function isolatedPage(
+  { browser, baseURL }: { browser: Browser; baseURL: string | undefined },
+  runWithPage: (page: Page) => Promise<void>,
+) {
+  const context = await browser.newContext(
+    baseURL === undefined ? {} : { baseURL },
+  );
+  try {
+    await runWithPage(await context.newPage());
+  } finally {
+    // Playwright tears fixtures down after a test timeout, before closing the browser.
+    await context.close();
+  }
+}
