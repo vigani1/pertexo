@@ -119,17 +119,13 @@ async function readRunModel(
           }),
     ...(await readWorkflowCalls(transaction, runId)),
     ...(await readErrorWorkflow(transaction, runId)),
-    nodes: Object.freeze(
-      nodes.map((node) =>
-        toNodeRecord(node, aiUsage?.get(node.invocation_key)),
-      ),
-    ),
+    nodes: Object.freeze(nodes.map((node) => toNodeRecord(node, aiUsage))),
   });
 }
 
 function toNodeRecord(
   row: Awaited<ReturnType<typeof readNodes>>[number],
-  aiUsage: AiStepUsage | undefined,
+  usageByInvocation: ReadonlyMap<string, AiStepUsage> | undefined,
 ): WorkflowNodeRunRecord {
   const {
     failure_handler_entry_key,
@@ -139,6 +135,8 @@ function toNodeRecord(
     reused_source_node_run_id,
     reused_source_completed_at,
   } = row;
+  const agentChild = isAgentWorkInvocationKey(row.invocation_key);
+  const aiUsage = usageByInvocation?.get(row.invocation_key);
   const incompleteFailureHandler =
     failure_handler_entry_key === null ||
     failure_handler_sink_key === null ||
@@ -153,7 +151,10 @@ function toNodeRecord(
     invocationKey: row.invocation_key,
     status: row.status,
     currentAttemptNumber: row.current_attempt_number,
-    ...agentCallEvidence(row),
+    ...(agentChild ? agentCallEvidence(row) : {}),
+    ...(agentChild && usageByInvocation !== undefined
+      ? { agentChild: true as const }
+      : {}),
     ...(aiUsage === undefined ? {} : { aiUsage }),
     startedAt: row.started_at,
     completedAt: row.completed_at,
@@ -183,21 +184,16 @@ function toNodeRecord(
 
 function agentCallEvidence(
   row: Awaited<ReturnType<typeof readNodes>>[number],
-): Pick<
-  WorkflowNodeRunRecord,
-  'agentChild' | 'agentApproval' | 'dispatchMarkedAt'
-> {
-  if (!isAgentWorkInvocationKey(row.invocation_key)) return {};
+): Pick<WorkflowNodeRunRecord, 'agentApproval' | 'dispatchMarkedAt'> {
   if (isAgentModelTurnInvocationKey(row.invocation_key)) {
     const status = row.approval_status;
     return status === null || status === 'submitted'
-      ? { agentChild: true }
-      : { agentChild: true, agentApproval: status };
+      ? {}
+      : { agentApproval: status };
   }
   return row.dispatch_marked_at === null
-    ? { agentChild: true }
+    ? {}
     : {
-        agentChild: true,
         dispatchMarkedAt: row.dispatch_marked_at.toISOString(),
       };
 }
