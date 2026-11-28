@@ -2,6 +2,7 @@ import type { nodeRuns } from '@pertexo/database/schema';
 import { withResourceRunRead } from '../access.js';
 import { WORKFLOW_GRAPH_LIMITS } from '@pertexo/workflow-model';
 import type {
+  AiStepUsage,
   WorkflowNodeRunSummary,
   WorkflowRunErrorWorkflow,
 } from '@pertexo/contracts';
@@ -16,6 +17,7 @@ import {
   type WorkflowCallReadRecord,
   type WorkflowParentCallReadRecord,
 } from './history/read-calls.js';
+import { readAiUsage } from './read-ai-usage.js';
 import { readNodes } from './run.repository.js';
 import type { Pool } from 'pg';
 import type { ResourceTransaction } from '../../shared/access/folder-access.types.js';
@@ -28,6 +30,7 @@ interface GetInput {
   actorId: string;
   runId: string;
   includeWorkflowName?: boolean;
+  includeAiUsage?: boolean;
   signal?: AbortSignal | undefined;
 }
 export type GetWorkflowRunInput = Readonly<GetInput>;
@@ -39,6 +42,8 @@ export type WorkflowNodeRunRecord = Readonly<{
   invocationKey: string;
   status: typeof nodeRuns.$inferSelect.status;
   currentAttemptNumber: number;
+  aiUsage?: AiStepUsage;
+  agentChild?: true;
   agentApproval?: NonNullable<WorkflowNodeRunSummary['agentApproval']>;
   dispatchMarkedAt?: string;
   failureHandling?: Readonly<{
@@ -74,6 +79,7 @@ export async function readWorkflowRun(
   return withResourceRunRead(pool, input, async (transaction) =>
     readRunModel(transaction, input.runId, {
       includeWorkflowName: input.includeWorkflowName ?? false,
+      includeAiUsage: input.includeAiUsage ?? false,
     }),
   );
 }
@@ -81,7 +87,10 @@ export async function readWorkflowRun(
 async function readRunModel(
   transaction: ResourceTransaction,
   runId: string,
-  { includeWorkflowName }: Readonly<{ includeWorkflowName: boolean }>,
+  {
+    includeWorkflowName,
+    includeAiUsage,
+  }: Readonly<{ includeWorkflowName: boolean; includeAiUsage: boolean }>,
 ): Promise<WorkflowRunReadModel | undefined> {
   const run = await readWorkflowRunReadRecord(transaction, runId, {
     includeWorkflowName,
@@ -97,6 +106,9 @@ async function readRunModel(
   const nodes = await readNodes(transaction, runId);
   if (nodes.length > WORKFLOW_GRAPH_LIMITS.maxExpandedInvocations)
     throw new WorkflowRunReadCapacityError();
+  const aiUsage = includeAiUsage
+    ? await readAiUsage(transaction, runId)
+    : undefined;
   return Object.freeze({
     run:
       stalledSince === undefined
@@ -107,12 +119,17 @@ async function readRunModel(
           }),
     ...(await readWorkflowCalls(transaction, runId)),
     ...(await readErrorWorkflow(transaction, runId)),
-    nodes: Object.freeze(nodes.map(toNodeRecord)),
+    nodes: Object.freeze(
+      nodes.map((node) =>
+        toNodeRecord(node, aiUsage?.get(node.invocation_key)),
+      ),
+    ),
   });
 }
 
 function toNodeRecord(
   row: Awaited<ReturnType<typeof readNodes>>[number],
+  aiUsage: AiStepUsage | undefined,
 ): WorkflowNodeRunRecord {
   const {
     failure_handler_entry_key,
@@ -137,6 +154,7 @@ function toNodeRecord(
     status: row.status,
     currentAttemptNumber: row.current_attempt_number,
     ...agentCallEvidence(row),
+    ...(aiUsage === undefined ? {} : { aiUsage }),
     startedAt: row.started_at,
     completedAt: row.completed_at,
     resumeAt: row.resume_at,
@@ -165,15 +183,21 @@ function toNodeRecord(
 
 function agentCallEvidence(
   row: Awaited<ReturnType<typeof readNodes>>[number],
-): Pick<WorkflowNodeRunRecord, 'agentApproval' | 'dispatchMarkedAt'> {
+): Pick<
+  WorkflowNodeRunRecord,
+  'agentChild' | 'agentApproval' | 'dispatchMarkedAt'
+> {
   if (!isAgentWorkInvocationKey(row.invocation_key)) return {};
   if (isAgentModelTurnInvocationKey(row.invocation_key)) {
     const status = row.approval_status;
     return status === null || status === 'submitted'
-      ? {}
-      : { agentApproval: status };
+      ? { agentChild: true }
+      : { agentChild: true, agentApproval: status };
   }
   return row.dispatch_marked_at === null
-    ? {}
-    : { dispatchMarkedAt: row.dispatch_marked_at.toISOString() };
+    ? { agentChild: true }
+    : {
+        agentChild: true,
+        dispatchMarkedAt: row.dispatch_marked_at.toISOString(),
+      };
 }

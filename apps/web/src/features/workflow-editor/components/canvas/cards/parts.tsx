@@ -75,13 +75,20 @@ function StepRunWords({
           <span className="text-destructive">{result.code}</span>
         )}
         {result.tries === null ? null : <span>· {result.tries}</span>}
+        {result.aiUsage === undefined ? null : <span>· {result.aiUsage}</span>}
       </>
     );
   return (
     <>
       <StatusMark tone={look.tone} display="mark" label={look.label} />
       {result.status === 'succeeded' ? null : <span>{look.label}</span>}
-      {result.detail === null ? null : <span>{result.detail}</span>}
+      {result.aiUsage === undefined ? null : <span>{result.aiUsage}</span>}
+      {result.detail === null ? null : (
+        <span>
+          {result.aiUsage === undefined ? '' : '· '}
+          {result.detail}
+        </span>
+      )}
     </>
   );
 }

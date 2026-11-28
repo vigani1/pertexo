@@ -1,3 +1,6 @@
+import { createElement } from 'react';
+import { render, screen } from '@testing-library/react';
+import { StepRunLine } from '@/features/workflow-editor/components/canvas/cards/parts';
 import { describe, expect, it } from 'vitest';
 import {
   workflowRunSummarySchema,
@@ -148,4 +151,27 @@ it('retains the timed-out step status alongside its error and tries', () => {
     code: 'provider.timeout',
     tries: '2 tries',
   });
+});
+
+it('shows the Agent parent usage and duration beneath the step instead of the latest child', () => {
+  const overlay = lastRunOverlay(
+    graph,
+    run('20000000-0000-4000-8000-000000000005', 'succeeded'),
+    [
+      nodeRun('receipt', 'succeeded', {
+        aiUsage: { kind: 'agent', tokens: 1_240, toolCalls: 3 },
+      }),
+      nodeRun('receipt', 'succeeded', {
+        id: 'tool-call',
+        agentChild: true,
+        startedAt: '2026-11-27T10:00:01.000Z',
+      }),
+    ],
+    true,
+  );
+  render(
+    createElement(StepRunLine, { result: overlay.results.get('receipt') }),
+  );
+  expect(screen.getByText('3 tool calls · 1,240 tokens')).toBeVisible();
+  expect(screen.getByText('· 2.6s')).toBeVisible();
 });

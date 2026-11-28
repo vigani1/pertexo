@@ -36,6 +36,7 @@ export type RunTimelineRow = StepLabel &
     nodeId: string;
     invocationKey?: string;
     nodeRunId?: string;
+    aiUsage?: NonNullable<WorkflowNodeRunSummary['aiUsage']>;
     agentSpan?: RunTimelineSegment;
     agentWork?: NonNullable<WorkflowRunEvent['payload']['agentWork']>;
     agentApproval?: NonNullable<WorkflowNodeRunSummary['agentApproval']>;
@@ -153,6 +154,9 @@ function rowFor(
       ? {}
       : { invocationKey: invocation.invocationKey }),
     ...(replay.nodeRunId === undefined ? {} : { nodeRunId: replay.nodeRunId }),
+    ...(invocation.summary?.aiUsage === undefined
+      ? {}
+      : { aiUsage: invocation.summary.aiUsage }),
     ...(agentWork === undefined
       ? stepLabel
       : {

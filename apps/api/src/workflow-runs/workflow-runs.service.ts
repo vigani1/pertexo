@@ -141,6 +141,7 @@ export class GetWorkflowRunService {
       actorId: input.actor.actorId,
       workspaceId: input.routeWorkspaceId,
       runId: input.runId,
+      includeAiUsage: input.actor.kind === 'user',
       includeWorkflowName:
         credentialAllowsCapability(input.actor, 'workflow:read') &&
         hasCapability(authorization.role, 'workflow:read'),

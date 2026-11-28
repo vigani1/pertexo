@@ -2,6 +2,7 @@ import type { WorkflowCallSummary } from '@pertexo/contracts';
 import { useQuery } from '@tanstack/react-query';
 import { dataTableIdentity, matchesDataTableIdentity } from '@pertexo/node-sdk';
 import { tablesQuery } from '@/features/data-tables/public';
+import { formatAiStepUsage } from '../../model/presentation/ai-usage';
 import { AgentActivity } from './timeline/agent-activity';
 import {
   AGENT_STEP,
@@ -295,6 +296,11 @@ function StepHistory({
   const { nodeRunId } = row;
   return (
     <StepDetailsSection title="What happened">
+      {row.aiUsage === undefined ? null : (
+        <p className="mb-2 font-mono text-xs text-muted-foreground">
+          {formatAiStepUsage(row.aiUsage)}
+        </p>
+      )}
       <StepExecutionHistory
         row={row}
         nowMs={nowMs}

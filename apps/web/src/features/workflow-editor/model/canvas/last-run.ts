@@ -3,6 +3,7 @@ import type {
   WorkflowRunSummary,
 } from '@pertexo/contracts';
 import { formatDurationMs } from '@/lib/format/time';
+import { formatAiStepUsage } from '@/features/workflow-runs/public';
 import { formatCount } from '@/lib/format/count';
 import { findStep, type GraphLevel } from '../graph/scopes';
 import { stepTitle } from '../graph/step-title';
@@ -15,12 +16,18 @@ type NodeRun = WorkflowNodeRunSummary;
  * run never reached it.
  */
 export type StepRunResult =
-  | Readonly<{ kind: 'ran'; status: NodeRun['status']; detail: string | null }>
+  | Readonly<{
+      kind: 'ran';
+      status: NodeRun['status'];
+      detail: string | null;
+      aiUsage?: string;
+    }>
   | Readonly<{
       kind: 'failed';
       status: Extract<NodeRun['status'], 'failed' | 'timed_out'>;
       code: string | null;
       tries: string | null;
+      aiUsage?: string;
     }>
   | Readonly<{ kind: 'not-taken' }>;
 
@@ -52,6 +59,7 @@ export function lastRunOverlay(
 ): LastRunOverlay {
   const latest = new Map<string, NodeRun>();
   for (const nodeRun of nodeRuns) {
+    if (nodeRun.agentChild === true) continue;
     const known = latest.get(nodeRun.nodeId);
     if (known === undefined || startOf(nodeRun) >= startOf(known))
       latest.set(nodeRun.nodeId, nodeRun);
@@ -63,12 +71,19 @@ export function lastRunOverlay(
     else if (finished) results.set(node.id, { kind: 'not-taken' });
   }
   const runningNodeIds = new Set(
-    [...latest.values()]
-      .filter((nodeRun) => WORKING.has(nodeRun.status))
+    nodeRuns
+      .filter(
+        (nodeRun) =>
+          WORKING.has(nodeRun.status) &&
+          (nodeRun.agentChild === true ||
+            latest.get(nodeRun.nodeId) === nodeRun),
+      )
       .map((nodeRun) => nodeRun.nodeId),
   );
-  const started = [...nodeRuns]
-    .filter(({ startedAt }) => startedAt !== null)
+  const started = nodeRuns
+    .filter(
+      ({ startedAt, agentChild }) => agentChild !== true && startedAt !== null,
+    )
     .sort((left, right) => startOf(left) - startOf(right));
   const ordinals = new Map(started.map(({ id }, index) => [id, index + 1]));
   const currentSteps = [...runningNodeIds].flatMap((id) => {
@@ -98,6 +113,10 @@ export function lastRunOverlay(
 }
 
 function stepResult(nodeRun: NodeRun): StepRunResult {
+  const usage =
+    nodeRun.aiUsage === undefined
+      ? {}
+      : { aiUsage: formatAiStepUsage(nodeRun.aiUsage) };
   const tries =
     nodeRun.currentAttemptNumber > 1
       ? formatCount(nodeRun.currentAttemptNumber, 'try', 'tries')
@@ -108,6 +127,7 @@ function stepResult(nodeRun: NodeRun): StepRunResult {
       status: nodeRun.status,
       code: nodeRun.safeErrorCode ?? null,
       tries,
+      ...usage,
     };
   const took =
     nodeRun.startedAt === null || nodeRun.completedAt === null
@@ -115,7 +135,7 @@ function stepResult(nodeRun: NodeRun): StepRunResult {
       : formatDurationMs(
           Date.parse(nodeRun.completedAt) - Date.parse(nodeRun.startedAt),
         );
-  return { kind: 'ran', status: nodeRun.status, detail: took };
+  return { kind: 'ran', status: nodeRun.status, detail: took, ...usage };
 }
 
 function startOf(nodeRun: NodeRun): number {
