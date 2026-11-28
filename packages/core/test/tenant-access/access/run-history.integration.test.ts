@@ -194,7 +194,7 @@ describe('run history limited by folder', () => {
     });
     expect(days.items).toEqual([
       {
-        day: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/u),
+        day: page.items[0]?.createdAt.toISOString().slice(0, 10),
         runs: 1,
         failed: 0,
       },

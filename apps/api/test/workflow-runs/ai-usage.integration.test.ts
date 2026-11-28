@@ -1,3 +1,4 @@
+import { workflowRunResponseSchema } from '@pertexo/contracts';
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import {
@@ -70,13 +71,10 @@ describe.runIf(betterAuthIntegrationEnabled)(
         browser,
       });
       expect(detail.statusCode, detail.payload).toBe(200);
-      expect(detail.json()).toMatchObject({
-        nodes: expect.arrayContaining([
-          expect.objectContaining({
-            nodeId: 'model',
-            aiUsage: { kind: 'model', tokens: 53 },
-          }),
-        ]),
+      const { nodes } = workflowRunResponseSchema.parse(detail.json());
+      expect(nodes.find(({ nodeId }) => nodeId === 'model')?.aiUsage).toEqual({
+        kind: 'model',
+        tokens: 53,
       });
       expect(detail.payload).not.toContain('provider-diagnostics-name');
 

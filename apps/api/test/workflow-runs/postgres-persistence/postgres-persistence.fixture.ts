@@ -136,6 +136,9 @@ export function databaseWith(overrides: Partial<WorkflowRunDatabase> = {}) {
     stepRuns: vi
       .fn<NonNullable<WorkflowRunDatabase['stepRuns']>>()
       .mockResolvedValue([]),
+    dailyCounts: vi
+      .fn<WorkflowRunDatabase['dailyCounts']>()
+      .mockResolvedValue({ items: [] }),
     statistics: vi
       .fn<WorkflowRunDatabase['statistics']>()
       .mockResolvedValue(statisticsRecord()),

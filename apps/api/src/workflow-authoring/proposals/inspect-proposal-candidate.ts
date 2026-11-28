@@ -22,11 +22,13 @@ export async function inspectProposalCandidate(
   catalog: ListNodeDefinitionsService,
   {
     graph,
+    explanation,
     draft,
     actor,
     signal,
   }: Readonly<{
     graph: unknown;
+    explanation: string;
     draft: NonNullable<Awaited<ReturnType<WorkflowAuthoringStore['getDraft']>>>;
     actor: Pick<ProposalInspection, 'workspaceId' | 'workflowId' | 'actorId'>;
     signal: AbortSignal;
@@ -105,6 +107,7 @@ export async function inspectProposalCandidate(
     );
   return {
     ...inspected,
+    explanation,
     // Restoration accepted it, so it holds the model's own values and
     // placeholders only where saved masked values were put back.
     previousGraph: parsed.data,
