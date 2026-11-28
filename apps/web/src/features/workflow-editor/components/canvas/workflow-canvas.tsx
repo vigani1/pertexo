@@ -4,13 +4,12 @@ import {
   isNoteFlowId,
   type CanvasFlowNode,
 } from './notes/canvas-note-identity';
-import { useAppearance } from '@/lib/appearance/use-choice';
-import '@xyflow/react/dist/style.css';
+import '@xyflow/react/style.css';
 import {
   ReactFlow,
   useReactFlow,
-  type EdgeChange,
-  type NodeChange,
+  type EdgeChangeset,
+  type NodeChangeset,
   type NodeMouseHandler,
 } from '@xyflow/react';
 import {
@@ -27,6 +26,7 @@ import type {
   NodeDefinitionCatalogItem,
 } from '@pertexo/contracts';
 import type { WorkflowFlowEdge } from '../../model/graph/adapter';
+import type { PortDropLocation } from '../../model/quick-add';
 import type { PortRef } from '../../model/graph/workflow-graph-commands';
 import { useEditorStoreApi } from '../../model/state/context';
 import { STEP_DRAG_TYPE } from '../../model/step-catalog';
@@ -79,8 +79,7 @@ type WorkflowCanvasProps = Readonly<{
     onInsertIntoLink: (edgeId: string, opener: HTMLElement) => void;
     onRemoveEdge: (edgeId: string) => void;
     onDropStep: (identity: string, position: Position) => void;
-    /** A link from `from` ended over empty canvas at `point`. */
-    onPortDrop: (from: PortRef, point: Position) => void;
+    onPortDrop: (from: PortRef, drop: PortDropLocation) => void;
     onAddToBody: (loopId: string, opener: HTMLElement) => void;
     /** A step was double-clicked or double-tapped: show it in its panel. */
     onOpenStep: (nodeId: string) => void;
@@ -96,7 +95,6 @@ export function WorkflowCanvas(props: WorkflowCanvasProps) {
     editable,
     onDrop,
     actions,
-    theme,
     canvasNodes,
     projection,
     onCanvasNodesChange,
@@ -132,7 +130,6 @@ export function WorkflowCanvas(props: WorkflowCanvasProps) {
     >
       <CanvasActionsContext value={actions}>
         <ReactFlow<CanvasFlowNode, WorkflowFlowEdge>
-          colorMode={theme}
           nodes={canvasNodes}
           edges={projection.edges}
           nodeTypes={nodeTypes}
@@ -155,13 +152,10 @@ export function WorkflowCanvas(props: WorkflowCanvasProps) {
           selectionKeyCode="Shift"
           nodesDraggable={editable}
           nodesConnectable={editable}
+          elevateEdgesOnSelect={false}
           proOptions={{ hideAttribution: true }}
-          // React Flow's own stylesheet sets the *-default variables and
-          // isn't layered, so it outranks utilities; the plain variables it
-          // reads first are ours to set. Clip, not hide, here and on the
-          // container: a hidden overflow still scrolls when something brings
-          // a step into view, React Flow scrolls it back a frame later, and
-          // a press that began on one step ended on another.
+          // Clipping prevents the browser from scrolling a focused step
+          // into view while React Flow is positioning it.
           className="!overflow-clip !bg-transparent workflow-canvas-colors"
         >
           <LaneBands proposal={props.overlays.proposal} />
@@ -199,7 +193,6 @@ function useCanvasInteraction({
   } = commands;
 
   // Timed by hand: a phone's double tap doesn't reliably fire dblclick.
-  const { theme } = useAppearance();
   const lastTap = useRef<Readonly<{ id: string; at: number }>>(undefined);
   useEffect(() => {
     // A tap on a panel or its dismiss layer ends the step's tap sequence.
@@ -241,15 +234,15 @@ function useCanvasInteraction({
     [noteNodes, projection.nodes],
   );
   const onCanvasNodesChange = useCallback(
-    (changes: NodeChange<CanvasFlowNode>[]) => {
-      const mountedChanges = changes.filter(
-        (
-          change,
-        ): change is Exclude<
-          NodeChange<CanvasFlowNode>,
-          { type: 'add' | 'replace' }
-        > => change.type !== 'add' && change.type !== 'replace',
-      );
+    (changes: NodeChangeset<CanvasFlowNode>) => {
+      const mountedChanges = changes
+        .toArray()
+        .filter(
+          (change) =>
+            change.type === 'dimensions' ||
+            change.type === 'position' ||
+            change.type === 'select',
+        );
       onNoteChanges(mountedChanges.filter((change) => isNoteFlowId(change.id)));
       onNodesChange(
         mountedChanges.filter((change) => !isNoteFlowId(change.id)),
@@ -259,16 +252,15 @@ function useCanvasInteraction({
   );
 
   const onEdgesChange = useCallback(
-    (changes: EdgeChange<WorkflowFlowEdge>[]) => {
+    (changes: EdgeChangeset<WorkflowFlowEdge>) => {
+      const selections = changes.getByType('select');
+      if (selections.length === 0) return;
       const selection = new Set(store.getState().selectedEdgeIds);
-      let changed = false;
-      for (const change of changes) {
-        if (change.type !== 'select') continue;
-        changed = true;
+      for (const change of selections) {
         if (change.selected) selection.add(change.id);
         else selection.delete(change.id);
       }
-      if (changed) store.getState().selectEdges([...selection]);
+      store.getState().selectEdges([...selection]);
     },
     [store],
   );
@@ -316,7 +308,6 @@ function useCanvasInteraction({
     editable,
     onDrop,
     actions,
-    theme,
     canvasNodes,
     projection,
     onCanvasNodesChange,

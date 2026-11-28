@@ -1,5 +1,9 @@
 import { unreachableStepIssues } from '@/features/workflow-publish/public';
-import type { NodeChange } from '@xyflow/react';
+import type {
+  DimensionChange,
+  PositionChange,
+  SelectionChange,
+} from '@xyflow/react';
 import { useCallback, useMemo, useState } from 'react';
 import { stepSampleBindings } from '@pertexo/workflow-model';
 import { currentSampleState } from '@/features/workflow-testing/public';
@@ -13,7 +17,6 @@ import { forEachBodyIssues } from '../../model/graph/for-each-body-rules';
 import {
   projectWorkflowGraph,
   type CanvasDecorations,
-  type WorkflowFlowNode,
 } from '../../model/graph/adapter';
 import { showProposedChanges } from '../../model/canvas/proposed-changes';
 import { moveWorkflowNodes } from '../../model/graph/workflow-graph-commands';
@@ -128,7 +131,7 @@ export function useCanvasProjection({
   );
 
   const onNodesChange = useCallback(
-    (changes: NodeChange<WorkflowFlowNode>[]) => {
+    (changes: (DimensionChange | PositionChange | SelectionChange)[]) => {
       const moving = new Map<string, Position>();
       const settled = new Map<string, Position>();
       const sized = new Map<string, Size>();
@@ -141,7 +144,7 @@ export function useCanvasProjection({
           selection ??= new Set(store.getState().selectedNodeIds);
           if (change.selected) selection.add(change.id);
           else selection.delete(change.id);
-        } else if (change.type === 'position' && editable) {
+        } else if (editable) {
           const position = change.position ?? dragPositions.get(change.id);
           if (position === undefined) continue;
           if (change.dragging ?? false) moving.set(change.id, position);
