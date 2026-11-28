@@ -1,5 +1,5 @@
 import { screen } from '@testing-library/react';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import { expect, it } from 'vitest';
 import { RunStepDetails } from '@/features/workflow-runs/components/run-detail/inspection';
 import type { RunTimelineRow } from '@/features/workflow-runs/model/timeline/runs';

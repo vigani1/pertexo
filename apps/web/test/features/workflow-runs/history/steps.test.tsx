@@ -1,4 +1,4 @@
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import {

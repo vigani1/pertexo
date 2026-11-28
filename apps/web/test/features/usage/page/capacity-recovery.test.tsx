@@ -3,7 +3,7 @@ import { parseUsageSearch } from '@/features/usage/usage-routing.public';
 import { createApiClient } from '@/lib/api/client';
 import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { HttpResponse } from 'msw';
+import { HttpResponse } from 'msw/http';
 import { describe, expect, it } from 'vitest';
 import { coldStart, fixtureIds } from '../../../support/fixtures/run';
 import { fixtureUsageTrends } from '../../../support/fixtures/usage-trends';

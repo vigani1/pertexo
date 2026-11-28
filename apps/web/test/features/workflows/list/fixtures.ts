@@ -2,7 +2,7 @@ import {
   createUserFixture,
   createWorkspaceFixture,
 } from '../../../support/fixtures/identity';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import type {
   AccessibleWorkspace,
   NodeDefinitionListResponse,

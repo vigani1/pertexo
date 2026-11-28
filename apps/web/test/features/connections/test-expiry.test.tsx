@@ -3,7 +3,7 @@ import { browserConnectionDefinitions } from '../../support/fixtures/node-catalo
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import { afterEach, expect, it, vi } from 'vitest';
 import { NotificationsProvider } from '@/components/ui/toast';
 import { ConnectionTestPanel } from '@/features/connections/components/connection-test/panel';

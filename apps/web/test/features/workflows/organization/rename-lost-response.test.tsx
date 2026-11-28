@@ -1,7 +1,8 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { HttpResponse, http, type JsonBodyType } from 'msw';
+import type { JsonBodyType } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import { describe, expect, it, vi } from 'vitest';
 import {
   accessibleWorkspaceSchema,

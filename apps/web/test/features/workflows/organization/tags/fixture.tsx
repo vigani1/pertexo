@@ -2,7 +2,7 @@ import { accessibleWorkspaceSchema } from '@pertexo/contracts';
 import type { Role } from '@pertexo/policy';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import { vi } from 'vitest';
 import { NotificationsProvider } from '../../../../../src/components/ui/toast';
 import { WorkflowTagsDialog } from '../../../../../src/features/workflows/components/organization/tags/dialog';

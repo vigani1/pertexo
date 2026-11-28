@@ -1,5 +1,5 @@
 import { createApiClient } from '@/lib/api/client';
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw/http';
 import { File as NodeFile } from 'node:buffer';
 import { expect } from 'vitest';
 import { mockServer } from '../../support/mock-server';

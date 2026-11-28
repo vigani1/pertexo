@@ -1,6 +1,6 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { HttpResponse } from 'msw';
+import { HttpResponse } from 'msw/http';
 import { describe, expect, it } from 'vitest';
 import { coldStart, fixtureIds } from '../../support/fixtures/run';
 import { renderLoadedApp } from '../../support/render-app';

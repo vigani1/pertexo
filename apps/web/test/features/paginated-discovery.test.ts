@@ -1,4 +1,4 @@
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import { describe, expect, it } from 'vitest';
 import { getAllConnections } from '@/features/connections/data/connections.api';
 import { getAllWorkflowVersions } from '@/features/workflow-versions/workflow-versions-queries.public';

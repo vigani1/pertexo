@@ -1,4 +1,4 @@
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import { mockServer } from '../../../support/mock-server';
 export function installAcceptanceHandlers() {
   mockServer.use(

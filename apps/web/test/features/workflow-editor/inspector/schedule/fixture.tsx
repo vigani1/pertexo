@@ -8,7 +8,7 @@ import type {
   NodeDefinitionCatalogItem,
   WorkflowGraphContract,
 } from '@pertexo/contracts';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import {
   setDefinition,
   workflowApi,

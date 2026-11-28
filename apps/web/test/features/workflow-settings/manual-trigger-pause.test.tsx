@@ -1,7 +1,7 @@
 import type { WorkflowAutoPauseSettings } from '@pertexo/contracts';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import { expect, it } from 'vitest';
 import { unpausedWorkflowSettings } from '../../support/fixtures/auto-pause';
 import { mockServer } from '../../support/mock-server';

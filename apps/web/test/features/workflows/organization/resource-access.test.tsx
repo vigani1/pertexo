@@ -5,7 +5,7 @@ import {
   QueryClientProvider,
   useMutation,
 } from '@tanstack/react-query';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import { expect, it, vi } from 'vitest';
 import { deferred } from '../../../support/fixtures/workflow-editor';
 import { useWorkflowRename } from '@/features/workflows/data/workflows.mutations';

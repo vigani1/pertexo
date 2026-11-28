@@ -1,6 +1,6 @@
 import type { PollingTriggerHealth } from '@pertexo/contracts';
 import { screen, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw/http';
 import { expect, it } from 'vitest';
 import { mockServer } from '../../support/mock-server';
 import { renderLoadedApp } from '../../support/render-app';

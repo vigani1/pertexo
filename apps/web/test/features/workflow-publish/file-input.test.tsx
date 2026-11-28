@@ -1,7 +1,7 @@
 import { webcrypto } from 'node:crypto';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw/http';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { FilePropertyUpload } from '@/features/workflow-publish/components/run-submission/file-input';
 import { mockServer } from '../../support/mock-server';

@@ -2,7 +2,7 @@ import {
   connectionLookupRequestSchema,
   slackChannelLookupInputSchema,
 } from '@pertexo/contracts';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 
 // A Slack connection and its ADR 046 channel-name lookup, for the places
 // that show `#channel-name` instead of a channel ID.

@@ -4,7 +4,7 @@ import {
   CONNECTION_LOOKUP_FIELD,
   connectionLookupPath,
 } from '@pertexo/contracts';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import { expect, it } from 'vitest';
 import { createQueryClient } from '@/app/query-client';
 import { createApiClient } from '@/lib/api/client';

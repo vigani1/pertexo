@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import { describe, expect, it, vi } from 'vitest';
 import { LinkProviderDialog } from '@/features/auth/components/account/link-provider-dialog';
 import { LoginPage } from '@/features/auth/pages/login';

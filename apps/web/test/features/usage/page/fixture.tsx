@@ -1,5 +1,5 @@
 import type { AccessibleWorkspace } from '@pertexo/contracts';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import {
   apiBase,
   fixtureIds,

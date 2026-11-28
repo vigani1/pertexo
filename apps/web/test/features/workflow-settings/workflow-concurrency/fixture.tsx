@@ -1,5 +1,5 @@
 import { screen, within } from '@testing-library/react';
-import { HttpResponse } from 'msw';
+import { HttpResponse } from 'msw/http';
 import { workflowApi, workflowId, workspaceId } from '../fixtures';
 export async function limitField() {
   const section = await screen.findByRole('region', { name: 'Runs at once' });

@@ -1,7 +1,9 @@
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import { workflowMoveReviewRequestSchema } from '@pertexo/contracts';
 import { setupServer } from 'msw/node';
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw/http';
+import { isCommonAssetRequest } from 'msw/utils/is-common-asset-request';
+import { guardedFetch, isLoopbackUrl, nativeFetch } from './fetch-guard';
 import { unpausedWorkflowSettings } from './fixtures/auto-pause';
 import { defaultConcurrencySettings } from './fixtures/concurrency';
 
@@ -123,15 +125,25 @@ export const mockServer = setupServer(
   http.get('http://pertexo.test/v1/workspaces/:workspaceId/runs', () =>
     HttpResponse.json({ items: [], nextCursor: null }),
   ),
+  // MSW's unhandled-frame policy skips static assets. Keep those offline too.
+  http.all(
+    ({ request }) =>
+      isCommonAssetRequest(request) && !isLoopbackUrl(request.url),
+    () => HttpResponse.error(),
+  ),
 );
 
 // Each isolated test file owns its server and restores handlers after every test.
 beforeAll(() => {
-  mockServer.listen({ onUnhandledRequest: 'error' });
+  // MSW 3 intercepts Node fetch at the dispatcher. The guard would reject
+  // requests before they reach it, so MSW owns network access while listening.
+  globalThis.fetch = nativeFetch;
+  mockServer.listen({ onUnhandledFrame: 'error' });
 });
 afterEach(() => {
   mockServer.resetHandlers();
 });
 afterAll(() => {
   mockServer.close();
+  globalThis.fetch = guardedFetch;
 });

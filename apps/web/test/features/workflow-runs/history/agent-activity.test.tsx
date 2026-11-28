@@ -1,4 +1,4 @@
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import { mockServer } from '../../../support/mock-server';
 import { renderInRouter } from '../../../support/render-in-router';
 import { testFetch } from '../../../support/render-app';

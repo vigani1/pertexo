@@ -6,7 +6,7 @@ import {
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw/http';
 import { createApiClient } from '@/lib/api/client';
 import { useWorkspaceLifecycleCommand } from '@/features/workspaces/data/mutations/use-workspace-lifecycle-command';
 import { useLeaveWorkspaceCommand } from '@/features/workspaces/data/mutations/use-leave-workspace-command';

@@ -1,5 +1,5 @@
 import { act, screen } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw/http';
 import { expect, it } from 'vitest';
 import { HomeLoom } from '@/features/overview/components/home-loom';
 import { createApiClient } from '@/lib/api/client';

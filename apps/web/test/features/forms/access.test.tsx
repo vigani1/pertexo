@@ -7,7 +7,7 @@ import {
 } from '@tanstack/react-router';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import { expect, it } from 'vitest';
 import { NotificationsProvider } from '@/components/ui/toast';
 import { FormAccessControl } from '@/features/forms/components/form-access';

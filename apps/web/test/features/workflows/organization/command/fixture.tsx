@@ -11,7 +11,8 @@ import {
 import { capabilitiesForRole } from '@pertexo/policy';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook } from '@testing-library/react';
-import { HttpResponse, http, type JsonBodyType } from 'msw';
+import type { JsonBodyType } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import { mockServer } from '../../../../support/mock-server';
 import { testFetch } from '../../../../support/render-app';
 import {
