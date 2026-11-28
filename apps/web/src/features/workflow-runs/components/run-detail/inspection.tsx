@@ -22,7 +22,7 @@ import { stepTag } from '../../model/step-inspection/copy';
 import type { RunTimelineRow } from '../../model/timeline/runs';
 import { shortRunId } from '../../model/list/runs';
 import { CopyButton } from '@/components/ui/copy-button';
-import { InfoHint } from '@/components/patterns/guidance/info-hint';
+import { InfoHint } from '../step-section-heading';
 import { StepInputData } from './data/inputs';
 import { StepOutputData } from './data/outputs';
 import type { RunDataScope } from './data/value';
