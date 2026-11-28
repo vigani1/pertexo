@@ -93,6 +93,7 @@ function WorkflowRule({
       <LabelledField
         id="workflow-auto-pause-threshold"
         label={<span className="sr-only">Pause after failures in a row</span>}
+        description={`Leave blank for the workspace default, ${String(settings.workspaceThreshold)}.`}
         error={validation.error('threshold')}
       >
         {(control) => (
@@ -103,7 +104,7 @@ function WorkflowRule({
             ref={validation.register('threshold')}
             inputMode="numeric"
             value={current.threshold}
-            placeholder={`Workspace default: ${String(settings.workspaceThreshold)}`}
+            placeholder="Default"
             disabled={command.pending}
             onChange={(event) => {
               setDraft({ ...current, threshold: event.target.value });
