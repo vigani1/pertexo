@@ -1,5 +1,5 @@
 import { createUserFixture } from '../support/fixtures/identity';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { mockServer } from '../support/mock-server';

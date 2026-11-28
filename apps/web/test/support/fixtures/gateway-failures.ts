@@ -1,4 +1,4 @@
-import { HttpResponse } from 'msw';
+import { HttpResponse } from 'msw/http';
 
 /**
  * Answers that confirm nothing: the server may have committed the command

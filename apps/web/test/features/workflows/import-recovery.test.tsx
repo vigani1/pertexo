@@ -2,7 +2,7 @@ import { CURATED_WORKFLOW_TEMPLATES } from '@pertexo/templates';
 import { workflowShapeQueryOptions } from '@/features/workflows/data/workflows.queries';
 import { createApiClient } from '@/lib/api/client';
 import { act, screen, waitFor } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw/http';
 import { afterEach, describe, expect, it } from 'vitest';
 import { gatewayFailures } from '../../support/fixtures/gateway-failures';
 import { mockServer } from '../../support/mock-server';

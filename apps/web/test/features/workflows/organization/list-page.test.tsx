@@ -2,7 +2,7 @@ import { coldStart } from '../../../support/fixtures/run';
 import type { AccessibleWorkspace } from '@pertexo/contracts';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import { describe, expect, it } from 'vitest';
 import { mockServer } from '../../../support/mock-server';
 import { renderLoadedApp } from '../../../support/render-app';

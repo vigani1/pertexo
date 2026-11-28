@@ -1,7 +1,7 @@
 import { AddStepItem } from '@/features/workflow-editor/components/add-step/item';
 import { groupStepChoices } from '@/features/workflow-editor/model/step-catalog';
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw/http';
 import { expect, it } from 'vitest';
 import type {
   ConnectionFormDefinition,

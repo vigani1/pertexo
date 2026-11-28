@@ -4,7 +4,7 @@ import {
   workflowSummaryResponseSchema,
   type WorkflowGraphContract,
 } from '@pertexo/contracts';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import { oneStepGraph } from './editor-graph';
 import { createUserFixture, createWorkspaceFixture } from './identity';
 export const userId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';

@@ -1,6 +1,6 @@
 import { useUpload } from '@/features/artifacts/data/artifact-upload.mutations';
 import { mockServer } from '../../support/mock-server';
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw/http';
 import { path } from './upload.fixture';
 import { act, renderHook } from '@testing-library/react';
 import { describeUpload } from '@/features/artifacts/model/artifact-upload';

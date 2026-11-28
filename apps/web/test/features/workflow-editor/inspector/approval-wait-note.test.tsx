@@ -1,6 +1,6 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import { expect, it, vi } from 'vitest';
 import { createQueryClient } from '@/app/query-client';
 import { HumanFormSetup } from '@/features/workflow-editor/components/inspector/human-task/setup';

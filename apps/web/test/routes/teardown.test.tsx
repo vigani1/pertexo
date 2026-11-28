@@ -1,4 +1,4 @@
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw/http';
 import { screen } from '@testing-library/react';
 import { afterAll, expect, it, vi } from 'vitest';
 import { mockServer } from '../support/mock-server';

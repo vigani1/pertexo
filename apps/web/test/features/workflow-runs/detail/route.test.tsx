@@ -1,7 +1,7 @@
 import { workflowRunKeys } from '@/features/workflow-runs/data/query-cache';
 import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   apiBase,

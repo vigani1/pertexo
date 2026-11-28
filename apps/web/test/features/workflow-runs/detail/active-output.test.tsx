@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw/http';
 import { expect, it } from 'vitest';
 import { StepRunOutput } from '@/features/workflow-runs/components/run-detail/data/outputs';
 import { createApiClient } from '@/lib/api/client';

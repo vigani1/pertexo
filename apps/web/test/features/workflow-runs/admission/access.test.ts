@@ -1,5 +1,5 @@
 import { QueryClient } from '@tanstack/react-query';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import { describe, expect, it } from 'vitest';
 import { createApiClient } from '@/lib/api/client';
 import { workflowRunQueryOptions } from '@/features/workflow-runs/data/detail.queries';

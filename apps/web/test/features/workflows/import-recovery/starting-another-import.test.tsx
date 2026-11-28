@@ -1,7 +1,7 @@
 import { workflowKeys } from '@/features/workflows/workflows-queries.public';
 import { ApiError } from '@/lib/api/error';
 import { screen, waitFor } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw/http';
 import { afterEach, describe, expect, it } from 'vitest';
 import { mockServer } from '../../../support/mock-server';
 import {

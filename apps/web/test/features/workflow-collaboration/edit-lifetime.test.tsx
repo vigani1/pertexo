@@ -10,7 +10,7 @@ import {
   RouterProvider,
 } from '@tanstack/react-router';
 import type { ReactElement } from 'react';
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw/http';
 import { expect, it } from 'vitest';
 import { createQueryClient } from '@/app/query-client';
 import { WorkflowCommentsPage } from '@/features/workflow-collaboration/pages/workflow-comments';

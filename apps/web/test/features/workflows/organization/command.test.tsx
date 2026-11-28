@@ -2,7 +2,7 @@ import { workflowOrganizationKeys } from '@/features/workflows/data/organization
 import { workflowKeys } from '@/features/workflows/data/workflows.queries';
 import { ApiError } from '@/lib/api/error';
 import { act, waitFor } from '@testing-library/react';
-import { HttpResponse } from 'msw';
+import { HttpResponse } from 'msw/http';
 import { describe, expect, it } from 'vitest';
 import {
   secondWorkflowId,

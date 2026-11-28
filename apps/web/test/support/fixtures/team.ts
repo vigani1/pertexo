@@ -1,6 +1,6 @@
 import { createUserFixture, createWorkspaceFixture } from './identity';
 import type { Role } from '@pertexo/policy';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import { screen, within } from '@testing-library/react';
 
 // Shared Team page fixtures: the signed-in person, their workspace, member

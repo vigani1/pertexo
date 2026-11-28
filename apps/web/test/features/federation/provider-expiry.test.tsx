@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw/http';
 import { afterEach, expect, it, vi } from 'vitest';
 import { ProviderForm } from '@/features/federation/components/providers/provider-form';
 import { createApiClient } from '@/lib/api/client';

@@ -1,7 +1,8 @@
 import type { WorkflowGraphContract } from '@pertexo/contracts';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { HttpResponse, delay, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
+import { delay } from 'msw/utils/delay';
 import { describe, expect, it } from 'vitest';
 import {
   addStepButton,

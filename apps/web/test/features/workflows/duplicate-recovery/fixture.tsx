@@ -5,7 +5,7 @@ import {
   workflowSummarySchema,
 } from '@pertexo/contracts';
 import userEvent from '@testing-library/user-event';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import { vi } from 'vitest';
 import { mockServer } from '../../../support/mock-server';
 import { testFetch } from '../../../support/render-app';

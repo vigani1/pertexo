@@ -2,7 +2,7 @@ import type { WorkspaceVariableUsageResponse } from '@pertexo/contracts';
 import { onlineManager } from '@tanstack/react-query';
 import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import { afterEach, expect } from 'vitest';
 import { mockServer } from '../../../support/mock-server';
 import { renderInRouter } from '../../../support/render-in-router';

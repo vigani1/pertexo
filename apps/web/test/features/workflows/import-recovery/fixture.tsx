@@ -17,7 +17,7 @@ import {
 } from '@tanstack/react-router';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw/http';
 import type { ReactNode } from 'react';
 import { vi } from 'vitest';
 import { mockServer } from '../../../support/mock-server';

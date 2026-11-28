@@ -1,4 +1,4 @@
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw/http';
 import { formatCalendarDay } from '@/lib/format/time';
 import { coldStart } from '../../support/fixtures/run';
 import {

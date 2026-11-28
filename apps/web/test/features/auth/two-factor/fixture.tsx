@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import { user } from '../../../support/fixtures/team';
 import { mockServer } from '../../../support/mock-server';
 import { renderLoadedApp } from '../../../support/render-app';

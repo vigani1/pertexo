@@ -9,7 +9,7 @@ import type {
 import { createApiClient } from '@/lib/api/client';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import {
   apiBase,
   fixtureIds,

@@ -6,7 +6,8 @@ import {
 } from '@pertexo/contracts';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { HttpResponse, http, type RequestHandler } from 'msw';
+import type { RequestHandler } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import { expect } from 'vitest';
 import { mockServer } from '../mock-server';
 import { renderLoadedApp } from '../render-app';

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw/http';
 import { expect, it } from 'vitest';
 import { usePromotionApply } from '@/features/workflow-promotions/data/promotions.mutations';
 import { workflowSummaryQueryOptions } from '@/features/workflows/workflows-queries.public';

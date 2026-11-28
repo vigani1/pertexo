@@ -1,6 +1,6 @@
 import type { AccessibleWorkspace } from '@pertexo/contracts';
 import { createUserFixture, createWorkspaceFixture } from './identity';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 
 // Contract-valid people, workspaces and runs shared by the Home, Runs and
 // run page tests.

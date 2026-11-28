@@ -2,7 +2,7 @@ import { authoringCatalogQueryOptions } from '@/features/catalog/catalog-queries
 import type { WorkflowGraphContract } from '@pertexo/contracts';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw/http';
 import { describe, expect, it } from 'vitest';
 import { findCanvas, pressSave } from '../../support/fixtures/editor-actions';
 import { graphWithNumericConfig } from '../../support/fixtures/editor-graph';
