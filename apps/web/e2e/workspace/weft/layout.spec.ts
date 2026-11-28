@@ -146,9 +146,11 @@ async function checkBoardDetails(
   if (name === 'triggers') {
     const schedule = page.getByRole('article', { name: /^Schedule:/u }).first();
     await expect(
-      schedule.getByText('Started a run', { exact: true }),
+      schedule
+        .getByText('Started a run', { exact: true })
+        .filter({ visible: true }),
     ).toBeVisible();
-    await expect(schedule.locator('time')).toHaveAttribute(
+    await expect(schedule.locator('time:visible')).toHaveAttribute(
       'datetime',
       '2026-11-27T07:00:00.000Z',
     );

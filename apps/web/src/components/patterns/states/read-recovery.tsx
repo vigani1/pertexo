@@ -9,10 +9,12 @@ import { CopyButton } from '@/components/ui/copy-button';
 const recoveryLooks = {
   default: {
     frame: 'flex min-w-0 flex-wrap items-center gap-2',
+    message: 'min-w-0',
     action: { variant: 'outline', size: 'sm' },
   },
   compact: {
     frame: 'flex min-w-0 items-center gap-1',
+    message: 'min-w-0 leading-tight',
     action: { variant: 'ghost', size: 'xs', className: 'w-28 shrink-0' },
   },
 } as const;
@@ -75,7 +77,7 @@ export function ReadRecovery({
   );
   return (
     <div className={look.frame}>
-      <span className="min-w-0">
+      <span className={look.message}>
         {description}
         {note === undefined ? null : ` ${note}`}
       </span>
