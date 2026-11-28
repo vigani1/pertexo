@@ -193,6 +193,9 @@ test('workflow auto-pause settings preserve conflict edits and fresh confirmatio
   });
   await page.getByRole('button', { name: 'Resume triggers' }).click();
   await expect(page.getByText('Workflow triggers resumed')).toBeVisible();
+  await expect(
+    page.getByText('Triggers you turned off stay off.'),
+  ).toBeVisible();
   await expect(page.getByText('Workflow triggers are paused')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
