@@ -15,6 +15,8 @@ import {
   workflowRunStartRequestSchema,
   workflowRunStartResponseSchema,
   workflowRunStatisticsQuerySchema,
+  workflowRunDaysResponseSchema,
+  type WorkflowRunDaysQuery,
   workflowRunStatisticsResponseSchema,
   type WorkflowRunCancelResponse,
   type WorkflowRunData,
@@ -51,6 +53,22 @@ export function getWorkflowRunsPage(
     response: {
       kind: 'json',
       decode: (value) => workflowRunListResponseSchema.parse(value),
+    },
+  });
+}
+
+export function getWorkflowRunDays(
+  apiClient: ApiClient,
+  workspaceId: string,
+  query: WorkflowRunDaysQuery,
+  signal: AbortSignal,
+) {
+  return apiClient.request({
+    path: `/v1/workspaces/${encodeURIComponent(workspaceId)}/run-days?${searchParams(query)}`,
+    signal,
+    response: {
+      kind: 'json',
+      decode: (value) => workflowRunDaysResponseSchema.parse(value),
     },
   });
 }

@@ -3,6 +3,7 @@ import {
   useId,
   useRef,
   useState,
+  type ReactNode,
   type RefObject,
   type KeyboardEvent,
 } from 'react';
@@ -24,6 +25,13 @@ import {
   shiftMonths,
   type LocalDate,
 } from './date-time-parts';
+
+export type CalendarDayDetails = (day: LocalDate) =>
+  | Readonly<{
+      label: string;
+      content: ReactNode;
+    }>
+  | undefined;
 
 const KEY_STEPS: Readonly<Record<string, (day: LocalDate) => LocalDate>> = {
   ArrowLeft: (day) => shiftDays(day, -1),
@@ -48,12 +56,14 @@ export function Calendar({
   max,
   range,
   markedDays,
+  dayDetails,
   onSelect,
 }: Readonly<{
   value: LocalDate | undefined;
   min?: LocalDate;
   max?: LocalDate;
   range?: Readonly<{ from?: LocalDate; to?: LocalDate }>;
+  dayDetails?: CalendarDayDetails | undefined;
   markedDays?: ReadonlySet<LocalDate> | undefined;
   onSelect: (day: LocalDate) => void;
 }>) {
@@ -153,7 +163,7 @@ export function Calendar({
       <CalendarGrid
         headingId={headingId}
         focused={focused}
-        selection={{ value, min, max, range, today, markedDays }}
+        selection={{ value, min, max, range, today, markedDays, dayDetails }}
         days={days}
         onKeyDown={onKeyDown}
         onSelect={(day) => {
@@ -171,6 +181,7 @@ type CalendarSelection = Readonly<{
   max: LocalDate | undefined;
   range: Readonly<{ from?: LocalDate; to?: LocalDate }> | undefined;
   today: LocalDate;
+  dayDetails: CalendarDayDetails | undefined;
   markedDays: ReadonlySet<LocalDate> | undefined;
 }>;
 
@@ -196,7 +207,7 @@ function CalendarGrid({
   onKeyDown: (event: KeyboardEvent<HTMLTableElement>) => void;
   onSelect: (day: LocalDate) => void;
 }>) {
-  const { value, range, today, markedDays } = selection;
+  const { value, range, today, markedDays, dayDetails } = selection;
   const chosen = (day: LocalDate) =>
     day === value || day === range?.from || day === range?.to;
   const between = (day: LocalDate) =>
@@ -243,6 +254,7 @@ function CalendarGrid({
               const outside = !sameMonth(day, focused);
               const onBand = band(day);
               const isToday = day === today;
+              const detail = dayDetails?.(day);
               return (
                 <td
                   key={day}
@@ -256,11 +268,14 @@ function CalendarGrid({
                     type="button"
                     tabIndex={day === focused ? 0 : -1}
                     disabled={outsideBounds(day, selection)}
-                    aria-label={`${formatCalendarDay(date)}${markedDays?.has(day) ? ' (has runs)' : ''}`}
+                    aria-label={`${formatCalendarDay(date)}${detail === undefined ? (markedDays?.has(day) ? ' (has runs)' : '') : `, ${detail.label}`}`}
+                    title={detail?.label}
                     aria-pressed={chosen(day)}
                     aria-current={isToday ? 'date' : undefined}
                     className={cn(
                       'relative mx-auto grid h-8 w-full max-w-10 place-items-center rounded-sm border border-transparent font-mono text-caption tabular-nums text-muted-foreground outline-none transition-colors focus-ring disabled:pointer-events-none disabled:opacity-45 pointer-coarse:min-h-10 motion-reduce:transition-none',
+                      detail !== undefined &&
+                        'h-10 content-center leading-tight',
                       outside && 'text-subtle-foreground opacity-50',
                       isToday &&
                         !chosen(day) &&
@@ -275,6 +290,14 @@ function CalendarGrid({
                     }}
                   >
                     {date.getDate()}
+                    {detail === undefined ? null : (
+                      <span
+                        aria-hidden="true"
+                        className="truncate max-w-full opacity-80"
+                      >
+                        {detail.content}
+                      </span>
+                    )}
                     {markedDays?.has(day) ? (
                       <span
                         aria-hidden="true"

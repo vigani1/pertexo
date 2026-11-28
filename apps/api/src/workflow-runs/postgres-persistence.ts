@@ -79,6 +79,7 @@ export function createPostgresWorkflowRunPersistence(
     stepHealth: database.stepHealth,
     stepRuns: database.stepRuns,
     statistics: database.statistics,
+    dailyCounts: database.dailyCounts,
     cancel: async (input: CancelWorkflowRunCommand) => {
       const result = await database.cancel(input);
       if (result.eventSequence !== null)

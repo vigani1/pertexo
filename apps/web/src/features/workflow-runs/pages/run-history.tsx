@@ -124,8 +124,7 @@ export function RunHistoryPage({
       {canRead ? (
         <>
           <RunFilters
-            runs={runs}
-            partial={query.hasNextPage}
+            scope={{ apiClient, userId: user.id, workspaceId: workspace.id }}
             search={search}
             onSearchChange={onSearchChange}
             {...(workflowName === undefined ? {} : { workflowName })}

@@ -11,6 +11,7 @@ export function runPorts() {
     replay: () => Promise.reject(new Error('not exercised')),
     get: () => Promise.resolve(undefined),
     list: () => Promise.resolve({ items: [] }),
+    dailyCounts: async () => ({ items: [] }),
     statistics: () => Promise.reject(new Error('not exercised')),
     usageTrends: () => Promise.reject(new Error('not exercised')),
     usageCapacity: () => Promise.reject(new Error('not exercised')),

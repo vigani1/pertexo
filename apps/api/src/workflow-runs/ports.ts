@@ -57,6 +57,7 @@ export type WorkflowRunPersistence = Pick<
   | 'usageTrends'
   | 'usageCapacity'
   | 'statistics'
+  | 'dailyCounts'
   | 'readVariables'
   | 'readInput'
   | 'readNodeRunDiagnostics'

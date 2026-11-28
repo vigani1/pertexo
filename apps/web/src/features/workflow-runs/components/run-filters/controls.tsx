@@ -1,6 +1,13 @@
 import { RecentDays } from './recent-days';
 import { CLOCK_TICK, useNow } from '@/lib/hooks/use-now';
-import type { WorkflowRunReadSummary } from '@pertexo/contracts';
+import { DATA_RETENTION_DAYS } from '@pertexo/workflow-model';
+import { useQuery } from '@tanstack/react-query';
+import type { ApiClient } from '@/lib/api/client';
+import { localTimeZone } from '@/lib/format/time';
+import { formatCount } from '@/lib/format/count';
+import { FORMAT_LOCALE } from '@/lib/format/locale';
+import { shiftDays } from '@/components/ui/date-time-parts';
+import { runDaysQueryOptions } from '../../data/statistics.queries';
 import { localDateValue } from '../../model/list/run-search';
 import { BusinessValueFilter } from './business-value';
 import { DismissibleFilterChip } from '@/components/patterns/lists/filter-chip';
@@ -67,30 +74,43 @@ export function RunFilters({
   onSearchChange,
   workflowFilter,
   workflowName,
-  runs,
-  partial = true,
+  scope,
 }: Readonly<{
   search: RunSearch;
   onSearchChange: (search: RunSearch) => void;
   workflowFilter?: ReactNode;
   workflowName?: string;
-  runs: readonly WorkflowRunReadSummary[];
-  partial?: boolean;
+  scope: Readonly<{
+    apiClient: ApiClient;
+    userId: string;
+    workspaceId: string;
+    workflowId?: string | undefined;
+  }>;
 }>) {
   const now = useNow({ intervalMs: CLOCK_TICK.relativeTime });
-  const counts = new Map<string, number>();
-  const markedDays = new Set<ReturnType<typeof localDateValue>>();
-  for (const run of runs) {
-    const day = localDateValue(Date.parse(run.createdAt));
-    markedDays.add(day);
-    counts.set(day, (counts.get(day) ?? 0) + 1);
+  const today = localDateValue(now);
+  const from = shiftDays(today, 1 - DATA_RETENTION_DAYS.runSummaries);
+  const workflowId = scope.workflowId ?? search.workflowId;
+  const days = useQuery(
+    runDaysQueryOptions(scope.apiClient, scope, {
+      from,
+      before: shiftDays(today, 1),
+      timeZone: localTimeZone(),
+      ...(workflowId === undefined ? {} : { workflowId }),
+    }),
+  );
+  const counts = new Map(days.data?.items.map((count) => [count.day, count]));
+  function detailFor(day: string) {
+    if (days.isError || days.data === undefined || day < from || day > today)
+      return undefined;
+    const { runs, failed } = counts.get(day) ?? { runs: 0, failed: 0 };
+    const label = formatCount(runs, 'run');
+    return {
+      label: failed === 0 ? label : `${label}, ${failed.toLocaleString(FORMAT_LOCALE)} failed`,
+      count: runs.toLocaleString(FORMAT_LOCALE),
+      failureCount: failed === 0 ? undefined : failed.toLocaleString(FORMAT_LOCALE),
+    };
   }
-  const oldest = runs.at(-1);
-  const oldestDay =
-    oldest === undefined
-      ? undefined
-      : localDateValue(Date.parse(oldest.createdAt));
-  const triggerFiltered = search.trigger !== undefined;
   const chips = runFilterChips(search, workflowName);
   return (
     <div className="flex flex-col gap-3">
@@ -103,7 +123,24 @@ export function RunFilters({
         <TimeRangeFilter
           search={search}
           onSearchChange={onSearchChange}
-          markedDays={markedDays}
+          dayDetails={(day) => {
+            const detail = detailFor(day);
+            return detail === undefined
+              ? undefined
+              : {
+                  label: detail.label,
+                  content: (
+                    <>
+                      {detail.count}
+                      {detail.failureCount === undefined ? null : (
+                        <span className="text-destructive">
+                          ·{detail.failureCount}
+                        </span>
+                      )}
+                    </>
+                  ),
+                };
+          }}
         />
       </div>
       <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
@@ -160,17 +197,18 @@ export function RunFilters({
       <RecentDays
         days={recentRunDays(now)}
         selected={pickedDay(search)}
+        describeDay={(day) => detailFor(day.value)?.label}
         renderDetail={(day) => {
-          const count = counts.get(day.value);
-          if (
-            count === undefined ||
-            triggerFiltered ||
-            (partial && (oldestDay === undefined || day.value <= oldestDay))
-          )
-            return null;
+          const detail = detailFor(day.value);
+          if (detail === undefined) return null;
           return (
-            <span className="font-mono text-caption text-subtle-foreground">
-              {count}
+            <span className="flex items-center gap-1 font-mono text-caption text-subtle-foreground">
+              {detail.count}
+              {detail.failureCount === undefined ? null : (
+                <span className="text-destructive">
+                  · {detail.failureCount}
+                </span>
+              )}
             </span>
           );
         }}

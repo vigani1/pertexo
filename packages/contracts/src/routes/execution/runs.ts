@@ -19,6 +19,10 @@ import {
   workflowRunStartRequestSchema,
   workflowRunStartResponseSchema,
 } from '../../schemas/execution/runs.js';
+import {
+  workflowRunDaysQuerySchema,
+  workflowRunDaysResponseSchema,
+} from '../../schemas/execution/run-days.js';
 import { lastRunEventIdHeaderSchema } from '../../schemas/execution/run-events.js';
 import {
   workflowRunStatisticsQuerySchema,
@@ -80,6 +84,21 @@ export const workflowRunRoutes = {
         'WorkflowRunStatisticsResponse',
         workflowRunStatisticsResponseSchema,
       ),
+    },
+    problems: problems('400', '401', '403', '404', '500'),
+  }),
+  days: defineRoute({
+    operationId: 'getWorkflowRunDays',
+    method: 'get',
+    path: `${WORKSPACE}/run-days`,
+    params: workflowRunListParamsSchema,
+    query: workflowRunDaysQuerySchema,
+    access: session(read),
+    rateLimit: 'authenticated_read',
+    success: {
+      status: 200,
+      description: 'Run and failure counts by local day',
+      body: named('WorkflowRunDaysResponse', workflowRunDaysResponseSchema),
     },
     problems: problems('400', '401', '403', '404', '500'),
   }),

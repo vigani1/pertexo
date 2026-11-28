@@ -1,6 +1,7 @@
 import { QUERY_FRESHNESS, QUERY_POLLING } from '@/lib/api/query-timings';
 import type {
   WorkflowRunListResponse,
+  WorkflowRunDaysQuery,
   WorkflowRunStatisticsResponse,
   WorkflowRunStatisticsWindow,
 } from '@pertexo/contracts';
@@ -10,6 +11,7 @@ import type { RunHistoryFilters } from '../model/list/run-search';
 import type { RunStatus } from '../model/presentation/run-status';
 import {
   getRunsSince,
+  getWorkflowRunDays,
   getWorkflowRunStatistics,
   getWorkflowRunsPage,
 } from './workflow-runs.api';
@@ -94,6 +96,24 @@ export function runStatisticsQueryOptions(
         { window: '24h' },
         signal,
       ),
+    staleTime: QUERY_FRESHNESS.recent,
+    refetchInterval: QUERY_POLLING.recent,
+  });
+}
+
+export function runDaysQueryOptions(
+  apiClient: ApiClient,
+  scope: Readonly<{ userId: string; workspaceId: string }>,
+  query: WorkflowRunDaysQuery,
+) {
+  return queryOptions({
+    queryKey: [
+      ...workflowRunKeys.scope(scope.userId, scope.workspaceId),
+      'days',
+      query,
+    ],
+    queryFn: ({ signal }) =>
+      getWorkflowRunDays(apiClient, scope.workspaceId, query, signal),
     staleTime: QUERY_FRESHNESS.recent,
     refetchInterval: QUERY_POLLING.recent,
   });
