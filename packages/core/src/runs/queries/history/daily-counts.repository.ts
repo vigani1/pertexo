@@ -38,7 +38,7 @@ export function readDailyRunCounts(
         sql`${localDay} < ${before}::date`,
       ),
     )
-    .groupBy(sql.identifier('day'))
-    .orderBy(asc(sql.identifier('day')))
+    .groupBy(({ day }) => day)
+    .orderBy(({ day }) => asc(day))
     .catch(rethrowQueryFailure);
 }
