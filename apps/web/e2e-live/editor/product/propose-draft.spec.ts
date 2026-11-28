@@ -19,6 +19,10 @@ import { openNewEditorWorkspace } from '../../support/ordinary-editor-session';
 test.use({ viewport: { width: 1280, height: 960 } });
 
 const graph = orderDraft;
+const orderExplanation = 'A manual trigger starts the order preparation step.';
+const renameExplanation = 'The order preparation step gets a clearer label.';
+const httpExplanation =
+  'The draft adds an HTTP request after the order is prepared.';
 const [manual, prepare] = graph.nodes;
 const edited = {
   ...graph,
@@ -50,9 +54,9 @@ test('reviews, applies and publishes a draft chosen from the catalog', async ({
   page,
 }, info) => {
   const inference = await openModelProvider([
-    modelReply({ draft: graph }),
-    modelReply({ draft: edited }),
-    modelReply({ draft: incomplete }),
+    modelReply({ draft: graph, explanation: orderExplanation }),
+    modelReply({ draft: edited, explanation: renameExplanation }),
+    modelReply({ draft: incomplete, explanation: httpExplanation }),
   ]);
   try {
     const workspace = await openNewEditorWorkspace(
@@ -78,6 +82,9 @@ test('reviews, applies and publishes a draft chosen from the catalog', async ({
     await modelScreenshots(page, info, 'draft-proposal-request');
     await request.getByRole('button', { name: 'Send to model' }).click();
     const review = page.getByRole('complementary', { name: 'Assistant' });
+    await expect(
+      review.getByText(orderExplanation, { exact: true }),
+    ).toBeVisible();
     await expect(review).toContainText('Prepare order');
     await expect(review).toContainText(
       'Start order intake (out) → Prepare order (in)',
@@ -99,6 +106,9 @@ test('reviews, applies and publishes a draft chosen from the catalog', async ({
       'Rename Prepare order to Normalize order.',
     );
     await edit.getByRole('button', { name: 'Send to model' }).click();
+    await expect(
+      review.getByText(renameExplanation, { exact: true }),
+    ).toBeVisible();
     await expect(review).toContainText('Normalize order');
     expect((await readEditorDraft(page, path)).graph).toEqual(graph);
     await review.getByRole('button', { name: 'Apply to draft' }).click();
@@ -110,6 +120,9 @@ test('reviews, applies and publishes a draft chosen from the catalog', async ({
       'Add an HTTP request with settings to fill in later.',
     );
     await missing.getByRole('button', { name: 'Send to model' }).click();
+    await expect(
+      review.getByText(httpExplanation, { exact: true }),
+    ).toBeVisible();
     const issues = review.getByRole('list', { name: 'Issues by step' });
     await expect(issues).toContainText('Send order');
     await expect(issues).toContainText('URL needs a value.');
@@ -167,7 +180,10 @@ test('looks up a missing routing step and runs both paths of the proposed workfl
   };
   const inference = await openModelProvider([
     modelReply({ catalogLookup: 'Switch' }),
-    modelReply({ draft }),
+    modelReply({
+      draft,
+      explanation: 'A switch routes billing orders to the priority step.',
+    }),
   ]);
   try {
     const workspace = await openNewEditorWorkspace(page, 'Draft routing');
