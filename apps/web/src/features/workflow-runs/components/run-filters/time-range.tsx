@@ -1,5 +1,5 @@
 import { DayRangePicker } from '@/components/patterns/dates/day-range-picker';
-import type { LocalDate } from '@/components/ui/date-time-parts';
+import type { CalendarDayDetails } from '@/components/ui/calendar';
 import {
   presetRangeLabel,
   timeRangeLabel,
@@ -20,10 +20,10 @@ import {
 export function TimeRangeFilter({
   search,
   onSearchChange,
-  markedDays,
+  dayDetails,
 }: Readonly<{
   search: RunSearch;
-  markedDays?: ReadonlySet<LocalDate> | undefined;
+  dayDetails: CalendarDayDetails;
   onSearchChange: (search: RunSearch) => void;
 }>) {
   return (
@@ -41,7 +41,7 @@ export function TimeRangeFilter({
       initial={
         search.range === 'custom' ? customRangeInputs(search) : undefined
       }
-      markedDays={markedDays}
+      dayDetails={dayDetails}
       onApply={(from, to) => {
         const result = customRangeSearch(search, from, to);
         if (!result.ok) return result.message;

@@ -1,3 +1,4 @@
+import type { CalendarDayDetails } from '@/components/ui/calendar';
 import { useState } from 'react';
 import { CalendarRangeIcon, ChevronDownIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -20,6 +21,7 @@ type DayRangeOptionsProps = Readonly<{
   label: string | undefined;
   presets: readonly Preset[];
   initial?: Readonly<{ from: LocalDate; to: LocalDate }> | undefined;
+  dayDetails?: CalendarDayDetails | undefined;
   markedDays?: ReadonlySet<LocalDate> | undefined;
   bounds?: Readonly<{ from: LocalDate; to: LocalDate }> | undefined;
   onApply: (from: LocalDate, to: LocalDate) => string | undefined;
@@ -70,6 +72,7 @@ export function DayRangeOptions({
   label,
   presets,
   initial,
+  dayDetails,
   markedDays,
   bounds,
   onApply,
@@ -120,6 +123,7 @@ export function DayRangeOptions({
         key={presetRevision}
         initial={initial}
         markedDays={markedDays}
+        dayDetails={dayDetails}
         bounds={bounds}
         // Each tap applies at once; the calendar stays open so a second
         // tap can extend the day into a range.

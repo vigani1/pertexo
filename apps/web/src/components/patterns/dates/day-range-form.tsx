@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { formatDate, localTimeZone } from '@/lib/format/time';
-import { Calendar } from '@/components/ui/calendar';
+import { Calendar, type CalendarDayDetails } from '@/components/ui/calendar';
 import {
   dateOf,
   localDateOf,
@@ -21,12 +21,14 @@ function dayWords(day: LocalDate): string {
  */
 export function DayRangeForm({
   initial,
+  dayDetails,
   markedDays,
   bounds,
   onApply,
 }: Readonly<{
   /** Days already chosen; empty text where an end is still open. */
   initial?: Readonly<{ from: string; to: string }> | undefined;
+  dayDetails?: CalendarDayDetails | undefined;
   markedDays?: ReadonlySet<LocalDate> | undefined;
   bounds?: Readonly<{ from: LocalDate; to: LocalDate }> | undefined;
   onApply: (from: LocalDate, to: LocalDate) => string | undefined;
@@ -64,6 +66,7 @@ export function DayRangeForm({
           {...(bounds === undefined ? {} : { min: bounds.from })}
           max={bounds?.to ?? today}
           markedDays={markedDays}
+          dayDetails={dayDetails}
           range={{
             ...(from === '' ? {} : { from }),
             ...(to === '' ? {} : { to }),

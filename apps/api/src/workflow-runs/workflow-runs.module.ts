@@ -15,6 +15,7 @@ import {
 } from '../platform/observability/sse-visibility-metrics.js';
 import type { WorkspaceAuthorizationSource } from '../workspaces/ports.js';
 import { ApiLifecycleModule } from '../platform/health/drain-state.js';
+import { WorkflowRunDaysController } from './http/workflow-run-days.controller.js';
 import { WorkflowRunsController } from './http/workflow-runs.controller.js';
 import type {
   WorkflowRunEventStreamer,
@@ -126,6 +127,10 @@ export class WorkflowRunsModule {
       },
       ...runDataProviders(dependencies),
       {
+        provide: WorkflowRunDaysController.persistence,
+        useValue: dependencies.persistence,
+      },
+      {
         provide: GetWorkflowRunStatisticsService,
         useValue: new GetWorkflowRunStatisticsService(
           dependencies.persistence,
@@ -153,6 +158,7 @@ export class WorkflowRunsModule {
       imports: [ApiLifecycleModule, identityModule],
       controllers: [
         WorkflowRunsController,
+        WorkflowRunDaysController,
         RunRecoveryController,
         WorkflowRunDataController,
         UsageCapacityController,

@@ -63,7 +63,16 @@ export function WorkflowRunsPage({
           />
         </div>
       </div>
-      <RunFilters runs={runs} search={search} onSearchChange={onSearchChange} />
+      <RunFilters
+        scope={{
+          apiClient,
+          userId: user.id,
+          workspaceId: workspace.id,
+          workflowId,
+        }}
+        search={search}
+        onSearchChange={onSearchChange}
+      />
       <RunResults
         search={search}
         onSearchChange={onSearchChange}

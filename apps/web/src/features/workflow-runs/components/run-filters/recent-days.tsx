@@ -13,12 +13,14 @@ export function RecentDays({
   selected,
   onPick,
   label = 'Jump to a day',
+  describeDay,
   renderDetail,
 }: Readonly<{
   days: readonly RecentDay[];
   selected: string | undefined;
   onPick: (value: string | undefined) => void;
   label?: string;
+  describeDay?: (day: RecentDay) => string | undefined;
   renderDetail?: (day: RecentDay) => ReactNode;
 }>) {
   return (
@@ -35,7 +37,7 @@ export function RecentDays({
         <ToggleGroupItem
           key={day.value}
           value={day.value}
-          aria-label={day.name}
+          aria-label={[day.name, describeDay?.(day)].filter(Boolean).join(', ')}
           className={cn(
             'min-w-0 justify-center px-1.5 sm:px-3',
             renderDetail !== undefined && 'flex-col gap-0 py-1',

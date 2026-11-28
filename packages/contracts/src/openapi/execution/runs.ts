@@ -27,6 +27,7 @@ const routes = [
   usageRoutes.capacity,
   workflowRunRoutes.list,
   workflowRunRoutes.statistics,
+  workflowRunRoutes.days,
   workflowRunRoutes.start,
   workflowRunRoutes.get,
   workflowRunDataRoutes.input,

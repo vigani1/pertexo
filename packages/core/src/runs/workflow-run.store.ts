@@ -56,7 +56,10 @@ import type {
   ReadWorkflowNodeRunOutputInput,
   ReadWorkflowRunInputInput,
 } from './queries/history/details.repository.js';
-import { readWorkflowRunStatistics } from './queries/history/read-statistics.js';
+import {
+  readWorkflowRunDays,
+  readWorkflowRunStatistics,
+} from './queries/history/read-statistics.js';
 import type { WorkflowRunStatisticsDatabaseInput } from './queries/history/statistics.repository.js';
 import {
   readWorkspaceUsageCapacity,
@@ -187,6 +190,8 @@ export function createWorkflowRunDatabase(
       readWorkflowStepRuns(pool, input),
     statistics: (input: WorkflowRunStatisticsDatabaseInput) =>
       readWorkflowRunStatistics(pool, input),
+    dailyCounts: (input: Parameters<typeof readWorkflowRunDays>[1]) =>
+      readWorkflowRunDays(pool, input),
     usageTrends: (input: UsageTrendsInput) => readUsageTrends(pool, input),
     usageCapacity: (input: WorkspaceUsageCapacityInput) =>
       readWorkspaceUsageCapacity(pool, input),
