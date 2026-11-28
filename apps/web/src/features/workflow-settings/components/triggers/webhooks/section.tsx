@@ -133,13 +133,13 @@ export function WebhooksSection(props: WebhooksSectionProps) {
           cancel: {
             kind: 'close',
             label: 'Cancel',
-            className: 'min-h-10',
+            className: 'min-h-11',
             variant: 'ghost',
             disabled: model.webhook.pending?.command === 'rotate-endpoint',
           },
           confirm: {
             label: 'Regenerate address',
-            className: 'min-h-10',
+            className: 'min-h-11',
             type: 'submit',
             variant: 'destructive',
             pending: model.webhook.pending?.command === 'rotate-endpoint',
