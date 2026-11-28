@@ -102,6 +102,9 @@ for (const screen of [
         exact: true,
       });
       await expect(publish).toBeDisabled();
+      await expect(
+        header.getByText('0 changes', { exact: true }),
+      ).toBeVisible();
       await more.press('Enter');
       const issues = page.getByRole('menuitem', {
         name: 'No issues',

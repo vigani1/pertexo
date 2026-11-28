@@ -58,8 +58,8 @@ export function LiveVersion({
         </span>
       )}
       {changes === undefined ? null : (
-        <span className="min-w-0 truncate text-meta text-subtle-foreground max-sm:order-last max-sm:basis-full">
-          <span aria-hidden="true" className="sm:hidden">
+        <span className="shrink-0 whitespace-nowrap text-meta text-subtle-foreground">
+          <span aria-hidden="true" className="text-caption sm:hidden">
             {formatCount(changes, 'change')}
           </span>
           <span className="max-sm:sr-only">
