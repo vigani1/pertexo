@@ -161,10 +161,10 @@ function DestinationPicker({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = options.find((option) => option.value === selectedId);
   return (
-    <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:max-w-72 sm:justify-end">
+    <div className="grid w-full min-w-0 grid-cols-[auto_auto] justify-start gap-2 sm:w-64">
       {options.length === 0 ? null : (
         <>
-          <Field className="min-w-0 flex-1">
+          <Field className="col-span-full min-w-0">
             <FieldLabel id="failure-destination-label" className="sr-only">
               Send failure alerts to
             </FieldLabel>
@@ -175,7 +175,10 @@ function DestinationPicker({
                 setSelectedId(typeof value === 'string' ? value : null);
               }}
             >
-              <SelectTrigger aria-labelledby="failure-destination-label">
+              <SelectTrigger
+                aria-labelledby="failure-destination-label"
+                className="w-full"
+              >
                 <SelectValue placeholder="Choose a destination" />
               </SelectTrigger>
               <SelectContent>

@@ -194,6 +194,11 @@ async function checkBoardDetails(
 }
 
 async function checkSettingsLayout(page: Page, width: number) {
+  const destination = page.getByRole('combobox', {
+    name: 'Send failure alerts to',
+  });
+  await expect(destination).toBeVisible();
+  expect((await destination.boundingBox())?.width).toBeGreaterThanOrEqual(144);
   const autoPause = page.getByRole('region', { name: 'Automatic pause' });
   await expect(
     autoPause.getByText('Auto-pause for this workflow', { exact: true }),
