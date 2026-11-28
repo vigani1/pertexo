@@ -57,10 +57,15 @@ test('a starter cannot decide; a named viewer approves and rejects real runs thr
   await expect(
     page.getByText('Approval viewer', { exact: true }).first(),
   ).toBeVisible();
-  await saveApprovalEdit(page, workflowPath, 'instructions', '', async () => {
-    await page.getByLabel('Instructions', { exact: true }).fill('');
-    await page.keyboard.press('Tab');
-  });
+  await saveApprovalEdit(
+    page,
+    workflowPath,
+    { key: 'instructions', value: '' },
+    async () => {
+      await page.getByLabel('Instructions', { exact: true }).fill('');
+      await page.keyboard.press('Tab');
+    },
+  );
   await page
     .getByLabel('Instructions', { exact: true })
     .fill('Confirm the request is ready.');
@@ -72,8 +77,7 @@ test('a starter cannot decide; a named viewer approves and rejects real runs thr
   await saveApprovalEdit(
     page,
     workflowPath,
-    'title',
-    'Review the request',
+    { key: 'title', value: 'Review the request' },
     async () => {
       await page
         .getByLabel('Request title', { exact: true })
@@ -92,7 +96,7 @@ test('a starter cannot decide; a named viewer approves and rejects real runs thr
     const runId = await startSingleStep(page, {
       review: { Amount: 120, Customer: 'Captured customer', Ready: false },
     });
-    await expectRunStatus(page, workspaceId, runId, 'waiting');
+    await expectRunStatus(page, { workspaceId, runId }, 'waiting');
     const response = await page.request.get(
       `/v1/workspaces/${workspaceId}/pending-tasks?view=all&status=pending&runId=${runId}`,
     );
@@ -171,7 +175,7 @@ test('a starter cannot decide; a named viewer approves and rejects real runs thr
       }),
     ).toBeVisible();
     await Promise.all([
-      expectRunStatus(decider, workspaceId, runId, 'succeeded', page),
+      expectRunStatus(decider, { workspaceId, runId }, 'succeeded', page),
       decider.screenshot({
         path: temporaryTestPath(
           `pertexo-approval-screenshots/${decision}-${String(width)}-after.png`,
@@ -212,8 +216,7 @@ test('a starter cannot decide; a named viewer approves and rejects real runs thr
   await saveApprovalEdit(
     page,
     workflowPath,
-    'allowStarterToDecide',
-    true,
+    { key: 'allowStarterToDecide', value: true },
     async () => {
       await starter.focus();
       await page.keyboard.press('Space');
@@ -247,7 +250,7 @@ test('a starter cannot decide; a named viewer approves and rejects real runs thr
   const runId = await startSingleStep(page, {
     review: { Amount: 120, Customer: 'Captured customer', Ready: false },
   });
-  await expectRunStatus(page, workspaceId, runId, 'waiting');
+  await expectRunStatus(page, { workspaceId, runId }, 'waiting');
   await page.goto(inboxPath);
   await page
     .getByRole('list', { name: 'Notices', exact: true })
@@ -275,7 +278,7 @@ test('a starter cannot decide; a named viewer approves and rejects real runs thr
   await page
     .getByRole('link', { name: 'Review a request', exact: true })
     .click();
-  await expectRunStatus(page, workspaceId, runId, 'succeeded');
+  await expectRunStatus(page, { workspaceId, runId }, 'succeeded');
 });
 
 async function prepareApprovalWorkflow(
@@ -303,8 +306,7 @@ async function prepareApprovalWorkflow(
 
 async function expectRunStatus(
   reader: Page,
-  workspaceId: string,
-  runId: string,
+  { workspaceId, runId }: { workspaceId: string; runId: string },
   status: 'waiting' | 'succeeded',
   livePage = reader,
 ) {
