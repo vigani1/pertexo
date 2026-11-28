@@ -1,3 +1,4 @@
+import type { ConnectionSharing } from '@pertexo/contracts';
 import { browserConnectionDefinitions } from '../../test/support/fixtures/node-catalog';
 import { workflowGraphReadBody } from '../workflows/read-projections';
 import {
@@ -82,6 +83,20 @@ export async function installRoutes(page: Page) {
   );
   await page.route(`**/v1/workspaces/${workspaceId}/connections?**`, (route) =>
     route.fulfill({ json: { items: connections, nextCursor: null } }),
+  );
+  await page.route(
+    `**/v1/workspaces/${workspaceId}/connections/${connectionId}/sharing`,
+    (route) => {
+      expect(route.request().method()).toBe('GET');
+      return route.fulfill({
+        json: {
+          connectionId,
+          mode: 'workspace',
+          revision: 1,
+          members: [],
+        } satisfies ConnectionSharing,
+      });
+    },
   );
   await page.route(
     `**/v1/workspaces/${workspaceId}/connections`,

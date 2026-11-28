@@ -1,5 +1,8 @@
 import { afterAll, afterEach, beforeAll } from 'vitest';
-import { workflowMoveReviewRequestSchema } from '@pertexo/contracts';
+import {
+  workflowMoveReviewRequestSchema,
+  type ConnectionSharing,
+} from '@pertexo/contracts';
 import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw/http';
 import { isCommonAssetRequest } from 'msw/utils/is-common-asset-request';
@@ -21,6 +24,16 @@ export const mockServer = setupServer(
   }),
   http.get('http://pertexo.test/v1/integrations', () =>
     HttpResponse.json({ items: [] }),
+  ),
+  http.get(
+    'http://pertexo.test/v1/workspaces/:workspaceId/connections/:connectionId/sharing',
+    ({ params }) =>
+      HttpResponse.json({
+        connectionId: String(params.connectionId),
+        mode: 'workspace',
+        revision: 1,
+        members: [],
+      } satisfies ConnectionSharing),
   ),
   http.post(
     'http://pertexo.test/v1/workspaces/:workspaceId/workflow-folders/review-move',

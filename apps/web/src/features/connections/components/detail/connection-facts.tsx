@@ -60,6 +60,11 @@ export function ConnectionFacts({
   return (
     <div className="flex flex-col gap-4">
       <dl className="grid grid-cols-[7rem_minmax(0,1fr)] gap-x-4 gap-y-2.5 text-sm">
+        {isOAuth2Connection(connection) && connection.status === 'active' ? (
+          <Fact term="Token">
+            {grantSentence(connection.grant, formatDateTime)}
+          </Fact>
+        ) : null}
         {anyHistory ? (
           <Fact term="Last tested">{testedWhen(health.lastTestedAt)}</Fact>
         ) : null}
@@ -106,11 +111,6 @@ export function ConnectionDetails({
                 {connection.oauth2.settings.clientId}
               </span>
             </Fact>
-            {connection.status === 'active' ? (
-              <Fact term="Token">
-                {grantSentence(connection.grant, formatDateTime)}
-              </Fact>
-            ) : null}
           </>
         ) : null}
         {health.lastHealthyAt == null ? null : (
