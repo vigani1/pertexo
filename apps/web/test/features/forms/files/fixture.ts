@@ -87,13 +87,13 @@ export function target(
 export function storeAccepts(
   onPut: () => Promise<void> = () => Promise.resolve(),
 ) {
-  const puts = vi.fn();
   mockServer.use(
-    http.put(store, async ({ request }) => {
-      puts(request.credentials);
-      await onPut();
-      return new HttpResponse(null, { status: 200 });
-    }),
+    http.put(
+      ({ request }) => request.url === store,
+      async () => {
+        await onPut();
+        return new HttpResponse(null, { status: 200 });
+      },
+    ),
   );
-  return puts;
 }

@@ -3,10 +3,8 @@ import { createServer as createHttpServer } from 'node:http';
 import { createServer } from 'vite';
 import { expect, it, vi } from 'vitest';
 import config from '../../vite.config';
-import { mockServer } from '../support/mock-server';
 
 it('forwards local webhook bodies and preflight, redacting credential URLs on upstream failure', async () => {
-  mockServer.close();
   const received: {
     method: string | undefined;
     url: string | undefined;
