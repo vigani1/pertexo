@@ -152,12 +152,18 @@ export type WorkflowRunStatisticsResponse = z.output<
 
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1_000;
 const localDay = z.iso.date().refine((day) => day >= '0001-01-01');
+// PostgreSQL can interpret a short alias as a fixed offset, unlike Intl.
+const runDaysTimeZone = ianaTimeZoneSchema
+  .refine((zone) => zone.toUpperCase() === 'UTC' || zone.includes('/'), {
+    message: 'Use UTC or a full IANA time zone name such as America/Chicago.',
+  })
+  .meta({ ...ianaTimeZoneSchema.meta() });
 
 export const workflowRunDaysQuerySchema = z
   .object({
     from: localDay,
     before: localDay,
-    timeZone: ianaTimeZoneSchema,
+    timeZone: runDaysTimeZone,
     workflowId: z.uuid().optional(),
   })
   .strict()

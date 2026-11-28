@@ -38,12 +38,12 @@ export function proposalCorrectionCases({
     const start = requests.length;
     const result = await propose(path, [
       { graph: invalid, explanation: 'Use the proposed request method.' },
-      { graph: valid, explanation: 'Fetch orders with a GET request.' },
+      { graph: valid, explanation: 'Fetch orders with an HTTP request.' },
     ]);
     expect(result).toMatchObject({
       kind: 'inspected',
       rounds: 1,
-      explanation: 'Fetch orders with a GET request.',
+      explanation: 'Fetch orders with an HTTP request.',
       validation: { valid: true },
       usage: { kind: 'complete', inputTokens: 80, outputTokens: 20 },
     });

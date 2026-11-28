@@ -19,11 +19,31 @@ beforeEach(beforeEachFixture2);
 afterAll(afterAllFixture3);
 
 it('counts ordinary runs and failures by local creation day across a daylight-saving transition', async () => {
-  await addRun(busyWorkspace, intake, 'failed', '2026-03-08T04:59:59Z');
-  await addRun(busyWorkspace, intake, 'succeeded', '2026-03-08T05:00:00Z');
-  await addRun(busyWorkspace, sync, 'failed', '2026-03-09T03:59:59Z');
-  await addRun(busyWorkspace, intake, 'failed', '2026-03-09T04:00:00Z');
-  await addRun(quietWorkspace, elsewhere, 'failed', '2026-03-08T07:00:00Z');
+  await addRun(busyWorkspace, intake, {
+    status: 'failed',
+    createdAt: '2026-03-08T04:59:59Z',
+  });
+  await addRun(busyWorkspace, intake, {
+    status: 'succeeded',
+    createdAt: '2026-03-08T05:00:00Z',
+  });
+  await addRun(busyWorkspace, sync, {
+    status: 'failed',
+    createdAt: '2026-03-09T03:59:59Z',
+  });
+  await addRun(busyWorkspace, intake, {
+    status: 'failed',
+    createdAt: '2026-03-08T18:00:00Z',
+    triggerType: 'test',
+  });
+  await addRun(busyWorkspace, intake, {
+    status: 'failed',
+    createdAt: '2026-03-09T04:00:00Z',
+  });
+  await addRun(quietWorkspace, elsewhere, {
+    status: 'failed',
+    createdAt: '2026-03-08T07:00:00Z',
+  });
 
   const range = {
     actorId: person,
@@ -54,14 +74,23 @@ it('counts ordinary runs and failures by local creation day across a daylight-sa
 async function addRun(
   workspaceId: string,
   workflowId: string,
-  status: string,
-  createdAt: string,
+  {
+    status,
+    createdAt,
+    triggerType = 'api',
+  }: Readonly<{
+    status: 'failed' | 'succeeded';
+    createdAt: string;
+    triggerType?: 'api' | 'test';
+  }>,
 ) {
-  await inWorkspace('api', workspaceId, {
+  const inserted = await inWorkspace('api', workspaceId, {
     text: `insert into app.workflow_runs
       (id, workspace_id, workflow_id, workflow_version_id, trigger_type, status, created_at, updated_at)
-      select gen_random_uuid(), $1, $2, id, 'api', $3, $4, $4
-      from app.workflow_versions where workspace_id = $1 and workflow_id = $2`,
-    values: [workspaceId, workflowId, status, createdAt],
+      select gen_random_uuid(), $1, $2, id, $5, $3, $4, $4
+      from app.workflow_versions where workspace_id = $1 and workflow_id = $2
+      returning trigger_type`,
+    values: [workspaceId, workflowId, status, createdAt, triggerType],
   });
+  expect(inserted.rows).toEqual([{ trigger_type: triggerType }]);
 }

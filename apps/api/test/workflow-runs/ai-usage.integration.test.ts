@@ -1,4 +1,8 @@
-import { workflowRunResponseSchema } from '@pertexo/contracts';
+import {
+  apiTokenCreateResponseSchema,
+  workflowRunResponseSchema,
+} from '@pertexo/contracts';
+import { invocationKey } from '@pertexo/workflow-engine/server';
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import {
@@ -10,7 +14,9 @@ import { createPreviewBoundary } from '../node-testing/preview-boundary.fixture.
 describe.runIf(betterAuthIntegrationEnabled)(
   'AI diagnostics in a run read',
   () => {
-    const api = useBetterAuthRealApi('run_ai_usage');
+    const api = useBetterAuthRealApi('run_ai_usage', {
+      automationTokens: true,
+    });
 
     it('returns token totals without raw diagnostics to a session with run access', async () => {
       const { browser, root, draft, workflowId, workspaceId, save } =
@@ -39,14 +45,21 @@ describe.runIf(betterAuthIntegrationEnabled)(
         },
       );
       expect(started.statusCode, started.payload).toBe(202);
-      const runId = started.json<{ run: { id: string } }>().run.id;
+      const { id: runId, workflowVersionId } = started.json<{
+        run: { id: string; workflowVersionId: string };
+      }>().run;
       const nodeId = randomUUID();
+      const childKey = invocationKey({
+        workflowVersionId,
+        nodeId: '\u0000agent:fixture:1:tool:1',
+      });
       await api.database().query(
         `
       insert into app.node_runs (id, workspace_id, workflow_run_id, node_id, invocation_key, status, side_effect_class)
-      values ($1, $2, $3, 'model', 'test-model-invocation', 'succeeded', 'safe')
+      values ($1, $2, $3, 'model', 'test-model-invocation', 'succeeded', 'safe'),
+             (gen_random_uuid(), $2, $3, 'agent', $4, 'succeeded', 'safe')
     `,
-        [nodeId, workspaceId, runId],
+        [nodeId, workspaceId, runId, childKey],
       );
       await api.database().query(
         `
@@ -76,7 +89,31 @@ describe.runIf(betterAuthIntegrationEnabled)(
         kind: 'model',
         tokens: 53,
       });
+      expect(
+        nodes.find(({ invocationKey }) => invocationKey === childKey),
+      ).toMatchObject({ agentChild: true });
       expect(detail.payload).not.toContain('provider-diagnostics-name');
+
+      const issued = await api.send('POST', `${root}/api-tokens`, {
+        browser,
+        headers: { 'idempotency-key': randomUUID() },
+        payload: { name: 'Run reader', scopes: ['run:read'] },
+      });
+      expect(issued.statusCode).toBe(201);
+      const token = apiTokenCreateResponseSchema.parse(issued.json());
+      if (token.replayed) throw new Error('First token creation was replayed');
+      const scoped = await api.send('GET', `${root}/runs/${runId}`, {
+        headers: { authorization: `Bearer ${token.secret}` },
+      });
+      expect(scoped.statusCode).toBe(200);
+      const scopedNodes = workflowRunResponseSchema.parse(scoped.json()).nodes;
+      expect(scopedNodes.map(({ id }) => id)).toEqual(
+        nodes.map(({ id }) => id),
+      );
+      for (const node of scopedNodes) {
+        expect(node).not.toHaveProperty('aiUsage');
+        expect(node).not.toHaveProperty('agentChild');
+      }
 
       const outsider = (await createPreviewBoundary(api)).browser;
       const privateRun = await api.send('GET', `${root}/runs/${runId}`, {
