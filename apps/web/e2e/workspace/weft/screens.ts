@@ -1,3 +1,4 @@
+import { ownerItemsScreens } from './owner-items-screens';
 import type { Locator, Page } from '@playwright/test';
 import {
   editorUrl,
@@ -15,7 +16,7 @@ import {
 } from './activity-data';
 import { connections, tables } from './workspace-data';
 
-type Screen = Readonly<{
+export type Screen = Readonly<{
   name: string;
   path: string;
   /** What shows once the page's reads have answered. */
@@ -37,6 +38,7 @@ const homeHeading = (page: Page) =>
   )(page);
 
 export const workspaceScreens: readonly Screen[] = [
+  ...ownerItemsScreens,
   {
     name: 'home',
     path: root,

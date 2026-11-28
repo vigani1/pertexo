@@ -42,6 +42,12 @@ export type WorkflowGraphDiff = Readonly<{
   changed: readonly ChangedStep[];
   notes: readonly NoteChange[];
   addedLinks: readonly LinkEndpoints[];
+  changedLinks: readonly Readonly<{
+    id: string;
+    before: LinkEndpoints;
+    after: LinkEndpoints;
+  }>[];
+  total: number;
   removedLinks: readonly LinkEndpoints[];
   linksAdded: number;
   linksRemoved: number;
@@ -130,28 +136,42 @@ export function diffWorkflowGraphs(
   const edgeKey = (edge: LinkEndpoints) =>
     `${edge.source.nodeId}\u0000${edge.source.port}\u0000${edge.target.nodeId}\u0000${edge.target.port}`;
   const byEndpoints = (graph: WorkflowGraphContract) =>
-    new Map(
-      graphLinks(graph).map(({ source, target }) => [
-        edgeKey({ source, target }),
-        { source, target },
-      ]),
-    );
+    new Map(graphLinks(graph).map((edge) => [edgeKey(edge), edge]));
   const beforeEdges = byEndpoints(before);
   const afterEdges = byEndpoints(after);
-  const addedLinks = [...afterEdges].flatMap(([key, link]) =>
-    beforeEdges.has(key) ? [] : [link],
+  const addedEdges = [...afterEdges].flatMap(([key, { id, source, target }]) =>
+    beforeEdges.has(key) ? [] : [{ id, link: { source, target } }],
   );
-  const removedLinks = [...beforeEdges].flatMap(([key, link]) =>
-    afterEdges.has(key) ? [] : [link],
+  const removedEdges = [...beforeEdges].flatMap(
+    ([key, { id, source, target }]) =>
+      afterEdges.has(key) ? [] : [{ id, link: { source, target } }],
   );
+  const addedLinks = addedEdges.map(({ link }) => link);
+  const removedLinks = removedEdges.map(({ link }) => link);
+  const removedById = new Map(removedEdges.map(({ id, link }) => [id, link]));
+  const changedLinks = addedEdges.flatMap(({ id, link }) => {
+    const previous = removedById.get(id);
+    return previous === undefined
+      ? []
+      : [{ id, before: previous, after: link }];
+  });
+  const removed = beforeSteps
+    .map(({ node }) => node)
+    .filter((node) => !afterIds.has(node.id));
   return {
     added,
     notes: diffNotes(before, after),
-    removed: beforeSteps
-      .map(({ node }) => node)
-      .filter((node) => !afterIds.has(node.id)),
+    removed,
     changed,
     addedLinks,
+    changedLinks,
+    total:
+      added.length +
+      removed.length +
+      changed.length +
+      addedLinks.length +
+      removedLinks.length -
+      changedLinks.length,
     removedLinks,
     linksAdded: addedLinks.length,
     linksRemoved: removedLinks.length,

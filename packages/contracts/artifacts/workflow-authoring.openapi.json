@@ -5571,7 +5571,7 @@
     "/v1/workspaces/{workspaceId}/workflows/{workflowId}/input-cases": {
       "get": {
         "operationId": "listWorkflowInputCases",
-        "description": "List shared version-contextual case metadata only. Requires current workflow:read; no-store. Loading never starts a run.",
+        "description": "List shared workflow case metadata only. Requires current workflow:read; no-store. Loading never starts a run.",
         "security": [
           {
             "cookieSession": []
@@ -5654,7 +5654,7 @@
       },
       "post": {
         "operationId": "createWorkflowInputCase",
-        "description": "Create a manually entered synthetic run-input case bound to a retained published version. Requires workflow:update; never runs a workflow. Exact retries recover the original identifiers for 24 hours.",
+        "description": "Create a manually entered synthetic run-input case for the workflow. Requires workflow:update; never runs a workflow. Exact retries recover the original identifiers for 24 hours.",
         "security": [
           {
             "cookieSession": []
@@ -18822,6 +18822,7 @@
               "workflow.portability_invalid",
               "workflow.template_origin_unavailable",
               "workflow.validation_unavailable",
+              "workflow.input_contract_mismatch",
               "workflow.published_version_conflict",
               "workflow.not_published",
               "workflow.activation_failed",
@@ -27024,15 +27025,6 @@
                   "format": "uuid",
                   "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                 },
-                "workflowVersionId": {
-                  "type": "string",
-                  "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                },
-                "versionChecksum": {
-                  "type": "string",
-                  "pattern": "^wf:sha256:(?:v2:)?[a-f0-9]{64}$"
-                },
                 "name": {
                   "type": "string",
                   "minLength": 1,
@@ -27062,8 +27054,6 @@
                 "id",
                 "workspaceId",
                 "workflowId",
-                "workflowVersionId",
-                "versionChecksum",
                 "name",
                 "revision",
                 "representationTag",
@@ -27089,6 +27079,7 @@
         "type": "object",
         "properties": {
           "workflowVersionId": {
+            "deprecated": true,
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -27186,7 +27177,6 @@
           }
         },
         "required": [
-          "workflowVersionId",
           "name",
           "input"
         ],
@@ -27238,15 +27228,6 @@
                 "type": "string",
                 "format": "uuid",
                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-              },
-              "workflowVersionId": {
-                "type": "string",
-                "format": "uuid",
-                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-              },
-              "versionChecksum": {
-                "type": "string",
-                "pattern": "^wf:sha256:(?:v2:)?[a-f0-9]{64}$"
               },
               "name": {
                 "type": "string",
@@ -27370,8 +27351,6 @@
               "id",
               "workspaceId",
               "workflowId",
-              "workflowVersionId",
-              "versionChecksum",
               "name",
               "revision",
               "representationTag",
@@ -27636,15 +27615,6 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
-          "workflowVersionId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "versionChecksum": {
-            "type": "string",
-            "pattern": "^wf:sha256:(?:v2:)?[a-f0-9]{64}$"
-          },
           "name": {
             "type": "string",
             "minLength": 1,
@@ -27674,8 +27644,6 @@
           "id",
           "workspaceId",
           "workflowId",
-          "workflowVersionId",
-          "versionChecksum",
           "name",
           "revision",
           "representationTag",

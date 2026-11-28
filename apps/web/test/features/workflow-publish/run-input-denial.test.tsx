@@ -30,8 +30,6 @@ const metadata = {
   id: caseId,
   workspaceId,
   workflowId,
-  workflowVersionId: versionId,
-  versionChecksum: `wf:sha256:${'a'.repeat(64)}`,
   name: 'Denial fixture',
   revision: 1,
   representationTag: `"wic1.${caseId.replaceAll('-', '')}.1"`,

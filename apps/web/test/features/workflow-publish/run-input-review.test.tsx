@@ -33,8 +33,6 @@ it('blocks new case and run commands until a reviewed publication is actually di
     id: originalId,
     workspaceId,
     workflowId,
-    workflowVersionId: versionId,
-    versionChecksum: `wf:sha256:${'a'.repeat(64)}`,
     name: 'Original case',
     revision: 1,
     representationTag: `"wic1.${originalId.replaceAll('-', '')}.1"`,
@@ -60,7 +58,6 @@ it('blocks new case and run commands until a reviewed publication is actually di
         ...original,
         id: caseId,
         name: 'Reviewed case',
-        workflowVersionId: reviewedId,
         representationTag: `"wic1.${caseId.replaceAll('-', '')}.1"`,
       });
       return HttpResponse.json(
@@ -159,7 +156,7 @@ it('blocks new case and run commands until a reviewed publication is actually di
   });
   expect(
     screen.getByRole('button', { name: 'Start published version' }),
-  ).toBeDisabled();
+  ).toBeEnabled();
   expect(
     screen.queryByRole('button', {
       name: 'Review current publication for this copied input',
@@ -182,7 +179,6 @@ it('blocks new case and run commands until a reviewed publication is actually di
     expect(writes).toHaveLength(1);
   });
   expect(writes[0]).toEqual({
-    workflowVersionId: reviewedId,
     name: 'Reviewed case',
     input: {},
     expectations: { outcome: 'succeeds', assertions: [] },
@@ -191,7 +187,7 @@ it('blocks new case and run commands until a reviewed publication is actually di
   await screen.findByRole('button', { name: 'New input case' });
   expect(
     screen.getByRole('button', { name: 'Start published version' }),
-  ).toBeDisabled();
+  ).toBeEnabled();
   await event.click(
     await screen.findByRole('button', { name: 'Load Reviewed case' }),
   );

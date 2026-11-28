@@ -9,14 +9,12 @@ import type { useInputCases } from '../../data/input-cases/workflow-input-cases.
 import { InputCaseEditor } from './editor';
 export type LoadedInputCase = Readonly<{
   name: string;
-  workflowVersionId: string;
   input: unknown;
 }>;
 /** The single shared case browser/editor, never an execution command. */
 export function InputCasesPanel({
   cases,
   disabled = false,
-  readOnly = false,
   editing: controlledEditing,
   onLoad,
   onEditingChange,
@@ -25,7 +23,6 @@ export function InputCasesPanel({
 }: Readonly<{
   cases: ReturnType<typeof useInputCases>;
   disabled?: boolean;
-  readOnly?: boolean;
   /** The run dialog owns editing alongside its confirmation guard. */
   editing?: boolean;
   onLoad: (input: LoadedInputCase) => void;
@@ -38,7 +35,6 @@ export function InputCasesPanel({
 }>) {
   const { workspace, workflow } = scope;
   const writable =
-    !readOnly &&
     workspace.status === 'active' &&
     workflow.lifecycleStatus === 'active' &&
     workspace.capabilities.includes('workflow:update');
@@ -73,7 +69,6 @@ export function InputCasesPanel({
   function load(record: WorkflowInputCase) {
     onLoad({
       name: record.name,
-      workflowVersionId: record.workflowVersionId,
       input: structuredClone(record.input),
     });
   }
@@ -81,7 +76,6 @@ export function InputCasesPanel({
     <section aria-label="Input cases" className="flex flex-col gap-3">
       <InputCaseToolbar
         cases={cases}
-        workflow={workflow}
         writable={writable}
         editing={editing}
         locked={locked}
@@ -91,7 +85,6 @@ export function InputCasesPanel({
       />
       <InputCaseList
         query={cases.query}
-        publishedVersionId={workflow.publishedVersionId}
         writable={writable}
         locked={locked || editing}
         onLoad={(caseId) =>
@@ -108,7 +101,6 @@ export function InputCasesPanel({
       {editing ? (
         <InputCaseEditor
           cases={cases}
-          workflow={workflow}
           locked={locked}
           writable={writable}
           onClose={() => {
@@ -126,24 +118,18 @@ export function InputCasesPanel({
 }
 function InputCaseToolbar({
   cases,
-  workflow,
   writable,
   editing,
   locked,
   onCreate,
 }: Readonly<{
   cases: ReturnType<typeof useInputCases>;
-  workflow: WorkflowSummary;
   writable: boolean;
   editing: boolean;
   locked: boolean;
   onCreate: () => void;
 }>) {
-  const canCreateInputCase =
-    writable &&
-    cases.query.isSuccess &&
-    !editing &&
-    workflow.publishedVersionId !== null;
+  const canCreateInputCase = writable && cases.query.isSuccess && !editing;
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -169,7 +155,6 @@ function InputCaseToolbar({
 }
 type CaseListProps = Readonly<{
   query: ReturnType<typeof useInputCases>['query'];
-  publishedVersionId: string | null;
   writable: boolean;
   locked: boolean;
   onLoad: (caseId: string) => void;
@@ -177,7 +162,6 @@ type CaseListProps = Readonly<{
 }>;
 function InputCaseList({
   query,
-  publishedVersionId,
   writable,
   locked,
   onLoad,
@@ -193,7 +177,7 @@ function InputCaseList({
           <p className="text-sm text-muted-foreground">
             No input cases yet.{' '}
             {writable
-              ? 'Create one from synthetic JSON after publishing.'
+              ? 'Create one from synthetic JSON.'
               : 'A workflow editor can create a shared case.'}
           </p>
         }
@@ -205,7 +189,6 @@ function InputCaseList({
               <InputCaseRow
                 key={record.id}
                 record={record}
-                publishedVersionId={publishedVersionId}
                 writable={writable}
                 locked={locked}
                 onLoad={onLoad}
@@ -231,7 +214,6 @@ function InputCaseList({
 }
 function InputCaseRow({
   record,
-  publishedVersionId,
   writable,
   locked,
   onLoad,
@@ -244,11 +226,6 @@ function InputCaseRow({
     <div className="flex flex-wrap items-center justify-between gap-2 py-2">
       <div className="min-w-0">
         <p className="truncate text-sm">{record.name}</p>
-        <p className="text-xs text-muted-foreground">
-          {record.workflowVersionId === publishedVersionId
-            ? 'Current published version'
-            : 'Historical version — review before starting'}
-        </p>
       </div>
       <div className="flex max-w-full flex-wrap gap-1">
         <Button

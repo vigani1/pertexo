@@ -9,6 +9,7 @@ export {
   liveRunCountQueryOptions,
   loomStatisticsQueryOptions,
   runLoomQueryOptions,
+  runDaysQueryOptions,
   runStatisticsQueryOptions,
   type RunStatistics,
 } from './data/statistics.queries';

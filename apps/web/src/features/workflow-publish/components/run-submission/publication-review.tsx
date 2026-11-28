@@ -4,18 +4,16 @@ import { Button } from '@/components/ui/button';
 function RunVersionNotice({
   expectedVersion,
   loadedName,
-  stale,
   recovering,
 }: Readonly<{
   expectedVersion: string | undefined;
   loadedName: string | undefined;
-  stale: boolean;
   recovering: boolean;
 }>) {
   if (expectedVersion === undefined) return null;
   return (
     <p className="text-sm text-muted-foreground">
-      {runVersionDescription({ recovering, stale, loadedName })}
+      {runVersionDescription({ recovering, loadedName })}
     </p>
   );
 }
@@ -23,7 +21,6 @@ function RunVersionNotice({
 export function RunPublicationReview({
   expectedVersion,
   loadedName,
-  staleCase,
   retryAvailable,
   review,
   publicationConflict,
@@ -32,7 +29,6 @@ export function RunPublicationReview({
 }: Readonly<{
   expectedVersion: string | undefined;
   loadedName: string | undefined;
-  staleCase: boolean;
   retryAvailable: boolean;
   review: ReturnType<typeof usePublicationReview>;
   publicationConflict: boolean;
@@ -44,15 +40,12 @@ export function RunPublicationReview({
       <RunVersionNotice
         expectedVersion={expectedVersion}
         loadedName={loadedName}
-        stale={staleCase}
         recovering={retryAvailable}
       />
-      {staleCase && review.ready && !retryAvailable ? (
+      {review.ready && !retryAvailable ? (
         <p role="status" className="text-sm text-muted-foreground">
           Reviewed current publication ·{' '}
-          <span className="break-all font-mono">{review.target}</span>. Create
-          and load a new case for this version before confirming a real run. The
-          loaded case stays bound to its original version.
+          <span className="break-all font-mono">{review.target}</span>
         </p>
       ) : null}
       {review.waiting ? (
@@ -78,14 +71,11 @@ export function RunPublicationReview({
 function runVersionDescription(
   input: Readonly<{
     recovering: boolean;
-    stale: boolean;
     loadedName: string | undefined;
   }>,
 ) {
-  const { recovering, stale, loadedName } = input;
+  const { recovering, loadedName } = input;
   if (recovering)
     return 'Retrying uses the version the first attempt was sent to, never a newer one.';
-  if (stale)
-    return `${loadedName === undefined ? 'This case' : `“${loadedName}”`} was saved for an older version. Create or load a case for the version that’s live now.`;
   return `Runs the version that’s live now${loadedName === undefined ? '' : `, with “${loadedName}”`}. If a newer version is published first, nothing starts.`;
 }

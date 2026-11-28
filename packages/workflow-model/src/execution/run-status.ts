@@ -11,6 +11,12 @@ export const RUN_STATUS = {
 
 export type RunStatus = (typeof RUN_STATUS)[keyof typeof RUN_STATUS];
 
+export const ACTIVE_RUN_STATUSES = [
+  RUN_STATUS.queued,
+  RUN_STATUS.running,
+  RUN_STATUS.waiting,
+] as const;
+
 export const RUN_STATUSES = Object.values(RUN_STATUS);
 
 /** A run or step that ended without succeeding: failed, timed out or ended unknown. */

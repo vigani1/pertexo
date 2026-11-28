@@ -113,7 +113,27 @@ export async function installActivityRoutes(page: Page) {
   );
   for (const run of [running, failed, timedOut, unknown])
     await page.route(`${workspaceApi}/runs/${run.id}`, (route) =>
-      route.fulfill({ json: { run, nodes: [] } }),
+      route.fulfill({
+        json: {
+          run,
+          nodes:
+            run.id === running.id
+              ? [
+                  {
+                    id: '11000000-0000-4000-8000-000000000022',
+                    nodeId: 'extract',
+                    invocationKey: 'extract',
+                    status: 'running',
+                    currentAttemptNumber: 1,
+                    startedAt: run.startedAt,
+                    completedAt: null,
+                    resumeAt: null,
+                    safeErrorCode: null,
+                  },
+                ]
+              : [],
+        },
+      }),
     );
   await page.route(`${workspaceApi}/run-statistics?**`, (route) => {
     const asOf = new Date();

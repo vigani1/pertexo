@@ -19,7 +19,12 @@ import {
   EmptyDescription,
   EmptyTitle,
 } from '@/components/patterns/states/empty';
-import { workflowDraftAttributionQueryOptions } from '@/features/workflow-editor/workflow-editor-queries.public';
+import { EMPTY_WORKFLOW_GRAPH } from '@pertexo/workflow-model';
+import { diffWorkflowGraphs } from '@/features/workflow-drafts/public';
+import {
+  workflowDraftAttributionQueryOptions,
+  workflowDraftQueryOptions,
+} from '@/features/workflow-editor/workflow-editor-queries.public';
 import { workflowSummaryQueryOptions } from '@/features/workflows/workflows-queries.public';
 import type { ApiClient } from '@/lib/api/client';
 import { RowList } from '@/components/patterns/lists/row';
@@ -55,11 +60,16 @@ type VersionOverlay =
 function NothingPublished({
   draft,
   draftLink,
+  changeCount,
 }: Parameters<typeof DraftVersionRow>[0]) {
   return (
     <div className="flex flex-col gap-6">
       <RowList>
-        <DraftVersionRow draft={draft} draftLink={draftLink} />
+        <DraftVersionRow
+          draft={draft}
+          draftLink={draftLink}
+          changeCount={changeCount}
+        />
       </RowList>
       <Empty spacing="flush">
         <EmptyTitle size="panel">Nothing published yet</EmptyTitle>
@@ -81,18 +91,20 @@ function NothingPublished({
   );
 }
 
+type WorkflowVersionsProps = Readonly<{
+  apiClient: ApiClient;
+  user: UserProfileResponse;
+  workspace: AccessibleWorkspace;
+  workflowId: string;
+}>;
+
 /** The draft and every published version beside the chosen one's detail. */
 export function WorkflowVersionsPage({
   apiClient,
   user,
   workspace,
   workflowId,
-}: Readonly<{
-  apiClient: ApiClient;
-  user: UserProfileResponse;
-  workspace: AccessibleWorkspace;
-  workflowId: string;
-}>) {
+}: WorkflowVersionsProps) {
   const versions = useQuery(
     workflowVersionHistoryQueryOptions(
       apiClient,
@@ -108,22 +120,20 @@ export function WorkflowVersionsPage({
   const [chosen, setChosen] = useState<
     Readonly<{ id: string | undefined; showing: 'list' | 'detail' }>
   >({ id: undefined, showing: 'list' });
-  const draft = useQuery(
-    workflowDraftAttributionQueryOptions(
-      apiClient,
-      user.id,
-      workspace.id,
-      workflowId,
-    ),
-  );
-  const draftLink = { workspaceId: workspace.id, workflowId };
-  const draftRow = { draft: shownData(draft), draftLink };
   const workflow = shownData(summary);
   const canRestore = workspace.capabilities.includes('workflow:update');
   const items = shownData(versions)?.items;
-  const liveVersionId = summary.data?.publishedVersionId ?? null;
-  const archived = summary.data?.lifecycleStatus === 'archived';
-  const liveLabel = archived ? 'Current' : 'Live';
+  const liveVersionId = workflow?.publishedVersionId;
+  const draftRow = useDraftVersionRow({
+    apiClient,
+    userId: user.id,
+    workspaceId: workspace.id,
+    workflowId,
+    liveVersionId,
+    items,
+  });
+  const liveLabel =
+    workflow?.lifecycleStatus === 'archived' ? 'Current' : 'Live';
 
   return (
     <>
@@ -135,7 +145,11 @@ export function WorkflowVersionsPage({
         empty={<NothingPublished {...draftRow} />}
       >
         {(listed) => {
-          const shown = shownVersion(listed.items, chosen.id, liveVersionId);
+          const shown = shownVersion(
+            listed.items,
+            chosen.id,
+            liveVersionId ?? null,
+          );
           const live = listed.items.find(
             (version) => version.id === liveVersionId,
           );
@@ -151,7 +165,7 @@ export function WorkflowVersionsPage({
               list={
                 <VersionList
                   versions={listed.items}
-                  liveVersionId={liveVersionId}
+                  liveVersionId={liveVersionId ?? null}
                   liveLabel={liveLabel}
                   selectedId={shown?.id}
                   onSelect={(version) => {
@@ -230,6 +244,48 @@ export function WorkflowVersionsPage({
       />
     </>
   );
+}
+
+function useDraftVersionRow({
+  apiClient,
+  userId,
+  workspaceId,
+  workflowId,
+  liveVersionId,
+  items,
+}: Readonly<{
+  apiClient: ApiClient;
+  userId: string;
+  workspaceId: string;
+  workflowId: string;
+  liveVersionId: string | null | undefined;
+  items: readonly HistoryVersion[] | undefined;
+}>) {
+  const draft = useQuery(
+    workflowDraftAttributionQueryOptions(
+      apiClient,
+      userId,
+      workspaceId,
+      workflowId,
+    ),
+  );
+  const draftSnapshot = useQuery(
+    workflowDraftQueryOptions(apiClient, userId, workspaceId, workflowId),
+  );
+  const draftLink = { workspaceId, workflowId };
+  const baseline =
+    liveVersionId === null
+      ? EMPTY_WORKFLOW_GRAPH
+      : items?.find(({ id }) => id === liveVersionId)?.graph;
+  const draftGraph = shownData(draftSnapshot)?.draft.graph;
+  return {
+    draft: shownData(draft),
+    draftLink,
+    changeCount:
+      baseline === undefined || draftGraph === undefined
+        ? undefined
+        : diffWorkflowGraphs(baseline, draftGraph).total,
+  };
 }
 
 /** One overlay selection prevents simultaneous preview/copy/export owners. */

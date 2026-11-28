@@ -24,7 +24,6 @@ import {
   insertCase,
   markCaseDeleted,
   readCaseExpectations,
-  readVersionChecksum,
   saveCaseRevision,
 } from './mutations.repository.js';
 
@@ -42,7 +41,10 @@ export async function createInputCase(
     kind: 'create',
     caseId,
     intent: {
-      workflowVersionId: input.workflowVersionId,
+      // Preserve the request fingerprint for callers retrying across the upgrade.
+      ...(input.workflowVersionId === undefined
+        ? {}
+        : { workflowVersionId: input.workflowVersionId }),
       name,
       input: JSON.parse(json.text),
       ...(input.expectations === undefined
@@ -50,9 +52,6 @@ export async function createInputCase(
         : { expectations: input.expectations }),
     },
     work: async (client) => {
-      const versionChecksum = await readVersionChecksum(client, input);
-      if (versionChecksum === undefined)
-        throw new WorkflowNotFoundError('Workflow version is not visible');
       await requireCaseQuota(
         client,
         input,
@@ -67,7 +66,6 @@ export async function createInputCase(
       );
       await insertCase(client, input, {
         caseId,
-        versionChecksum,
         json,
         expectations,
       });

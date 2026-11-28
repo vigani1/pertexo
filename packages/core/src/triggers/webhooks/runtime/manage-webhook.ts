@@ -126,6 +126,16 @@ export function rotateWebhookEndpoint(
           trigger: await oneHealth(client, input.workspaceId, input.triggerId),
           replayed: true,
         };
+      // Trigger management serializes changes to the published workflow.
+      const trigger = await oneHealth(
+        client,
+        input.workspaceId,
+        input.triggerId,
+      );
+      if (trigger.kind !== 'webhook' || !trigger.endpointReady)
+        throw new WebhookTriggerNotFoundError();
+      if (trigger.addressRevision !== input.expectedRevision)
+        throw new WebhookTriggerStateError('address_changed');
       if (!(await rotateEndpointKey(client, input)))
         throw new WebhookTriggerNotFoundError();
       await completeWebhookCommand(client, input, operation);

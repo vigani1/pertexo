@@ -14,6 +14,7 @@ import {
   webhookDeliveryListResponseSchema,
   webhookManagementCommandResponseSchema,
   webhookRotateSecretRequestSchema,
+  webhookRotateEndpointRequestSchema,
   webhookTestEventSnapshotSchema,
   webhookTestEventStartSchema,
   webhookTestEventStartedSchema,
@@ -92,6 +93,7 @@ const command = <Body extends z.ZodType, const Path extends `/${string}`>(
     access,
     rateLimit: 'trigger_mutation',
     idempotent: true,
+    cacheControl: 'no-store',
     body,
     success: {
       status: 200,
@@ -166,7 +168,7 @@ export const webhookRoutes = {
   rotateEndpoint: command(
     'rotateWebhookEndpoint',
     `${WEBHOOK}/rotate-endpoint`,
-    noSettings,
+    named('WebhookRotateEndpointRequest', webhookRotateEndpointRequestSchema),
   ),
   rotateSecret: command(
     'rotateWebhookSecret',

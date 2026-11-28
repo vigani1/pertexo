@@ -25,12 +25,80 @@ import {
   workspaceId,
 } from '../fixtures';
 
-import { openTrigger, schedulesKey, triggersPath } from './fixture';
+import {
+  acknowledgeCredentials,
+  openTrigger,
+  schedulesKey,
+  triggersPath,
+} from './fixture';
 
 describe('workflow triggers tab', () => {
+  it('confirms address regeneration and only reveals the copyable new address once', async () => {
+    installQueries();
+    const expectedRevision = '2026-09-21T10:00:00.000000Z';
+    let trigger = {
+      ...webhook,
+      endpointReady: true,
+      status: 'active',
+      addressRevision: expectedRevision,
+    };
+    const requests: unknown[] = [];
+    const endpointKey = 'k'.repeat(43);
+    mockServer.use(
+      http.get(`${workflowApi}/triggers`, () =>
+        HttpResponse.json({ items: [trigger] }),
+      ),
+      http.post(
+        `${workflowApi}/triggers/${webhookId}/webhook/rotate-endpoint`,
+        async ({ request }) => {
+          requests.push(await request.json());
+          trigger = {
+            ...trigger,
+            addressRevision: '2026-09-21T10:00:01.000000Z',
+          };
+          return HttpResponse.json({ trigger, replayed: false, endpointKey });
+        },
+      ),
+    );
+    await renderLoadedApp(triggersPath);
+    const event = userEvent.setup();
+    await openTrigger('Webhook: Receive order');
+    await event.click(
+      await screen.findByRole('button', { name: 'Regenerate address' }),
+    );
+    const confirm = await screen.findByRole('dialog', {
+      name: 'Regenerate webhook address?',
+    });
+    expect(confirm).toHaveTextContent(
+      'The old address stops working immediately. Update every caller with the new address.',
+    );
+    expect(requests).toEqual([]);
+    await event.click(
+      within(confirm).getByRole('button', { name: 'Regenerate address' }),
+    );
+    const reveal = await screen.findByRole('dialog', {
+      name: 'Store these now',
+    });
+    expect(
+      within(reveal).getByText(
+        new URL(`/hooks/${endpointKey}`, window.location.origin).toString(),
+      ),
+    ).toBeVisible();
+    expect(
+      within(reveal).getByRole('button', { name: 'Copy webhook address' }),
+    ).toBeEnabled();
+    expect(requests).toEqual([{ expectedRevision }]);
+    await acknowledgeCredentials(event);
+    await waitFor(() => {
+      expect(
+        screen.queryByText(new RegExp(endpointKey, 'u')),
+      ).not.toBeInTheDocument();
+    });
+  });
+
   it('keeps the exact provisioning retry reachable after the endpoint status refreshes', async () => {
     installQueries();
-    let currentWebhook = webhook;
+    let currentWebhook: typeof webhook & { addressRevision?: string } = webhook;
     const provisionKeys: string[] = [];
     let rotateRequests = 0;
     mockServer.use(
@@ -44,6 +112,7 @@ describe('workflow triggers tab', () => {
           currentWebhook = {
             ...webhook,
             endpointReady: true,
+            addressRevision: '2026-09-21T10:00:00.000000Z',
             status: 'active',
             healthStatus: 'healthy',
           };
@@ -78,7 +147,7 @@ describe('workflow triggers tab', () => {
       queryKey: [...schedulesKey.slice(0, -1), 'webhooks'],
     });
     expect(
-      await screen.findByRole('button', { name: 'Rotate URL' }),
+      await screen.findByRole('button', { name: 'Regenerate address' }),
     ).toBeDisabled();
 
     await event.click(
@@ -89,7 +158,9 @@ describe('workflow triggers tab', () => {
         screen.queryByRole('button', { name: 'Retry creating the endpoint' }),
       ).not.toBeInTheDocument();
     });
-    expect(screen.getByRole('button', { name: 'Rotate URL' })).toBeEnabled();
+    expect(
+      screen.getByRole('button', { name: 'Regenerate address' }),
+    ).toBeEnabled();
     expect(provisionKeys).toHaveLength(2);
     expect(provisionKeys[1]).toBe(provisionKeys[0]);
     expect(rotateRequests).toBe(0);

@@ -1,6 +1,6 @@
 # Weft owner items
 
-Status: in progress. These decisions supersede the stopped test-input and
+Status: implemented. These decisions supersede the stopped test-input and
 webhook proposals in [Weft server data](weft-server-data.md).
 
 ## Scope and rules
@@ -13,8 +13,9 @@ webhook proposals in [Weft server data](weft-server-data.md).
    old address stops working immediately and callers must be updated. Store
    only the new hash, reveal the new address once with Copy, and audit the
    change. Check workspace access, the trigger revision and the request key.
-3. Phone Home uses existing daily counts for today's finished runs in the
-   viewer's time zone and shows the current step.
+3. Phone Home uses existing daily counts for runs started on the viewer's
+   local day that now have a terminal status. The live row shows its current
+   step when the viewer can read it.
 4. Usage ranks workflows for the chart's selected range (preset or custom).
    Use one retention-bounded, indexable aggregate with run-history folder
    visibility and local calendar boundaries that account for DST.
@@ -29,7 +30,8 @@ pattern and record the reason.
 ## Kept decisions
 
 - Tertiary ink stays #849094 for contrast on the raised surface. The design
-  reference should use the same value.
+  reference should use the same value. The source design files live outside
+  the permitted worktree.
 - Time formatting follows the viewer's locale. The board's 24-hour example
   illustrates one locale.
 - The live run bar shows the current step and the done count. Parallel branches

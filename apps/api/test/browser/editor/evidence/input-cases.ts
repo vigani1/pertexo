@@ -38,10 +38,9 @@ export async function verifyWorkflowInputCasesEvidence(
   ]);
   const versions = await database.query<{
     id: string;
-    checksum: string;
     graph_json: unknown;
   }>(
-    'select id,checksum,graph_json from app.workflow_versions where workspace_id=$1 and workflow_id=$2 order by version_number limit 4',
+    'select id,graph_json from app.workflow_versions where workspace_id=$1 and workflow_id=$2 order by version_number limit 4',
     [evidence.workspaceId, evidence.workflowId],
   );
   expect(versions.rows.map((row) => row.id)).toEqual([
@@ -57,12 +56,11 @@ export async function verifyWorkflowInputCasesEvidence(
   });
   const cases = await database.query<{
     id: string;
-    workflow_version_id: string;
-    version_checksum: string;
+    workflow_id: string;
     revision: number;
     deleted_at: Date | null;
   }>(
-    'select id,workflow_version_id,version_checksum,revision,deleted_at from app.workflow_input_cases where workspace_id=$1 and workflow_id=$2 order by created_at,id limit 3',
+    'select id,workflow_id,revision,deleted_at from app.workflow_input_cases where workspace_id=$1 and workflow_id=$2 order by created_at,id limit 3',
     [evidence.workspaceId, evidence.workflowId],
   );
   expect(cases.rows).toHaveLength(2);
@@ -71,14 +69,12 @@ export async function verifyWorkflowInputCasesEvidence(
     (row) => row.id === evidence.replacementCaseId,
   );
   expect(original).toMatchObject({
-    workflow_version_id: evidence.originalWorkflowVersionId,
-    version_checksum: versions.rows[0]?.checksum,
+    workflow_id: evidence.workflowId,
     revision: 4,
   });
   expect(original?.deleted_at).toBeInstanceOf(Date);
   expect(replacement).toMatchObject({
-    workflow_version_id: evidence.workflowVersionId,
-    version_checksum: versions.rows[1]?.checksum,
+    workflow_id: evidence.workflowId,
     revision: 1,
     deleted_at: null,
   });

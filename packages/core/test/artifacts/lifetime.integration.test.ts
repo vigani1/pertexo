@@ -72,14 +72,8 @@ describe.each(shapes)('artifact lifetime and cleanup (%s)', (shape) => {
           const input = JSON.stringify({ file: state.reference });
           await ownerTransaction(async (client) => {
             await client.query(
-              "insert into app.workflow_input_cases(id,workspace_id,workflow_id,workflow_version_id,version_checksum,name,revision) values($1,$2,$3,$4,$5,'File case',2)",
-              [
-                caseId,
-                workspaceId,
-                state.workflowId,
-                state.versionId,
-                'wf:sha256:' + 'a'.repeat(64),
-              ],
+              "insert into app.workflow_input_cases(id,workspace_id,workflow_id,name,revision) values($1,$2,$3,'File case',2)",
+              [caseId, workspaceId, state.workflowId],
             );
             for (const revision of [1, 2])
               await client.query(

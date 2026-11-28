@@ -13,7 +13,8 @@ export function requireWebhookTrigger<T>(found: T | undefined): T {
 export class WebhookTriggerStateError extends Error {
   public override readonly name = 'WebhookTriggerStateError';
   public constructor(
-    public readonly reason: 'setting_up' | 'provisioned' | 'unavailable',
+    public readonly reason:
+      'setting_up' | 'provisioned' | 'unavailable' | 'address_changed',
   ) {
     super(`webhook.trigger_${reason}`);
   }

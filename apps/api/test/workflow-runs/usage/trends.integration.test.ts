@@ -86,6 +86,35 @@ describe.runIf(betterAuthIntegrationEnabled)(
         elapsed: { measuredRuns: 2, averageMs: 30000, slowestMs: 40000 },
         mostFailures: [{ workflowId, workflowName: 'Orders', failures: 1 }],
       });
+      const aroundOlderRun = new URLSearchParams({
+        period: '90d',
+        timeZone: 'America/New_York',
+        from: new Date(Date.now() - 46 * 86_400_000).toISOString().slice(0, 10),
+        before: new Date(Date.now() - 43 * 86_400_000)
+          .toISOString()
+          .slice(0, 10),
+      });
+      const selected = await api.send(
+        'GET',
+        `${route}?${aroundOlderRun.toString()}`,
+        { browser: owner },
+      );
+      expect(selected.statusCode, selected.payload).toBe(200);
+      const ranked = usageTrendsResponseSchema.parse(selected.json());
+      expect(ranked.days).toHaveLength(3);
+      expect(ranked.busiest).toMatchObject([
+        { workflowId, runs: 1, failures: 1 },
+      ]);
+      for (const invalid of [
+        'from=2026-01-01&before=2026-10-01',
+        'from=2026-10-01',
+        'timeZone=Mars%2FOlympus',
+      ])
+        expectProblem(
+          await api.send('GET', `${route}?${invalid}`, { browser: owner }),
+          400,
+          'request.invalid',
+        );
       const foreignEmail = `${randomUUID()}@example.test`;
       await api.signUp(foreignEmail, '/login?verified=true');
       const outsider = await api.signIn(foreignEmail);

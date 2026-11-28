@@ -26,6 +26,7 @@ export type WorkflowTriggerHealth =
         'pending' | 'healthy' | 'degraded' | 'unhealthy' | 'disabled';
       lastErrorCode: string | null;
       endpointReady: boolean;
+      addressRevision?: string;
       authentication?: WebhookAuthentication;
       reconciledAt: Date | null;
     }>;

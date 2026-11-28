@@ -1,11 +1,14 @@
 import { USAGE_TREND_RANKED_WORKFLOWS } from '@pertexo/workflow-model';
+import {
+  runCreationDay,
+  runCreationDayRange,
+} from '../history/daily-counts.repository.js';
 import { DAY_INTERVAL } from '../../../shared/sql-intervals.repository.js';
 import {
   and,
   asc,
   eq,
   gt,
-  gte,
   inArray,
   lt,
   lte,
@@ -26,13 +29,32 @@ const timestamp = (expression: SQLWrapper) =>
 export function readTrendBounds(
   { db, workspaceId }: ResourceTransaction,
   days: number,
+  timeZone: string,
+  range: Readonly<{ from: string; before: string }> | undefined,
 ) {
-  const from = sql`(date_trunc('day',transaction_timestamp() at time zone 'UTC')-(${days}::integer-1)*${DAY_INTERVAL}) at time zone 'UTC'`;
+  const now = sql`transaction_timestamp()`;
+  const zone = sql`${timeZone}::text`;
+  const today = sql`(${now} at time zone ${zone})::date`;
+  const from =
+    range === undefined
+      ? sql`${today} - (${days}::integer - 1)`
+      : sql`${range.from}::date`;
+  const before =
+    range === undefined ? sql`${today} + 1` : sql`${range.before}::date`;
+  const fromAt = sql`(${from})::timestamp at time zone ${zone}`;
   return db
     .select({
-      as_of: timestamp(sql`transaction_timestamp()`),
-      from_at: timestamp(from),
-      coverage_from: timestamp(sql`greatest(${workspaces.createdAt},${from})`),
+      as_of: timestamp(now),
+      from_at: timestamp(fromAt),
+      before_at: timestamp(
+        sql`least(${now}, (${before})::timestamp at time zone ${zone})`,
+      ),
+      from_day: sql<string>`to_char((${from})::date, 'YYYY-MM-DD')`,
+      before_day: sql<string>`to_char((${before})::date, 'YYYY-MM-DD')`,
+      time_zone: sql<string>`${zone}`,
+      coverage_from: timestamp(
+        sql`greatest(${workspaces.createdAt},${fromAt})`,
+      ),
     })
     .from(workspaces)
     .where(
@@ -63,9 +85,17 @@ function windowRuns(
         and(
           eq(workflowRuns.workspaceId, workspaceId),
           ordinaryRunSql('workflow_runs'),
-          gte(workflowRuns.createdAt, sql`${bounds.from_at}::timestamptz`),
+          ...runCreationDayRange(
+            runCreationDay(sql`${bounds.time_zone}`),
+            sql`${bounds.from_day}`,
+            sql`${bounds.before_day}`,
+          ),
           lt(workflowRuns.createdAt, sql`${bounds.as_of}::timestamptz`),
-          workflowScopeSql(resources, sql`${workflowRuns.workflowId}`),
+          workflowScopeSql(
+            resources,
+            sql`${workflowRuns.workflowId}`,
+            'run:read',
+          ),
         ),
       ),
   );
@@ -86,11 +116,11 @@ export function readTrendDays(
   const elapsed = sql<
     number | null
   >`case when ${window.status} not in ('queued','running','waiting') then extract(epoch from (${window.completed_at}-${window.started_at}))*1000 end`;
-  const utcDay = sql<string>`(${window.created_at} at time zone 'UTC')::date`;
+  const localDay = sql<string>`(${window.created_at} at time zone ${bounds.time_zone})::date`;
   const daily = db.$with('daily').as(
     db
       .select({
-        utc_day: utcDay.as('trend_day'),
+        local_day: localDay.as('trend_day'),
         total: sql<number>`count(*)::integer`.as('total'),
         by_status: statusCounts(window.status).as('by_status'),
         measured_runs: sql<number>`count(${elapsed})::integer`.as(
@@ -104,13 +134,13 @@ export function readTrendDays(
         ),
       })
       .from(window)
-      .groupBy(utcDay),
+      .groupBy(({ local_day }) => local_day),
   );
-  const buckets = sql`generate_series(${bounds.from_at}::timestamptz at time zone 'UTC',(${bounds.as_of}::timestamptz at time zone 'UTC')::date,${DAY_INTERVAL}) as bucket(utc_day)`;
+  const buckets = sql`generate_series(${bounds.from_day}::date::timestamp,(${bounds.before_day}::date - 1)::timestamp,${DAY_INTERVAL}) as bucket(local_day)`;
   return db
     .with(window, daily)
     .select({
-      day: sql<string>`to_char(bucket.utc_day,'YYYY-MM-DD')`,
+      day: sql<string>`to_char(bucket.local_day,'YYYY-MM-DD')`,
       total: sql<number>`coalesce(${daily.total},0)`,
       by_status: sql<RunStatusCounts>`coalesce(${daily.by_status},${JSON.stringify(emptyRunCounts())}::jsonb)`,
       measured_runs: sql<number>`coalesce(${daily.measured_runs},0)`,
@@ -118,8 +148,8 @@ export function readTrendDays(
       slowest_ms: daily.slowest_ms,
     })
     .from(buckets)
-    .leftJoin(daily, sql`${daily.utc_day}=bucket.utc_day::date`)
-    .orderBy(sql`bucket.utc_day`)
+    .leftJoin(daily, sql`${daily.local_day}=bucket.local_day::date`)
+    .orderBy(sql`bucket.local_day`)
     .catch(rethrowQueryFailure);
 }
 export type TrendDay = Awaited<ReturnType<typeof readTrendDays>>[number];

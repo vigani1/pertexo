@@ -4490,8 +4490,6 @@ CREATE TABLE app.workflow_input_cases (
     id uuid NOT NULL,
     workspace_id uuid NOT NULL,
     workflow_id uuid NOT NULL,
-    workflow_version_id uuid NOT NULL,
-    version_checksum character varying(77) NOT NULL,
     name character varying(128) NOT NULL,
     revision integer DEFAULT 1 NOT NULL,
     created_at timestamp with time zone DEFAULT date_trunc('milliseconds'::text, clock_timestamp()) NOT NULL,
@@ -10868,14 +10866,6 @@ ALTER TABLE ONLY app.workflow_input_case_payloads
 
 ALTER TABLE ONLY app.workflow_input_cases
     ADD CONSTRAINT workflow_input_cases_workspace_id_workflow_id_fkey FOREIGN KEY (workspace_id, workflow_id) REFERENCES app.workflows(workspace_id, id);
-
-
---
--- Name: workflow_input_cases workflow_input_cases_workspace_id_workflow_id_workflow_ver_fkey; Type: FK CONSTRAINT; Schema: app; Owner: pertexo_owner
---
-
-ALTER TABLE ONLY app.workflow_input_cases
-    ADD CONSTRAINT workflow_input_cases_workspace_id_workflow_id_workflow_ver_fkey FOREIGN KEY (workspace_id, workflow_id, workflow_version_id) REFERENCES app.workflow_versions(workspace_id, workflow_id, id);
 
 
 --

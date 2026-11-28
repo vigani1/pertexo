@@ -27,8 +27,6 @@ test('keeps long input-case names bounded and case recovery keyboard accessible 
     id: caseId,
     workspaceId,
     workflowId,
-    workflowVersionId: versionId,
-    versionChecksum: `wf:sha256:${'a'.repeat(64)}`,
     name: longName,
     revision: 1,
     representationTag: `"wic1.${caseId.replaceAll('-', '')}.1"`,

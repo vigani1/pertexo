@@ -21,6 +21,8 @@ export type UsageTrendsInput = Readonly<{
   workspaceId: string;
   actorId: string;
   period: UsageTrendPeriod;
+  timeZone?: string | undefined;
+  range?: Readonly<{ from: string; before: string }> | undefined;
   includeWorkflowNames: boolean;
   signal?: AbortSignal;
 }>;
@@ -43,7 +45,12 @@ export function readUsageTrends(
     input,
     async (transaction) => {
       const length = USAGE_TREND_PERIOD_DAYS[input.period];
-      const [bounds] = await readTrendBounds(transaction, length);
+      const [bounds] = await readTrendBounds(
+        transaction,
+        length,
+        input.timeZone ?? 'UTC',
+        input.range,
+      );
       if (bounds === undefined) throw new WorkspaceAccessDeniedError();
       const daily = await readTrendDays(transaction, bounds);
       const rankings = await readTrendRankings(transaction, {
@@ -80,7 +87,7 @@ export function readUsageTrends(
         period: input.period,
         asOf: bounds.as_of,
         from: bounds.from_at,
-        before: bounds.as_of,
+        before: bounds.before_at,
         coverageFrom: bounds.coverage_from,
         total,
         byStatus,

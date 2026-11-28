@@ -1,7 +1,7 @@
 import {
   usageCapacityResponseSchema,
   usageTrendsResponseSchema,
-  type UsageTrendPeriod,
+  type UsageTrendsQuery,
 } from '@pertexo/contracts';
 import type { ApiClient } from '@/lib/api/client';
 
@@ -23,11 +23,14 @@ export function getUsageCapacity(
 export function getUsageTrends(
   apiClient: ApiClient,
   workspaceId: string,
-  period: UsageTrendPeriod,
+  query: UsageTrendsQuery,
   signal: AbortSignal,
 ) {
+  const params = new URLSearchParams();
+  for (const [name, value] of Object.entries(query))
+    if (value !== undefined) params.set(name, value);
   return apiClient.request({
-    path: `/v1/workspaces/${encodeURIComponent(workspaceId)}/usage-trends?period=${period}`,
+    path: `/v1/workspaces/${encodeURIComponent(workspaceId)}/usage-trends?${params.toString()}`,
     signal,
     response: {
       kind: 'json',

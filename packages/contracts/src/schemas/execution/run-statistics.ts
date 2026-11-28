@@ -151,27 +151,34 @@ export type WorkflowRunStatisticsResponse = z.output<
 >;
 
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1_000;
-const localDay = z.iso.date().refine((day) => day >= '0001-01-01');
+export const localRunDaySchema = z.iso
+  .date()
+  .refine((day) => day >= '0001-01-01');
 // PostgreSQL can interpret a short alias as a fixed offset, unlike Intl.
-const runDaysTimeZone = ianaTimeZoneSchema
+export const runDaysTimeZoneSchema = ianaTimeZoneSchema
   .refine((zone) => zone.toUpperCase() === 'UTC' || zone.includes('/'), {
     message: 'Use UTC or a full IANA time zone name such as America/Chicago.',
   })
   .meta({ ...ianaTimeZoneSchema.meta() });
 
+export function runDayRangeFits(from: string, before: string, days: number) {
+  return (
+    from < before &&
+    Date.parse(before) - Date.parse(from) <= days * MILLISECONDS_PER_DAY
+  );
+}
+
 export const workflowRunDaysQuerySchema = z
   .object({
-    from: localDay,
-    before: localDay,
-    timeZone: runDaysTimeZone,
+    from: localRunDaySchema,
+    before: localRunDaySchema,
+    timeZone: runDaysTimeZoneSchema,
     workflowId: z.uuid().optional(),
   })
   .strict()
   .refine(
     ({ from, before }) =>
-      from < before &&
-      Date.parse(before) - Date.parse(from) <=
-        DATA_RETENTION_DAYS.runSummaries * MILLISECONDS_PER_DAY,
+      runDayRangeFits(from, before, DATA_RETENTION_DAYS.runSummaries),
     {
       path: ['before'],
       message: `Choose a date range of 1 to ${String(DATA_RETENTION_DAYS.runSummaries)} days.`,
@@ -180,9 +187,10 @@ export const workflowRunDaysQuerySchema = z
 
 const workflowRunDaySchema = z
   .object({
-    day: localDay,
+    day: localRunDaySchema,
     runs: z.number().int().positive(),
     failed: z.number().int().nonnegative(),
+    finished: z.number().int().nonnegative(),
   })
   .strict();
 

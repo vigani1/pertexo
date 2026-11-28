@@ -190,14 +190,15 @@ workspace active-run slot to one child and takes it back when the child settles.
 _Avoid_: A nested For Each body, another workspace slot, a synthetic manual
 start
 
-**Run-input case**: A named, shared workflow input with an explicit published
-version context. Loading it supplies editable input for a separately confirmed
-real manual run; it is not an execution or a substitute for provider effects.
-_Avoid_: Replay, preview, mock, pinned sample
+**Run-input case**: Named, shared input saved on a workflow. Loading it supplies
+editable input for a draft test or a separately confirmed manual run. The
+workflow graph being executed defines which inputs fit. _Avoid_: Replay,
+preview, mock, pinned sample
 
 **Webhook endpoint**: The address, secret and delivery history of a webhook
-step. It belongs to the workflow and that step, so publishing never changes it;
-it stops answering only while the published version doesn't contain the step.
+step. It belongs to the workflow and that step. Publishing preserves the
+address, while regenerating it immediately invalidates the previous address. An
+address also stops answering while the published version omits the step.
 
 **Webhook reply**: A JSON or text response chosen once by an original webhook
 run for its waiting caller. Sending it does not end the run; a bounded wait can

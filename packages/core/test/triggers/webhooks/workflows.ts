@@ -166,7 +166,15 @@ export async function provisionWebhook(workflowIdInput: string) {
     idempotencyKey: randomUUID(),
     requestHash: hash(randomUUID()),
   });
-  return Object.freeze({ endpointId, endpointKeyHash, health, ...ids });
+  if (health.kind !== 'webhook' || health.addressRevision === undefined)
+    throw new Error('Expected a revision for the provisioned address');
+  return Object.freeze({
+    endpointId,
+    endpointKeyHash,
+    health,
+    addressRevision: health.addressRevision,
+    ...ids,
+  });
 }
 
 export async function createWebhookScenario(

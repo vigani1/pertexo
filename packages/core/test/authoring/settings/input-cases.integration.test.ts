@@ -1,3 +1,4 @@
+import { workflowDraftRepresentationTag } from '@pertexo/workflow-model/server';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   beforeAllFixture1,
@@ -35,7 +36,40 @@ import { createWorkflowInputCaseStore } from '../../../src/authoring/input-cases
 
 beforeAll(beforeAllFixture1);
 afterAll(afterAllFixture2);
-describe('bounded version-contextual run-input cases', () => {
+describe('bounded workflow run-input cases', () => {
+  it('keeps a case saved on a draft through its first publication', async () => {
+    const { workflowId, draft } = await authoring.createWorkflow({
+      actorId,
+      workspaceId,
+      emptyGraph: { nodes: [], edges: [], settings: {} },
+      name: 'First draft case',
+      idempotencyKey: randomUUID(),
+    });
+    const scope = { actorId, workspaceId, workflowId };
+    const input = { order: 'SYNTHETIC-01' };
+    const created = await database.createCase({
+      ...scope,
+      name: 'Sample order',
+      input,
+      idempotencyKey: randomUUID(),
+    });
+    const item = { ...scope, caseId: created.caseId };
+    const beforePublish = await database.getCase(item);
+    expect(beforePublish.case).toMatchObject({ input, revision: 1 });
+    await authoring.publishWorkflow({
+      ...scope,
+      representationTag: workflowDraftRepresentationTag({
+        workflowId,
+        revision: draft.revision,
+        graph: draft.graphJson,
+        compatibilityFingerprint: draft.compatibility.fingerprint,
+      }),
+      idempotencyKey: randomUUID(),
+      requestHash: '0'.repeat(64),
+    });
+    await expect(database.getCase(item)).resolves.toEqual(beforePublish);
+  });
+
   it('lists metadata only, gets detached canonical input and replays identifiers without names or JSON in receipts/audits', async () => {
     const scope = await fixture();
     const command = {
@@ -53,7 +87,7 @@ describe('bounded version-contextual run-input cases', () => {
     expect(list.items[0]).toMatchObject({
       id: created.caseId,
       name: 'Synthetic input',
-      workflowVersionId: scope.workflowVersionId,
+      workflowId: scope.workflowId,
       revision: 1,
     });
     expect(list.items[0]).not.toHaveProperty('input');
@@ -266,7 +300,7 @@ describe('bounded version-contextual run-input cases', () => {
     ).rejects.toMatchObject({ name: 'ZodError' });
   });
 
-  it('forces tenant RLS, keeps a case on its workflow version and denies app physical erasure', async () => {
+  it('forces tenant RLS, keeps a case on its workflow and denies app physical erasure', async () => {
     const scope = await fixture();
     const created = await database.createCase({
       ...scope,
@@ -283,7 +317,7 @@ describe('bounded version-contextual run-input cases', () => {
       );
       await expect(
         client.query(
-          'update app.workflow_input_cases set workflow_version_id=$2 where id=$1',
+          'update app.workflow_input_cases set workflow_id=$2 where id=$1',
           [created.caseId, randomUUID()],
         ),
       ).rejects.toMatchObject({ code: '42501' });

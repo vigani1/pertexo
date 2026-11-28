@@ -11,7 +11,10 @@ import { PageHeader, PageHeaderTitle } from '@/components/patterns/page-header';
 import { SettingRow } from '@/components/patterns/settings/row';
 import { Notice } from '@/components/patterns/notices/inline-notice';
 import type { ApiClient } from '@/lib/api/client';
-import { formatShortTime } from '@/lib/format/time';
+import { localDateOf, shiftDays } from '@/components/ui/date-time-parts';
+import { CLOCK_TICK, useNow } from '@/lib/hooks/use-now';
+import { RECENT_USAGE_DAYS } from '../model/chart-window';
+import { formatShortTime, localTimeZone } from '@/lib/format/time';
 import { CurrentCapacity } from '../components/current-capacity';
 import { WorkflowRankings } from '../components/trends/rankings';
 import { UsageSnapshot } from '../components/usage-snapshot';
@@ -49,6 +52,19 @@ export function UsagePage({
 }>) {
   const [recent, setRecent] = useState(false);
   const [dates, setDates] = useState<UsageDates>();
+  const today = localDateOf(
+    new Date(useNow({ intervalMs: CLOCK_TICK.relativeTime })),
+  );
+  const timeZone = localTimeZone();
+  const bounds = {
+    from: shiftDays(today, 1 - USAGE_TREND_PERIOD_DAYS[search.period]),
+    to: today,
+  };
+  const range =
+    dates ??
+    (recent
+      ? { from: shiftDays(today, 1 - RECENT_USAGE_DAYS), to: today }
+      : undefined);
   const canReadRuns = workspace.capabilities.includes('run:read');
   const canReadCapacity =
     canReadRuns &&
@@ -59,7 +75,13 @@ export function UsagePage({
     enabled: canReadCapacity,
   });
   const trends = useQuery({
-    ...usageTrendsQueryOptions(apiClient, user.id, workspace.id, search.period),
+    ...usageTrendsQueryOptions(apiClient, user.id, workspace.id, {
+      period: search.period,
+      timeZone,
+      ...(range === undefined
+        ? {}
+        : { from: range.from, before: shiftDays(range.to, 1) }),
+    }),
     enabled: canReadRuns,
   });
   // Do not retain forbidden figures on permission/state loss, even if Query has a previous snapshot.
@@ -81,8 +103,7 @@ export function UsagePage({
               <>
                 {' '}
                 <span className="font-mono">
-                  as of{' '}
-                  <time dateTime={asOf}>{formatShortTime(asOf, 'h23')}</time>
+                  as of <time dateTime={asOf}>{formatShortTime(asOf)}</time>
                 </span>
               </>
             )}
@@ -110,7 +131,8 @@ export function UsagePage({
             recent={recent}
             dates={dates}
             trends={trends}
-            trendData={trendData}
+            bounds={bounds}
+            timeZone={timeZone}
             onPeriod={(choice) => {
               setDates(undefined);
               setRecent(choice === 'recent');
@@ -128,15 +150,7 @@ export function UsagePage({
           </SettingRow>
         )}
         {trendData === undefined ? null : (
-          <SettingRow
-            layout="section"
-            title="By workflow"
-            description={
-              recent || dates !== undefined
-                ? `Rankings cover the last ${String(USAGE_TREND_PERIOD_DAYS[search.period])} days.`
-                : undefined
-            }
-          >
+          <SettingRow layout="section" title="By workflow">
             <WorkflowRankings
               items={trendData.busiest}
               metric="runs"

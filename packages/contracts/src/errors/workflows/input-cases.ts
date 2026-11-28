@@ -14,6 +14,12 @@ export const workflowInputCaseProblems = {
 } as const;
 
 export const checkedStartProblems = {
+  'workflow.input_contract_mismatch': {
+    status: 400,
+    title: 'Workflow input does not match',
+    severity: 'info',
+    exposeDetail: true,
+  },
   'workflow.published_version_conflict': {
     status: 409,
     title: 'Published workflow version changed',

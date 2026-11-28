@@ -19,7 +19,7 @@ export async function withDatabase(
     config: Parameters<typeof migrateDatabase>[0];
     directory: string;
   }) => Promise<void>,
-  options: { migrate?: false | 'baseline' } = {},
+  options: { migrate?: false | 'baseline'; before?: string } = {},
 ): Promise<void> {
   const adminUrl = testStackSetting('DATABASE_ADMIN_URL');
   const fixture = createDisposableDatabaseFixture({
@@ -47,6 +47,7 @@ export async function withDatabase(
       for (const name of await readdir(MIGRATIONS_DIRECTORY))
         if (
           /^\d{4}_.*\.sql$/u.test(name) &&
+          (options.before === undefined || name < options.before) &&
           (options.migrate !== 'baseline' || name === '0000_baseline.sql')
         )
           await copyFile(

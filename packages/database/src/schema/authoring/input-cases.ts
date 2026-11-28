@@ -14,10 +14,9 @@ import {
   varchar,
 } from 'drizzle-orm/pg-core';
 import { appSchema } from '../namespace.js';
-import { workflows, workflowVersions } from './workflows.js';
+import { workflows } from './workflows.js';
 
 const WIDTHS = Object.freeze({
-  versionChecksum: 77,
   name: WORKFLOW_INPUT_CASE_LIMITS.nameCharacters,
 });
 
@@ -27,10 +26,6 @@ export const workflowInputCases = appSchema.table(
     id: uuid('id').primaryKey(),
     workspaceId: uuid('workspace_id').notNull(),
     workflowId: uuid('workflow_id').notNull(),
-    workflowVersionId: uuid('workflow_version_id').notNull(),
-    versionChecksum: varchar('version_checksum', {
-      length: WIDTHS.versionChecksum,
-    }).notNull(),
     name: varchar('name', { length: WIDTHS.name }).notNull(),
     revision: integer('revision').default(1).notNull(),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' })
@@ -55,15 +50,6 @@ export const workflowInputCases = appSchema.table(
       name: 'workflow_input_cases_workspace_id_workflow_id_fkey',
       columns: [table.workspaceId, table.workflowId],
       foreignColumns: [workflows.workspaceId, workflows.id],
-    }),
-    foreignKey({
-      name: 'workflow_input_cases_workspace_id_workflow_id_workflow_ver_fkey',
-      columns: [table.workspaceId, table.workflowId, table.workflowVersionId],
-      foreignColumns: [
-        workflowVersions.workspaceId,
-        workflowVersions.workflowId,
-        workflowVersions.id,
-      ],
     }),
     index('workflow_input_cases_page_idx')
       .on(table.workspaceId, table.workflowId, table.createdAt, table.id)

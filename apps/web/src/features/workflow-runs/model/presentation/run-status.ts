@@ -5,6 +5,7 @@ import type {
 } from '@pertexo/contracts';
 import type { CoreOrbState } from '@/components/patterns/core/orb';
 import type { StatusTone } from '@/components/patterns/status/status-mark';
+import { ACTIVE_RUN_STATUSES } from '@pertexo/workflow-model';
 import { formatCount } from '@/lib/format/count';
 
 export type RunStatus = WorkflowRunSummary['status'];
@@ -74,7 +75,7 @@ export const runStatuses: readonly RunStatus[] = [
   'canceled',
 ];
 
-const activeRunStatuses = new Set<RunStatus>(['queued', 'running', 'waiting']);
+const activeRunStatuses = new Set<RunStatus>(ACTIVE_RUN_STATUSES);
 
 export function describeRunStatus({
   status,
