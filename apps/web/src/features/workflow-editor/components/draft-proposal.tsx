@@ -12,6 +12,7 @@ import { describeCommandError } from '@/lib/api/error-copy';
 import type { WorkflowValidationTarget } from '@/features/workflow-publish/public';
 import {
   useAssistantPanel,
+  useAssistantPanelFocus,
   useEscapeFromPanel,
 } from '../hooks/use-assistant-panel';
 import { DraftProposalReview } from './draft-proposal-review';
@@ -68,10 +69,7 @@ function AssistantPanel({
   onFix: (target: WorkflowValidationTarget) => void;
 }>) {
   const titleId = useId();
-  const panelRef = useRef<HTMLElement>(null);
   const requestRef = useRef<HTMLTextAreaElement>(null);
-  const reviewRef = useRef<HTMLElement>(null);
-  const scrollRef = useRef<HTMLDivElement>(null);
   const panel = useAssistantPanel({ requestRef, onApplied: onClose });
   const { destination, review, pending, stale } = panel;
   const preview =
@@ -90,28 +88,12 @@ function AssistantPanel({
         and connections are masked.
       </AssistantDisclosure>
     ) : null;
-  useLayoutEffect(() => {
-    if (
-      review === undefined ||
-      reviewRef.current === null ||
-      scrollRef.current === null
-    )
-      return;
-    reviewRef.current.focus({ preventScroll: true });
-    scrollRef.current.scrollTop = reviewRef.current.offsetTop;
-  }, [review]);
   const canRequest = destination?.kind === 'ready' && !stale;
-  useLayoutEffect(() => {
-    panelRef.current?.focus();
-  }, []);
-  useLayoutEffect(() => {
-    if (
-      canRequest &&
-      (document.activeElement === panelRef.current ||
-        document.activeElement === document.body)
-    )
-      requestRef.current?.focus();
-  }, [canRequest]);
+  const { panelRef, reviewRef, scrollRef } = useAssistantPanelFocus({
+    canRequest,
+    requestRef,
+    review,
+  });
   const close = () => {
     if (!pending) onClose();
   };

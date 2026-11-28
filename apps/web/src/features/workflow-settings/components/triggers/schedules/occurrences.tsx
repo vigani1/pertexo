@@ -19,8 +19,7 @@ function OccurrenceEntry({
   workspaceId,
 }: Readonly<{ occurrence: ScheduleOccurrenceResponse; workspaceId: string }>) {
   const outcome = describeOccurrence(occurrence);
-  return children(
-    shownData(occurrences)?.pages[0]?.items[0],
+  return (
     <RecentLogEntry
       tone={outcome.tone}
       label={outcome.label}
@@ -32,7 +31,7 @@ function OccurrenceEntry({
       }
       at={occurrence.scheduledAt}
       meta={formatDateTime(occurrence.scheduledAt)}
-    />,
+    />
   );
 }
 

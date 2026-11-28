@@ -27,6 +27,9 @@ export const CANVAS_COVER_ATTRIBUTE = 'data-canvas-cover';
  */
 export const READABLE_ZOOM = 0.75;
 
+/** The shared minimum for viewport gestures and Fit. */
+export const CANVAS_MIN_ZOOM = 0.2;
+
 /** A sheet covering most of the width is a tray even if it is tall. */
 const TRAY_WIDTH_FRACTION = 0.8;
 

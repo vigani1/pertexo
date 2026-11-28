@@ -99,6 +99,7 @@ export function RunFilters({
           search={search}
           onSearchChange={onSearchChange}
           countScope={countScope}
+          now={now}
           dayDetails={(day) => {
             const detail = detailFor(day);
             return detail === undefined

@@ -9,6 +9,7 @@ import {
 import { usePrefersReducedMotion } from '@/lib/hooks/use-prefers-reduced-motion';
 import {
   CANVAS_COVER_ATTRIBUTE,
+  CANVAS_MIN_ZOOM,
   cleanEdgeZoom,
   EDGE_STEP_MIN_ZOOM,
   framedViewport,
@@ -25,8 +26,6 @@ import type {
 } from '../../model/graph/adapter';
 
 const FIT_PADDING = 24;
-/** The smallest zoom Fit goes to; the canvas itself allows 0.2. */
-const FIT_MIN_ZOOM = 0.2;
 const REVEAL_MARGIN = 24;
 
 /**
@@ -72,7 +71,7 @@ export function useCanvasFraming(
       const frame = inset(area, FIT_PADDING);
       const compact = (containerRef.current?.clientWidth ?? 0) < 640;
       let viewport = framedViewport(bounds, frame, {
-        minZoom: readable && compact ? READABLE_ZOOM : FIT_MIN_ZOOM,
+        minZoom: readable && compact ? READABLE_ZOOM : CANVAS_MIN_ZOOM,
         maxZoom: 1,
       });
       // Too wide to open whole: end the view between steps, not through one.
