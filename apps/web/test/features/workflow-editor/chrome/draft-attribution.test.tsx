@@ -12,7 +12,6 @@ import { renderLoadedApp } from '../../../support/render-app';
 
 it('shows the last editor for the draft revision displayed in Build', async () => {
   mockServer.use(
-    ...editorHandlers(() => undefined),
     http.get(`${workflowApi}/draft/attribution`, () =>
       HttpResponse.json({
         revision: 1,
@@ -20,6 +19,7 @@ it('shows the last editor for the draft revision displayed in Build', async () =
         updatedBy: { id: userId, displayName: 'Dena' },
       }),
     ),
+    ...editorHandlers(() => undefined),
   );
   await renderLoadedApp(editorPath);
   expect(await screen.findByTitle('Saved by Dena')).toBeVisible();

@@ -116,10 +116,8 @@ export function WorkflowVersionsPage({
       workflowId,
     ),
   );
-  const draftRow = {
-    draft: shownData(draft),
-    draftLink: { workspaceId: workspace.id, workflowId },
-  };
+  const draftLink = { workspaceId: workspace.id, workflowId };
+  const draftRow = { draft: shownData(draft), draftLink };
   const workflow = shownData(summary);
   const canRestore = workspace.capabilities.includes('workflow:update');
   const items = shownData(versions)?.items;

@@ -58,7 +58,7 @@ const workflowRevisionNumberSchema = z
   .max(Number.MAX_SAFE_INTEGER);
 export const workflowLifecycleRevisionSchema = workflowRevisionNumberSchema;
 /** ADR 041: advances once per effective rename, independent of lifecycle and drafts. */
-export const workflowNameRevisionSchema = workflowRevisionNumberSchema;
+export const workflowNameRevisionSchema = workflowRevisionNumberSchema.clone();
 export const workflowIdParamSchema = z
   .object({ workspaceId: z.uuid(), workflowId: workflowIdentifierSchema })
   .strict();
