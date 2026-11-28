@@ -90,7 +90,7 @@ export function StatusMark({
         aria-hidden="true"
         className={cn(
           'status-terminal',
-          display === 'compact' && 'max-[380px]:hidden',
+          display === 'compact' && 'max-sm:hidden',
         )}
       />
       {display !== 'mark' ? <span>{children ?? word}</span> : null}
