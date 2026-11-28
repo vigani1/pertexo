@@ -17,6 +17,8 @@ it('preserves case identities, revisions and JSON when removing the version bind
       const versionId = randomUUID();
       const caseId = randomUUID();
       const checksum = `wf:sha256:${'a'.repeat(64)}`;
+      const createdAt = new Date('2026-01-01T12:00:00Z');
+      const updatedAt = new Date('2026-01-02T12:00:00Z');
       await admin.query(
         `insert into app.workflow_versions
        (id,workspace_id,workflow_id,version_number,graph_json,checksum,executable_json,published_by)
@@ -25,17 +27,34 @@ it('preserves case identities, revisions and JSON when removing the version bind
       );
       await admin.query(
         `insert into app.workflow_input_cases
-       (id,workspace_id,workflow_id,workflow_version_id,version_checksum,name,revision)
-       values ($1,$2,$3,$4,$5,'Retained case',2)`,
-        [caseId, workspaceId, workflowId, versionId, checksum],
+       (id,workspace_id,workflow_id,workflow_version_id,version_checksum,name,revision,created_at,updated_at)
+       values ($1,$2,$3,$4,$5,'Retained case',2,$6,$7)`,
+        [
+          caseId,
+          workspaceId,
+          workflowId,
+          versionId,
+          checksum,
+          createdAt,
+          updatedAt,
+        ],
       );
-      const inputs = ['{"order":1}', '{"order":2}'];
-      for (const [index, input] of inputs.entries())
+      const payloads = [
+        {
+          input: '{"order":1}',
+          expectations: '{"assertions":[],"outcome":"succeeds"}',
+        },
+        {
+          input: '{"order":2}',
+          expectations: '{"assertions":[],"outcome":"fails"}',
+        },
+      ];
+      for (const [index, { input, expectations }] of payloads.entries())
         await admin.query(
           `insert into app.workflow_input_case_payloads
-         (workspace_id,case_id,revision,input,canonical_bytes)
-         values ($1,$2,$3,$4,octet_length($4::text))`,
-          [workspaceId, caseId, index + 1, input],
+         (workspace_id,case_id,revision,input,expectations,canonical_bytes)
+         values ($1,$2,$3,$4,$5,octet_length($4::text)+octet_length($5::text))`,
+          [workspaceId, caseId, index + 1, input, expectations],
         );
 
       await copyFile(
@@ -45,19 +64,25 @@ it('preserves case identities, revisions and JSON when removing the version bind
       await migrateDatabase(config, directory);
 
       const { rows } = await admin.query(
-        `select c.id, c.workflow_id, c.name, p.revision, p.input
+        `select c.id, c.workspace_id, c.workflow_id, c.name,
+                c.revision as case_revision, c.created_at, c.updated_at,
+                p.revision, p.input, p.expectations
        from app.workflow_input_cases c
        join app.workflow_input_case_payloads p on p.workspace_id=c.workspace_id and p.case_id=c.id
        where c.id=$1 order by p.revision`,
         [caseId],
       );
       expect(rows).toEqual(
-        inputs.map((input, index) => ({
+        payloads.map((payload, index) => ({
           id: caseId,
+          workspace_id: workspaceId,
           workflow_id: workflowId,
           name: 'Retained case',
+          case_revision: 2,
+          created_at: createdAt,
+          updated_at: updatedAt,
           revision: index + 1,
-          input,
+          ...payload,
         })),
       );
       await expect(

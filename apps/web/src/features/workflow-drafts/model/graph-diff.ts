@@ -57,6 +57,11 @@ export type WorkflowGraphDiff = Readonly<{
 
 type GraphEdge = WorkflowGraphContract['edges'][number];
 type LinkEndpoints = Pick<GraphEdge, 'source' | 'target'>;
+type ScopedLink = Readonly<{
+  id: string;
+  identity: string;
+  link: LinkEndpoints;
+}>;
 type GraphLevel = Readonly<{
   nodes: readonly WorkflowNode[];
   edges?: readonly GraphEdge[];
@@ -81,13 +86,29 @@ export function graphSteps(
   return steps;
 }
 
-function graphLinks(level: GraphLevel): readonly GraphEdge[] {
-  return [
-    ...(level.edges ?? []),
-    ...level.nodes.flatMap((node) =>
-      node.structured === undefined ? [] : graphLinks(node.structured.body),
-    ),
-  ];
+function linksByEndpoints(graph: GraphLevel) {
+  const links = new Map<string, ScopedLink>();
+  const visit = (level: GraphLevel, scope: readonly string[]) => {
+    for (const { id, source, target } of level.edges ?? []) {
+      const endpoints = JSON.stringify([
+        scope,
+        source.nodeId,
+        source.port,
+        target.nodeId,
+        target.port,
+      ]);
+      links.set(endpoints, {
+        id,
+        identity: JSON.stringify([scope, id]),
+        link: { source, target },
+      });
+    }
+    for (const node of level.nodes)
+      if (node.structured !== undefined)
+        visit(node.structured.body, [...scope, node.id]);
+  };
+  visit(graph, []);
+  return links;
 }
 
 /**
@@ -133,24 +154,21 @@ export function diffWorkflowGraphs(
         mappings,
       });
   }
-  const edgeKey = (edge: LinkEndpoints) =>
-    `${edge.source.nodeId}\u0000${edge.source.port}\u0000${edge.target.nodeId}\u0000${edge.target.port}`;
-  const byEndpoints = (graph: WorkflowGraphContract) =>
-    new Map(graphLinks(graph).map((edge) => [edgeKey(edge), edge]));
-  const beforeEdges = byEndpoints(before);
-  const afterEdges = byEndpoints(after);
-  const addedEdges = [...afterEdges].flatMap(([key, { id, source, target }]) =>
-    beforeEdges.has(key) ? [] : [{ id, link: { source, target } }],
+  const beforeEdges = linksByEndpoints(before);
+  const afterEdges = linksByEndpoints(after);
+  const addedEdges = [...afterEdges].flatMap(([key, edge]) =>
+    beforeEdges.has(key) ? [] : [edge],
   );
-  const removedEdges = [...beforeEdges].flatMap(
-    ([key, { id, source, target }]) =>
-      afterEdges.has(key) ? [] : [{ id, link: { source, target } }],
+  const removedEdges = [...beforeEdges].flatMap(([key, edge]) =>
+    afterEdges.has(key) ? [] : [edge],
   );
   const addedLinks = addedEdges.map(({ link }) => link);
   const removedLinks = removedEdges.map(({ link }) => link);
-  const removedById = new Map(removedEdges.map(({ id, link }) => [id, link]));
-  const changedLinks = addedEdges.flatMap(({ id, link }) => {
-    const previous = removedById.get(id);
+  const removedByIdentity = new Map(
+    removedEdges.map(({ identity, link }) => [identity, link]),
+  );
+  const changedLinks = addedEdges.flatMap(({ id, identity, link }) => {
+    const previous = removedByIdentity.get(identity);
     return previous === undefined
       ? []
       : [{ id, before: previous, after: link }];

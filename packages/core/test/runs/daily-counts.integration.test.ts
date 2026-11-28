@@ -89,6 +89,43 @@ it('counts ordinary runs and failures by local creation day across a daylight-sa
   ).resolves.toEqual({ items: [] });
 });
 
+it('includes both occurrences of midnight in the Usage chart and failed-run drill-down', async () => {
+  for (const createdAt of [
+    '2026-10-24T23:59:59Z',
+    '2026-10-25T00:30:00Z',
+    '2026-10-25T01:30:00Z',
+    '2026-10-26T00:59:59Z',
+    '2026-10-26T01:00:00Z',
+  ])
+    await addRun(busyWorkspace, intake, { status: 'failed', createdAt });
+
+  const scope = { actorId: person, workspaceId: busyWorkspace };
+  const chart = await runs.usageTrends({
+    ...scope,
+    period: '30d',
+    timeZone: 'Atlantic/Azores',
+    range: { from: '2026-10-25', before: '2026-10-26' },
+    includeWorkflowNames: true,
+  });
+  expect(chart.days).toMatchObject([
+    { day: '2026-10-25', total: 3, byStatus: { failed: 3 } },
+  ]);
+  expect(chart.mostFailures).toMatchObject([
+    { workflowId: intake, failures: 3 },
+  ]);
+  expect(chart.from).toBe('2026-10-25T00:00:00.000000Z');
+  expect(chart.before).toBe('2026-10-26T01:00:00.000000Z');
+  const drillDown = await runs.list({
+    ...scope,
+    workflowId: intake,
+    status: 'failed',
+    createdAtFrom: chart.from,
+    createdAtBefore: chart.before,
+    limit: 10,
+  });
+  expect(drillDown.items).toHaveLength(3);
+});
+
 async function addRun(
   workspaceId: string,
   workflowId: string,

@@ -15,11 +15,12 @@ const failedRunId = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
 const versionId = 'ffffffff-ffff-4fff-8fff-ffffffffffff';
 const timestamp = '2026-09-21T10:00:00.000Z';
 
-async function installRoutes(page: Page) {
+async function installRoutes(page: Page, localDay = '2026-09-21') {
   await page.clock.setFixedTime(new Date(timestamp));
   const workflowQueries: string[] = [];
   const runQueries: URLSearchParams[] = [];
   const statisticsQueries: URLSearchParams[] = [];
+  const dayQueries: URLSearchParams[] = [];
   await page.route(
     `**/v1/workspaces/${workspaceId}/run-statistics?**`,
     async (route) => {
@@ -33,13 +34,14 @@ async function installRoutes(page: Page) {
       });
     },
   );
-  await page.route(`**/v1/workspaces/${workspaceId}/run-days?**`, (route) =>
-    route.fulfill({
+  await page.route(`**/v1/workspaces/${workspaceId}/run-days?**`, (route) => {
+    dayQueries.push(new URL(route.request().url()).searchParams);
+    return route.fulfill({
       json: {
-        items: [{ day: '2026-09-21', runs: 39, failed: 1, finished: 38 }],
+        items: [{ day: localDay, runs: 39, failed: 1, finished: 38 }],
       },
-    }),
-  );
+    });
+  });
   await page.route('**/v1/users/me', (route) =>
     route.fulfill({
       json: createUserFixture({
@@ -159,7 +161,7 @@ async function installRoutes(page: Page) {
           },
         }),
     );
-  return { workflowQueries, runQueries, statisticsQueries };
+  return { workflowQueries, runQueries, statisticsQueries, dayQueries };
 }
 
 /** A run-statistics snapshot: one running run and two finished in the window. */
@@ -213,56 +215,69 @@ function run(id: string, status: 'failed' | 'succeeded') {
   };
 }
 
-test('shows a compact Today block after what needs attention on mobile', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  const queries = await installRoutes(page);
-  await page.goto(`/w/${workspaceId}`);
+test.describe('Home on a phone west of the UTC date boundary', () => {
+  test.use({ timezoneId: 'Pacific/Pago_Pago' });
 
-  // Home greets the person; the workspace's name is on its switcher above.
-  await expect(
-    page.getByRole('heading', {
-      level: 1,
-      name: /^Good (morning|afternoon|evening)\b/u,
-    }),
-  ).toBeVisible();
-  const attention = page.getByRole('region', { name: 'Needs you' });
-  await expect(attention.getByText('Daily intake failed')).toBeVisible();
-  await expect(
-    attention.getByRole('link', { name: 'Open run' }),
-  ).toHaveAttribute('href', `/w/${workspaceId}/runs/${failedRunId}`);
-  const today = page.getByRole('region', { name: 'Today' });
-  await expect(today.getByText('38 runs finished')).toBeVisible();
-  await expect(
-    today.getByRole('link', { name: 'Daily intake Succeeded' }),
-  ).toHaveAttribute('href', `/w/${workspaceId}/runs/${runId}`);
-  await expect(page.getByRole('img', { name: /Timeline of/u })).toBeHidden();
-  for (const status of ['running', 'waiting', 'queued', 'failed'])
+  test('shows a compact Today block after what needs attention on mobile', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const queries = await installRoutes(page, '2026-09-20');
+    await page.goto(`/w/${workspaceId}`);
+
+    // Home greets the person; the workspace's name is on its switcher above.
+    await expect(
+      page.getByRole('heading', {
+        level: 1,
+        name: /^Good (morning|afternoon|evening)\b/u,
+      }),
+    ).toBeVisible();
+    const attention = page.getByRole('region', { name: 'Needs you' });
+    await expect(attention.getByText('Daily intake failed')).toBeVisible();
+    await expect(
+      attention.getByRole('link', { name: 'Open run' }),
+    ).toHaveAttribute('href', `/w/${workspaceId}/runs/${failedRunId}`);
+    const today = page.getByRole('region', { name: 'Today' });
+    await expect(today.getByText('38 runs finished')).toBeVisible();
     expect(
-      queries.runQueries.some((query) => query.get('status') === status),
+      queries.dayQueries.map((query) => Object.fromEntries(query)),
+    ).toEqual([
+      {
+        from: '2026-09-20',
+        before: '2026-09-21',
+        timeZone: 'Pacific/Pago_Pago',
+      },
+    ]);
+    await expect(
+      today.getByRole('link', { name: 'Daily intake Succeeded' }),
+    ).toHaveAttribute('href', `/w/${workspaceId}/runs/${runId}`);
+    await expect(page.getByRole('img', { name: /Timeline of/u })).toBeHidden();
+    for (const status of ['running', 'waiting', 'queued', 'failed'])
+      expect(
+        queries.runQueries.some((query) => query.get('status') === status),
+      ).toBe(true);
+    expect(
+      queries.runQueries
+        .find((query) => query.get('status') === 'failed')
+        ?.get('createdAtFrom'),
+    ).toBeTruthy();
+    expect(queries.statisticsQueries.map(String)).toContain('window=24h');
+
+    await expect(
+      page
+        .getByRole('navigation', { name: 'Workspace' })
+        .getByRole('link', { name: 'Home' }),
+    ).toHaveAttribute('aria-current', 'page');
+
+    await page.getByRole('button', { name: 'Refresh' }).click();
+    await expect(page.getByRole('button', { name: 'Refresh' })).toBeEnabled();
+    await expectAccessibleInBothThemes(page);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
     ).toBe(true);
-  expect(
-    queries.runQueries
-      .find((query) => query.get('status') === 'failed')
-      ?.get('createdAtFrom'),
-  ).toBeTruthy();
-  expect(queries.statisticsQueries.map(String)).toContain('window=24h');
-
-  await expect(
-    page
-      .getByRole('navigation', { name: 'Workspace' })
-      .getByRole('link', { name: 'Home' }),
-  ).toHaveAttribute('aria-current', 'page');
-
-  await page.getByRole('button', { name: 'Refresh' }).click();
-  await expect(page.getByRole('button', { name: 'Refresh' })).toBeEnabled();
-  await expectAccessibleInBothThemes(page);
-  expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= window.innerWidth,
-    ),
-  ).toBe(true);
+  });
 });
 
 test('opens a plotted run from a native timeline link with the keyboard', async ({

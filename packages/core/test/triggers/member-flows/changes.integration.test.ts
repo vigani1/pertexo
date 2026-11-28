@@ -175,13 +175,16 @@ describe('an exact retry of a trigger command', () => {
       endpointKeyHash,
       ...receipt(),
     };
+    expect(await writes(scenario)).toMatchObject([{ endpoint_rotations: 0 }]);
     await expect(webhook.rotateEndpoint(command)).resolves.toMatchObject({
       replayed: false,
     });
+    const before = await writes(scenario);
+    expect(before).toMatchObject([{ endpoint_rotations: 1 }]);
     await expect(webhook.rotateEndpoint(command)).resolves.toMatchObject({
       replayed: true,
     });
-    const before = await writes(scenario);
+    expect(await writes(scenario)).toEqual(before);
     await expect(
       webhook.rotateEndpoint({
         ...command,

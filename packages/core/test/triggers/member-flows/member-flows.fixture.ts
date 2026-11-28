@@ -100,11 +100,15 @@ export async function writes({ verification, resources }: Scenario) {
             (select count(*)::int from app.idempotency_records record
               where record.workspace_id=endpoint.workspace_id) receipts,
             (select count(*)::int from app.webhook_test_events listener
-              where listener.workspace_id=endpoint.workspace_id) listeners
+              where listener.workspace_id=endpoint.workspace_id) listeners,
+            (select count(*)::int from app.audit_events audit
+              where audit.workspace_id=endpoint.workspace_id
+                and audit.target_type='webhook_trigger' and audit.target_id=$3
+                and audit.action='webhook.trigger.endpoint.rotate') endpoint_rotations
        from app.webhook_trigger_endpoints endpoint
        join app.trigger_schedules schedule on schedule.trigger_id=$2
       where endpoint.id=$1`,
-    [verification.endpointId, resources.scheduleId],
+    [verification.endpointId, resources.scheduleId, resources.webhookId],
   );
   return rows;
 }

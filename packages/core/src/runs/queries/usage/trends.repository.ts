@@ -1,13 +1,10 @@
 import { USAGE_TREND_RANKED_WORKFLOWS } from '@pertexo/workflow-model';
-import {
-  runCreationDay,
-  runCreationDayRange,
-} from '../history/daily-counts.repository.js';
 import { DAY_INTERVAL } from '../../../shared/sql-intervals.repository.js';
 import {
   and,
   asc,
   eq,
+  gte,
   gt,
   inArray,
   lt,
@@ -26,6 +23,18 @@ import { emptyRunCounts, type RunStatusCounts } from '../counts.js';
 
 const timestamp = (expression: SQLWrapper) =>
   sql<string>`to_char(${expression} at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
+
+function localDayStart(day: SQLWrapper, zone: SQLWrapper) {
+  const midnight = sql`(${day})::timestamp`;
+  const resolved = sql`(${midnight} at time zone ${zone})`;
+  const previousMidnight = sql`((${day})::date - 1)::timestamp at time zone ${zone}`;
+  const withPreviousOffset = sql`(((${previousMidnight}) at time zone 'UTC' + ${DAY_INTERVAL}) at time zone 'UTC')`;
+  // PostgreSQL can choose the later occurrence when midnight repeats. Keep
+  // the earlier instant if the offset from the previous day also maps there.
+  return sql`(case when ${withPreviousOffset} at time zone ${zone} = ${midnight}
+    then least(${resolved}, ${withPreviousOffset}) else ${resolved} end)`;
+}
+
 export function readTrendBounds(
   { db, workspaceId }: ResourceTransaction,
   days: number,
@@ -41,14 +50,13 @@ export function readTrendBounds(
       : sql`${range.from}::date`;
   const before =
     range === undefined ? sql`${today} + 1` : sql`${range.before}::date`;
-  const fromAt = sql`(${from})::timestamp at time zone ${zone}`;
+  const fromAt = localDayStart(from, zone);
+  const beforeAt = localDayStart(before, zone);
   return db
     .select({
       as_of: timestamp(now),
       from_at: timestamp(fromAt),
-      before_at: timestamp(
-        sql`least(${now}, (${before})::timestamp at time zone ${zone})`,
-      ),
+      before_at: timestamp(sql`least(${now}, ${beforeAt})`),
       from_day: sql<string>`to_char((${from})::date, 'YYYY-MM-DD')`,
       before_day: sql<string>`to_char((${before})::date, 'YYYY-MM-DD')`,
       time_zone: sql<string>`${zone}`,
@@ -85,12 +93,8 @@ function windowRuns(
         and(
           eq(workflowRuns.workspaceId, workspaceId),
           ordinaryRunSql('workflow_runs'),
-          ...runCreationDayRange(
-            runCreationDay(sql`${bounds.time_zone}`),
-            sql`${bounds.from_day}`,
-            sql`${bounds.before_day}`,
-          ),
-          lt(workflowRuns.createdAt, sql`${bounds.as_of}::timestamptz`),
+          gte(workflowRuns.createdAt, sql`${bounds.from_at}::timestamptz`),
+          lt(workflowRuns.createdAt, sql`${bounds.before_at}::timestamptz`),
           workflowScopeSql(
             resources,
             sql`${workflowRuns.workflowId}`,
