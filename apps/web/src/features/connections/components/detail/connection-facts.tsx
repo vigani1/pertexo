@@ -63,6 +63,23 @@ export function ConnectionFacts({
         {anyHistory ? (
           <Fact term="Last tested">{testedWhen(health.lastTestedAt)}</Fact>
         ) : null}
+        {health.lastHealthTransitionAt == null ? null : (
+          <Fact term="Health changed">
+            {testedWhen(health.lastHealthTransitionAt)}
+            {health.lastHealthTransitionSource == null ? null : (
+              <span className="block text-xs text-muted-foreground">
+                {
+                  {
+                    run: 'From a workflow run',
+                    test: 'From an explicit test',
+                    rotation: 'Credential replaced',
+                    revoke: 'Connection revoked',
+                  }[health.lastHealthTransitionSource]
+                }
+              </span>
+            )}
+          </Fact>
+        )}
         <Fact term="Added">{formatDate(connection.createdAt)}</Fact>
         {edited ? (
           <Fact term="Updated">{formatMoment(connection.updatedAt)}</Fact>
@@ -102,23 +119,6 @@ export function ConnectionDetails({
         {health.lastRunObservedAt == null ? null : (
           <Fact term="Used by a run">
             {testedWhen(health.lastRunObservedAt)}
-          </Fact>
-        )}
-        {health.lastHealthTransitionAt == null ? null : (
-          <Fact term="Health changed">
-            {testedWhen(health.lastHealthTransitionAt)}
-            {health.lastHealthTransitionSource == null ? null : (
-              <span className="block text-xs text-muted-foreground">
-                {
-                  {
-                    run: 'From a workflow run',
-                    test: 'From an explicit test',
-                    rotation: 'Credential replaced',
-                    revoke: 'Connection revoked',
-                  }[health.lastHealthTransitionSource]
-                }
-              </span>
-            )}
           </Fact>
         )}
         <IdentifierFact
