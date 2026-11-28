@@ -54,7 +54,6 @@ function ErrorWorkflowEditor(props: ErrorWorkflowEditorProps) {
           label={
             <span className="sr-only">When this workflow fails, run …</span>
           }
-          description="Published workflows that start with When a workflow fails."
         >
           {(control) => (
             <Select
@@ -222,25 +221,25 @@ export function ErrorWorkflowSection(scope: Scope) {
           {(settings) => (
             <SettingDetails
               summary={
-                <>
-                  {settings.targetWorkflowId === null ? (
-                    <>
-                      <b>Nothing else runs</b> when this workflow fails.
-                    </>
-                  ) : (
-                    <>
-                      When this workflow fails, Pertexo runs{' '}
-                      <b>
-                        {settings.targetWorkflowName ??
-                          'a workflow you can’t open'}
-                      </b>
-                      .
-                    </>
-                  )}
-                  {editable
-                    ? null
-                    : ' Changing it takes edit access to both workflows.'}
-                </>
+                editable ? undefined : (
+                  <>
+                    {settings.targetWorkflowId === null ? (
+                      <>
+                        <b>Nothing else runs</b> when this workflow fails.
+                      </>
+                    ) : (
+                      <>
+                        When this workflow fails, Pertexo runs{' '}
+                        <b>
+                          {settings.targetWorkflowName ??
+                            'a workflow you can’t open'}
+                        </b>
+                        .
+                      </>
+                    )}
+                    {' Changing it takes edit access to both workflows.'}
+                  </>
+                )
               }
               rules={
                 <>

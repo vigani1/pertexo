@@ -21,14 +21,17 @@ export function TimeRangeFilter({
   search,
   onSearchChange,
   dayDetails,
+  countScope,
 }: Readonly<{
   search: RunSearch;
   dayDetails: CalendarDayDetails;
+  countScope: string;
   onSearchChange: (search: RunSearch) => void;
 }>) {
   return (
     <DayRangePicker
       title="When runs started"
+      description={countScope}
       label={timeRangeLabel(search)}
       className="justify-start"
       presets={runPresetRanges.map((range) => ({

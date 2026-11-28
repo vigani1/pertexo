@@ -75,37 +75,24 @@ function WorkflowRule({
   }
   return (
     <form
-      className="flex w-full min-w-0 flex-col items-start gap-2 sm:w-56"
+      className="grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-2 sm:w-56"
       onSubmit={(event) => {
         event.preventDefault();
         void save();
       }}
     >
-      <LabelledField
-        id="workflow-auto-pause-enabled"
-        label="Auto-pause for this workflow"
-        description={
-          current.enabled
-            ? 'Triggered runs pause after repeated failures.'
-            : 'Repeated failures won’t pause this workflow.'
-        }
-      >
-        {(control) => (
-          <Switch
-            {...control}
-            name="autoPauseEnabled"
-            checked={current.enabled}
-            disabled={command.pending}
-            onCheckedChange={(enabled) => {
-              setDraft({ ...current, enabled });
-            }}
-          />
-        )}
-      </LabelledField>
+      <Switch
+        aria-label="Auto-pause for this workflow"
+        name="autoPauseEnabled"
+        checked={current.enabled}
+        disabled={command.pending}
+        onCheckedChange={(enabled) => {
+          setDraft({ ...current, enabled });
+        }}
+      />
       <LabelledField
         id="workflow-auto-pause-threshold"
-        label="Pause after failures in a row"
-        description={`Leave blank for the workspace default, ${String(settings.workspaceThreshold)}.`}
+        label={<span className="sr-only">Pause after failures in a row</span>}
         error={validation.error('threshold')}
       >
         {(control) => (
@@ -128,7 +115,7 @@ function WorkflowRule({
           />
         )}
       </LabelledField>
-      <div>
+      <div className="col-span-full">
         <ProgressButton
           type="submit"
           variant="outline"
@@ -139,7 +126,9 @@ function WorkflowRule({
           Save auto-pause rule
         </ProgressButton>
       </div>
-      <CommandProblem command={command} />
+      <div className="col-span-full empty:hidden">
+        <CommandProblem command={command} />
+      </div>
     </form>
   );
 }

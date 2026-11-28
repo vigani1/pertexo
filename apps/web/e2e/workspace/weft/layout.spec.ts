@@ -18,6 +18,7 @@ test.describe.configure({ mode: 'parallel' });
 const viewports = [
   [390, 844],
   [768, 1024],
+  [1024, 1366],
   [1024, 768],
   [1280, 900],
   [1440, 900],
@@ -104,7 +105,7 @@ for (const [width, height] of viewports) {
           if (capture) {
             await mkdir(capture, { recursive: true });
             await page.screenshot({
-              path: `${capture}/${screen.name}-${String(width)}-${colorScheme}.png`,
+              path: `${capture}/${screen.name}-${String(width)}x${String(height)}-${colorScheme}.png`,
               fullPage: (await page.getByRole('dialog').count()) === 0,
             });
           }
@@ -137,6 +138,13 @@ for (const [width, height] of viewports) {
 }
 
 async function checkSettingsLayout(page: Page, width: number) {
+  const autoPause = page.getByRole('region', { name: 'Automatic pause' });
+  await expect(
+    autoPause.getByText('Auto-pause for this workflow', { exact: true }),
+  ).toBeHidden();
+  await expect(
+    autoPause.getByRole('switch', { name: 'Auto-pause for this workflow' }),
+  ).toBeVisible();
   const concurrency = page.getByRole('region', {
     name: 'Runs at once',
   });
@@ -258,3 +266,37 @@ for (const workflowType of ['without-form', 'manual-only'] as const) {
     await expect(page).toHaveURL(`/w/${workspaceId}/runs/${succeededRunId}`);
   });
 }
+
+test('separates workspace day counts from the filtered run archive', async ({
+  page,
+}) => {
+  await installWorkspaceRoutes(page);
+  await page.route(
+    `**/v1/workspaces/${workspaceId}/run-days?*`,
+    async (route) => {
+      const url = new URL(route.request().url());
+      const before = url.searchParams.get('before');
+      if (before === null)
+        throw new Error('Expected a bounded run-days request');
+      const today = new Date(`${before}T00:00:00.000Z`);
+      today.setUTCDate(today.getUTCDate() - 1);
+      await route.fulfill({
+        json: {
+          items: [
+            { day: today.toISOString().slice(0, 10), runs: 48, failed: 1 },
+          ],
+        },
+      });
+    },
+  );
+  await page.goto(`/w/${workspaceId}/runs?status=failed`);
+  const dayStrip = page.getByRole('group', {
+    name: 'Jump to a day',
+  });
+  await expect(dayStrip).toHaveAccessibleDescription(
+    'Daily totals for all workspace runs.',
+  );
+  await expect(
+    dayStrip.getByRole('button', { name: /Today.*48 runs/u }),
+  ).toBeVisible();
+});

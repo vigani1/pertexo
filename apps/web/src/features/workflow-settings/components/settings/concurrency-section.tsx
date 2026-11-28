@@ -114,7 +114,6 @@ function ConcurrencyEditor({
       <LabelledField
         id="workflow-concurrency-limit"
         label={<span className="sr-only">Runs at once</span>}
-        description="Leave blank for no limit of its own."
         error={validation.error('limit')}
       >
         {(control) => (
@@ -123,6 +122,7 @@ function ConcurrencyEditor({
             ref={validation.register('limit')}
             name="concurrencyLimit"
             inputMode="numeric"
+            placeholder="No limit"
             autoComplete="off"
             value={current.value}
             disabled={command.pending}
@@ -203,15 +203,21 @@ function ConcurrencyPolicy({
     <div className="flex flex-col gap-5">
       <SettingDetails
         summary={
-          <>
-            {limitSummary(settings)}
-            {canUpdate
-              ? null
-              : ' Your role or the workspace’s state doesn’t allow changing it.'}
-          </>
+          canUpdate && settings.limit !== null ? undefined : (
+            <>
+              {limitSummary(settings)}
+              {canUpdate
+                ? null
+                : ' Your role or the workspace’s state doesn’t allow changing it.'}
+            </>
+          )
         }
         rules={
           <>
+            <p>
+              Queue makes extra events wait. Skip drops extra trigger events and
+              refuses manual starts.
+            </p>
             <p>
               Running and waiting runs, plus starts already reserved, take a
               place across every published version. Calls and draft tests always
