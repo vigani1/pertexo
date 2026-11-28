@@ -4,6 +4,7 @@ import { File as NodeFile } from 'node:buffer';
 import { expect } from 'vitest';
 import { mockServer } from '../../support/mock-server';
 import { testFetch } from '../../support/render-app';
+import { observeUploadOptions } from '../../support/upload-fetch-options';
 export const workspaceId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 export const artifactId = '55555555-5555-4555-8555-555555555555';
 export const path = `http://pertexo.test/v1/workspaces/${workspaceId}/artifacts`;
@@ -37,6 +38,7 @@ export function setup(
     missingPut?: boolean;
   } = {},
 ) {
+  const uploadOptions = observeUploadOptions(store);
   const keys: (string | null)[] = [];
   let puts = 0;
   let finalizes = 0;
@@ -107,13 +109,16 @@ export function setup(
       });
     }),
     http.put('https://objects.example.test/input', async ({ request }) => {
+      const optionsAtFetch = uploadOptions()[puts];
       puts++;
       expect(new Uint8Array(await request.arrayBuffer())).toEqual(bytes);
-      expect(request.credentials).toBe('omit');
-      expect(request.redirect).toBe('error');
+      expect(optionsAtFetch?.credentials).toBe('omit');
+      expect(optionsAtFetch?.redirect).toBe('error');
       expect(request.headers.has('cookie')).toBe(false);
       expect(request.headers.has('x-csrf-token')).toBe(false);
-      expect(request.headers.has('content-length')).toBe(false);
+      expect(new Headers(optionsAtFetch?.headers).has('content-length')).toBe(
+        false,
+      );
       return (options.lostPut || options.missingPut) && puts === 1
         ? HttpResponse.error()
         : new HttpResponse(null);

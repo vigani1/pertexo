@@ -222,12 +222,12 @@ describe('team: invitations', () => {
       expect(
         within(results).getByText('first@example.test').closest('li'),
       ).toHaveTextContent('Sent');
+      expect(
+        within(results).getByText('taken@example.test').closest('li'),
+      ).toHaveTextContent(
+        'taken@example.test already has a pending invitation or is a member.',
+      );
     });
-    expect(
-      within(results).getByText('taken@example.test').closest('li'),
-    ).toHaveTextContent(
-      'taken@example.test already has a pending invitation or is a member.',
-    );
     expect(sent).toEqual([
       { email: 'first@example.test', role: 'operator' },
       { email: 'taken@example.test', role: 'operator' },

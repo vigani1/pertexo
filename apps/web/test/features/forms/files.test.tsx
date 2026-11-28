@@ -18,9 +18,11 @@ import { FormResponse } from '@/features/forms/components/form-response';
 import { FormFieldsEditor } from '@/features/forms/components/field-editor';
 import type { FormUploadTarget } from '@/features/forms/data/form-uploads.api';
 import { ApiError } from '@/lib/api/error';
+import { observeUploadOptions } from '../../support/upload-fetch-options';
 import {
   fields,
   file,
+  store,
   storeAccepts,
   target,
   stubWebCrypto,
@@ -29,7 +31,8 @@ import {
 stubWebCrypto();
 
 it('attaches a file through the response’s upload and sends only its upload ID', async () => {
-  const puts = storeAccepts();
+  const uploadOptions = observeUploadOptions(store);
+  storeAccepts();
   const uploads = target();
   const send = vi.fn().mockResolvedValue(undefined);
   render(<FormResponse fields={fields} uploads={uploads} onSubmit={send} />);
@@ -52,7 +55,9 @@ it('attaches a file through the response’s upload and sends only its upload ID
     expect.any(String),
     expect.any(AbortSignal),
   );
-  expect(puts).toHaveBeenCalledExactlyOnceWith('omit');
+  expect(uploadOptions().map(({ credentials }) => credentials)).toEqual([
+    'omit',
+  ]);
   await user.click(screen.getByRole('button', { name: 'Send response' }));
   await waitFor(() => {
     expect(send).toHaveBeenCalledWith({

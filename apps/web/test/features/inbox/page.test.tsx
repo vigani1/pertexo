@@ -361,10 +361,14 @@ describe('new failure notice', () => {
         ),
       ),
     );
-    const { router } = await renderLoadedApp(`/w/${workspaceId}/settings`);
+    const { queryClient, router } = await renderLoadedApp(
+      `/w/${workspaceId}/settings`,
+    );
 
     await waitFor(() => {
       expect(spineInbox().getByRole('link', { name: 'Inbox' })).toBeVisible();
+      // The zero-unread link is also visible while its initial summary loads.
+      expect(queryClient.isFetching()).toBe(0);
     });
     state.threads = [thread(importId, { revision: '8' })];
     state.revision = '8';

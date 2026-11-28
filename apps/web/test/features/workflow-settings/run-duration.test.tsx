@@ -122,7 +122,7 @@ describe('workflow settings: run duration', () => {
     ).toBeVisible();
     expect(saves).toHaveLength(1);
     await event.click(
-      within(section).getByRole('button', { name: 'Apply again' }),
+      await within(section).findByRole('button', { name: 'Apply again' }),
     );
     expect(
       await screen.findByText('Runs may take up to 15 minutes in the draft'),
