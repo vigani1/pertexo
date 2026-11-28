@@ -222,6 +222,18 @@ export const workflowDraftResponseSchema = z
     updatedAt: z.iso.datetime(),
   })
   .apply(responseSchema);
+export const workflowDraftAttributionResponseSchema = responseSchema(
+  workflowDraftResponseSchema
+    .pick({ revision: true, updatedAt: true })
+    .extend({
+      updatedBy: personReferenceSchema.nullable(),
+    })
+    .strict(),
+);
+export type WorkflowDraftAttributionResponse = z.output<
+  typeof workflowDraftAttributionResponseSchema
+>;
+
 export const workflowVersionRestoreResponseSchema = responseSchema(
   workflowDraftResponseSchema.extend({
     recoveryCopyId: z.uuid().nullable(),

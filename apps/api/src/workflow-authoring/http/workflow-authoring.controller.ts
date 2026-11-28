@@ -168,6 +168,21 @@ export class WorkflowAuthoringController {
     return result.body;
   }
 
+  @Route(routes.draftAttribution)
+  public async draftAttribution(
+    @Req() request: WorkflowAuthoringRequest,
+    @Caller() caller: WorkspaceCaller,
+    @In() { params }: RouteInput<typeof routes.draftAttribution>,
+  ) {
+    return withRequestOperationSignal(request, (signal) =>
+      this.getDraft.attribution({
+        ...serviceCaller(caller),
+        workflowId: params.workflowId,
+        signal,
+      }),
+    );
+  }
+
   @Route(routes.save)
   public async save(
     @Req() request: WorkflowAuthoringRequest,

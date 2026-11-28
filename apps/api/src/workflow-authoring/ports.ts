@@ -29,6 +29,7 @@ export type WorkflowAuthoringPersistence = Pick<
   | 'listWorkflows'
   | 'getWorkflow'
   | 'getDraft'
+  | 'getDraftAttribution'
   | 'validateDraft'
   | 'listVersions'
   | 'saveDraft'

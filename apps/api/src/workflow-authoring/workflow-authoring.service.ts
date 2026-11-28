@@ -185,7 +185,9 @@ export class GetWorkflowService {
 
 export class GetWorkflowDraftService {
   public constructor(
-    private readonly persistence: AuthoringPersistence<'getDraft'>,
+    private readonly persistence: AuthoringPersistence<
+      'getDraft' | 'getDraftAttribution'
+    >,
     private readonly authorization: WorkspaceAuthorizationSource,
     private readonly telemetry: WorkflowAuthoringTelemetry = NOOP_WORKFLOW_AUTHORING_TELEMETRY,
   ) {}
@@ -207,6 +209,19 @@ export class GetWorkflowDraftService {
         return serializeWorkflowDraft(draft, input.includeGraphDigest);
       },
     );
+  }
+
+  public async attribution(input: WorkflowResourceInput) {
+    await authorizeWorkflowRead(input, this.authorization);
+    const draft = await this.persistence.getDraftAttribution({
+      workspaceId: input.routeWorkspaceId,
+      workflowId: input.workflowId,
+      actorId: input.actor.actorId,
+      signal: input.signal,
+    });
+    if (draft === null)
+      throw new WorkflowNotFoundError('Workflow is not visible');
+    return { ...draft, updatedAt: draft.updatedAt.toISOString() };
   }
 }
 

@@ -112,6 +112,7 @@ export function createStubApiWorkflowRuntime(
         createWorkflow: () => Promise.reject(new Error('not used')),
         listWorkflows: () => Promise.resolve({ items: [] }),
         getWorkflow: () => Promise.resolve(null),
+        getDraftAttribution: () => Promise.resolve(null),
         getDraft: () => Promise.resolve(null),
         validateDraft: () => Promise.resolve(null),
         listVersions: () => Promise.resolve({ items: [] }),

@@ -2,7 +2,7 @@ import { QUERY_FRESHNESS } from '@/lib/api/query-timings';
 import { queryOptions } from '@tanstack/react-query';
 import { findWorkflowVersion } from '@/features/workflow-versions/workflow-versions-queries.public';
 import type { ApiClient } from '@/lib/api/client';
-import { getWorkflowDraft } from './workflow-editor.api';
+import { getDraftAttribution, getWorkflowDraft } from './workflow-editor.api';
 
 export const workflowDraftKeys = {
   detail: (userId: string, workspaceId: string, workflowId: string) =>
@@ -15,7 +15,26 @@ export const workflowDraftKeys = {
       workflowId,
       'draft',
     ] as const,
+  attribution: (userId: string, workspaceId: string, workflowId: string) =>
+    [
+      ...workflowDraftKeys.detail(userId, workspaceId, workflowId),
+      'attribution',
+    ] as const,
 };
+
+export function workflowDraftAttributionQueryOptions(
+  apiClient: ApiClient,
+  userId: string,
+  workspaceId: string,
+  workflowId: string,
+) {
+  return queryOptions({
+    queryKey: workflowDraftKeys.attribution(userId, workspaceId, workflowId),
+    queryFn: ({ signal }) =>
+      getDraftAttribution(apiClient, workspaceId, workflowId, signal),
+    staleTime: QUERY_FRESHNESS.none,
+  });
+}
 
 export function workflowDraftQueryOptions(
   apiClient: ApiClient,

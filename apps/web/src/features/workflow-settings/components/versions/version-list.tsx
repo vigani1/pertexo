@@ -1,3 +1,5 @@
+import type { WorkflowDraftAttributionResponse } from '@pertexo/contracts';
+import { memberAttributionLabel } from '@/lib/format/member-attribution';
 import { Link } from '@tanstack/react-router';
 import {
   DetailRowControl,
@@ -23,7 +25,7 @@ export function VersionList({
   selectedId,
   onSelect,
   draftLink,
-  draftSavedAt,
+  draft,
 }: Readonly<{
   versions: readonly HistoryVersion[];
   liveVersionId: string | null;
@@ -31,7 +33,7 @@ export function VersionList({
   selectedId: string | undefined;
   onSelect: (version: HistoryVersion) => void;
   draftLink: Readonly<{ workspaceId: string; workflowId: string }>;
-  draftSavedAt: string | undefined;
+  draft: WorkflowDraftAttributionResponse | undefined;
 }>) {
   return (
     <nav aria-label="Versions" className="flex flex-col">
@@ -54,17 +56,18 @@ export function VersionList({
                   : `Draft · candidate v${String(versions[0].versionNumber + 1)}`}
               </span>
               <span className="block text-meta text-subtle-foreground">
-                {draftSavedAt === undefined ? (
+                {draft === undefined ? (
                   'Edit it in Build, then publish'
                 ) : (
                   <>
                     Saved{' '}
                     <time
-                      dateTime={draftSavedAt}
-                      title={formatDateTime(draftSavedAt)}
+                      dateTime={draft.updatedAt}
+                      title={formatDateTime(draft.updatedAt)}
                     >
-                      {formatMoment(draftSavedAt)}
-                    </time>
+                      {formatMoment(draft.updatedAt)}
+                    </time>{' '}
+                    by {memberAttributionLabel(draft.updatedBy)}
                   </>
                 )}
               </span>
