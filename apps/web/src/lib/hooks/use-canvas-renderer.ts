@@ -11,6 +11,7 @@ import { usePrefersReducedMotion } from './use-prefers-reduced-motion';
 export interface CanvasRenderer {
   resize(width: number, height: number, pixelRatio: number): void;
   render(timeSeconds: number, deltaSeconds: number): void;
+  dispose?(): void;
 }
 
 const MAX_PIXEL_RATIO = 2;
@@ -44,12 +45,15 @@ export function useCanvasRenderer<Renderer extends CanvasRenderer>({
   canvasRef,
   createRenderer,
   animate = true,
+  recreateOnThemeChange = true,
 }: Readonly<{
   canvasRef: RefObject<HTMLCanvasElement | null>;
   createRenderer: (canvas: HTMLCanvasElement) => Renderer;
   animate?: boolean | undefined;
+  recreateOnThemeChange?: boolean;
 }>): CanvasHandle<Renderer> {
   const { theme } = useAppearance();
+  const rendererTheme = recreateOnThemeChange ? theme : undefined;
   const rendererRef = useRef<Renderer | null>(null);
   const loopRef = useRef<Readonly<{
     update: () => void;
@@ -137,10 +141,11 @@ export function useCanvasRenderer<Renderer extends CanvasRenderer>({
       resizeObserver?.disconnect();
       intersectionObserver?.disconnect();
       document.removeEventListener('visibilitychange', update);
+      renderer.dispose?.();
       rendererRef.current = null;
       loopRef.current = null;
     };
-  }, [canvasRef, theme]);
+  }, [canvasRef, rendererTheme]);
 
   useEffect(() => {
     loopRef.current?.update();
