@@ -124,6 +124,7 @@ export function persistence(
     }),
     listWorkflows: vi.fn().mockResolvedValue({ items: [workflow()] }),
     getWorkflow: vi.fn().mockResolvedValue(workflow()),
+    getDraftAttribution: vi.fn().mockResolvedValue(null),
     getDraft: vi.fn().mockResolvedValue(draft()),
     validateDraft: vi.fn().mockResolvedValue({
       currentPublication: null,

@@ -1,5 +1,6 @@
 import {
   strongEtagSchema,
+  workflowDraftAttributionResponseSchema,
   workflowDraftSaveRequestSchema,
   workflowRevisionConflictProblemSchema,
   type WorkflowGraphContract,
@@ -29,6 +30,22 @@ export function getWorkflowDraft(
       kind: 'json',
       decode: (value, metadata) =>
         decodeWorkflowDraftSnapshot(value, metadata.header('etag')),
+    },
+  });
+}
+
+export function getDraftAttribution(
+  apiClient: ApiClient,
+  workspaceId: string,
+  workflowId: string,
+  signal: AbortSignal,
+) {
+  return apiClient.request({
+    path: `${workflowDraftPath(workspaceId, workflowId)}/attribution`,
+    signal,
+    response: {
+      kind: 'json',
+      decode: (value) => workflowDraftAttributionResponseSchema.parse(value),
     },
   });
 }

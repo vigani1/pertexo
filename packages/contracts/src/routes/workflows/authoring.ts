@@ -4,6 +4,8 @@ import {
   projected,
   publishing,
   reading,
+  readProblems,
+  WORKFLOW,
   session,
   updating,
   workspaceParams,
@@ -20,7 +22,7 @@ const automationPublishing = {
 } as const;
 
 import { responseReference } from '../openapi-primitives.js';
-import { defineRoute } from '../define.js';
+import { defineRoute, named } from '../define.js';
 export const authoringRoutes = {
   list: defineRoute({
     operationId: 'listWorkflows',
@@ -240,6 +242,24 @@ export const authoringRoutes = {
         },
       },
     },
+  }),
+  draftAttribution: defineRoute({
+    operationId: 'getWorkflowDraftAttribution',
+    method: 'get',
+    path: `${WORKFLOW}/draft/attribution`,
+    params: schemas.workflowIdParamSchema,
+    access: reading,
+    rateLimit: 'authenticated_read',
+    cacheControl: 'private, no-store',
+    success: {
+      status: 200,
+      description: 'Last saved draft revision, time and visible editor',
+      body: named(
+        'WorkflowDraftAttributionResponse',
+        schemas.workflowDraftAttributionResponseSchema,
+      ),
+    },
+    problems: readProblems,
   }),
   save: defineRoute({
     operationId: 'saveWorkflowDraft',

@@ -55,6 +55,34 @@ async function openRestore() {
 }
 
 describe('workflow versions tab', () => {
+  it.each([
+    [{ id: olderVersionId, displayName: 'Dena' }, 'Dena'],
+    [null, 'A former member'],
+  ] as const)(
+    'shows the latest draft editor before any version is published',
+    async (updatedBy, expected) => {
+      installQueries();
+      mockServer.use(
+        http.get(`${workflowApi}/versions`, () =>
+          HttpResponse.json({ items: [], nextCursor: null }),
+        ),
+        http.get(`${workflowApi}/draft/attribution`, () =>
+          HttpResponse.json({
+            revision: 3,
+            updatedAt: '2026-09-14T10:01:00.000Z',
+            updatedBy,
+          }),
+        ),
+      );
+      await renderLoadedApp(versionsPath);
+      const draft = await screen.findByRole('link', {
+        name: new RegExp(`Draft.*by ${expected}`, 'u'),
+      });
+      expect(draft).toBeVisible();
+      expect(screen.getByText('Nothing published yet')).toBeVisible();
+    },
+  );
+
   it.each(['active', 'suspended'] as const)(
     'reviews a retained archived version for export in a %s workspace',
     async (status) => {

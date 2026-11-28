@@ -37,7 +37,7 @@ import type {
   SaveWorkflowDraftInput,
   TransitionWorkflowLifecycleInput,
 } from './workflow-commands.types.js';
-import { readDraft } from './reads/drafts.repository.js';
+import { readDraft, readDraftAttribution } from './reads/drafts.repository.js';
 import { inspectCandidate } from './reads/inspect-candidate.js';
 import { validateDraft } from './reads/validate-draft.js';
 import { readVersion } from './reads/versions.repository.js';
@@ -154,6 +154,12 @@ export function createWorkflowAuthoringStore(
           { workspaceId, workflowId },
           catalogs.definitionCatalog,
         ),
+      ),
+    getDraftAttribution: (
+      input: Parameters<typeof access.reader>[0] & { workflowId: string },
+    ) =>
+      access.reader(input, (client, scope) =>
+        readDraftAttribution(client, scope, input),
       ),
     inspectCandidate: (input: Parameters<typeof inspectCandidate>[1]) =>
       access.workflow(input, { capability: 'workflow:read' }, (client) =>

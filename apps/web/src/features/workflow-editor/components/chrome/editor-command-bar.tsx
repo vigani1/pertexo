@@ -1,3 +1,6 @@
+import { useQuery } from '@tanstack/react-query';
+import { shownData } from '@/lib/api/error-copy';
+import { workflowDraftAttributionQueryOptions } from '../../data/workflow-editor.queries';
 import type { ReactNode, RefObject } from 'react';
 import { BracesIcon } from 'lucide-react';
 import { DialogTrigger } from '@/components/ui/dialog';
@@ -43,6 +46,15 @@ export function EditorCommandBar({
   const { scope, editing } = useEditorSession();
   const { apiClient, userId, workspace, workflowId } = scope;
   const { workflow, paused } = editing;
+  const attribution = useQuery({
+    ...workflowDraftAttributionQueryOptions(
+      apiClient,
+      userId,
+      workspace.id,
+      workflowId,
+    ),
+    enabled: !paused,
+  });
   const { open: shortcutsOpen, onOpenChange: onShortcutsOpenChange } =
     shortcuts;
   const graph = useEditorStore((state) => state.graph);
@@ -99,7 +111,11 @@ export function EditorCommandBar({
                 workspaceId={workspace.id}
                 workflow={workflow}
               />
-              <SaveState onRetry={onRetrySave} onReview={onReviewConflict} />
+              <SaveState
+                onRetry={onRetrySave}
+                onReview={onReviewConflict}
+                attribution={shownData(attribution)}
+              />
             </>
           ),
           actions: (

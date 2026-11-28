@@ -180,6 +180,25 @@ describe('run history limited by folder', () => {
       window: '24h',
     });
     expect(statistics.window.total).toBe(1);
+    const now = new Date();
+    const tomorrow = new Date(now);
+    tomorrow.setUTCDate(now.getUTCDate() + 1);
+    const yesterday = new Date(now);
+    yesterday.setUTCDate(now.getUTCDate() - 1);
+    const days = await runs.dailyCounts({
+      workspaceId,
+      actorId: builder,
+      from: yesterday.toISOString().slice(0, 10),
+      before: tomorrow.toISOString().slice(0, 10),
+      timeZone: 'UTC',
+    });
+    expect(days.items).toEqual([
+      {
+        day: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/u),
+        runs: 1,
+        failed: 0,
+      },
+    ]);
 
     // The owner is not limited: the same rows are there.
     const full = await runs.list({ workspaceId, actorId: owner, limit: 10 });

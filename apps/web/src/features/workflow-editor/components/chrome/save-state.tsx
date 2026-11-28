@@ -1,4 +1,6 @@
 import { Notice } from '@/components/patterns/notices/inline-notice';
+import type { WorkflowDraftAttributionResponse } from '@pertexo/contracts';
+import { memberAttributionLabel } from '@/lib/format/member-attribution';
 import { formatShortTime } from '@/lib/format/time';
 import { useOnlineStatus } from '@/lib/hooks/use-online-status';
 import { cn } from '@/lib/class-names';
@@ -15,9 +17,19 @@ import { useEditorStore } from '../../model/state/context';
 export function SaveState({
   onRetry,
   onReview,
-}: Readonly<{ onRetry: () => void; onReview: () => void }>) {
+  attribution,
+}: Readonly<{
+  onRetry: () => void;
+  onReview: () => void;
+  attribution?: WorkflowDraftAttributionResponse | undefined;
+}>) {
   const save = useEditorStore((state) => state.save);
   const savedAt = useEditorStore((state) => state.savedAt);
+  const revision = useEditorStore((state) => state.revision);
+  const author =
+    attribution?.revision === revision
+      ? memberAttributionLabel(attribution.updatedBy)
+      : undefined;
   const scratch = useEditorStore((state) => state.inspectorScratch);
   const online = useOnlineStatus();
   return (
@@ -33,6 +45,7 @@ export function SaveState({
         status={scratch && save.status === 'clean' ? 'dirty' : save.status}
         online={online}
         savedAt={savedAt}
+        author={author}
         error={'error' in save ? save.error : null}
         recovery={'recovery' in save ? save.recovery : undefined}
         onRetry={onRetry}
@@ -68,6 +81,7 @@ function Sentence({
   status,
   online,
   savedAt,
+  author,
   error,
   onRetry,
   onReview,
@@ -77,6 +91,7 @@ function Sentence({
   status: EditorState['save']['status'];
   online: boolean;
   savedAt: string | null;
+  author: string | undefined;
   error: string | null;
   onRetry: () => void;
   onReview: () => void;
@@ -96,11 +111,15 @@ function Sentence({
       return savedAt === null ? (
         <span>Saved</span>
       ) : (
-        <span>
+        <span
+          className="min-w-0 truncate"
+          title={author === undefined ? undefined : `Saved by ${author}`}
+        >
           Saved{' '}
           <time className="max-sm:sr-only" dateTime={savedAt}>
             {formatShortTime(savedAt)}
           </time>
+          {author === undefined ? null : <> by {author}</>}
         </span>
       );
     case 'saving':

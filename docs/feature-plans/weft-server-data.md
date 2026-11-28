@@ -15,13 +15,20 @@ existing role and workflow access rules at each read or write boundary.
    and first-publish semantics for checked manual starts.
 3. **Runs.** Read one bounded date range of daily run and failure counts
    in the viewer's time zone. Show them in the day strip and calendar.
+   Use the run summary retention period as the range limit. Count ordinary
+   runs by creation day and use the same folder visibility as run history.
 4. **Assistant.** Ask for a short explanation in the existing structured
    proposal response and show it above the draft changes. Keep the existing
-   safety and redaction rules.
+   safety and redaction rules. Each corrected graph carries the explanation
+   from the turn that produced it.
 5. **AI step usage.** Show recorded tool call and token counts in step
-   details and on the canvas. Stop if the invocation diagnostics lack them.
+   details and on the canvas. Use retained model attempt diagnostics and
+   existing agent child invocation events. Keep usage under the session run
+   read and the run detail retention policy.
 6. **Draft author.** Show who saved the draft in Versions and the editor.
-   Use the published-by membership and former-member rule.
+   Use the published-by membership and former-member rule. Resolve attribution
+   on its own read so membership changes leave the draft's save validator
+   stable.
 
 For each completed slice, test the behavior at the core database, API and
 web boundaries. Check workspace isolation and the existing permissions.

@@ -77,6 +77,13 @@ export function useDraftProposal() {
         workflowDraftKeys.detail(userId, workspace.id, workflowId),
         { kind: 'accepted', value: saved },
       );
+      void queryClient.invalidateQueries({
+        queryKey: workflowDraftKeys.attribution(
+          userId,
+          workspace.id,
+          workflowId,
+        ),
+      });
     },
   });
   return { disclosure, proposal, apply };

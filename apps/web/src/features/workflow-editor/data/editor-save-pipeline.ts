@@ -55,6 +55,13 @@ export function useEditorSavePipeline({
         kind: 'accepted',
         value: draft,
       });
+      void queryClient.invalidateQueries({
+        queryKey: workflowDraftKeys.attribution(
+          userId,
+          workspaceId,
+          workflowId,
+        ),
+      });
       return draft;
     };
     return {
