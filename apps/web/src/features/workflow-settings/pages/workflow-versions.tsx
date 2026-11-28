@@ -22,6 +22,7 @@ import {
 import { workflowDraftAttributionQueryOptions } from '@/features/workflow-editor/workflow-editor-queries.public';
 import { workflowSummaryQueryOptions } from '@/features/workflows/workflows-queries.public';
 import type { ApiClient } from '@/lib/api/client';
+import { RowList } from '@/components/patterns/lists/row';
 import { ListDetail } from '@/components/patterns/lists/list-detail';
 import { QueryView } from '@/components/patterns/states/query-view';
 import { settingsReadFailure } from '../components/settings-read-failure';
@@ -127,7 +128,9 @@ export function WorkflowVersionsPage({
         isEmpty={(listed) => listed.items.length === 0}
         empty={
           <div className="flex flex-col gap-6">
-            <DraftVersionRow draft={shownData(draft)} draftLink={draftLink} />
+            <RowList>
+              <DraftVersionRow draft={shownData(draft)} draftLink={draftLink} />
+            </RowList>
             <NothingPublished
               workspaceId={workspace.id}
               workflowId={workflowId}
