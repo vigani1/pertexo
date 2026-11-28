@@ -1,6 +1,6 @@
 import type { RefObject } from 'react';
 import { NoteTools } from './notes/tools';
-import { Panel, useReactFlow, useStore } from '@xyflow/react';
+import { Panel, useReactFlow, useViewportStore } from '@xyflow/react';
 import { ListTreeIcon, MinusIcon, PlusIcon } from 'lucide-react';
 import { cn } from '@/lib/class-names';
 import { Button } from '@/components/ui/button';
@@ -27,7 +27,7 @@ export function CanvasToolbar({
   onFit: () => void;
 }>) {
   const { zoomIn, zoomOut } = useReactFlow();
-  const zoom = useStore((state) => state.transform[2]);
+  const zoom = useViewportStore((state) => state.transform[2]);
   const duration = usePrefersReducedMotion() ? 0 : 200;
 
   return (

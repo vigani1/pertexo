@@ -7,7 +7,13 @@ import {
   installCoreFlowRoutes,
   liveRunId,
 } from '../../workspace/core-flow-layout-fixture';
-import { addCsrfCookie, editorUrl } from '../support';
+import {
+  addCsrfCookie,
+  editorUrl,
+  installEditorRoutes,
+  manualDefinition,
+  remoteDraft,
+} from '../support';
 import { openAssistant } from '../actions';
 
 const screenshots = process.env.PERTEXO_CANVAS_SHOTS;
@@ -48,6 +54,15 @@ for (const viewport of screenshots === undefined
         await page.emulateMedia({ colorScheme: theme });
         await addCsrfCookie(context);
       });
+
+      if (screenshots !== undefined)
+        test('shows the empty canvas', async ({ page }) => {
+          await installEditorRoutes(page, remoteDraft(), {
+            definitions: [manualDefinition],
+          });
+          await page.goto(editorUrl);
+          await checkCanvas(page, 'build-empty', theme);
+        });
 
       test('keeps the canvas and selected step accessible', async ({
         page,

@@ -5,6 +5,9 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/class-names';
 import { usePrefersReducedMotion } from '@/lib/hooks/use-prefers-reduced-motion';
 
+// Keep the run map's previous 0.12 proportional fit margin per viewport side.
+export const FLOW_FIT_PADDING = '5.357142857142857%';
+
 const MINIMAP_SIZE = Object.freeze({ width: 120, height: 60 });
 
 /**
@@ -93,7 +96,8 @@ export function FlowZoomLens<NodeType extends Node>({
           aria-label={fitLabel}
           className={fitClassName}
           onClick={() => {
-            if (onFit === undefined) void fitView({ padding: 0.12, duration });
+            if (onFit === undefined)
+              void fitView({ padding: FLOW_FIT_PADDING, duration });
             else onFit();
           }}
         >

@@ -1,9 +1,9 @@
-import { useStore } from '@xyflow/react';
+import { useViewportStore } from '@xyflow/react';
 import { MaximizeIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export function PhoneCanvasFit({ onFit }: Readonly<{ onFit: () => void }>) {
-  const zoom = useStore((state) => state.transform[2]);
+  const zoom = useViewportStore((state) => state.transform[2]);
   return (
     <div className="pointer-events-auto ml-auto flex shrink-0 items-center gap-2 sm:hidden">
       <output
