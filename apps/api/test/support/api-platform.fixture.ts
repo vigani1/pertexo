@@ -142,6 +142,7 @@ export function createStubApiWorkflowRuntime(
         readNodeRunInput: () => Promise.resolve(undefined),
         stepHealth: () => Promise.resolve(undefined),
         stepRuns: () => Promise.resolve(undefined),
+        dailyCounts: () => Promise.resolve({ items: [] }),
         statistics: () => Promise.reject(new Error('not used')),
         usageTrends: () => Promise.reject(new Error('not used')),
         usageCapacity: () => Promise.reject(new Error('not used')),

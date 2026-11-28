@@ -131,9 +131,9 @@ export class ProposeDraftService {
       deadlineAt,
       signal,
       usages,
-      inspect: (graph) =>
+      inspect: (candidate) =>
         inspectProposalCandidate(this.persistence, this.catalog, {
-          graph,
+          ...candidate,
           draft,
           actor,
           signal,
@@ -197,7 +197,10 @@ export class ProposeDraftService {
       inspect,
       ...budget
     }: ProposalBudget & {
-      readonly inspect: (graph: unknown) => Promise<CandidateInspection>;
+      readonly inspect: (candidate: {
+        graph: unknown;
+        explanation: string;
+      }) => Promise<CandidateInspection>;
     },
   ) {
     let prompt = buildPrompt();
@@ -205,12 +208,7 @@ export class ProposeDraftService {
       return { result: { kind: 'request_too_large' as const }, rounds: 0 };
     let rounds = 0;
     let remainingOutputTokens = PROPOSAL_OUTPUT_TOKENS;
-    let lastCandidate:
-      | Exclude<CandidateInspection, { kind: 'inspected' }>
-      | (Extract<CandidateInspection, { kind: 'inspected' }> & {
-          explanation: string;
-        })
-      | undefined;
+    let lastCandidate: CandidateInspection | undefined;
     let correction = '';
     let lookupUsed = false;
     for (;;) {
@@ -244,11 +242,7 @@ export class ProposeDraftService {
         return { result, rounds };
       }
 
-      const inspection = await inspect(turn.graph);
-      const candidate =
-        inspection.kind === 'inspected'
-          ? { ...inspection, explanation: turn.explanation }
-          : inspection;
+      const candidate = await inspect(turn);
       lastCandidate = candidate;
       remainingOutputTokens -= turn.outputTokens;
       if (

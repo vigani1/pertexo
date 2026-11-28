@@ -64,6 +64,13 @@ const triggerItems = [
   })),
 ];
 
+type RunFilterScope = Readonly<{
+  apiClient: ApiClient;
+  userId: string;
+  workspaceId: string;
+  workflowId?: string | undefined;
+}>;
+
 /**
  * The filter bar. Every value lives in the URL: status and time are sent to
  * the API, the trigger narrows the loaded runs. The workflow control is a
@@ -80,41 +87,14 @@ export function RunFilters({
   onSearchChange: (search: RunSearch) => void;
   workflowFilter?: ReactNode;
   workflowName?: string;
-  scope: Readonly<{
-    apiClient: ApiClient;
-    userId: string;
-    workspaceId: string;
-    workflowId?: string | undefined;
-  }>;
+  scope: RunFilterScope;
 }>) {
   const now = useNow({ intervalMs: CLOCK_TICK.relativeTime });
-  const today = localDateValue(now);
-  const from = shiftDays(today, 1 - DATA_RETENTION_DAYS.runSummaries);
-  const workflowId = scope.workflowId ?? search.workflowId;
-  const days = useQuery(
-    runDaysQueryOptions(scope.apiClient, scope, {
-      from,
-      before: shiftDays(today, 1),
-      timeZone: localTimeZone(),
-      ...(workflowId === undefined ? {} : { workflowId }),
-    }),
+  const detailFor = useRunDayDetails(
+    scope,
+    scope.workflowId ?? search.workflowId,
+    now,
   );
-  const counts = new Map(days.data?.items.map((count) => [count.day, count]));
-  function detailFor(day: string) {
-    if (days.isError || days.data === undefined || day < from || day > today)
-      return undefined;
-    const { runs, failed } = counts.get(day) ?? { runs: 0, failed: 0 };
-    const label = formatCount(runs, 'run');
-    return {
-      label:
-        failed === 0
-          ? label
-          : `${label}, ${failed.toLocaleString(FORMAT_LOCALE)} failed`,
-      count: runs.toLocaleString(FORMAT_LOCALE),
-      failureCount:
-        failed === 0 ? undefined : failed.toLocaleString(FORMAT_LOCALE),
-    };
-  }
   const chips = runFilterChips(search, workflowName);
   return (
     <div className="flex flex-col gap-3">
@@ -227,6 +207,40 @@ export function RunFilters({
       />
     </div>
   );
+}
+
+function useRunDayDetails(
+  scope: RunFilterScope,
+  workflowId: string | undefined,
+  now: number,
+) {
+  const today = localDateValue(now);
+  const from = shiftDays(today, 1 - DATA_RETENTION_DAYS.runSummaries);
+  const days = useQuery(
+    runDaysQueryOptions(scope.apiClient, scope, {
+      from,
+      before: shiftDays(today, 1),
+      timeZone: localTimeZone(),
+      ...(workflowId === undefined ? {} : { workflowId }),
+    }),
+  );
+  const counts = new Map(days.data?.items.map((count) => [count.day, count]));
+  function detailFor(day: string) {
+    if (days.isError || days.data === undefined || day < from || day > today)
+      return undefined;
+    const { runs, failed } = counts.get(day) ?? { runs: 0, failed: 0 };
+    const label = formatCount(runs, 'run');
+    return {
+      label:
+        failed === 0
+          ? label
+          : `${label}, ${failed.toLocaleString(FORMAT_LOCALE)} failed`,
+      count: runs.toLocaleString(FORMAT_LOCALE),
+      failureCount:
+        failed === 0 ? undefined : failed.toLocaleString(FORMAT_LOCALE),
+    };
+  }
+  return detailFor;
 }
 
 function RunDatePresets({

@@ -268,7 +268,11 @@ function CalendarGrid({
                     type="button"
                     tabIndex={day === focused ? 0 : -1}
                     disabled={outsideBounds(day, selection)}
-                    aria-label={`${formatCalendarDay(date)}${detail === undefined ? (markedDays?.has(day) ? ' (has runs)' : '') : `, ${detail.label}`}`}
+                    aria-label={calendarDayLabel(
+                      date,
+                      detail?.label,
+                      markedDays?.has(day) ?? false,
+                    )}
                     title={detail?.label}
                     aria-pressed={chosen(day)}
                     aria-current={isToday ? 'date' : undefined}
@@ -313,6 +317,16 @@ function CalendarGrid({
       </tbody>
     </table>
   );
+}
+
+function calendarDayLabel(
+  date: Date,
+  detail: string | undefined,
+  marked: boolean,
+) {
+  const name = formatCalendarDay(date);
+  if (detail !== undefined) return `${name}, ${detail}`;
+  return marked ? `${name} (has runs)` : name;
 }
 
 function rangeCellClass(

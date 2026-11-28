@@ -1,3 +1,4 @@
+import { personReferenceSchema } from '../identity/people.js';
 import { z } from 'zod';
 import { responseSchema } from '../shared/response-schema.js';
 
@@ -71,3 +72,22 @@ export const workflowVersionsQuerySchema = z
       path: ['after'],
     },
   );
+
+/** Opaque, quoted strong HTTP entity tag. Its internal value is not a client contract. */
+export const strongEtagSchema = z
+  .string()
+  .regex(/^"draft\.[A-Za-z0-9_-]{43}"$/u);
+
+export const draftSaveFields = {
+  revision: z.number().int().positive(),
+  updatedAt: z.iso.datetime(),
+};
+export const workflowDraftAttributionResponseSchema = responseSchema(
+  z.strictObject({
+    ...draftSaveFields,
+    updatedBy: personReferenceSchema.nullable(),
+  }),
+);
+export type WorkflowDraftAttributionResponse = z.output<
+  typeof workflowDraftAttributionResponseSchema
+>;

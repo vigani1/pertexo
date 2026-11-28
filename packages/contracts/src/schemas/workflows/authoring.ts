@@ -3,8 +3,16 @@ import { NODE_IDENTITY_KEY_MAX_CHARACTERS } from '@pertexo/node-sdk';
 import { responseSchema } from '../shared/response-schema.js';
 import { RESOURCE_NAME_MAX_LENGTH } from '@pertexo/workflow-model';
 import { personReferenceSchema } from '../identity/people.js';
-import { workflowListQuerySchema, workflowPageSchema } from './read-queries.js';
+import {
+  draftSaveFields,
+  strongEtagSchema,
+  workflowListQuerySchema,
+  workflowPageSchema,
+} from './read-queries.js';
 export {
+  strongEtagSchema,
+  workflowDraftAttributionResponseSchema,
+  type WorkflowDraftAttributionResponse,
   workflowDraftQuerySchema,
   workflowListQuerySchema,
   workflowVersionsQuerySchema,
@@ -42,22 +50,15 @@ import {
 const AUTHORING_BOUNDS = Object.freeze({
   issuesItems: 1000,
 });
-/** Opaque, quoted strong HTTP entity tag. Its internal value is not a client contract. */
-export const strongEtagSchema = z
-  .string()
-  .regex(/^"draft\.[A-Za-z0-9_-]{43}"$/u);
 export const workflowIdentifierSchema = z.uuid();
-export const workflowLifecycleRevisionSchema = z
+const workflowRevisionNumberSchema = z
   .number()
   .int()
   .positive()
   .max(Number.MAX_SAFE_INTEGER);
+export const workflowLifecycleRevisionSchema = workflowRevisionNumberSchema;
 /** ADR 041: advances once per effective rename, independent of lifecycle and drafts. */
-export const workflowNameRevisionSchema = z
-  .number()
-  .int()
-  .positive()
-  .max(Number.MAX_SAFE_INTEGER);
+export const workflowNameRevisionSchema = workflowRevisionNumberSchema;
 export const workflowIdParamSchema = z
   .object({ workspaceId: z.uuid(), workflowId: workflowIdentifierSchema })
   .strict();
@@ -215,25 +216,13 @@ export const workflowRenameResponseSchema = responseSchema(
 export const workflowDraftResponseSchema = z
   .object({
     workflowId: workflowIdentifierSchema,
-    revision: z.number().int().positive(),
+    revision: draftSaveFields.revision,
     graph: workflowGraphSchema,
     graphDigest: workflowGraphDigestSchema.optional(),
     compatibility: workflowCompatibilityReportSchema,
-    updatedAt: z.iso.datetime(),
+    updatedAt: draftSaveFields.updatedAt,
   })
   .apply(responseSchema);
-export const workflowDraftAttributionResponseSchema = responseSchema(
-  workflowDraftResponseSchema
-    .pick({ revision: true, updatedAt: true })
-    .extend({
-      updatedBy: personReferenceSchema.nullable(),
-    })
-    .strict(),
-);
-export type WorkflowDraftAttributionResponse = z.output<
-  typeof workflowDraftAttributionResponseSchema
->;
-
 export const workflowVersionRestoreResponseSchema = responseSchema(
   workflowDraftResponseSchema.extend({
     recoveryCopyId: z.uuid().nullable(),

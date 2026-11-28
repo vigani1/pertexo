@@ -19,12 +19,10 @@ import {
   workflowRunStartRequestSchema,
   workflowRunStartResponseSchema,
 } from '../../schemas/execution/runs.js';
+import { lastRunEventIdHeaderSchema } from '../../schemas/execution/run-events.js';
 import {
   workflowRunDaysQuerySchema,
   workflowRunDaysResponseSchema,
-} from '../../schemas/execution/run-days.js';
-import { lastRunEventIdHeaderSchema } from '../../schemas/execution/run-events.js';
-import {
   workflowRunStatisticsQuerySchema,
   workflowRunStatisticsResponseSchema,
 } from '../../schemas/execution/run-statistics.js';

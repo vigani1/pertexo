@@ -38,7 +38,6 @@ export * from './schemas/execution/runs.js';
 export { normalizeWorkflowRunCreatedAt } from './schemas/execution/run-created-at.js';
 export * from './schemas/execution/run-events.js';
 export * from './schemas/execution/run-statistics.js';
-export * from './schemas/execution/run-days.js';
 export * from './schemas/identity/inbox.js';
 export * from './schemas/identity/api-tokens.js';
 export {

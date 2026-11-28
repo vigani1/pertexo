@@ -26,7 +26,7 @@ it('shows the same server counts in the day strip and calendar before loading mo
       const query = new URL(request.url).searchParams;
       requests.push(query);
       const today = new Date();
-      const day = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+      const day = `${String(today.getFullYear())}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
       return HttpResponse.json({ items: [{ day, runs: 48, failed: 2 }] });
     }),
   );

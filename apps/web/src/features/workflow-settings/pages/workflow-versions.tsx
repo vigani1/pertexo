@@ -53,26 +53,31 @@ type VersionOverlay =
     }>;
 
 function NothingPublished({
-  workspaceId,
-  workflowId,
-}: Readonly<{ workspaceId: string; workflowId: string }>) {
+  draft,
+  draftLink,
+}: Parameters<typeof DraftVersionRow>[0]) {
   return (
-    <Empty spacing="flush">
-      <EmptyTitle size="panel">Nothing published yet</EmptyTitle>
-      <EmptyDescription>
-        Publish from Build to create the first version. Each publish adds one
-        here.
-      </EmptyDescription>
-      <EmptyActions>
-        <Link
-          to="/w/$workspaceId/workflows/$workflowId"
-          params={{ workspaceId, workflowId }}
-          className={buttonVariants({ variant: 'primary' })}
-        >
-          Open Build
-        </Link>
-      </EmptyActions>
-    </Empty>
+    <div className="flex flex-col gap-6">
+      <RowList>
+        <DraftVersionRow draft={draft} draftLink={draftLink} />
+      </RowList>
+      <Empty spacing="flush">
+        <EmptyTitle size="panel">Nothing published yet</EmptyTitle>
+        <EmptyDescription>
+          Publish from Build to create the first version. Each publish adds one
+          here.
+        </EmptyDescription>
+        <EmptyActions>
+          <Link
+            to="/w/$workspaceId/workflows/$workflowId"
+            params={draftLink}
+            className={buttonVariants({ variant: 'primary' })}
+          >
+            Open Build
+          </Link>
+        </EmptyActions>
+      </Empty>
+    </div>
   );
 }
 
@@ -111,7 +116,10 @@ export function WorkflowVersionsPage({
       workflowId,
     ),
   );
-  const draftLink = { workspaceId: workspace.id, workflowId };
+  const draftRow = {
+    draft: shownData(draft),
+    draftLink: { workspaceId: workspace.id, workflowId },
+  };
   const workflow = shownData(summary);
   const canRestore = workspace.capabilities.includes('workflow:update');
   const items = shownData(versions)?.items;
@@ -126,17 +134,7 @@ export function WorkflowVersionsPage({
         resource="Versions"
         failure={settingsReadFailure}
         isEmpty={(listed) => listed.items.length === 0}
-        empty={
-          <div className="flex flex-col gap-6">
-            <RowList>
-              <DraftVersionRow draft={shownData(draft)} draftLink={draftLink} />
-            </RowList>
-            <NothingPublished
-              workspaceId={workspace.id}
-              workflowId={workflowId}
-            />
-          </div>
-        }
+        empty={<NothingPublished {...draftRow} />}
       >
         {(listed) => {
           const shown = shownVersion(listed.items, chosen.id, liveVersionId);
@@ -161,8 +159,7 @@ export function WorkflowVersionsPage({
                   onSelect={(version) => {
                     setChosen({ id: version.id, showing: 'detail' });
                   }}
-                  draftLink={draftLink}
-                  draft={shownData(draft)}
+                  {...draftRow}
                 />
               }
               detail={

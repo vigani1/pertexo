@@ -1,3 +1,4 @@
+import { aiStepUsageSchema } from './run-statistics.js';
 import { storedTimestampSchema } from '../shared/stored-timestamp.js';
 import { workflowRunCreatedAtSchema } from './run-created-at.js';
 import { responseSchema } from '../shared/response-schema.js';
@@ -254,19 +255,6 @@ export const workflowRunListResponseSchema = responseSchema(
     })
     .strict(),
 );
-
-const aiStepUsageSchema = z.discriminatedUnion('kind', [
-  z.strictObject({
-    kind: z.literal('model'),
-    tokens: z.int().nonnegative().nullable(),
-  }),
-  z.strictObject({
-    kind: z.literal('agent'),
-    tokens: z.int().nonnegative().nullable(),
-    toolCalls: z.int().nonnegative(),
-  }),
-]);
-export type AiStepUsage = z.output<typeof aiStepUsageSchema>;
 
 export const workflowNodeRunSummarySchema = responseSchema(
   z
