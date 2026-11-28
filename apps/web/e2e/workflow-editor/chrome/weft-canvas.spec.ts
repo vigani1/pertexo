@@ -148,6 +148,10 @@ for (const viewport of screenshots === undefined
         await expect(
           panel.getByText('Update the workflow steps.', { exact: true }),
         ).toBeInViewport();
+        if (viewport.width === 390)
+          await expect(
+            panel.getByRole('heading', { name: 'Links added' }),
+          ).toBeInViewport();
         const proposed = page.getByTestId('rf__node-slack');
         await expect(proposed).toContainText('Proposed step');
         const link = page.getByTestId(
