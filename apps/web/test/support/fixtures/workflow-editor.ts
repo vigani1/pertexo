@@ -147,7 +147,12 @@ export function editorHandlers(
     ...workspace,
     capabilities: options.capabilities ?? workspace.capabilities,
   };
+  let revision = 1;
   return [
+    http.get(`${workflowApi}/draft/attribution`, () => {
+      const { updatedAt } = draftBody(initialGraph, revision);
+      return HttpResponse.json({ revision, updatedAt, updatedBy: null });
+    }),
     http.get(`${workflowApi}/draft/tests`, () =>
       HttpResponse.json({ items: [] }),
     ),
@@ -193,7 +198,8 @@ export function editorHandlers(
       const body: unknown = await request.clone().json();
       if (!isSaveBody(body)) return HttpResponse.json({}, { status: 400 });
       onSave(request, body);
-      return HttpResponse.json(draftBody(body.graph, 2), {
+      revision = 2;
+      return HttpResponse.json(draftBody(body.graph, revision), {
         headers: { etag: etagB },
       });
     }),
