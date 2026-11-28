@@ -89,19 +89,19 @@ export function WorkflowHubBar({
       />
     );
   return (
-    // Keep room for the identity before fitting tabs and actions beside it.
-    // Intermediate widths put the tabs on their own row instead of squeezing saves.
+    // Build keeps the tabs beside its commands at laptop widths to leave
+    // more room for the canvas.
     <header
       className={cn(
         'lens relative z-30 flex min-h-14 flex-wrap items-center gap-x-4 gap-y-0 rounded-xl px-2 py-1 sm:gap-y-1 sm:py-2 min-[1728px]:grid min-[1728px]:grid-cols-[minmax(20rem,1fr)_auto_auto]',
         build &&
-          'max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:gap-x-1 max-sm:py-0.5',
+          'max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:gap-x-1 max-sm:py-0.5 xl:grid xl:grid-cols-[minmax(0,1fr)_auto_auto] xl:max-2xl:gap-x-2',
       )}
     >
       <div
         className={cn(
           'flex min-w-[min(100%,20rem)] flex-1 items-center gap-3 min-[1728px]:min-w-0',
-          build && 'max-sm:min-w-0 max-sm:gap-1',
+          build && 'max-sm:min-w-0 max-sm:gap-1 xl:min-w-0 xl:max-2xl:gap-2',
         )}
       >
         <Link
@@ -159,7 +159,7 @@ export function WorkflowHubBar({
         workflowId={workflowId}
         className={cn(
           build &&
-            'max-sm:col-span-2 max-sm:row-start-2 max-[380px]:ml-11 max-[380px]:w-auto',
+            'max-sm:col-span-2 max-sm:row-start-2 max-[380px]:ml-11 max-[380px]:w-auto xl:order-none xl:w-auto',
           build && presence !== undefined && 'max-sm:mr-11 max-sm:w-auto',
         )}
       />
@@ -211,7 +211,12 @@ function HubTitle({
           <h1 className={TITLE_CLASS}>{workflow.name}</h1>
         </WorkflowNameWithDialog>
       )}
-      <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 max-sm:relative max-sm:z-10 max-sm:flex-nowrap max-sm:gap-x-1 gap-y-0.5 font-mono text-caption text-subtle-foreground">
+      <div
+        className={cn(
+          'flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-0.5 font-mono text-caption text-subtle-foreground max-sm:relative max-sm:z-10 max-sm:flex-nowrap max-sm:gap-x-1',
+          activeTab === 'build' && 'xl:flex-nowrap xl:max-2xl:gap-x-1',
+        )}
+      >
         <WorkflowActivationState
           workspace={workspace}
           workflowId={workflowId}
