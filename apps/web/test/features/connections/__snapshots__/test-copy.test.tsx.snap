@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`preserves the 'hmac_key' test and health copy 1`] = `
+exports[`preserves the hmac_key test and health copy 1`] = `
 {
   "action": "Check key access",
   "health": {
@@ -19,7 +19,7 @@ exports[`preserves the 'hmac_key' test and health copy 1`] = `
 }
 `;
 
-exports[`preserves the 'http_headers' test and health copy 1`] = `
+exports[`preserves the http_headers test and health copy 1`] = `
 {
   "action": "Call this address",
   "health": {
@@ -38,7 +38,7 @@ exports[`preserves the 'http_headers' test and health copy 1`] = `
 }
 `;
 
-exports[`preserves the 'oauth2' test and health copy 1`] = `
+exports[`preserves the oauth2 test and health copy 1`] = `
 {
   "action": "Call this address",
   "health": {
@@ -57,7 +57,7 @@ exports[`preserves the 'oauth2' test and health copy 1`] = `
 }
 `;
 
-exports[`preserves the 'postgres' test and health copy 1`] = `
+exports[`preserves the postgres test and health copy 1`] = `
 {
   "action": "Test connection",
   "health": {
@@ -76,7 +76,7 @@ exports[`preserves the 'postgres' test and health copy 1`] = `
 }
 `;
 
-exports[`preserves the 'resend_api_key' test and health copy 1`] = `
+exports[`preserves the resend_api_key test and health copy 1`] = `
 {
   "action": "Send test email",
   "health": {
@@ -95,7 +95,7 @@ exports[`preserves the 'resend_api_key' test and health copy 1`] = `
 }
 `;
 
-exports[`preserves the 'slack_bot_token' test and health copy 1`] = `
+exports[`preserves the slack_bot_token test and health copy 1`] = `
 {
   "action": "Test connection",
   "health": {
@@ -114,7 +114,7 @@ exports[`preserves the 'slack_bot_token' test and health copy 1`] = `
 }
 `;
 
-exports[`preserves the 'smtp' test and health copy 1`] = `
+exports[`preserves the smtp test and health copy 1`] = `
 {
   "action": "Test connection",
   "health": {
