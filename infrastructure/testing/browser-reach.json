@@ -1,5 +1,7 @@
 {
   "e2e/appearance/choice.spec.ts": "all",
+  "e2e/appearance/orb-performance.spec.ts": "all",
+  "e2e/appearance/orb-visibility.spec.ts": "all",
   "e2e/appearance/pages.spec.ts": "all",
   "e2e/appearance/shortcuts.spec.ts": "all",
   "e2e/approvals/context.spec.ts": [
