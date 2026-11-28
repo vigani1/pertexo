@@ -80,8 +80,7 @@ export async function seedApprovalDraft(
 export async function saveApprovalEdit<Key extends keyof ApprovalConfig>(
   page: Page,
   workflowPath: string,
-  key: Key,
-  value: ApprovalConfig[Key],
+  { key, value }: { key: Key; value: ApprovalConfig[Key] },
   edit: () => Promise<void>,
 ) {
   const [response] = await Promise.all([
