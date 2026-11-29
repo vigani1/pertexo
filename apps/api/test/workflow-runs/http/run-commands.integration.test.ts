@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { createRunFailureStore } from '@pertexo/core/runs';
+import { workflowTestSuitePreparationSchema } from '@pertexo/contracts';
+import type { CallableDeclaration } from '@pertexo/workflow-model';
 import {
   parseDatabaseConfig,
   type DatabaseConfig,
@@ -32,6 +34,54 @@ function expectProblem(reply: Reply, status: number, code: string) {
  * workspace's run allowance says no, over real HTTP and PostgreSQL.
  */
 describe.runIf(betterAuthIntegrationEnabled)('run commands over HTTP', () => {
+  it('distinguishes a saved case mismatch from an invalid standalone run request', async () => {
+    const { browser, path, created } = await workflow();
+    await publish(browser, path, created.headers.etag, {
+      input: { type: 'string' },
+      resultType: { type: 'string' },
+      result: { kind: 'run_input', path: '$' },
+    });
+    const send = (target: string, payload: object) =>
+      api.send('POST', target, {
+        browser,
+        headers: { 'idempotency-key': randomUUID() },
+        payload,
+      });
+    expectProblem(
+      await send(`${path}/runs`, { input: 7 }),
+      400,
+      'request.invalid',
+    );
+    const saved = await send(`${path}/input-cases`, {
+      name: 'Old numeric input',
+      input: 7,
+    });
+    expect(saved.statusCode, saved.payload).toBe(201);
+    const suitePath = `${path}/draft/test-suites`;
+    const prepared = await api.send('GET', `${suitePath}/prepare`, { browser });
+    expect(prepared.statusCode, prepared.payload).toBe(200);
+    const suite = workflowTestSuitePreparationSchema.parse(prepared.json());
+    const payload = {
+      expectedRevision: suite.draftRevision,
+      expectedSamples: suite.samples,
+      expectedEffectfulSteps: suite.effectfulSteps.map(({ nodeId }) => nodeId),
+      expectedCases: suite.cases.map(({ id, revision }) => ({ id, revision })),
+      expectedVariableSetRevision: suite.variableSetRevision,
+      signature: suite.signature,
+      acknowledgeSideEffects: false,
+    };
+    expectProblem(
+      await send(suitePath, { ...payload, expectedRevision: 'invalid' }),
+      400,
+      'request.invalid',
+    );
+    expectProblem(
+      await send(suitePath, payload),
+      400,
+      'workflow.input_contract_mismatch',
+    );
+  });
+
   it('refuses unpublished, unknown, over-quota, unentitled and finished runs without writing one', async () => {
     const { browser, workspaceId, base, path, created } = await workflow();
     const start = () =>
@@ -215,12 +265,18 @@ async function workflow() {
   return { browser, workspaceId, base, path, created };
 }
 
-async function publish(browser: Browser, path: string, etag: unknown) {
+async function publish(
+  browser: Browser,
+  path: string,
+  etag: unknown,
+  callable?: CallableDeclaration,
+) {
   const saved = await api.send('PUT', `${path}/draft`, {
     browser,
     headers: { 'if-match': String(etag) },
     payload: {
       graph: {
+        ...(callable === undefined ? {} : { callable }),
         settings: {},
         edges: [],
         nodes: [

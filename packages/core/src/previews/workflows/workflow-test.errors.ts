@@ -6,6 +6,7 @@ export class WorkflowTestError extends Error {
       | 'cases_changed'
       | 'cases_required'
       | 'case_invalid'
+      | 'case_input_contract_mismatch'
       | 'evaluation_empty'
       | 'evaluation_case_limit'
       | 'evaluation_column_missing'

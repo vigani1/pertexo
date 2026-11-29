@@ -46,7 +46,11 @@ export const nodeTestProblems = [
   }),
 
   errorRegistration(WorkflowTestError, (error) => {
-    const messages: Record<WorkflowTestError['reason'], string> = {
+    if (error.reason === 'case_input_contract_mismatch')
+      return applicationError('workflow.input_contract_mismatch', {
+        safeDetail: 'A saved case doesn’t match the current workflow inputs.',
+      });
+    const messages = {
       cases_changed:
         'The input cases or variables changed. Prepare the suite again.',
       cases_required: 'Save at least one input case before running the suite.',

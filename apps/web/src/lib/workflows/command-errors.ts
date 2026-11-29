@@ -65,6 +65,7 @@ function workflowIssueFailure(error: ApiError, action: string): string {
 /** Admission refusal is shared by manual starts, replay and step recovery. */
 export function runAdmissionError(error: unknown): string | undefined {
   if (!isApiError(error)) return undefined;
+  if (error.problem?.code === 'request.invalid') return error.problem.detail;
   if (error.problem?.code === 'workflow.input_contract_mismatch')
     return (
       error.problem.detail ?? 'This input doesn’t match the current inputs.'

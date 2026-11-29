@@ -1,5 +1,4 @@
 import {
-  CallableInputInvalidError,
   canonicalizeJson,
   validateCallableValue,
   type CallableDeclaration,
@@ -203,6 +202,7 @@ function requireCurrentCaseInputs(
       callable.input,
       canonicalizeJson(entry.input),
     );
-    if (issue !== undefined) throw new CallableInputInvalidError(issue);
+    if (issue !== undefined)
+      throw new WorkflowTestError('case_input_contract_mismatch');
   }
 }

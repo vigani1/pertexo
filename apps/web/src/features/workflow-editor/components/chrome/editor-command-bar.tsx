@@ -12,7 +12,11 @@ import {
 
 import { useEditorStore, useEditorSession } from '../../model/state/context';
 import { HistoryMenuItems } from './history-controls';
-import { LiveVersion } from './live-version';
+import {
+  LiveVersion,
+  UnpublishedChangeCount,
+  useLiveVersion,
+} from './live-version';
 import { SaveState } from './save-state';
 import { ShortcutSheet } from './shortcut-sheet';
 import { DeclarationDialog } from '../callable/declaration-dialog';
@@ -58,6 +62,13 @@ export function EditorCommandBar({
   const { open: shortcutsOpen, onOpenChange: onShortcutsOpenChange } =
     shortcuts;
   const graph = useEditorStore((state) => state.graph);
+  const { published, changes } = useLiveVersion({
+    apiClient,
+    userId,
+    workspaceId: workspace.id,
+    workflow,
+    graph,
+  });
   const duplicateBlocked = useEditorStore(
     (state) => state.save.status !== 'clean' || state.inspectorScratch,
   );
@@ -106,11 +117,8 @@ export function EditorCommandBar({
           detail: (
             <>
               <LiveVersion
-                apiClient={apiClient}
-                userId={userId}
-                workspaceId={workspace.id}
                 workflow={workflow}
-                graph={graph}
+                versionNumber={published?.versionNumber}
               />
               <SaveState
                 onRetry={onRetrySave}
@@ -119,6 +127,7 @@ export function EditorCommandBar({
               />
             </>
           ),
+          metadata: <UnpublishedChangeCount changes={changes} />,
           actions: (
             <>
               <ShortcutSheet
