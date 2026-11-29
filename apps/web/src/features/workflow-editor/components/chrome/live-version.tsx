@@ -13,8 +13,7 @@ import type { ApiClient } from '@/lib/api/client';
 import { cn } from '@/lib/class-names';
 import { liveVersionQueryOptions } from '../../data/workflow-editor.queries';
 
-/** The live version and how far Build has diverged from it. */
-export function LiveVersion({
+export function useLiveVersion({
   apiClient,
   userId,
   workspaceId,
@@ -38,35 +37,47 @@ export function LiveVersion({
     }),
     enabled: versionId !== null,
   });
-  if (workflow === undefined) return null;
   const published = shownData(version);
   const baseline =
-    workflow.publishedVersionId === null
+    workflow?.publishedVersionId === null
       ? EMPTY_WORKFLOW_GRAPH
       : published?.graph;
   const changes =
     baseline === undefined || graph === undefined
       ? undefined
       : diffWorkflowGraphs(baseline, graph).total;
+  return { published, changes };
+}
+
+export function LiveVersion({
+  workflow,
+  versionNumber,
+}: Readonly<{
+  workflow: WorkflowSummary | undefined;
+  versionNumber: number | undefined;
+}>) {
+  if (workflow?.lifecycleStatus !== 'active' || versionNumber === undefined)
+    return null;
   const { tone } = describeWorkflowState(workflow);
   return (
-    <>
-      {workflow.lifecycleStatus !== 'active' ||
-      published === undefined ? null : (
-        <span className={cn('sm:-ml-1.5', statusToneText[tone])}>
-          v{published.versionNumber}
-        </span>
-      )}
-      {changes === undefined ? null : (
-        <span className="shrink-0 whitespace-nowrap text-meta text-subtle-foreground">
-          <span aria-hidden="true" className="text-caption sm:hidden">
-            {formatCount(changes, 'change')}
-          </span>
-          <span className="max-sm:sr-only">
-            {formatCount(changes, 'unpublished change')}
-          </span>
-        </span>
-      )}
-    </>
+    <span className={cn('sm:-ml-1.5', statusToneText[tone])}>
+      v{versionNumber}
+    </span>
+  );
+}
+
+export function UnpublishedChangeCount({
+  changes,
+}: Readonly<{ changes: number | undefined }>) {
+  if (changes === undefined) return null;
+  return (
+    <span className="shrink-0 whitespace-nowrap">
+      <span aria-hidden="true" className="sm:hidden">
+        {formatCount(changes, 'change')}
+      </span>
+      <span className="max-sm:sr-only">
+        {formatCount(changes, 'unpublished change')}
+      </span>
+    </span>
   );
 }

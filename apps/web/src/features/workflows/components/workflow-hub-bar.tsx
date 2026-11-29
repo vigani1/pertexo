@@ -61,6 +61,7 @@ export function WorkflowHubBar({
     glyph?: ReactNode;
     presence?: ReactNode;
     detail?: ReactNode;
+    metadata?: ReactNode;
     renderStatus?: ((status: ReactNode) => ReactNode) | undefined;
     actions?: ReactNode;
     overflowActions?: ReactNode;
@@ -122,6 +123,7 @@ export function WorkflowHubBar({
           workflow={workflow}
           activeTab={activeTab}
           detail={detail}
+          metadata={slots.metadata}
           renderStatus={renderStatus}
         />
         <div className="ml-auto flex shrink-0 items-center gap-1">
@@ -183,15 +185,27 @@ function HubTitle({
   workflow,
   activeTab,
   detail,
+  metadata,
   renderStatus,
 }: Readonly<{
   scope: HubScope;
   workflow: WorkflowSummary | undefined;
   activeTab: WorkflowHubTab;
   detail: ReactNode;
+  metadata: ReactNode;
   renderStatus?: ((status: ReactNode) => ReactNode) | undefined;
 }>) {
   const { apiClient, userId, workspace, workflowId } = scope;
+  const build = activeTab === 'build';
+  const origin = (
+    <WorkflowTemplateOrigin
+      apiClient={apiClient}
+      userId={userId}
+      workspace={workspace}
+      workflowId={workflowId}
+      className={cn('min-w-0 truncate', !build && 'max-sm:hidden')}
+    />
+  );
   return (
     <div className="min-w-0 flex-1">
       {workflow === undefined ? (
@@ -214,8 +228,7 @@ function HubTitle({
       <div
         className={cn(
           'flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-0.5 font-mono text-caption text-subtle-foreground max-sm:relative max-sm:z-10 max-sm:flex-nowrap max-sm:gap-x-1',
-          activeTab === 'build' &&
-            'max-sm:flex-wrap max-sm:gap-y-0 max-sm:leading-3 xl:flex-nowrap xl:max-2xl:gap-x-1',
+          build && 'max-sm:leading-3 xl:flex-nowrap xl:max-2xl:gap-x-1',
         )}
       >
         <WorkflowActivationState
@@ -226,16 +239,15 @@ function HubTitle({
           renderStatus={renderStatus}
         />
         {detail}
-        {/* Appended to a line that already exists, so it moves nothing
-            when it arrives; a phone reads it in Settings instead. */}
-        <WorkflowTemplateOrigin
-          apiClient={apiClient}
-          userId={userId}
-          workspace={workspace}
-          workflowId={workflowId}
-          className="min-w-0 truncate max-sm:hidden"
-        />
+        {build ? null : origin}
       </div>
+      {build ? (
+        // The count and origin can arrive after the save controls.
+        <div className="flex h-4 min-w-0 items-center gap-2 font-mono text-caption text-subtle-foreground max-sm:h-3">
+          {metadata}
+          {origin}
+        </div>
+      ) : null}
     </div>
   );
 }
