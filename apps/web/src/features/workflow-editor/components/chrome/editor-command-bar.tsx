@@ -12,11 +12,8 @@ import {
 
 import { useEditorStore, useEditorSession } from '../../model/state/context';
 import { HistoryMenuItems } from './history-controls';
-import {
-  LiveVersion,
-  UnpublishedChangeCount,
-  useLiveVersion,
-} from './live-version';
+import { LiveVersion, UnpublishedChangeCount } from './live-version';
+import { useLiveVersion } from '../../hooks/publication/use-live-version';
 import { SaveState } from './save-state';
 import { ShortcutSheet } from './shortcut-sheet';
 import { DeclarationDialog } from '../callable/declaration-dialog';
