@@ -206,11 +206,7 @@ function EdgeStatusLabel({
       )}
     >
       {failure ? (
-        proposed ? (
-          'On failure'
-        ) : (
-          '× Failure'
-        )
+        failureLabel
       ) : (
         <>
           <TimedOutGlyph className="size-3" />
