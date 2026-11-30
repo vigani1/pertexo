@@ -45,10 +45,7 @@ export function useCanvasFraming(
   const nodesInitialized = useNodesInitialized();
   const selectedNodeId = useEditorStore((state) => state.selectedNodeId);
   const framed = useRef(false);
-  // The step selected while the pointer is down, and where it was then.
   const pressed = useRef(false);
-  const held =
-    useRef<Readonly<{ id: string; x: number; y: number }>>(undefined);
 
   const visibleArea = useCallback(
     () => readCanvasArea(containerRef.current),
@@ -132,6 +129,51 @@ export function useCanvasFraming(
 
   useRevealProposal({ flow, nodesInitialized, proposalOpen, reveal });
 
+  useRevealSelection({
+    containerRef,
+    flow,
+    nodesInitialized,
+    selectedNodeId,
+    reveal,
+    pressed,
+  });
+
+  useRevealOnResize(
+    containerRef,
+    nodesInitialized ? selectedNodeId : null,
+    reveal,
+    pressed,
+  );
+
+  return {
+    fitCanvas: () => {
+      fit({ animate: true });
+    },
+    focusStep: (id: string) => {
+      focusCanvasStep(flow, id, visibleArea(), reducedMotion);
+    },
+  };
+}
+
+function useRevealSelection({
+  containerRef,
+  flow,
+  nodesInitialized,
+  selectedNodeId,
+  reveal,
+  pressed,
+}: Readonly<{
+  containerRef: RefObject<HTMLElement | null>;
+  flow: ReturnType<typeof useReactFlow<WorkflowFlowNode, WorkflowFlowEdge>>;
+  nodesInitialized: boolean;
+  selectedNodeId: string | null;
+  reveal: (id: string) => void;
+  pressed: RefObject<boolean>;
+}>) {
+  // The step selected while the pointer is down, and where it was then.
+  const held =
+    useRef<Readonly<{ id: string; x: number; y: number }>>(undefined);
+
   // Grabbing a step selects it, but the canvas mustn't move under the
   // pointer: the reveal waits for the release, and a step that was dragged
   // stays where it was put.
@@ -157,7 +199,7 @@ export function useCanvasFraming(
       window.removeEventListener('pointerup', release, true);
       window.removeEventListener('pointercancel', release, true);
     };
-  }, [containerRef, flow, reveal]);
+  }, [containerRef, flow, pressed, reveal]);
 
   // A step added and selected in one move has no size on its first render,
   // so this runs again once it's measured.
@@ -170,18 +212,26 @@ export function useCanvasFraming(
     const at = flow.getInternalNode(selectedNodeId)?.internals.positionAbsolute;
     held.current =
       at === undefined ? undefined : { id: selectedNodeId, x: at.x, y: at.y };
-  }, [flow, nodesInitialized, reveal, selectedNodeId]);
+  }, [flow, nodesInitialized, pressed, reveal, selectedNodeId]);
+}
 
-  useRevealOnResize(
-    containerRef,
-    nodesInitialized ? selectedNodeId : null,
-    reveal,
-    pressed,
-  );
-
-  return () => {
-    fit({ animate: true });
-  };
+function focusCanvasStep(
+  flow: ReturnType<typeof useReactFlow<WorkflowFlowNode, WorkflowFlowEdge>>,
+  id: string,
+  area: Box | undefined,
+  reducedMotion: boolean,
+) {
+  const node = flow.getNode(id);
+  if (node === undefined || area === undefined) return;
+  const bounds = flow.getNodesBounds([node]);
+  const viewport = framedViewport(bounds, inset(area, REVEAL_MARGIN), {
+    minZoom: READABLE_ZOOM,
+    maxZoom: 1,
+  });
+  void flow.setViewport(viewport, {
+    duration: reducedMotion ? 0 : 250,
+    interpolate: 'linear',
+  });
 }
 
 function useRevealProposal({

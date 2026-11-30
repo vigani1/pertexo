@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FocusIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { Link } from '@tanstack/react-router';
@@ -12,6 +13,7 @@ import {
 import { CancelRunDialog } from '@/features/workflow-runs/workflow-runs-views.public';
 import { formatShortTime } from '@/lib/format/time';
 import { useEditorSession } from '../../model/state/context';
+import type { useCanvasFraming } from '../../hooks/canvas/use-framing';
 import type { useLastRun } from '../../hooks/use-last-run';
 import type { LastRunOverlay } from '../../model/canvas/last-run';
 
@@ -24,17 +26,23 @@ type LastRun = ReturnType<typeof useLastRun>;
 
 export function CanvasTopTools({
   lastRun,
-  onFit,
-}: Readonly<{ lastRun: LastRun; onFit: () => void }>) {
+  framing,
+}: Readonly<{
+  lastRun: LastRun;
+  framing: ReturnType<typeof useCanvasFraming>;
+}>) {
   return (
     <div className="flex items-start justify-between gap-2">
-      <LastRunLine lastRun={lastRun} />
-      <PhoneCanvasFit onFit={onFit} />
+      <LastRunLine lastRun={lastRun} onFocusStep={framing.focusStep} />
+      <PhoneCanvasFit onFit={framing.fitCanvas} />
     </div>
   );
 }
 
-function LastRunLine({ lastRun }: Readonly<{ lastRun: LastRun }>) {
+function LastRunLine({
+  lastRun,
+  onFocusStep,
+}: Readonly<{ lastRun: LastRun; onFocusStep: (nodeId: string) => void }>) {
   const { overlay, shown, toggle } = lastRun;
   const { scope } = useEditorSession();
   if (overlay === undefined) return null;
@@ -84,7 +92,12 @@ function LastRunLine({ lastRun }: Readonly<{ lastRun: LastRun }>) {
         </Button>
       ) : null}
       {live ? (
-        <LiveProgress key={run.id} overlay={overlay} look={look} />
+        <LiveProgress
+          key={run.id}
+          overlay={overlay}
+          look={look}
+          onFocusStep={onFocusStep}
+        />
       ) : null}
     </div>
   );
@@ -93,9 +106,11 @@ function LastRunLine({ lastRun }: Readonly<{ lastRun: LastRun }>) {
 function LiveProgress({
   overlay,
   look,
+  onFocusStep,
 }: Readonly<{
   overlay: LastRunOverlay;
   look: ReturnType<typeof describeRunStatus>;
+  onFocusStep: (nodeId: string) => void;
 }>) {
   const { scope, editing } = useEditorSession();
   const { apiClient, userId, workspace } = scope;
@@ -106,16 +121,33 @@ function LiveProgress({
   if (others.length > 0) detail = `+${String(others.length)} parallel`;
   else if (step?.ordinal != null) detail = `Step ${String(step.ordinal)}`;
   return (
-    <div className="lens flex min-w-0 items-center gap-2 rounded-lg px-3 py-2">
+    <div className="lens flex min-w-0 max-w-full items-center gap-2 rounded-lg px-2 py-1.5 sm:px-3 sm:py-2">
       <div
         role="status"
         className="flex min-w-0 flex-wrap items-center gap-x-2"
       >
-        <StatusMark tone={look.tone}>
+        <StatusMark
+          tone={look.tone}
+          className="min-w-0 max-w-full shrink [&>span:last-child]:truncate"
+        >
           {overlay.run.cancelRequestedAt === null ? current : 'Stopping…'}
         </StatusMark>
         {detail === undefined ? null : <span>{detail}</span>}
       </div>
+      {step === undefined ? null : (
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          aria-label="Focus current step"
+          onClick={() => {
+            onFocusStep(step.nodeId);
+          }}
+        >
+          <FocusIcon aria-hidden="true" />
+          <span className="max-sm:sr-only">Focus</span>
+        </Button>
+      )}
       {canRequestRunCancellation(workspace, overlay.run) ? (
         <Button
           type="button"

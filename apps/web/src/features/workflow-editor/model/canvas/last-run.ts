@@ -36,7 +36,11 @@ export type LastRunOverlay = Readonly<{
   run: WorkflowRunSummary;
   results: ReadonlyMap<string, StepRunResult>;
   nodeRuns: ReadonlyMap<string, NodeRun>;
-  currentSteps: readonly Readonly<{ title: string; ordinal: number | null }>[];
+  currentSteps: readonly Readonly<{
+    nodeId: string;
+    title: string;
+    ordinal: number | null;
+  }>[];
   /** Steps working right now, which breathe. */
   runningNodeIds: ReadonlySet<string>;
   /** Links from a finished step into one that is working: they flow. */
@@ -91,7 +95,13 @@ export function lastRunOverlay(
     const run = latest.get(id);
     return step === undefined || run === undefined
       ? []
-      : [{ title: stepTitle(step), ordinal: ordinals.get(run.id) ?? null }];
+      : [
+          {
+            nodeId: id,
+            title: stepTitle(step),
+            ordinal: ordinals.get(run.id) ?? null,
+          },
+        ];
   });
   const liveEdgeIds = new Set(
     level.edges

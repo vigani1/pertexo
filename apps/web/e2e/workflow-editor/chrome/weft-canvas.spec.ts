@@ -42,8 +42,11 @@ async function checkCanvas(page: Page, board: string, theme: string) {
   });
 }
 
-async function expectBranchInFrame(page: Page) {
-  for (const step of ['intake', 'erp', 'receipt']) {
+async function expectBranchInFrame(
+  page: Page,
+  steps = ['intake', 'erp', 'receipt'],
+) {
+  for (const step of steps) {
     const node = page.getByTestId(`rf__node-${step}`);
     await expect
       .poll(() =>
@@ -123,6 +126,16 @@ for (const viewport of screenshots === undefined
         if (viewport.width >= 768) await expectBranchInFrame(page);
         await checkCanvas(page, 'build-live', theme);
         if (viewport.width === 768) {
+          const current = page.getByTestId('rf__node-erp');
+          const overviewWidth = (await current.boundingBox())?.width ?? 0;
+          await page
+            .getByRole('button', { name: 'Focus current step' })
+            .click();
+          await expectBranchInFrame(page, ['erp']);
+          await expect
+            .poll(async () => (await current.boundingBox())?.width ?? 0)
+            .toBeGreaterThan(overviewWidth);
+          await checkCanvas(page, 'build-live-focused', theme);
           await page
             .getByRole('button', { name: 'Zoom in', exact: true })
             .click();

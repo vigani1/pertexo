@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Disclosure } from '@/components/ui/disclosure';
 import { RuleHeading } from '@/components/patterns/lists/rule-heading';
 import {
   StatusMark,
@@ -14,11 +15,13 @@ export function RecoverySummary({
   actions,
   canCheckRetry,
   canReplay,
+  compact,
 }: Readonly<{
   rows: readonly RunTimelineRow[];
   actions: ReactNode;
   canCheckRetry: boolean;
   canReplay: boolean;
+  compact: boolean;
 }>) {
   const completed = rows.filter((row) => row.status === 'succeeded');
   const unfinished = rows.filter(
@@ -27,41 +30,66 @@ export function RecoverySummary({
       row.status === 'timed_out' ||
       row.status === 'not_started',
   );
+  const stepFacts = (
+    <>
+      <RecoveryFact title="Done, stays done" tone="success">
+        {completed.length === 0 ? (
+          'No completed steps were recorded.'
+        ) : (
+          <>
+            {formatCount(completed.length, 'step')} completed.{' '}
+            {stepNames(completed)}
+          </>
+        )}
+      </RecoveryFact>
+      <RecoveryFact title="Not done" tone="failure">
+        {unfinished.length === 0 ? (
+          'The run did not complete.'
+        ) : (
+          <>
+            {formatCount(unfinished.length, 'step')} did not complete.{' '}
+            {stepNames(unfinished)}
+          </>
+        )}
+      </RecoveryFact>
+    </>
+  );
+  const guidance = (
+    <>
+      {canCheckRetry
+        ? 'A retry that uses saved results keeps earlier steps from running again.'
+        : 'Review earlier effects before running again.'}
+      {canReplay ? ' A full replay can repeat those effects.' : null}
+    </>
+  );
+
   return (
-    <section aria-labelledby="run-recovery-title" className="grid w-full gap-4">
+    <section
+      aria-labelledby="run-recovery-title"
+      className="grid w-full gap-3 md:gap-4"
+    >
       <RuleHeading id="run-recovery-title">
         Where this leaves the run
       </RuleHeading>
-      <div className="grid gap-4 lg:grid-cols-3 lg:gap-7">
-        <RecoveryFact title="Done, stays done" tone="success">
-          {completed.length === 0 ? (
-            'No completed steps were recorded.'
-          ) : (
-            <>
-              {formatCount(completed.length, 'step')} completed.{' '}
-              {stepNames(completed)}
-            </>
-          )}
-        </RecoveryFact>
-        <RecoveryFact title="Not done" tone="failure">
-          {unfinished.length === 0 ? (
-            'The run did not complete.'
-          ) : (
-            <>
-              {formatCount(unfinished.length, 'step')} did not complete.{' '}
-              {stepNames(unfinished)}
-            </>
-          )}
-        </RecoveryFact>
-        <RecoveryFact title="Safe to do now" tone="attention">
-          {canCheckRetry
-            ? 'Check whether you can retry from the failed step. A retry that uses saved results keeps earlier steps from running again.'
-            : 'Review the step history and check any earlier effects.'}
-          {canReplay
-            ? ' A full replay starts from the beginning and can repeat earlier effects.'
-            : null}
-        </RecoveryFact>
-      </div>
+      {compact ? (
+        <>
+          <p className="text-sm text-muted-foreground">{guidance}</p>
+          <Disclosure
+            summary={`${String(completed.length)} completed · ${String(unfinished.length)} incomplete`}
+            appearance={{ look: 'framed', tone: 'strong' }}
+            contentClassName="grid gap-3"
+          >
+            {stepFacts}
+          </Disclosure>
+        </>
+      ) : (
+        <div className="grid gap-4 lg:grid-cols-3 lg:gap-7">
+          {stepFacts}
+          <RecoveryFact title="Safe to do now" tone="attention">
+            {guidance}
+          </RecoveryFact>
+        </div>
+      )}
       {actions}
     </section>
   );

@@ -102,6 +102,8 @@
   --color-ring: var(--ring);
 
   --shadow-node: var(--node-shadow);
+  --color-node-outline: var(--node-outline);
+  --color-node-top-outline: var(--node-top-outline);
   --shadow-lens: var(--lens-shadow);
 
   --radius-xs: 0.375rem;
@@ -194,6 +196,8 @@
   --core-waiting: var(--waiting);
   --core-succeeded: var(--muted-foreground);
   --node-shadow: var(--raised-shadow);
+  --node-outline: color-mix(in srgb, var(--surface-ink) 9%, transparent);
+  --node-top-outline: color-mix(in srgb, var(--surface-ink) 15%, transparent);
   --glass-fallback: var(--card);
   --glass-popup-fallback: var(--card);
   --tooltip-background: var(--card);
@@ -237,6 +241,10 @@
   --lane: rgba(18, 53, 91, 0.035);
   --lens-shadow: 0 0 40px -16px rgba(18, 53, 91, 0.28);
   --ground-deep: #e9eef0;
+  --canvas-ground: #e2e9ee;
+  --node-outline: rgba(18, 53, 91, 0.24);
+  --node-top-outline: var(--node-outline);
+  --node-shadow: 0 2px 8px rgba(18, 53, 91, 0.15);
   --well: #e4eaec;
   --live: #0a8fb0;
   --glint: #0a6f8a;

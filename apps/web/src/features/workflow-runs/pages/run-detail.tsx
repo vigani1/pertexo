@@ -117,10 +117,10 @@ export function RunDetailPage(props: RunDetailPageProps) {
   );
 
   return (
-    <div className="@container flex flex-col gap-7">
+    <div className="@container flex flex-col gap-5 md:gap-7">
       {header}
       <div className="grid gap-8 @3xl:grid-cols-[minmax(0,1fr)_19rem] @3xl:gap-7 @5xl:grid-cols-[minmax(0,1fr)_22rem] @5xl:gap-8">
-        <div className="flex min-w-0 flex-col gap-7">
+        <div className="flex min-w-0 flex-col gap-5 md:gap-7">
           {run.hasHumanTasks ? (
             <PendingTasks
               scope={{
@@ -139,14 +139,6 @@ export function RunDetailPage(props: RunDetailPageProps) {
             snapshot={snapshot}
             scope={dataScope}
             navigation={{ rows: view.rows, selectStep }}
-          />
-          <RunBusinessValues values={run.runValues} />
-          <RunVariables scope={dataScope} />
-          <CallHistory
-            calls={snapshot.calls ?? []}
-            parentCall={snapshot.parentCall}
-            labels={rowLabels}
-            workspace={workspace}
           />
           {run.failureReasonCode == null ? (
             <FailedStepNotice
@@ -172,6 +164,14 @@ export function RunDetailPage(props: RunDetailPageProps) {
           ) : (
             details
           )}
+          <RunBusinessValues values={run.runValues} />
+          <RunVariables scope={dataScope} />
+          <CallHistory
+            calls={snapshot.calls ?? []}
+            parentCall={snapshot.parentCall}
+            labels={rowLabels}
+            workspace={workspace}
+          />
           {/* Room for the phone's action bar above the bottom navigation. */}
           {compact ? <div aria-hidden="true" className="h-14" /> : null}
         </div>

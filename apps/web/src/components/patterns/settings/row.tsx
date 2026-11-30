@@ -10,10 +10,16 @@ import { RuleHeading } from '@/components/patterns/lists/rule-heading';
 export function SettingsGroup({
   title,
   children,
-}: Readonly<{ title: string; children: ReactNode }>) {
+  id,
+}: Readonly<{ title: string; children: ReactNode; id?: string }>) {
   const headingId = useId();
   return (
-    <section aria-labelledby={headingId} className="flex min-w-0 flex-col">
+    <section
+      id={id}
+      aria-labelledby={headingId}
+      tabIndex={id === undefined ? undefined : -1}
+      className="flex min-w-0 scroll-mt-4 flex-col"
+    >
       <RuleHeading id={headingId}>{title}</RuleHeading>
       <RowList aria-labelledby={headingId} className="mt-1">
         {children}
