@@ -105,7 +105,7 @@ export function WorkflowNodeCard({
             className="!size-2.5 !border-destructive !bg-background !border-dashed"
           />
           <span className="pointer-events-none absolute bottom-1 right-3 flex items-center gap-1 rounded bg-card px-1 text-micro text-destructive">
-            <StatusMark display="mark" tone="failure" className="size-2.5" />
+            <StatusMark display="mark" tone="failure" />
             Failure
           </span>
         </>

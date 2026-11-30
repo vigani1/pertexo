@@ -28,6 +28,29 @@ for (const viewport of [
       definitions: [manualDefinition, definition],
     });
     await page.goto(editorUrl);
+    const failureOutput = page
+      .getByTestId('rf__node-target')
+      .getByText('Failure', { exact: true });
+    await expect(failureOutput).toBeVisible();
+    expect(
+      await failureOutput.evaluate((label) => {
+        const glyph = label.querySelector('[data-slot="status-glyph"]');
+        const words = label.lastChild;
+        if (glyph === null || words === null) return false;
+        const terminal = getComputedStyle(glyph, '::after');
+        const scale =
+          glyph.getBoundingClientRect().width /
+          Number.parseFloat(getComputedStyle(glyph).width);
+        const inkRight =
+          glyph.getBoundingClientRect().left +
+          (Number.parseFloat(terminal.left) +
+            Number.parseFloat(terminal.width)) *
+            scale;
+        const textRange = document.createRange();
+        textRange.selectNodeContents(words);
+        return inkRight < textRange.getBoundingClientRect().left;
+      }),
+    ).toBe(true);
     await page.getByTestId('rf__node-target').click();
     if (viewport.width === 375)
       await page.getByRole('button', { name: 'Step', exact: true }).click();
@@ -108,5 +131,26 @@ for (const viewport of [
     await page.getByRole('menuitem', { name: 'Undo' }).click();
     await expect.poll(() => remote.graph.nodes.length).toBe(3);
     expect(JSON.stringify(remote.graph)).toContain('node_failure');
+    if (viewport.width === 1440) {
+      const label = page.getByText('× Failure', { exact: true });
+      const edge = page.getByRole('group', {
+        name: 'Link from Target (Failure) to Set fields',
+      });
+      await expect(edge).toHaveCount(1);
+      await edge.press('Enter');
+      const action = page.getByRole('button', {
+        name: /Insert step into link from Target/u,
+      });
+      await expect(action).toBeVisible();
+      const [labelBox, actionBox] = await Promise.all([
+        label.boundingBox(),
+        action.boundingBox(),
+      ]);
+      expect(labelBox).not.toBeNull();
+      expect(actionBox).not.toBeNull();
+      if (labelBox === null || actionBox === null)
+        throw new Error('The failure label and link actions must be visible.');
+      expect(labelBox.y + labelBox.height).toBeLessThan(actionBox.y);
+    }
   });
 }

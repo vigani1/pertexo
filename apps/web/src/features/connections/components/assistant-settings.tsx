@@ -6,6 +6,8 @@ import type { z } from 'zod';
 import { SettingRow } from '@/components/patterns/settings/row';
 import { RuleHeading } from '@/components/patterns/lists/rule-heading';
 import { RowList } from '@/components/patterns/lists/row';
+import { Notice } from '@/components/patterns/notices/inline-notice';
+import { ReadRecovery } from '@/components/patterns/states/read-recovery';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Input } from '@/components/ui/input';
@@ -36,18 +38,30 @@ export function AssistantSettings({ scope }: Readonly<{ scope: Scope }>) {
       scope.workspaceId,
     ),
   );
-  const options = connections.data?.items.filter(
-    (connection) =>
-      connection.providerKey === 'ai' && connection.status === 'active',
-  );
-  const error = settings.error ?? connections.error;
+  const options =
+    connections.data === null
+      ? []
+      : connections.data?.items.filter(
+          (connection) =>
+            connection.providerKey === 'ai' && connection.status === 'active',
+        );
+  const failed = settings.error === null ? connections : settings;
 
   let content;
-  if (error !== null)
+  if (failed.error !== null)
     content = (
-      <p role="alert" className="text-sm text-destructive">
-        {describeReadError(error, 'AI assistant settings')}
-      </p>
+      <Notice tone="destructive">
+        <ReadRecovery
+          error={failed.error}
+          resource={
+            failed === settings ? 'AI assistant settings' : 'Connections'
+          }
+          retrying={failed.isFetching}
+          retry={() => {
+            void failed.refetch();
+          }}
+        />
+      </Notice>
     );
   else if (settings.data === undefined || options === undefined)
     content = (

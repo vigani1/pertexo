@@ -41,6 +41,39 @@ test('keeps a maximum-length workspace slug inside the General header on a phone
   ).toBe(true);
 });
 
+test('recovers assistant settings and finishes loading with no connections', async ({
+  page,
+}) => {
+  await installPolishRoutes(page);
+  let available = false;
+  await page.route('**/v1/workspaces/*/assistant', (route) =>
+    available
+      ? route.fulfill({ json: { selection: null } })
+      : route.fulfill({ status: 403 }),
+  );
+  await page.goto(`/w/${workspaceId}/settings`);
+  const assistant = page.getByRole('region', { name: 'AI assistant' });
+  const retry = assistant.getByRole('button', { name: 'Retry', exact: true });
+  await expect(retry).toBeVisible();
+  available = true;
+  await retry.click();
+  await expect(
+    assistant.getByText(/Add an active AI connection/u),
+  ).toBeVisible();
+});
+
+test('keeps every run detail tab visible on a narrow phone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await installPolishRoutes(page);
+  await page.goto(`/w/${workspaceId}/runs/${runId}`);
+  const tab = page.getByRole('tab', { name: 'Input & output' });
+  await expect(tab).toBeInViewport({ ratio: 1 });
+  await tab.click();
+  await expect(tab).toHaveAttribute('aria-selected', 'true');
+});
+
 test.describe.configure({ mode: 'parallel' });
 
 const viewports = [
