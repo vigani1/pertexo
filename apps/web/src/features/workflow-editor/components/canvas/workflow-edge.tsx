@@ -6,7 +6,14 @@ import {
   type EdgeProps,
 } from '@xyflow/react';
 import { PlusIcon, XIcon } from 'lucide-react';
-import { use, useEffect, useRef, useState, type CSSProperties } from 'react';
+import {
+  use,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 import { Button } from '@/components/ui/button';
 import { TimedOutGlyph } from '@/components/patterns/dates/timed-out-glyph';
 import { cn } from '@/lib/class-names';
@@ -72,6 +79,10 @@ export function WorkflowEdge({
   const look = edgePresentation({ data, selected });
   const { failure, timedOut, flowing, isSelected, weaveOrder, proposed } = look;
   const showActions = editable && !proposed && (hovered || isSelected);
+  const status =
+    failure || timedOut ? (
+      <EdgeStatusLabel failure={failure} proposed={proposed} />
+    ) : null;
   return (
     <>
       <BaseEdge
@@ -113,13 +124,17 @@ export function WorkflowEdge({
           className="pointer-events-none stroke-accent-foreground [stroke-dasharray:1] [stroke-dashoffset:1] [stroke-width:2.4] drop-shadow-live motion-safe:animate-[editor-weave_0.55s_var(--ease-unspool)_var(--weave-delay)_forwards] motion-reduce:hidden"
         />
       )}
-      {failure || timedOut ? (
-        <EdgeStatusLabel
-          x={labelX}
-          y={labelY}
-          failure={failure}
-          proposed={proposed}
-        />
+      {status !== null && !showActions ? (
+        <EdgeLabelRenderer>
+          <span
+            className="pointer-events-none absolute"
+            style={{
+              transform: `translate(-50%, -50%) translate(${String(labelX)}px, ${String(labelY - 14)}px)`,
+            }}
+          >
+            {status}
+          </span>
+        </EdgeLabelRenderer>
       ) : null}
       {showActions ? (
         <EdgeActions
@@ -127,6 +142,7 @@ export function WorkflowEdge({
           x={labelX}
           y={labelY}
           data={data}
+          status={status}
           onShow={show}
           onHide={hideSoon}
         />
@@ -178,33 +194,30 @@ function edgeClassName(
 }
 
 function EdgeStatusLabel({
-  x,
-  y,
   failure,
   proposed,
-}: Readonly<{ x: number; y: number; failure: boolean; proposed: boolean }>) {
+}: Readonly<{ failure: boolean; proposed: boolean }>) {
   const failureLabel = proposed ? 'On failure' : '× Failure';
   return (
-    <EdgeLabelRenderer>
-      <span
-        className={cn(
-          'pointer-events-none absolute flex items-center gap-1 rounded bg-card/90 px-1.5 text-caption whitespace-nowrap',
-          failure ? 'text-destructive' : 'text-warning',
-        )}
-        style={{
-          transform: `translate(-50%, -50%) translate(${String(x)}px, ${String(y - 14)}px)`,
-        }}
-      >
-        {failure ? (
-          failureLabel
+    <span
+      className={cn(
+        'flex items-center gap-1 rounded bg-card/90 px-1.5 text-caption whitespace-nowrap',
+        failure ? 'text-destructive' : 'text-warning',
+      )}
+    >
+      {failure ? (
+        proposed ? (
+          'On failure'
         ) : (
-          <>
-            <TimedOutGlyph className="size-3" />
-            Timed out
-          </>
-        )}
-      </span>
-    </EdgeLabelRenderer>
+          '× Failure'
+        )
+      ) : (
+        <>
+          <TimedOutGlyph className="size-3" />
+          Timed out
+        </>
+      )}
+    </span>
   );
 }
 
@@ -213,6 +226,7 @@ function EdgeActions({
   x,
   y,
   data,
+  status,
   onShow,
   onHide,
 }: Readonly<{
@@ -220,6 +234,7 @@ function EdgeActions({
   x: number;
   y: number;
   data: WorkflowFlowEdge['data'];
+  status: ReactNode;
   onShow: () => void;
   onHide: () => void;
 }>) {
@@ -235,6 +250,11 @@ function EdgeActions({
       onMouseEnter={onShow}
       onMouseLeave={onHide}
     >
+      {status === null ? null : (
+        <span className="pointer-events-none absolute bottom-full left-1/2 mb-1 -translate-x-1/2">
+          {status}
+        </span>
+      )}
       <Button
         type="button"
         size="icon-xs"

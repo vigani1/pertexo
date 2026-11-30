@@ -108,7 +108,7 @@ export function RunDetailTabs({
         setTab(value);
       }}
     >
-      <TabsList>
+      <TabsList className="max-sm:flex-wrap max-sm:gap-0.5 max-sm:*:px-2">
         <TabsTrigger value="thread">Timeline</TabsTrigger>
         <TabsTrigger value="graph">Diagram</TabsTrigger>
         <TabsTrigger value="events">
