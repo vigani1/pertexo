@@ -151,7 +151,7 @@ export function RunHeader({
     // the step lens) instead of squeezing the title into a ribbon.
     <header className="flex flex-row flex-wrap items-start gap-x-4 gap-y-4 md:items-center md:gap-x-5">
       <RunCore status={run.status} />
-      <div className="min-w-[min(100%,18rem)] flex-1">
+      <div className="min-w-0 flex-1 md:min-w-[min(100%,18rem)]">
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
           {can('workflow:read') ? (
             <Link
@@ -203,6 +203,7 @@ export function RunHeader({
         actions={actions}
         canCheckRetry={canRetry}
         canReplay={canReplay}
+        compact={compact}
       />
       {can('run:replay') ? (
         <ReplayRunDialog
@@ -242,7 +243,7 @@ function RunCore({
   status,
 }: Readonly<{ status: WorkflowRunReadSummary['status'] }>) {
   return (
-    <div className="size-16 shrink-0 md:size-28">
+    <div className="size-12 shrink-0 md:size-28">
       <CoreOrb
         state={runCoreState(status)}
         energy={runEnergy(status)}
@@ -269,11 +270,13 @@ function RecoverySection({
   actions,
   canCheckRetry,
   canReplay,
+  compact,
 }: Readonly<{
   steps: RunHeaderProps['failedSteps'];
   actions: ReactNode;
   canCheckRetry: boolean;
   canReplay: boolean;
+  compact: boolean;
 }>) {
   if (steps === undefined) return actions;
   return (
@@ -282,6 +285,7 @@ function RecoverySection({
       actions={actions}
       canCheckRetry={canCheckRetry}
       canReplay={canReplay}
+      compact={compact}
     />
   );
 }

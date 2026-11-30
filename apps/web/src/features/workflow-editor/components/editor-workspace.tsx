@@ -99,10 +99,7 @@ export function EditorWorkspace({
     lastRun,
     proposal: assistant.open ? proposal : undefined,
   });
-  const fitCanvas = useCanvasFraming(
-    canvasRef,
-    overlays.proposal !== undefined,
-  );
+  const framing = useCanvasFraming(canvasRef, overlays.proposal !== undefined);
   return (
     <EditorLayout
       addStep={
@@ -168,7 +165,7 @@ export function EditorWorkspace({
             navigation.setMobilePanel('inspector');
           }}
           onAddStep={addStep.focus}
-          onFit={fitCanvas}
+          onFit={framing.fitCanvas}
         />
       }
       overlay={
@@ -194,7 +191,7 @@ export function EditorWorkspace({
       }}
       header={{
         bar: bar(chrome),
-        canvasTools: <CanvasTopTools lastRun={lastRun} onFit={fitCanvas} />,
+        canvasTools: <CanvasTopTools lastRun={lastRun} framing={framing} />,
         banner,
       }}
     />

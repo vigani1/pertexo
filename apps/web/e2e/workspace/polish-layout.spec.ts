@@ -74,6 +74,22 @@ test('keeps every run detail tab visible on a narrow phone', async ({
   await expect(tab).toHaveAttribute('aria-selected', 'true');
 });
 
+test('jumps directly to operational settings on a narrow phone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await installPolishRoutes(page);
+  await page.goto(`${editorUrl.replace(/\/$/u, '')}/settings`);
+  const sections = page.getByRole('navigation', {
+    name: 'Workflow settings sections',
+  });
+  await sections.getByRole('link', { name: 'How it runs' }).click();
+  const runSettings = page.getByRole('region', { name: 'How it runs' });
+  await expect(
+    runSettings.getByRole('heading', { name: 'How it runs' }),
+  ).toBeInViewport();
+});
+
 test.describe.configure({ mode: 'parallel' });
 
 const viewports = [

@@ -1,3 +1,5 @@
+import { ArrowDownIcon } from 'lucide-react';
+import { buttonVariants } from '@/components/ui/button-variants';
 import { PageHeaderTitle } from '@/components/patterns/page-header';
 import { isAdministrativeRole } from '@pertexo/policy';
 import { McpExposureSection } from '../components/settings/mcp-exposure-section';
@@ -20,6 +22,11 @@ import { RunDurationSection } from '../components/settings/run-duration-section'
 import { AutoPauseSection } from '../components/settings/auto-pause-section';
 import { ConcurrencySection } from '../components/settings/concurrency-section';
 import { shownData } from '@/lib/api/error-copy';
+
+const policySections = {
+  failure: { id: 'when-it-fails', title: 'When it fails' },
+  execution: { id: 'how-it-runs', title: 'How it runs' },
+} as const;
 
 type SettingsPageProps = Readonly<{
   apiClient: ApiClient;
@@ -52,7 +59,7 @@ function SettingsSession({
   );
   const workflow = shownData(summary);
   return (
-    <div className="flex max-w-190 flex-col gap-10">
+    <div className="flex max-w-190 flex-col gap-6 md:gap-10">
       <header className="flex flex-col gap-2">
         <PageHeaderTitle size="section">Workflow settings</PageHeaderTitle>
         {workflow === undefined ? null : (
@@ -64,6 +71,25 @@ function SettingsSession({
           />
         )}
       </header>
+      <nav
+        aria-label="Workflow settings sections"
+        className="flex flex-wrap gap-2 md:hidden"
+      >
+        {Object.values(policySections).map(({ id, title }) => (
+          <a
+            key={id}
+            href={`#${id}`}
+            className={buttonVariants({
+              variant: 'outline',
+              size: 'sm',
+              className: 'min-h-10',
+            })}
+          >
+            {title}
+            <ArrowDownIcon aria-hidden="true" />
+          </a>
+        ))}
+      </nav>
       <IdentitySection
         apiClient={apiClient}
         userId={user.id}
@@ -89,7 +115,7 @@ function SettingsSession({
           />
         </SettingsGroup>
       ) : null}
-      <SettingsGroup title="When it fails">
+      <SettingsGroup {...policySections.failure}>
         <FailureAlertsSection
           apiClient={apiClient}
           userId={user.id}
@@ -109,7 +135,7 @@ function SettingsSession({
           workflowId={workflowId}
         />
       </SettingsGroup>
-      <SettingsGroup title="How it runs">
+      <SettingsGroup {...policySections.execution}>
         <RunDurationSection
           apiClient={apiClient}
           userId={user.id}

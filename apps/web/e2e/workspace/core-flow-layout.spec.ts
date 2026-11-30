@@ -197,6 +197,12 @@ async function assertCoreFlow(page: Page, name: string, width: number) {
     const summary = page.getByRole('region', {
       name: 'Where this leaves the run',
     });
+    if (width < 768) {
+      await expect(
+        page.getByRole('heading', { name: 'Why Send receipt failed' }),
+      ).toBeInViewport();
+      await summary.getByText(/^\d+ completed · \d+ incomplete$/u).click();
+    }
     await expect(summary.getByText(/Post to ERP/u)).toBeVisible();
     await expect(
       summary.getByRole('heading', { name: 'Not done' }),
@@ -218,8 +224,17 @@ async function assertCoreFlow(page: Page, name: string, width: number) {
       ).toHaveCount(0);
     }
     if (width < 768) {
-      await expect(page.getByText(/^See all .* and the error$/u)).toBeVisible();
+      const history = page.getByText(/^See all .* and the error$/u);
+      const variables = page.getByText('Workspace variables this run used', {
+        exact: true,
+      });
+      await expect(history).toBeVisible();
+      await expect(variables).toBeVisible();
+      expect((await history.boundingBox())?.y ?? Infinity).toBeLessThan(
+        (await variables.boundingBox())?.y ?? 0,
+      );
       await expect(page.getByRole('tab', { name: 'Timeline' })).toBeHidden();
+      await summary.getByText(/^\d+ completed · \d+ incomplete$/u).click();
     }
   }
   if (name === 'inbox' || name === 'notices') {

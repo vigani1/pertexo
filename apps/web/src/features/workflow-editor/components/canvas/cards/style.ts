@@ -68,7 +68,7 @@ export function cardClassName(
   className?: string,
 ): string {
   return cn(
-    'relative w-56 rounded-lg border border-surface-ink/9 border-t-surface-ink/15 bg-card px-3 py-2.5 text-card-foreground shadow-node transition-[background-color,box-shadow,opacity] duration-(--duration-quick) motion-reduce:transition-none',
+    'relative w-56 rounded-lg border border-node-outline border-t-node-top-outline bg-card px-3 py-2.5 text-card-foreground shadow-node transition-[background-color,box-shadow,opacity] duration-(--duration-quick) motion-reduce:transition-none',
     NODE_FOCUS_RING,
     state.proposed === true &&
       'border-dashed border-action-line bg-action-soft',
