@@ -15,6 +15,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { lifecycleIntentFor } from '../model/lifecycle';
 import {
+  clearWorkflowListFilters,
   isUnfilteredWorkflowList,
   updateWorkflowListSearch,
   parseWorkflowListSearch,
@@ -40,6 +41,26 @@ type WorkflowListContentProps = Readonly<{
   /** Opens a run started from a row. */
   onRunStarted: (runId: string) => void;
 }>;
+
+function WorkflowEntryActions({
+  onImport,
+  onCreate,
+}: Readonly<{ onImport: () => void; onCreate: (() => void) | undefined }>) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Button
+        type="button"
+        variant="outline"
+        onClick={() => {
+          onImport();
+        }}
+      >
+        Import workflow…
+      </Button>
+      {onCreate === undefined ? null : <NewWorkflowButton onClick={onCreate} />}
+    </div>
+  );
+}
 
 function WorkflowListContent({
   apiClient,
@@ -112,32 +133,32 @@ function WorkflowListContent({
         hasMore={workflows.hasNextPage}
         actions={
           canCreate ? (
-            <div className="flex flex-wrap gap-2">
-              <Button
-                variant="outline"
-                onClick={() => {
-                  openImport();
-                }}
-              >
-                Import workflow…
-              </Button>
-              {onboarding ? null : <NewWorkflowButton onClick={openCreate} />}
-            </div>
+            <WorkflowEntryActions
+              onImport={openImport}
+              onCreate={onboarding ? undefined : openCreate}
+            />
           ) : undefined
         }
-      />
-      <WorkflowOrganizationFilters
-        apiClient={apiClient}
-        userId={user.id}
-        workspace={workspace}
-        search={search}
-        filterRef={filterRef}
-        onSearchChange={onSearchChange}
       />
       <WorkflowListResults
         scope={scope}
         list={list}
         search={search}
+        onShowAll={() =>
+          void onSearchChange((current) =>
+            updateWorkflowListSearch(current, clearWorkflowListFilters),
+          )
+        }
+        filters={
+          <WorkflowOrganizationFilters
+            apiClient={apiClient}
+            userId={user.id}
+            workspace={workspace}
+            search={search}
+            filterRef={filterRef}
+            onSearchChange={onSearchChange}
+          />
+        }
         creation={{ canCreate, onboarding, openCreate, examples }}
         actions={{
           onRename: setRenaming,

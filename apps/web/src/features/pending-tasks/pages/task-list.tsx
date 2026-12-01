@@ -63,6 +63,9 @@ export function TasksPage({
         scope={scope}
         filters={filters}
         selectedTaskId={selectedTaskId}
+        onShowAllStatuses={() => {
+          onFilters({ ...filters, status: 'all' });
+        }}
       />
     </div>
   );

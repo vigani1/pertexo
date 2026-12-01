@@ -128,9 +128,24 @@ export function AuditPage({
           title: 'Events',
           subject: 'audit events',
           loadMoreLabel: 'Load older events',
-          empty: narrowed
-            ? 'Nothing matches. Widen the dates or clear a filter.'
-            : 'Nothing has changed yet. Publishing, sign-ins and changes to people, connections and settings appear here.',
+          empty: narrowed ? (
+            <>
+              <span>Nothing matches. Widen the dates or clear a filter.</span>{' '}
+              <Button
+                type="button"
+                variant="link"
+                size="sm"
+                onClick={() => {
+                  onFilter({});
+                  resetCalendar((revision) => revision + 1);
+                }}
+              >
+                Clear audit filters
+              </Button>
+            </>
+          ) : (
+            'Nothing has changed yet. Publishing, sign-ins and changes to people, connections and settings appear here.'
+          ),
         }}
       />
       <AuditDayNavigation

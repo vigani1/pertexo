@@ -1,9 +1,10 @@
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { expect, it } from 'vitest';
 import { renderLoadedApp } from '../../../support/render-app';
 import { inboxApi, workspaceId } from './fixture';
 
-it('explains that an empty notice-kind filter only covers matching notices', async () => {
+it('lets people clear the notice kind directly from an empty result', async () => {
   inboxApi({ threads: [], revision: '0' });
   await renderLoadedApp(
     `/w/${workspaceId}/inbox?filter=all&noticeKind=workflow_failure`,
@@ -14,6 +15,12 @@ it('explains that an empty notice-kind filter only covers matching notices', asy
     }),
   ).toBeVisible();
   expect(
-    screen.getByText('Choose All notices to clear the notice kind filter.'),
+    screen.getByText('Clear the notice type to see more notices in this view.'),
+  ).toBeVisible();
+  await userEvent
+    .setup()
+    .click(screen.getByRole('button', { name: 'Clear notice type' }));
+  expect(
+    await screen.findByRole('heading', { name: 'No notices to show' }),
   ).toBeVisible();
 });

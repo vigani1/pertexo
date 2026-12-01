@@ -25,11 +25,20 @@ export function Empty({
   );
 }
 
-export function EmptyMedia({ className, ...props }: ComponentProps<'div'>) {
+export function EmptyMedia({
+  className,
+  treatment,
+  ...props
+}: ComponentProps<'div'> & Readonly<{ treatment?: 'symbol' }>) {
   return (
     <div
       data-slot="empty-media"
-      className={cn('mb-1 text-subtle-foreground', className)}
+      className={cn(
+        'mb-1 text-subtle-foreground',
+        treatment === 'symbol' &&
+          'flex size-10 items-center justify-center rounded-md border border-border bg-select text-muted-foreground [&_svg]:size-5',
+        className,
+      )}
       {...props}
     />
   );

@@ -6,7 +6,6 @@ import {
   roleLimitSentence,
   whoCan,
 } from '@/features/workspaces/public';
-import { LooseThread } from '@/components/patterns/states/thread-illustrations';
 import {
   FailedReadState,
   QueryView,
@@ -17,7 +16,7 @@ import type {
   UserProfileResponse,
 } from '@pertexo/contracts';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { PlusIcon } from 'lucide-react';
+import { PlugIcon, PlusIcon } from 'lucide-react';
 import { useState, type ComponentProps } from 'react';
 import {
   PageHeader,
@@ -101,11 +100,13 @@ function ConnectionsBody({
   connections,
   items,
   canManage,
+  onConnect,
   ...collection
 }: Readonly<
   Omit<ComponentProps<typeof ConnectionCollection>, 'query'> & {
     connections: ComponentProps<typeof ConnectionCollection>['query'];
     canManage: boolean;
+    onConnect: ComponentProps<typeof ProviderSockets>['onConnect'];
   }
 >) {
   return (
@@ -119,15 +120,20 @@ function ConnectionsBody({
       isEmpty={() => items.length === 0}
       empty={
         <Empty>
-          <EmptyMedia className="w-full max-w-56">
-            <LooseThread />
+          <EmptyMedia treatment="symbol">
+            <PlugIcon aria-hidden="true" />
           </EmptyMedia>
           <EmptyTitle>Nothing connected yet</EmptyTitle>
           <EmptyDescription>
             {canManage
-              ? 'Pick a service above. Workflows can use a connection as soon as it’s saved.'
+              ? 'Choose a service to make it available to your workflows.'
               : `${sentenceStart(whoCan('connection:manage'))} can connect Slack, HTTPS APIs and email here.`}
           </EmptyDescription>
+          {canManage ? (
+            <div className="mt-3 w-full">
+              <ProviderSockets onConnect={onConnect} />
+            </div>
+          ) : null}
         </Empty>
       }
     >
@@ -225,10 +231,6 @@ function ConnectionsSession({
         }}
       />
 
-      {canManage && items.length === 0 ? (
-        <ProviderSockets onConnect={openAdd} />
-      ) : null}
-
       <ListDetail
         showing={search.connection === undefined ? 'list' : 'detail'}
         backLabel="All connections"
@@ -242,6 +244,7 @@ function ConnectionsSession({
             items={items}
             revokedCount={counts.revoked}
             canManage={canManage}
+            onConnect={openAdd}
             view={search.view === 'revoked' ? 'revoked' : 'current'}
             onViewChange={(view) => {
               if (sharingLocked) return;

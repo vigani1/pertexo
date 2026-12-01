@@ -1,13 +1,17 @@
+import type { ReactNode } from 'react';
+import { WorkflowListEmpty } from './empty';
 import type { AccessibleWorkspace } from '@pertexo/contracts';
 import type { ApiClient } from '@/lib/api/client';
 import { SkeletonThread } from '@/components/ui/skeleton';
 import { WorkflowRowsSkeleton } from './workflow-rows';
 import { WorkflowListError } from './states';
-import { WorkflowListEmpty } from './empty';
 import { canEditOrganization } from '../../model/organization/selection-editing';
 import { WorkflowOrganizedResults } from '../organization/workflow-organized-results';
 import type { useWorkflowList } from '../../hooks/use-workflow-list';
-import type { WorkflowListSearch } from '../../model/list-view';
+import {
+  isUnfilteredWorkflowList,
+  type WorkflowListSearch,
+} from '../../model/list-view';
 import type { WorkflowRowActions } from './workflow-row-actions';
 /** A refetch of pages already on screen, not the first load or a next page. */
 function refreshingInBackground(
@@ -28,11 +32,12 @@ type WorkflowListResultsProps = Readonly<{
   }>;
   list: ReturnType<typeof useWorkflowList>;
   search: WorkflowListSearch;
+  onShowAll: () => void;
+  filters: ReactNode;
   creation: Readonly<{
     canCreate: boolean;
     onboarding: boolean;
     openCreate: () => void;
-    /** Choosing an example, and the one being created, if any. */
     examples: Readonly<{
       choose: (templateId: string, name?: string) => void;
       starting: string | undefined;
@@ -44,14 +49,28 @@ export function WorkflowListResults({
   scope,
   list,
   search,
+  onShowAll,
+  filters,
   creation,
   actions,
 }: WorkflowListResultsProps) {
   const { apiClient, userId, workspace } = scope;
   const { workflows } = list;
   const { canCreate, onboarding, openCreate, examples } = creation;
+  const { folderId, ...otherFilters } = search;
+  const folderOnly =
+    folderId !== undefined && isUnfilteredWorkflowList(otherFilters);
   return (
     <>
+      {onboarding ? (
+        <WorkflowListEmpty
+          canCreate={canCreate}
+          onStartBlank={openCreate}
+          onChooseExample={examples.choose}
+          startingExample={examples.starting}
+        />
+      ) : null}
+      {filters}
       {refreshingInBackground(workflows) ? (
         <SkeletonThread
           role="status"
@@ -71,14 +90,6 @@ export function WorkflowListResults({
           onRetry={() => void workflows.refetch()}
         />
       ) : null}
-      {onboarding ? (
-        <WorkflowListEmpty
-          canCreate={canCreate}
-          onStartBlank={openCreate}
-          onChooseExample={examples.choose}
-          startingExample={examples.starting}
-        />
-      ) : null}
       {list.shown === 'results' || (list.shown === 'empty' && !onboarding) ? (
         <WorkflowOrganizedResults
           key={JSON.stringify(search)}
@@ -86,6 +97,8 @@ export function WorkflowListResults({
           userId={userId}
           workspace={workspace}
           items={list.organizations}
+          onShowAll={onShowAll}
+          folderOnly={folderOnly}
           filtering={
             search.publication !== undefined || search.query !== undefined
           }

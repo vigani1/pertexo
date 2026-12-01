@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { CoreOrb } from '@/components/patterns/core/orb';
 import { StatusMark } from '@/components/patterns/status/status-mark';
 import { cn } from '@/lib/class-names';
@@ -16,9 +16,13 @@ type StageLayout = 'docked' | 'centered';
 // Core as a band above the lens at every size, so the glass never sits on
 // its face. The stage stops growing at 120rem, so a very wide screen keeps
 // the lens near the Core instead of a screen's width away.
+const DOCKED_CORE_POSITION = 'min-[900px]:top-[40%] min-[900px]:left-[34%]';
+
 const CORE_SLOT: Record<StageLayout, string> = {
-  docked:
-    'min-[900px]:absolute min-[900px]:top-[40%] min-[900px]:left-[34%] min-[900px]:mx-0 min-[900px]:size-[min(18rem,calc(110dvh-26rem),calc(132vw-57.5rem))] min-[900px]:-translate-x-1/2 min-[900px]:-translate-y-1/2',
+  docked: cn(
+    DOCKED_CORE_POSITION,
+    'min-[900px]:absolute min-[900px]:mx-0 min-[900px]:size-[min(18rem,calc(110dvh-26rem),calc(132vw-57.5rem))] min-[900px]:-translate-x-1/2 min-[900px]:-translate-y-1/2',
+  ),
   centered: 'min-[900px]:mt-[max(3rem,calc(28dvh-7rem))] min-[900px]:size-52',
 };
 
@@ -70,6 +74,50 @@ function ProductFacts() {
   );
 }
 
+const INCOMING_THREADS = [
+  'M0 40C197 40 255 276 397 357.9',
+  'M0 120C197 120 244 296 393.4 364.9',
+  'M0 205C197 205 234 323 389.9 373.9',
+  'M0 290C197 290 226 355 387.2 384.6',
+  'M0 370C197 370 222 387 385.9 395.7',
+  'M0 455C197 455 223 423 386.1 407.8',
+  'M0 540C197 540 228 457 388 419.3',
+  'M0 620C197 620 237 485 390.9 428.9',
+] as const;
+
+function IncomingThreads() {
+  const fade = useId();
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 470 800"
+      preserveAspectRatio="none"
+      className={cn(
+        DOCKED_CORE_POSITION,
+        'pointer-events-none absolute hidden h-[min(78dvh,50rem)] w-[34%] -translate-x-full -translate-y-1/2 text-action min-[900px]:block',
+      )}
+    >
+      <defs>
+        <linearGradient id={fade}>
+          <stop stopColor="currentColor" stopOpacity="0.12" />
+          <stop offset="0.48" stopColor="currentColor" stopOpacity="0.42" />
+          <stop offset="0.86" stopColor="currentColor" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <g
+        fill="none"
+        stroke={`url(#${fade})`}
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      >
+        {INCOMING_THREADS.map((path) => (
+          <path key={path} d={path} vectorEffect="non-scaling-stroke" />
+        ))}
+      </g>
+    </svg>
+  );
+}
+
 /**
  * The full-bleed stage shared by sign in, sign up, recovery, migration and
  * invitations: the Core, the wordmark and a
@@ -90,6 +138,7 @@ export function AuthStage({
       >
         <div className="ambient" />
       </div>
+      {layout === 'docked' ? <IncomingThreads /> : null}
       <header className="relative z-10 px-6 pt-6 min-[900px]:absolute min-[900px]:top-9 min-[900px]:left-11 min-[900px]:p-0">
         <Wordmark />
       </header>

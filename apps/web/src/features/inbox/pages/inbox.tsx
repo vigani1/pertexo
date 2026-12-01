@@ -1,6 +1,5 @@
 import { NoticeKindFilter } from '../components/threads/kind-filter';
 import type { ReactNode } from 'react';
-import { FinishedThread } from '@/components/patterns/states/thread-illustrations';
 import type {
   AccessibleWorkspace,
   UserProfileResponse,
@@ -14,7 +13,7 @@ import {
   type UseInfiniteQueryResult,
   type InfiniteData,
 } from '@tanstack/react-query';
-import { CheckCheckIcon } from 'lucide-react';
+import { CheckCheckIcon, InboxIcon } from 'lucide-react';
 import { LoadMore } from '@/components/patterns/lists/load-more';
 import {
   PageHeader,
@@ -25,11 +24,13 @@ import { QueryView } from '@/components/patterns/states/query-view';
 import { UnavailablePage } from '@/components/patterns/states/unavailable-page';
 import {
   Empty,
+  EmptyActions,
   EmptyDescription,
   EmptyMedia,
   EmptyTitle,
 } from '@/components/patterns/states/empty';
 import { Notice } from '@/components/patterns/notices/inline-notice';
+import { Button } from '@/components/ui/button';
 import { ProgressButton } from '@/components/ui/progress-button';
 import { Skeleton, SkeletonThread } from '@/components/ui/skeleton';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
@@ -110,7 +111,7 @@ function InboxHeader({
 const emptyNotices = {
   filtered: {
     title: 'No notices match these filters',
-    description: 'Choose All notices to clear the notice kind filter.',
+    description: 'Clear the notice type to see more notices in this view.',
   },
   unread: {
     title: 'You’re caught up',
@@ -126,15 +127,33 @@ const emptyNotices = {
 function InboxEmpty({
   filter,
   filteredByKind,
-}: Readonly<{ filter: WorkspaceInboxFilter; filteredByKind: boolean }>) {
+  onClearKind,
+}: Readonly<{
+  filter: WorkspaceInboxFilter;
+  filteredByKind: boolean;
+  onClearKind?: (() => void) | undefined;
+}>) {
   const message = emptyNotices[filteredByKind ? 'filtered' : filter];
   return (
-    <Empty>
-      <EmptyMedia className="w-full max-w-56">
-        <FinishedThread />
-      </EmptyMedia>
+    <Empty spacing={filteredByKind ? 'flush' : 'page'}>
+      {filteredByKind ? null : (
+        <EmptyMedia treatment="symbol">
+          {filter === 'unread' ? (
+            <CheckCheckIcon aria-hidden="true" />
+          ) : (
+            <InboxIcon aria-hidden="true" />
+          )}
+        </EmptyMedia>
+      )}
       <EmptyTitle>{message.title}</EmptyTitle>
       <EmptyDescription>{message.description}</EmptyDescription>
+      {filteredByKind && onClearKind !== undefined ? (
+        <EmptyActions>
+          <Button type="button" variant="outline" onClick={onClearKind}>
+            Clear notice type
+          </Button>
+        </EmptyActions>
+      ) : null}
     </Empty>
   );
 }
@@ -259,6 +278,13 @@ export function InboxPage({
         threads={threads}
         filter={filter}
         filteredByKind={noticeKind !== undefined}
+        onClearKind={
+          onNoticeKindChange === undefined
+            ? undefined
+            : () => {
+                onNoticeKindChange(undefined);
+              }
+        }
         canMark={workspace.status === 'active'}
         markAllFailed={markAll.isError}
       />
@@ -272,6 +298,7 @@ function InboxThreadResults({
   threads,
   filter,
   filteredByKind,
+  onClearKind,
   canMark,
   markAllFailed,
 }: Readonly<{
@@ -279,6 +306,7 @@ function InboxThreadResults({
   threads: UseInfiniteQueryResult<InfiniteData<WorkspaceInboxListResponse>>;
   filter: WorkspaceInboxFilter;
   filteredByKind: boolean;
+  onClearKind?: (() => void) | undefined;
   /** Opening a notice still reads it, but a suspended workspace records nothing. */
   canMark: boolean;
   markAllFailed: boolean;
@@ -297,7 +325,13 @@ function InboxThreadResults({
         resource="The inbox"
         loading={<InboxSkeleton />}
         isEmpty={(data) => data.pages.every((page) => page.items.length === 0)}
-        empty={<InboxEmpty filter={filter} filteredByKind={filteredByKind} />}
+        empty={
+          <InboxEmpty
+            filter={filter}
+            filteredByKind={filteredByKind}
+            onClearKind={onClearKind}
+          />
+        }
       >
         {(data) => (
           <ul aria-label="Notices" className="flex flex-col">

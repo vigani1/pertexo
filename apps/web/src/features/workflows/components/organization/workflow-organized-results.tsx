@@ -22,6 +22,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
   Empty,
+  EmptyActions,
   EmptyTitle,
   EmptyDescription,
 } from '@/components/patterns/states/empty';
@@ -55,6 +56,8 @@ type WorkflowOrganizedResultsProps = Readonly<{
   >;
   actions: WorkflowRowActions;
   filtering: boolean;
+  folderOnly: boolean;
+  onShowAll: () => void;
 }>;
 
 export function WorkflowOrganizedResults({
@@ -65,6 +68,8 @@ export function WorkflowOrganizedResults({
   workflows,
   actions,
   filtering,
+  folderOnly,
+  onShowAll,
 }: WorkflowOrganizedResultsProps) {
   const listId = useId();
   const [expanded, setExpanded] = useState(false);
@@ -129,13 +134,7 @@ export function WorkflowOrganizedResults({
         />
       ) : null}
       {items.length === 0 ? (
-        <Empty>
-          <EmptyTitle>No workflows match these filters</EmptyTitle>
-          <EmptyDescription>
-            Change the filters above, or create a workflow. Folder filters
-            include this folder only, not its descendants.
-          </EmptyDescription>
-        </Empty>
+        <EmptyWorkflowResults folderOnly={folderOnly} onShowAll={onShowAll} />
       ) : (
         <div id={listId}>
           <WorkflowRows
@@ -201,6 +200,31 @@ export function WorkflowOrganizedResults({
         />
       )}
     </section>
+  );
+}
+
+function EmptyWorkflowResults({
+  folderOnly,
+  onShowAll,
+}: Readonly<{ folderOnly: boolean; onShowAll: () => void }>) {
+  return (
+    <Empty spacing="flush">
+      <EmptyTitle size="panel">
+        {folderOnly
+          ? 'No workflows in this folder'
+          : 'No workflows match these filters'}
+      </EmptyTitle>
+      <EmptyDescription>
+        {folderOnly
+          ? 'Workflows in subfolders are listed in their own folders.'
+          : 'Try a different search or return to all active workflows.'}
+      </EmptyDescription>
+      <EmptyActions>
+        <Button type="button" variant="outline" onClick={onShowAll}>
+          Show all workflows
+        </Button>
+      </EmptyActions>
+    </Empty>
   );
 }
 

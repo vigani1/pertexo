@@ -7,7 +7,7 @@ import type {
   UserProfileResponse,
 } from '@pertexo/contracts';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   PageHeader,
   PageHeaderMeta,
@@ -132,8 +132,8 @@ export function RunHistoryPage({
       </div>
     </Disclosure>
   );
-  return (
-    <div className="flex flex-col gap-8">
+  function runsHeader(dateControls?: ReactNode) {
+    return (
       <PageHeader>
         <div className="min-w-0">
           <PageHeaderTitle>Runs</PageHeaderTitle>
@@ -141,10 +141,16 @@ export function RunHistoryPage({
             Every workflow in {workspace.name}, newest first
           </PageHeaderMeta>
         </div>
+        {dateControls}
       </PageHeader>
+    );
+  }
+  return (
+    <div className="flex flex-col gap-6">
       {canRead ? (
         <>
           <RunFilters
+            renderHeader={runsHeader}
             scope={{ apiClient, userId: user.id, workspaceId: workspace.id }}
             search={search}
             onSearchChange={onSearchChange}
@@ -181,7 +187,10 @@ export function RunHistoryPage({
           {historyOptions}
         </>
       ) : (
-        <RunsForbidden role={workspace.role} />
+        <>
+          {runsHeader()}
+          <RunsForbidden role={workspace.role} />
+        </>
       )}
     </div>
   );

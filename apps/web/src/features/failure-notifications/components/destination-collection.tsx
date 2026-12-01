@@ -58,8 +58,9 @@ export function DestinationCollection({
         <Empty>
           <EmptyTitle>No alert destinations yet</EmptyTitle>
           <EmptyDescription>
-            Add a Slack channel or an email address, and failed runs will reach
-            the people who can fix them.
+            {canManage
+              ? 'Add a Slack or email destination, then select it under When it fails in Workflow Settings.'
+              : 'A workspace administrator can add Slack or email destinations for workflow failures.'}
           </EmptyDescription>
           {canManage ? (
             <EmptyActions>
