@@ -132,7 +132,7 @@ for (const viewport of [
     await expect.poll(() => remote.graph.nodes.length).toBe(3);
     expect(JSON.stringify(remote.graph)).toContain('node_failure');
     if (viewport.width === 1440) {
-      const label = page.getByText('× Failure', { exact: true });
+      const label = page.getByText('On failure', { exact: true });
       const edge = page.getByRole('group', {
         name: 'Link from Target (Failure) to Set fields',
       });

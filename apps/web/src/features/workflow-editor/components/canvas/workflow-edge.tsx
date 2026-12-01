@@ -6,34 +6,23 @@ import {
   type EdgeProps,
 } from '@xyflow/react';
 import { PlusIcon, XIcon } from 'lucide-react';
-import {
-  use,
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from 'react';
+import { use, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { TimedOutGlyph } from '@/components/patterns/dates/timed-out-glyph';
 import { cn } from '@/lib/class-names';
+import { FlowLinkPulse } from '@/components/patterns/flow-link';
+import { runLinkStroke } from '@/components/patterns/flow-link-stroke';
 import type { WorkflowFlowEdge } from '../../model/graph/adapter';
 import { CanvasActionsContext } from '../../model/canvas/actions-context';
 
 const HIDE_DELAY_MS = 160;
 // Links run square with rounded corners, so branches read as lanes.
 const CORNER_RADIUS = 14;
-const WEAVE_STEP_MS = 320;
 // The thread's own stroke outranks React Flow's focus style, so a link with
 // keyboard focus looks selected here.
-const FOCUSED_THREAD = String.raw`in-[.react-flow\_\_edge:focus-visible]:!stroke-primary in-[.react-flow\_\_edge:focus-visible]:!stroke-2`;
+const FOCUSED_THREAD = String.raw`in-[.react-flow\_\_edge:focus-visible]:!stroke-[2.4]`;
 
-/**
- * A link is a thread drawn square, lane to lane: it brightens on hover, turns cyan when selected
- * and offers ✕ to remove it. Failure runs red and Timed out amber, each
- * dashed in its own rhythm. Into a step with issues it runs dashed; after a
- * passed test it flows; on publish it weaves in by execution order.
- */
+/** Branch styling describes the wiring. The run trace describes what used it. */
 export function WorkflowEdge({
   id,
   data,
@@ -77,11 +66,15 @@ export function WorkflowEdge({
   }
 
   const look = edgePresentation({ data, selected });
-  const { failure, timedOut, flowing, isSelected, weaveOrder, proposed } = look;
+  const { failure, timedOut, execution, isSelected, proposed } = look;
   const showActions = editable && !proposed && (hovered || isSelected);
   const status =
-    failure || timedOut ? (
-      <EdgeStatusLabel failure={failure} proposed={proposed} />
+    failure || timedOut || proposed ? (
+      <EdgeStatusLabel
+        failure={failure}
+        timedOut={timedOut}
+        proposed={proposed}
+      />
     ) : null;
   return (
     <>
@@ -102,28 +95,7 @@ export function WorkflowEdge({
           onMouseLeave={hideSoon}
         />
       )}
-      {flowing ? (
-        <path
-          d={path}
-          fill="none"
-          aria-hidden="true"
-          className="pointer-events-none stroke-accent-foreground [stroke-dasharray:2_14] [stroke-width:2] drop-shadow-live motion-safe:animate-[editor-edge-flow_1s_linear_infinite]"
-        />
-      ) : null}
-      {weaveOrder === null ? null : (
-        <path
-          d={path}
-          fill="none"
-          pathLength={1}
-          aria-hidden="true"
-          style={
-            {
-              '--weave-delay': `${String(weaveOrder * WEAVE_STEP_MS + 120)}ms`,
-            } as CSSProperties
-          }
-          className="pointer-events-none stroke-accent-foreground [stroke-dasharray:1] [stroke-dashoffset:1] [stroke-width:2.4] drop-shadow-live motion-safe:animate-[editor-weave_0.55s_var(--ease-unspool)_var(--weave-delay)_forwards] motion-reduce:hidden"
-        />
-      )}
+      {execution === 'live' ? <FlowLinkPulse path={path} /> : null}
       {status !== null && !showActions ? (
         <EdgeLabelRenderer>
           <span
@@ -159,19 +131,17 @@ function edgePresentation({
   selected: EdgeProps<WorkflowFlowEdge>['selected'];
 }>) {
   return {
-    intoIssue: data?.intoIssue ?? false,
     proposed: data?.proposed ?? false,
     failure: data?.failure ?? false,
     timedOut: data?.timedOut ?? false,
-    flowing: data?.flowing ?? false,
+    execution: data?.proposed === true ? undefined : data?.execution,
     isSelected: selected ?? false,
-    weaveOrder: data?.weaveOrder ?? null,
   };
 }
 
 function edgeClassName(
   {
-    intoIssue,
+    execution,
     failure,
     timedOut,
     isSelected,
@@ -179,40 +149,44 @@ function edgeClassName(
   }: ReturnType<typeof edgePresentation>,
   hovered: boolean,
 ) {
+  const emphasized = hovered || isSelected;
+  const ordinaryStroke = emphasized
+    ? '!stroke-foreground/75'
+    : '!stroke-graph-link';
   return cn(
     '!stroke-[1.6] transition-[stroke] duration-(--duration-quick) motion-reduce:transition-none',
-    intoIssue
-      ? '!stroke-destructive [stroke-dasharray:4_5]'
-      : '!stroke-graph-link',
-    failure && '!stroke-destructive [stroke-dasharray:1_4_7_4]',
-    timedOut && '!stroke-warning/75 [stroke-dasharray:6_4]',
-    hovered && '!stroke-accent-foreground/75',
-    isSelected && '!stroke-primary !stroke-2',
-    proposed && '!stroke-live [stroke-dasharray:5_5]',
+    execution === undefined ? ordinaryStroke : runLinkStroke[execution],
+    failure && '[stroke-dasharray:1_4_7_4]',
+    timedOut && '[stroke-dasharray:6_4]',
+    proposed && '!stroke-muted-foreground [stroke-dasharray:5_5]',
+    isSelected && '!stroke-[2.4]',
     FOCUSED_THREAD,
   );
 }
 
+const branchLabels = {
+  failure: { text: 'On failure', tone: 'text-destructive' },
+  timeout: { text: 'Timed out', tone: 'text-warning' },
+  ordinary: { text: 'Link', tone: 'text-muted-foreground' },
+} as const;
+
 function EdgeStatusLabel({
   failure,
+  timedOut,
   proposed,
-}: Readonly<{ failure: boolean; proposed: boolean }>) {
-  const failureLabel = proposed ? 'On failure' : '× Failure';
+}: Readonly<{ failure: boolean; timedOut: boolean; proposed: boolean }>) {
+  const ordinary = failure ? branchLabels.failure : branchLabels.ordinary;
+  const label = timedOut ? branchLabels.timeout : ordinary;
   return (
     <span
       className={cn(
         'flex items-center gap-1 rounded bg-card/90 px-1.5 text-caption whitespace-nowrap',
-        failure ? 'text-destructive' : 'text-warning',
+        label.tone,
       )}
     >
-      {failure ? (
-        failureLabel
-      ) : (
-        <>
-          <TimedOutGlyph className="size-3" />
-          Timed out
-        </>
-      )}
+      {timedOut ? <TimedOutGlyph className="size-3" /> : null}
+      {proposed ? 'Proposed · ' : null}
+      {label.text}
     </span>
   );
 }

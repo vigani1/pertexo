@@ -1087,21 +1087,6 @@
 }
 
 /* editor slice */
-@keyframes editor-edge-flow {
-  to {
-    stroke-dashoffset: -16;
-  }
-}
-
-@keyframes editor-weave {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
 @keyframes editor-stamp {
   0% {
     opacity: 0;

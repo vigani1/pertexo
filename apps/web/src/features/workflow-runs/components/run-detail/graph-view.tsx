@@ -26,6 +26,9 @@ import {
 } from '@/components/patterns/status/status-mark';
 import { useMediaQuery } from '@/lib/hooks/use-media-query';
 import { cn } from '@/lib/class-names';
+import { FlowLinkPulse } from '@/components/patterns/flow-link';
+import { runLinkStroke } from '@/components/patterns/flow-link-stroke';
+import type { RunLinkState } from '../../model/timeline/run-links';
 import {
   projectRunGraph,
   type GraphStepStatus,
@@ -41,15 +44,15 @@ interface RunNodeData extends Record<string, unknown> {
   status: GraphStepStatus;
   invocations: number;
   selected: boolean;
+  active: boolean;
   inputs: readonly string[];
   outputs: readonly string[];
 }
 
 interface RunEdgeData extends Record<string, unknown> {
-  tone: StatusTone;
-  active: boolean;
+  execution: RunLinkState | undefined;
   branch?: string;
-  skipped: boolean;
+  failure: boolean;
   timedOut: boolean;
 }
 
@@ -143,15 +146,6 @@ function ReadableFit({
   }, [initialFitDone]);
   return null;
 }
-const edgeStrokeClass: Readonly<Partial<Record<StatusTone, string>>> = {
-  live: '!stroke-primary',
-  success: '!stroke-success',
-  failure: '!stroke-destructive',
-  timeout: '!stroke-destructive',
-  attention: '!stroke-warning',
-  waiting: '!stroke-secondary',
-};
-
 /**
  * The exact version this run executes, drawn on the weave with each step's
  * status. The running step carries the live edge; clicking a step opens it
@@ -162,16 +156,18 @@ export function RunGraphView({
   rows,
   selectedNodeId,
   onSelectNode,
+  live,
 }: Readonly<{
   graph: WorkflowGraphContract;
   rows: readonly RunTimelineRow[];
   selectedNodeId: string | undefined;
   onSelectNode: (nodeId: string) => void;
+  live: boolean;
 }>) {
   const describeStep = useStepDescriptions();
   const projection = useMemo(
-    () => projectRunGraph(graph, rows, describeStep),
-    [graph, rows, describeStep],
+    () => projectRunGraph(graph, rows, describeStep, live),
+    [graph, rows, describeStep, live],
   );
   const [fitted, setFitted] = useState(false);
   const phone = useMediaQuery(PHONE_MEDIA_QUERY);
@@ -187,11 +183,15 @@ export function RunGraphView({
           id: node.id,
           type: 'runNode',
           position: node.position,
-          data: { ...node, selected: node.id === selectedNodeId },
+          data: {
+            ...node,
+            selected: node.id === selectedNodeId,
+            active: live && node.status === 'running',
+          },
           ...(measured === undefined ? {} : { measured }),
         };
       }),
-    [projection, selectedNodeId, sizes],
+    [live, projection, selectedNodeId, sizes],
   );
   const edges = useMemo<RunEdge[]>(
     () =>
@@ -202,10 +202,10 @@ export function RunGraphView({
         target: edge.target,
         targetHandle: edge.targetHandle,
         type: 'runEdge',
+        ariaLabel: edge.label,
         data: {
-          tone: edge.tone,
-          active: edge.active,
-          skipped: edge.skipped,
+          execution: edge.execution,
+          failure: edge.failure,
           timedOut: edge.timedOut,
           ...(edge.branch === undefined ? {} : { branch: edge.branch }),
         },
@@ -280,7 +280,7 @@ function WorkflowRunNode({ data }: NodeProps<RunNode>) {
       className={cn(
         'relative w-56 cursor-pointer rounded-lg border bg-card shadow-node transition-shadow',
         toneBorderClass[data.tone],
-        data.tone === 'live' && 'live-edge',
+        data.active && 'live-edge',
         data.selected && 'ring-2 ring-ring/60',
       )}
     >
@@ -346,23 +346,20 @@ function WorkflowRunEdge({
     targetX,
     targetY,
   });
-  const tone = data?.tone ?? 'neutral';
+  const execution = data?.execution;
   const marker = markerEnd === undefined ? {} : { markerEnd };
   return (
     <>
       <BaseEdge
         path={path}
         {...marker}
-        className="!stroke-surface-ink/8 !stroke-[3]"
-      />
-      <BaseEdge
-        path={path}
-        {...marker}
         className={cn(
           '!stroke-[1.5]',
-          (data?.skipped ?? false)
-            ? '![stroke-dasharray:4_5] !stroke-graph-link'
-            : (edgeStrokeClass[tone] ?? '!stroke-graph-link'),
+          execution === undefined
+            ? '!stroke-graph-link'
+            : runLinkStroke[execution],
+          data?.failure === true && '[stroke-dasharray:1_4_7_4]',
+          data?.timedOut === true && '[stroke-dasharray:6_4]',
         )}
       />
       {data?.branch === undefined ? null : (
@@ -378,21 +375,7 @@ function WorkflowRunEdge({
           {data.branch}
         </text>
       )}
-      {(data?.active ?? false) ? (
-        <circle
-          r="2.5"
-          className="workflow-transfer-marker fill-accent-foreground drop-shadow-live motion-reduce:hidden"
-          aria-hidden="true"
-        >
-          <animate
-            attributeName="opacity"
-            dur="1.2s"
-            values="0;1;1;0"
-            repeatCount="indefinite"
-          />
-          <animateMotion dur="1.2s" path={path} repeatCount="indefinite" />
-        </circle>
-      ) : null}
+      {execution === 'live' ? <FlowLinkPulse path={path} /> : null}
     </>
   );
 }

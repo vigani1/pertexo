@@ -7,6 +7,7 @@ import { isActiveRunStatus } from '@/features/workflow-runs/public';
 import {
   canvasRunQueryOptions,
   latestWorkflowRunQueryOptions,
+  workflowRunVersionQueryOptions,
 } from '@/features/workflow-runs/workflow-runs-queries.public';
 import { useEditorStore } from '../model/state/context';
 import { lastRunOverlay, type LastRunOverlay } from '../model/canvas/last-run';
@@ -52,17 +53,29 @@ export function useLastRun({
     },
   });
   const snapshot = detail.data;
+  const versionId = snapshot?.run.workflowVersionId;
+  const version = useQuery({
+    ...workflowRunVersionQueryOptions({
+      apiClient,
+      userId,
+      workspaceId: workspace.id,
+      workflowId,
+      versionId: versionId ?? '',
+    }),
+    enabled:
+      versionId !== undefined &&
+      shown &&
+      workspace.capabilities.includes('workflow:read'),
+  });
   const overlay = useMemo<LastRunOverlay | undefined>(
     () =>
       snapshot === undefined
         ? undefined
-        : lastRunOverlay(
-            graph,
-            snapshot.run,
-            snapshot.nodes,
-            !isActiveRunStatus(snapshot.run.status),
-          ),
-    [graph, snapshot],
+        : lastRunOverlay(graph, snapshot.run, snapshot.nodes, {
+            finished: !isActiveRunStatus(snapshot.run.status),
+            graph: version.data?.graph,
+          }),
+    [graph, snapshot, version.data?.graph],
   );
   return {
     overlay,

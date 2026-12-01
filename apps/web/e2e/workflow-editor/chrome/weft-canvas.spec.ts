@@ -118,6 +118,19 @@ for (const viewport of screenshots === undefined
         await installCoreFlowRoutes(page, { live: true });
         await page.goto(editorUrl);
         await expect(page.getByText('Now at Post to ERP')).toBeVisible();
+        const links = page.getByRole('region', { name: 'Workflow canvas' });
+        const live = links.getByLabel(
+          /Over 5,000.*to Post to ERP, live route/u,
+        );
+        const quiet = links.getByLabel(/Finance approval.*to Post to ERP$/u);
+        const taken = links.getByLabel(
+          /Check payload.*to Over 5,000.*, route taken/u,
+        );
+        const path = '.react-flow__edge-path';
+        await expect(live.locator(path)).toHaveCSS('stroke-width', '2px');
+        await expect(taken.locator(path)).toHaveCSS('stroke-width', '2px');
+        await expect(quiet.locator(path)).toHaveCSS('stroke-width', '1.6px');
+        await expect(live.locator('.workflow-transfer-marker')).toHaveCount(0);
         await expect(page.getByText('Step 4', { exact: true })).toBeVisible();
         await expect(page.getByText(/Live run started/u)).toBeVisible();
         await expect(

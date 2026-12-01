@@ -29,7 +29,13 @@ export function showProposedChanges(
             focusable: false,
             ...(edge.data === undefined
               ? {}
-              : { data: { ...edge.data, proposed: true } }),
+              : {
+                  ariaLabel:
+                    edge.ariaLabel === undefined
+                      ? 'Proposed link'
+                      : `${edge.ariaLabel}, proposed link`,
+                  data: { ...edge.data, execution: undefined, proposed: true },
+                }),
           },
     ),
   };

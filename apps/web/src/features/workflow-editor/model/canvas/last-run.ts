@@ -5,7 +5,12 @@ import type {
 import { formatDurationMs } from '@/lib/format/time';
 import { formatAiStepUsage } from '@/lib/format/ai-usage';
 import { formatCount } from '@/lib/format/count';
-import { findStep, type GraphLevel } from '../graph/scopes';
+import { findStep, indexGraph, type GraphLevel } from '../graph/scopes';
+import {
+  observedRunLinks,
+  runLinkKey,
+  type RunLinkState,
+} from '@/features/workflow-runs/public';
 import { stepTitle } from '../graph/step-title';
 
 type NodeRun = WorkflowNodeRunSummary;
@@ -31,7 +36,7 @@ export type StepRunResult =
     }>
   | Readonly<{ kind: 'not-taken' }>;
 
-/** The last run as the canvas draws it: a result per step and live links. */
+/** The results and observed links the canvas can show for this run. */
 export type LastRunOverlay = Readonly<{
   run: WorkflowRunSummary;
   results: ReadonlyMap<string, StepRunResult>;
@@ -41,13 +46,14 @@ export type LastRunOverlay = Readonly<{
     title: string;
     ordinal: number | null;
   }>[];
-  /** Steps working right now, which breathe. */
-  runningNodeIds: ReadonlySet<string>;
-  /** Links from a finished step into one that is working: they flow. */
-  liveEdgeIds: ReadonlySet<string>;
+  links: ReadonlyMap<string, RunLinkState>;
 }>;
 
-const WORKING: ReadonlySet<NodeRun['status']> = new Set(['running', 'ready']);
+const CURRENT: ReadonlySet<NodeRun['status']> = new Set([
+  'running',
+  'ready',
+  'waiting',
+]);
 
 /**
  * Reads a run's steps onto the workflow's own steps. A step that ran more
@@ -59,66 +65,61 @@ export function lastRunOverlay(
   level: GraphLevel,
   run: WorkflowRunSummary,
   nodeRuns: readonly NodeRun[],
-  finished: boolean,
+  {
+    finished,
+    graph: executedGraph,
+  }: Readonly<{ finished: boolean; graph?: GraphLevel | undefined }>,
 ): LastRunOverlay {
+  const steps = nodeRuns.filter((nodeRun) => nodeRun.agentChild !== true);
   const latest = new Map<string, NodeRun>();
-  for (const nodeRun of nodeRuns) {
-    if (nodeRun.agentChild === true) continue;
+  for (const nodeRun of steps) {
     const known = latest.get(nodeRun.nodeId);
     if (known === undefined || startOf(nodeRun) >= startOf(known))
       latest.set(nodeRun.nodeId, nodeRun);
   }
+  const draft = indexGraph(level);
   const results = new Map<string, StepRunResult>();
-  for (const node of level.nodes) {
+  for (const { item: node } of draft.nodes.values()) {
     const nodeRun = latest.get(node.id);
     if (nodeRun !== undefined) results.set(node.id, stepResult(nodeRun));
     else if (finished) results.set(node.id, { kind: 'not-taken' });
   }
-  const runningNodeIds = new Set(
-    nodeRuns
-      .filter(
-        (nodeRun) =>
-          WORKING.has(nodeRun.status) &&
-          (nodeRun.agentChild === true ||
-            latest.get(nodeRun.nodeId) === nodeRun),
-      )
-      .map((nodeRun) => nodeRun.nodeId),
-  );
-  const started = nodeRuns
-    .filter(
-      ({ startedAt, agentChild }) => agentChild !== true && startedAt !== null,
-    )
+  const current = finished
+    ? []
+    : [...latest.values()].filter((step) => CURRENT.has(step.status));
+  const started = steps
+    .filter(({ startedAt }) => startedAt !== null)
     .sort((left, right) => startOf(left) - startOf(right));
   const ordinals = new Map(started.map(({ id }, index) => [id, index + 1]));
-  const currentSteps = [...runningNodeIds].flatMap((id) => {
-    const step = findStep(level, id);
-    const run = latest.get(id);
-    return step === undefined || run === undefined
+  const currentSteps = current.flatMap((run) => {
+    const step = findStep(level, run.nodeId);
+    return step === undefined
       ? []
       : [
           {
-            nodeId: id,
+            nodeId: run.nodeId,
             title: stepTitle(step),
             ordinal: ordinals.get(run.id) ?? null,
           },
         ];
   });
-  const liveEdgeIds = new Set(
-    level.edges
-      .filter(
-        (edge) =>
-          runningNodeIds.has(edge.target.nodeId) &&
-          latest.get(edge.source.nodeId)?.status === 'succeeded',
-      )
-      .map((edge) => edge.id),
-  );
+  const executedEdges =
+    executedGraph === undefined
+      ? []
+      : [...indexGraph(executedGraph).edges.values()].map(({ item }) => item);
+  const observed = observedRunLinks(executedEdges, steps, !finished);
+  const links = new Map<string, RunLinkState>();
+  for (const { item: edge } of draft.edges.values()) {
+    const key = runLinkKey(edge);
+    const state = observed.get(key);
+    if (state !== undefined) links.set(key, state);
+  }
   return {
     run,
     results,
     nodeRuns: latest,
     currentSteps,
-    runningNodeIds,
-    liveEdgeIds,
+    links,
   };
 }
 

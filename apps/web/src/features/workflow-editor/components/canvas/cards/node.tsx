@@ -48,6 +48,8 @@ export function WorkflowNodeCard({
       className={cardClassName({
         selected,
         proposed: data.proposed,
+        running:
+          data.lastRun?.kind === 'ran' && data.lastRun.status === 'running',
         disabled: data.disabled,
         passedBy: data.lastRun?.kind === 'not-taken',
       })}

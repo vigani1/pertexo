@@ -1,3 +1,8 @@
+import {
+  runLinkKey,
+  runLinkLabels,
+  type RunLinkState,
+} from '@/features/workflow-runs/public';
 import { classifyPortLabels } from '../classify-categories';
 import {
   isClassifyDefinition,
@@ -95,12 +100,7 @@ interface WorkflowEdgeData extends Record<string, unknown> {
   timedOut?: boolean;
   sourceLabel: string;
   targetLabel: string;
-  /** The last successful test ran along this link, or a live run is. */
-  flowing: boolean;
-  /** Execution depth for the publish weave-in; null when not weaving. */
-  weaveOrder: number | null;
-  /** The step this link leads into has issues. */
-  intoIssue: boolean;
+  execution?: RunLinkState | undefined;
 }
 
 /** `forEach` draws a For each step as a container around its body. */
@@ -114,8 +114,6 @@ export type WorkflowFlowProjection = Readonly<{
 
 export type CanvasDecorations = Readonly<{
   issuesByNode: ReadonlyMap<string, number>;
-  flowingEdgeIds: ReadonlySet<string>;
-  weaveOrder: ReadonlyMap<string, number> | null;
   selectedNodeIds: readonly string[];
   selectedEdgeIds: readonly string[];
   /** Canvas positions of steps being dragged (body steps: in their card). */
@@ -138,8 +136,6 @@ export type CanvasDecorations = Readonly<{
 
 const noCanvasDecorations: CanvasDecorations = Object.freeze({
   issuesByNode: new Map<string, number>(),
-  flowingEdgeIds: new Set<string>(),
-  weaveOrder: null,
   selectedNodeIds: [],
   selectedEdgeIds: [],
   dragPositions: new Map<string, Position>(),
@@ -349,6 +345,8 @@ function projectEdge(
   const { decorations, labels } = projection;
   const sourceLabel = labels.get(edge.source.nodeId) ?? 'a step';
   const targetLabel = labels.get(edge.target.nodeId) ?? 'a step';
+  const execution = decorations.lastRun?.links.get(runLinkKey(edge));
+  const route = execution === undefined ? '' : `, ${runLinkLabels[execution]}`;
   return {
     id: edge.id,
     // Screen readers name a link by its steps, not their IDs.
@@ -356,7 +354,7 @@ function projectEdge(
       edge.source.port === 'out'
         ? sourceLabel
         : `${sourceLabel} (${portName(edge.source.port)})`
-    } to ${targetLabel}`,
+    } to ${targetLabel}${route}`,
     source: edge.source.nodeId,
     sourceHandle: edge.source.port,
     target: edge.target.nodeId,
@@ -368,11 +366,7 @@ function projectEdge(
       timedOut: edge.source.port === TIMED_OUT_PORT,
       sourceLabel,
       targetLabel,
-      flowing:
-        decorations.flowingEdgeIds.has(edge.id) ||
-        (decorations.lastRun?.liveEdgeIds.has(edge.id) ?? false),
-      weaveOrder: decorations.weaveOrder?.get(edge.id) ?? null,
-      intoIssue: (decorations.issuesByNode.get(edge.target.nodeId) ?? 0) > 0,
+      execution,
     },
   };
 }

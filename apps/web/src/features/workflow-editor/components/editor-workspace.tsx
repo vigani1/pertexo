@@ -120,7 +120,7 @@ export function EditorWorkspace({
               tests,
               testRef,
               lastTest,
-              onTestPassed: effects.showTestPath,
+              onTestPassed: effects.recordTestOutput,
             }}
             canvas={{ adding, selection }}
           />

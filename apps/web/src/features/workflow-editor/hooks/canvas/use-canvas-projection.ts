@@ -28,12 +28,7 @@ type Size = Readonly<{ width: number; height: number }>;
 
 export type CanvasOverlays = Pick<
   CanvasDecorations,
-  | 'issuesByNode'
-  | 'flowingEdgeIds'
-  | 'weaveOrder'
-  | 'testOutputBytes'
-  | 'testStatuses'
-  | 'lastRun'
+  'issuesByNode' | 'testOutputBytes' | 'testStatuses' | 'lastRun'
 > &
   Readonly<{ proposal?: WorkflowGraphContract | undefined }>;
 

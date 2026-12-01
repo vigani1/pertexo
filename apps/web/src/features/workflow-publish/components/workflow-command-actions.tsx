@@ -100,7 +100,6 @@ type WorkflowCommandActionsProps = Readonly<{
   renderTestAction: (runItems: ReactNode, runPending: boolean) => ReactNode;
   renderFeedback: (feedback: ReactNode) => ReactNode;
   commandSession: WorkflowCommandSession;
-  onPublished: (receipt: PublicationReceipt) => void;
   scope: Readonly<{
     apiClient: ApiClient;
     userId: string;
@@ -169,7 +168,6 @@ export function WorkflowCommandActions(props: WorkflowCommandActionsProps) {
                   model.workflow?.publishedVersionId != null &&
                   model.workflow.publishedVersionId !== nextReceipt.versionId,
               });
-              model.onPublished(nextReceipt);
             }}
             validation={{
               issues: model.issues,
@@ -262,7 +260,6 @@ export function WorkflowCommandActions(props: WorkflowCommandActionsProps) {
 function useWorkflowCommandActions({
   renderFeedback,
   commandSession,
-  onPublished,
   renderTestAction,
   scope,
   snapshot,
@@ -345,7 +342,6 @@ function useWorkflowCommandActions({
     savedDraftCurrent,
     onFix,
     setStamp,
-    onPublished,
     userId,
     runOpen,
     queryClient,
