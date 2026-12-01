@@ -12,6 +12,7 @@ import {
 import { mockIdentity } from '../auth/fixture';
 import { installPublicScreenRoutes, installWorkspaceRoutes } from './fixture';
 import { workspaceScreens } from './screens';
+import { checkDesignAlignment } from './design-alignment';
 
 test.describe.configure({ mode: 'parallel' });
 
@@ -180,9 +181,7 @@ async function checkBoardDetails(
       );
     }
   }
-  if (name === 'sign-in' && width >= 1280) {
-    await expect(page.locator('canvas:visible')).toHaveCount(1);
-  }
+  await checkDesignAlignment(page, name, width);
   if (name === 'workspaces')
     await expect(
       page.getByText('Active', { exact: true }).first(),

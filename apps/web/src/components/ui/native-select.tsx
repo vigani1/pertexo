@@ -18,7 +18,7 @@ export function NativeSelect({
       )}
       <select
         className={cn(
-          'recessed-control h-9 w-full rounded-md border px-3 text-base outline-offset-2 pointer-coarse:min-h-10 focus-visible:outline-2 focus-visible:outline-ring md:text-sm',
+          'recessed-control h-9 w-full rounded-md border px-3 text-base outline-offset-2 pointer-coarse:h-10 focus-visible:outline-2 focus-visible:outline-ring md:text-sm',
           icon !== undefined && 'pl-9',
         )}
         {...props}

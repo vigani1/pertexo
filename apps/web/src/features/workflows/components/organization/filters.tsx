@@ -72,6 +72,15 @@ export function WorkflowOrganizationFilters({
       className="flex flex-col gap-3"
     >
       <div className="flex flex-wrap items-end gap-2">
+        <div className="w-full sm:w-auto sm:min-w-48 sm:flex-[1_1_16rem] xl:max-w-80">
+          <OrganizationNameFilter
+            query={search.query ?? ''}
+            filterRef={filterRef}
+            onChange={(query) => {
+              return change({ query });
+            }}
+          />
+        </div>
         <WorkflowStateFilter
           search={search}
           onChange={(next) => {
@@ -84,15 +93,6 @@ export function WorkflowOrganizationFilters({
           search={search}
           onChange={(next) => void change(next)}
         />
-        <div className="min-w-48 flex-1">
-          <OrganizationNameFilter
-            query={search.query ?? ''}
-            filterRef={filterRef}
-            onChange={(query) => {
-              return change({ query });
-            }}
-          />
-        </div>
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger render={<Button variant="outline" />}>
             <SlidersHorizontalIcon aria-hidden="true" />

@@ -43,22 +43,27 @@ function ActionLink({
           Review
         </Link>
       );
-    case 'run':
+    case 'run': {
+      const retryStep =
+        workspace.status === 'active' &&
+        workspace.capabilities.includes('run:replay')
+          ? action.retryStep
+          : undefined;
       return (
         <Link
           to="/w/$workspaceId/runs/$runId"
           params={{ workspaceId, runId: action.runId }}
           className={className}
+          aria-label={
+            retryStep === undefined
+              ? undefined
+              : `Review retry from ${retryStep}`
+          }
         >
-          <span className="min-w-0 wrap-anywhere whitespace-normal">
-            {action.retryStep !== undefined &&
-            workspace.status === 'active' &&
-            workspace.capabilities.includes('run:replay')
-              ? `Review retry from ${action.retryStep}`
-              : 'Open run'}
-          </span>
+          {retryStep === undefined ? 'Open run' : 'Review retry'}
         </Link>
       );
+    }
     case 'triggers':
       return (
         <Link

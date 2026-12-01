@@ -176,6 +176,10 @@ async function assertCoreFlow(page: Page, name: string, width: number) {
     await expect(
       attention.getByText('Invoice intake failed at Send receipt'),
     ).toBeVisible();
+    const retry = attention.getByRole('link', {
+      name: 'Review retry from Send receipt',
+    });
+    await expect(retry).toHaveText('Review retry');
   }
   if (name === 'workflows')
     await expect(

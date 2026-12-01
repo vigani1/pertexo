@@ -84,10 +84,20 @@ test('jumps directly to operational settings on a narrow phone', async ({
     name: 'Workflow settings sections',
   });
   await sections.getByRole('link', { name: 'How it runs' }).click();
-  const runSettings = page.getByRole('region', { name: 'How it runs' });
-  await expect(
-    runSettings.getByRole('heading', { name: 'How it runs' }),
-  ).toBeInViewport();
+  const heading = page.getByRole('heading', { name: 'How it runs' });
+  const hub = page.getByRole('navigation', { name: 'Workflow sections' });
+  await expect(heading).toBeInViewport();
+  await expect
+    .poll(async () => {
+      const [target, navigation] = await Promise.all([
+        heading.boundingBox(),
+        hub.boundingBox(),
+      ]);
+      return (
+        (target?.y ?? 0) - ((navigation?.y ?? 0) + (navigation?.height ?? 0))
+      );
+    })
+    .toBeGreaterThanOrEqual(0);
 });
 
 test.describe.configure({ mode: 'parallel' });

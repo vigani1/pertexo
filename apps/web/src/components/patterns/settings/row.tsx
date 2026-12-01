@@ -11,14 +11,20 @@ export function SettingsGroup({
   title,
   children,
   id,
-}: Readonly<{ title: string; children: ReactNode; id?: string }>) {
+  className,
+}: Readonly<{
+  title: string;
+  children: ReactNode;
+  id?: string;
+  className?: string;
+}>) {
   const headingId = useId();
   return (
     <section
       id={id}
       aria-labelledby={headingId}
       tabIndex={id === undefined ? undefined : -1}
-      className="flex min-w-0 scroll-mt-4 flex-col"
+      className={cn('flex min-w-0 flex-col', className)}
     >
       <RuleHeading id={headingId}>{title}</RuleHeading>
       <RowList aria-labelledby={headingId} className="mt-1">
