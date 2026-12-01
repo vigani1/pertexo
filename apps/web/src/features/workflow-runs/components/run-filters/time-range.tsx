@@ -25,11 +25,13 @@ export function TimeRangeFilter({
   dayDetails,
   countScope,
   now,
+  dayShownInStrip,
 }: Readonly<{
   search: RunSearch;
   dayDetails: CalendarDayDetails;
   countScope: string;
   now: number;
+  dayShownInStrip: boolean;
   onSearchChange: (search: RunSearch) => void;
 }>) {
   const today = localDateValue(now);
@@ -40,7 +42,7 @@ export function TimeRangeFilter({
     <DayRangePicker
       title="When runs started"
       description={countScope}
-      label={timeRangeLabel(search)}
+      label={dayShownInStrip ? undefined : timeRangeLabel(search)}
       emptyLabel="Pick dates"
       className="justify-start"
       presets={[

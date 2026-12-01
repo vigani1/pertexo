@@ -23,6 +23,7 @@ import {
   TableList,
   WorkspaceTableActions,
 } from '../components/overview';
+import { isEmptyTableCollection } from '../model/collection';
 import { ListDetail } from '@/components/patterns/lists/list-detail';
 import { formatCount } from '@/lib/format/count';
 import { FORMAT_LOCALE } from '@/lib/format/locale';
@@ -47,13 +48,10 @@ export function DataTablesPage({
   const admin = editable && isAdministrativeRole(workspace.role);
   // Definitions a refresh says are no longer readable leave the page.
   const data = shownData(query);
-  // Wide screens show the first table until one is chosen.
-  const shownId = tableId ?? data?.tables[0]?.id;
-  const table = data?.tables.find((item) => item.id === shownId);
-  const unavailable = data?.unavailableTables?.find(
-    (item) => item.id === tableId,
-  );
+  const { shownId, table, unavailable } = tableSelection(data, tableId);
   const quotas = data?.quotas;
+  const createInEmptyState =
+    editable && isEmptyTableCollection(data) && tableId === undefined;
   return (
     <div className="flex min-w-0 max-w-300 flex-col gap-10">
       <PageHeader>
@@ -66,7 +64,7 @@ export function DataTablesPage({
           </p>
         </div>
         <WorkspaceTableActions
-          editable={editable}
+          editable={editable && !createInEmptyState}
           admin={admin}
           onDialog={setDialog}
         />
@@ -86,6 +84,13 @@ export function DataTablesPage({
               quotas={quotas}
               selectedId={shownId}
               workspaceId={workspace.id}
+              onCreate={
+                createInEmptyState
+                  ? () => {
+                      setDialog('create');
+                    }
+                  : undefined
+              }
             />
           }
           detail={
@@ -119,6 +124,18 @@ export function DataTablesPage({
       />
     </div>
   );
+}
+function tableSelection(
+  data: DataTablesResponse | undefined,
+  tableId: string | undefined,
+) {
+  // Wide screens show the first table until one is chosen.
+  const shownId = tableId ?? data?.tables[0]?.id;
+  const table = data?.tables.find((item) => item.id === shownId);
+  const unavailable = data?.unavailableTables?.find(
+    (item) => item.id === tableId,
+  );
+  return { shownId, table, unavailable };
 }
 function TableDetail({
   scope,

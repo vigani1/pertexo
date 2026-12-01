@@ -3,9 +3,11 @@ import { Link } from '@tanstack/react-router';
 import type { PendingTaskListQuery } from '@pertexo/contracts';
 import { LoadMore } from '@/components/patterns/lists/load-more';
 import { QueryView } from '@/components/patterns/states/query-view';
-import { FinishedThread } from '@/components/patterns/states/thread-illustrations';
+import { InboxIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import {
   Empty,
+  EmptyActions,
   EmptyDescription,
   EmptyMedia,
   EmptyTitle,
@@ -19,7 +21,12 @@ import { TaskRow } from './task-row';
 function NoTasks({
   compact,
   waiting,
-}: Readonly<{ compact: boolean; waiting: boolean }>) {
+  onShowAll,
+}: Readonly<{
+  compact: boolean;
+  waiting: boolean;
+  onShowAll?: (() => void) | undefined;
+}>) {
   if (compact)
     return (
       <p className="py-4 text-sm text-muted-foreground">
@@ -29,10 +36,12 @@ function NoTasks({
       </p>
     );
   return (
-    <Empty>
-      <EmptyMedia className="w-full max-w-56">
-        <FinishedThread />
-      </EmptyMedia>
+    <Empty spacing={waiting ? 'page' : 'flush'}>
+      {waiting ? (
+        <EmptyMedia treatment="symbol">
+          <InboxIcon aria-hidden="true" />
+        </EmptyMedia>
+      ) : null}
       <EmptyTitle>
         {waiting ? 'Nothing is waiting' : 'No requests here'}
       </EmptyTitle>
@@ -41,6 +50,13 @@ function NoTasks({
           ? 'When a workflow needs an approval or a person’s input, it pauses and asks here.'
           : 'Try another status or show everyone’s requests.'}
       </EmptyDescription>
+      {onShowAll === undefined ? null : (
+        <EmptyActions>
+          <Button type="button" variant="outline" onClick={onShowAll}>
+            Show all statuses
+          </Button>
+        </EmptyActions>
+      )}
     </Empty>
   );
 }
@@ -50,11 +66,13 @@ export function TaskList({
   filters,
   compact = false,
   selectedTaskId,
+  onShowAllStatuses,
 }: Readonly<{
   scope: TaskScope;
   filters: Omit<PendingTaskListQuery, 'after'>;
   compact?: boolean;
   selectedTaskId?: string | undefined;
+  onShowAllStatuses?: () => void;
 }>) {
   const query = useInfiniteQuery(tasksQueryOptions(scope, filters));
   const { runId, view, status, kind } = filters;
@@ -86,7 +104,8 @@ export function TaskList({
             {items.length === 0 ? (
               <NoTasks
                 compact={compact}
-                waiting={filters.status === 'pending'}
+                waiting={status === 'pending'}
+                onShowAll={status === 'all' ? undefined : onShowAllStatuses}
               />
             ) : (
               <ul aria-label="Requests" className="-mx-3">

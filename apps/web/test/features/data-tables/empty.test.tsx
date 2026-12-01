@@ -1,5 +1,5 @@
-import { render, screen } from '@testing-library/react';
-import { expect, it } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { expect, it, vi } from 'vitest';
 import type { DataTableDefinition } from '@pertexo/contracts';
 import { RowsGrid } from '@/features/data-tables/components/rows/row-grid';
 import { TableList } from '@/features/data-tables/components/overview';
@@ -15,7 +15,23 @@ const table: DataTableDefinition = {
   columns: [],
 };
 const noop = () => undefined;
-it('gives the empty table collection a next step', () => {
+it('gives editors a create action inside the empty table collection', () => {
+  const create = vi.fn();
+  render(
+    <TableList
+      tables={[]}
+      quotas={undefined}
+      selectedId={undefined}
+      workspaceId="workspace"
+      onCreate={create}
+    />,
+  );
+  expect(screen.getByRole('heading', { name: 'No tables yet' })).toBeVisible();
+  expect(screen.getByText(/Create a table to keep orders/)).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'New table' }));
+  expect(create).toHaveBeenCalledOnce();
+});
+it('explains the empty table collection to people without create access', () => {
   render(
     <TableList
       tables={[]}
@@ -24,8 +40,12 @@ it('gives the empty table collection a next step', () => {
       workspaceId="workspace"
     />,
   );
-  expect(screen.getByRole('heading', { name: 'No tables yet' })).toBeVisible();
-  expect(screen.getByText(/Create a table to keep orders/)).toBeVisible();
+  expect(
+    screen.getByText(/Tables your team creates appear here/),
+  ).toBeVisible();
+  expect(
+    screen.queryByRole('button', { name: 'New table' }),
+  ).not.toBeInTheDocument();
 });
 it('distinguishes empty tables, filters and an empty page after rows disappear', () => {
   const props = {

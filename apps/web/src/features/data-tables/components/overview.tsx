@@ -2,14 +2,14 @@ import { RuleHeading } from '@/components/patterns/lists/rule-heading';
 import { UnavailableDataTable } from './unavailable';
 import { Link } from '@tanstack/react-router';
 import type { DataTablesResponse } from '@pertexo/contracts';
-import { EllipsisIcon } from 'lucide-react';
+import { EllipsisIcon, Table2Icon } from 'lucide-react';
 import {
   Empty,
+  EmptyActions,
   EmptyMedia,
   EmptyTitle,
   EmptyDescription,
 } from '@/components/patterns/states/empty';
-import { LooseThread } from '@/components/patterns/states/thread-illustrations';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -21,6 +21,7 @@ import { formatByteLength } from '@/lib/format/bytes';
 import { FORMAT_LOCALE } from '@/lib/format/locale';
 import { Row, RowList } from '@/components/patterns/lists/row';
 import { pluralWord } from '@/lib/format/count';
+import { isEmptyTableCollection } from '../model/collection';
 /** The workspace's own actions: a new table, and its limits for admins. */
 export function WorkspaceTableActions({
   editable,
@@ -112,24 +113,34 @@ export function TableList({
   quotas,
   selectedId,
   workspaceId,
+  onCreate,
 }: Readonly<{
-  tables: DataTablesResponse['tables'] | undefined;
+  tables: DataTablesResponse['tables'];
   unavailableTables?: DataTablesResponse['unavailableTables'];
   quotas: DataTablesResponse['quotas'] | undefined;
   selectedId: string | undefined;
   workspaceId: string;
+  onCreate?: (() => void) | undefined;
 }>) {
-  if (tables?.length === 0 && (unavailableTables?.length ?? 0) === 0)
+  if (isEmptyTableCollection({ tables, unavailableTables }))
     return (
       <Empty>
-        <EmptyMedia className="w-full max-w-56">
-          <LooseThread />
+        <EmptyMedia treatment="symbol">
+          <Table2Icon aria-hidden="true" />
         </EmptyMedia>
         <EmptyTitle>No tables yet</EmptyTitle>
         <EmptyDescription>
-          Create a table to keep orders, reference values or workflow state
-          here.
+          {onCreate === undefined
+            ? 'Tables your team creates appear here. Workflows can use them to look up records or save values between runs.'
+            : 'Create a table to keep orders, reference values or workflow state.'}
         </EmptyDescription>
+        {onCreate === undefined ? null : (
+          <EmptyActions>
+            <Button type="button" variant="primary" onClick={onCreate}>
+              New table
+            </Button>
+          </EmptyActions>
+        )}
       </Empty>
     );
   return (
@@ -153,7 +164,7 @@ export function TableList({
           </div>
         ))}
       <RowList className="mt-2">
-        {tables?.map((item) => {
+        {tables.map((item) => {
           const selected = item.id === selectedId;
           return (
             <Row key={item.id} selected={selected} className="p-0">

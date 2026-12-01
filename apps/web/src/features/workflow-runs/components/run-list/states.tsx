@@ -1,11 +1,9 @@
+import { ActivityIcon, LockIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { AccessibleWorkspace } from '@pertexo/contracts';
 import { roleLimitSentence } from '@/features/workspaces/public';
 import { Link } from '@tanstack/react-router';
-import {
-  BarredThread,
-  LooseThread,
-} from '@/components/patterns/states/thread-illustrations';
+
 import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
 import {
@@ -41,20 +39,19 @@ export function NoMatchingRuns({
   partial,
 }: Readonly<{ onClearFilters: () => void; partial: boolean }>) {
   return (
-    <IllustratedRunEmpty
-      title="No runs match these filters"
-      description={
-        <>
-          {partial
-            ? 'The trigger filter only checks runs loaded so far. Load more runs or clear the filters to see everything.'
-            : 'Try a wider time range or another status, or clear the filters to see every run.'}
-        </>
-      }
-    >
-      <Button type="button" variant="outline" onClick={onClearFilters}>
-        Clear filters
-      </Button>
-    </IllustratedRunEmpty>
+    <Empty spacing="flush">
+      <EmptyTitle size="panel">No runs match these filters</EmptyTitle>
+      <EmptyDescription>
+        {partial
+          ? 'The trigger filter checks loaded runs. Load more runs or clear the filters.'
+          : 'Try a wider time range or clear the filters to see more runs.'}
+      </EmptyDescription>
+      <EmptyActions>
+        <Button type="button" variant="outline" onClick={onClearFilters}>
+          Clear filters
+        </Button>
+      </EmptyActions>
+    </Empty>
   );
 }
 
@@ -120,8 +117,8 @@ function IllustratedRunEmpty({
 }: Readonly<{ title: string; description: ReactNode; children: ReactNode }>) {
   return (
     <Empty>
-      <EmptyMedia className="w-full max-w-56">
-        <LooseThread />
+      <EmptyMedia treatment="symbol">
+        <ActivityIcon aria-hidden="true" />
       </EmptyMedia>
       <EmptyTitle>{title}</EmptyTitle>
       <EmptyDescription>{description}</EmptyDescription>
@@ -151,8 +148,8 @@ type WorkspaceRole = AccessibleWorkspace['role'];
 export function RunsForbidden({ role }: Readonly<{ role: WorkspaceRole }>) {
   return (
     <Empty>
-      <EmptyMedia className="w-full max-w-56">
-        <BarredThread className="h-16" />
+      <EmptyMedia treatment="symbol">
+        <LockIcon aria-hidden="true" />
       </EmptyMedia>
       <EmptyTitle>Runs aren’t available for your role</EmptyTitle>
       <EmptyDescription>

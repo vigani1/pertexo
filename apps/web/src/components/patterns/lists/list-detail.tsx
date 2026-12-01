@@ -26,6 +26,7 @@ export function ListDetail({
   backDisabled?: boolean;
   className?: string;
 }>) {
+  const hasDetail = detail !== null && detail !== undefined;
   const listPane = useRef<HTMLDivElement>(null);
   const back = useRef<HTMLButtonElement>(null);
   const selectedControl = useRef<HTMLElement>(null);
@@ -68,7 +69,7 @@ export function ListDetail({
     <div
       className={cn(
         'grid min-w-0 items-start gap-10',
-        detail !== undefined && [
+        hasDetail && [
           'min-[56.25rem]:grid-cols-[clamp(22.5rem,28vw,26.25rem)_minmax(0,1fr)] min-[56.25rem]:gap-14',
           className,
         ],
@@ -84,7 +85,7 @@ export function ListDetail({
         }}
         className={cn(
           'min-w-0',
-          showing === 'detail' && 'max-[56.25rem]:hidden',
+          hasDetail && showing === 'detail' && 'max-[56.25rem]:hidden',
         )}
       >
         {list}
@@ -93,7 +94,7 @@ export function ListDetail({
         className={cn(
           'flex min-w-0 flex-col',
           showing === 'list' && 'max-[56.25rem]:hidden',
-          detail === undefined && 'hidden',
+          !hasDetail && 'hidden',
         )}
       >
         <Button

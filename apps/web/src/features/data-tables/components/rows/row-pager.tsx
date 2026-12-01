@@ -40,21 +40,27 @@ export function RowsPager({
         <Button
           type="button"
           variant="ghost"
-          size="icon-sm"
+          size="sm"
           aria-label="Previous rows"
           disabled={query.offset === 0 || pending}
           onClick={onPrevious}
         >
           <ChevronLeftIcon aria-hidden="true" />
+          <span aria-hidden="true" className="hidden sm:inline">
+            Previous
+          </span>
         </Button>
         <Button
           type="button"
           variant="ghost"
-          size="icon-sm"
+          size="sm"
           aria-label="Next rows"
           disabled={!hasMore || pending}
           onClick={onNext}
         >
+          <span aria-hidden="true" className="hidden sm:inline">
+            Next
+          </span>
           <ChevronRightIcon aria-hidden="true" />
         </Button>
       </div>

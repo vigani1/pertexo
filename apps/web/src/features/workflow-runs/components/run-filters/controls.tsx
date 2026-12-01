@@ -71,46 +71,55 @@ export function RunFilters({
   onSearchChange,
   workflowFilter,
   workflowName,
+  renderHeader,
   scope,
 }: Readonly<{
   search: RunSearch;
   onSearchChange: (search: RunSearch) => void;
   workflowFilter?: ReactNode;
   workflowName?: string;
+  renderHeader?: (dateControls: ReactNode) => ReactNode;
   scope: RunDayScope;
 }>) {
   const now = useNow({ intervalMs: CLOCK_TICK.relativeTime });
   const workflowId = scope.workflowId ?? search.workflowId;
   const detailFor = useRunDayDetails(scope, workflowId, now);
+  const days = recentRunDays(now);
+  const selected = pickedDay(search);
+  const selectedInStrip = days.some((day) => day.value === selected);
   const chips = runFilterChips(search, workflowName);
   const countScope =
     workflowId === undefined
       ? 'Daily totals for all workspace runs.'
       : 'Daily totals for all runs of this workflow.';
+  const dateControls = (
+    <div className="flex flex-wrap items-center gap-2">
+      <RunDatePresets
+        search={search}
+        now={now}
+        onSearchChange={onSearchChange}
+      />
+      <TimeRangeFilter
+        search={search}
+        onSearchChange={onSearchChange}
+        countScope={countScope}
+        dayShownInStrip={selectedInStrip}
+        now={now}
+        dayDetails={(day) => {
+          const detail = detailFor(day);
+          return detail === undefined
+            ? undefined
+            : {
+                label: detail.label,
+                content: <RunDayCount detail={detail} />,
+              };
+        }}
+      />
+    </div>
+  );
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <RunDatePresets
-          search={search}
-          now={now}
-          onSearchChange={onSearchChange}
-        />
-        <TimeRangeFilter
-          search={search}
-          onSearchChange={onSearchChange}
-          countScope={countScope}
-          now={now}
-          dayDetails={(day) => {
-            const detail = detailFor(day);
-            return detail === undefined
-              ? undefined
-              : {
-                  label: detail.label,
-                  content: <RunDayCount detail={detail} display="activity" />,
-                };
-          }}
-        />
-      </div>
+    <div className="flex flex-col gap-4">
+      {renderHeader === undefined ? dateControls : renderHeader(dateControls)}
       <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
         <BusinessValueFilter search={search} onSearchChange={onSearchChange} />
         {workflowFilter}
@@ -144,20 +153,17 @@ export function RunFilters({
         )}
       </div>
       <RecentDays
-        days={recentRunDays(now)}
-        selected={pickedDay(search)}
+        days={days}
+        selected={selected}
         countScope={countScope}
-        describeDay={(day) => detailFor(day.value)?.label}
-        renderDetail={(day) => {
-          const detail = detailFor(day.value);
-          return detail === undefined ? null : <RunDayCount detail={detail} />;
-        }}
+        detailFor={detailFor}
         onPick={(day) => {
           onSearchChange(daySearch(search, day));
         }}
       />
       <AppliedRunFilters
         chips={chips}
+        showTimeChip={!selectedInStrip}
         search={search}
         onSearchChange={onSearchChange}
       />
@@ -229,20 +235,25 @@ function RunDatePresets({
 
 function AppliedRunFilters({
   chips,
+  showTimeChip,
   search,
   onSearchChange,
 }: Readonly<{
   chips: ReturnType<typeof runFilterChips>;
+  showTimeChip: boolean;
   search: RunSearch;
   onSearchChange: (search: RunSearch) => void;
 }>) {
-  return chips.length === 0 ? null : (
+  const visible = showTimeChip
+    ? chips
+    : chips.filter((chip) => chip.key !== 'time');
+  return visible.length === 0 ? null : (
     <div
       role="group"
       aria-label="Applied run filters"
       className="flex min-w-0 flex-wrap items-center gap-1.5"
     >
-      {chips.map((chip) => (
+      {visible.map((chip) => (
         <DismissibleFilterChip
           key={chip.key}
           label={chip.label}

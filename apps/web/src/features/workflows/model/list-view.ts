@@ -98,6 +98,15 @@ export function updateWorkflowListSearch(
   };
 }
 
+export const clearWorkflowListFilters = {
+  view: 'active',
+  publication: null,
+  query: null,
+  tagId: null,
+  folderId: null,
+  favoritesOnly: null,
+} as const;
+
 /** No view, name, tag, folder or favorites filter: every active workflow. */
 export function isUnfilteredWorkflowList(search: WorkflowListSearch): boolean {
   return (

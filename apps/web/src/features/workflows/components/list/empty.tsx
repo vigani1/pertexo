@@ -1,5 +1,4 @@
-import { PlusIcon } from 'lucide-react';
-import { CoreOrb } from '@/components/patterns/core/orb';
+import { PlusIcon, WorkflowIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Empty,
@@ -11,7 +10,7 @@ import {
 import { ExampleCards } from '../templates/example-cards';
 
 /**
- * An empty workspace: the Core and an invitation to weave the first
+ * An empty workspace: an invitation to weave the first
  * workflow, blank or from one of the ready-made examples.
  */
 export function WorkflowListEmpty({
@@ -28,6 +27,9 @@ export function WorkflowListEmpty({
   if (!canCreate)
     return (
       <Empty>
+        <EmptyMedia treatment="symbol">
+          <WorkflowIcon aria-hidden="true" />
+        </EmptyMedia>
         <EmptyTitle>No workflows yet</EmptyTitle>
         <EmptyDescription>
           Workflows appear here once someone who can build creates one. Ask a
@@ -38,10 +40,10 @@ export function WorkflowListEmpty({
   return (
     <section
       aria-labelledby="workflows-empty-title"
-      className="grid items-center gap-x-10 gap-y-6 border-t border-border py-10 lg:grid-cols-[16rem_minmax(0,1fr)]"
+      className="flex flex-col gap-4 border-t border-border py-7"
     >
-      <EmptyMedia className="mx-auto">
-        <CoreOrb state="idle" energy={0.45} assemble className="size-52" />
+      <EmptyMedia treatment="symbol">
+        <WorkflowIcon aria-hidden="true" />
       </EmptyMedia>
       <div className="flex flex-col gap-3">
         <EmptyTitle id="workflows-empty-title" size="feature">
@@ -51,6 +53,12 @@ export function WorkflowListEmpty({
           A workflow starts from a trigger — a webhook, a schedule or a click —
           and runs its steps in order. Start blank, or from an example.
         </EmptyDescription>
+        <EmptyActions>
+          <Button type="button" variant="primary" onClick={onStartBlank}>
+            <PlusIcon aria-hidden="true" data-icon="inline-start" />
+            New workflow
+          </Button>
+        </EmptyActions>
         <div className="mt-3">
           <ExampleCards
             layout="cards"
@@ -58,12 +66,6 @@ export function WorkflowListEmpty({
             onChoose={onChooseExample}
           />
         </div>
-        <EmptyActions>
-          <Button type="button" variant="primary" onClick={onStartBlank}>
-            <PlusIcon aria-hidden="true" data-icon="inline-start" />
-            New workflow
-          </Button>
-        </EmptyActions>
       </div>
     </section>
   );

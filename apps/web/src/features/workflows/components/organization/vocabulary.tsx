@@ -19,7 +19,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import type { updateWorkflowListSearch } from '../../model/list-view';
+import {
+  clearWorkflowListFilters,
+  type updateWorkflowListSearch,
+} from '../../model/list-view';
 import type { WorkflowListSearch } from '../../model/list-view';
 import { workflowFolderOptions } from '../../model/organization/folder-navigation';
 
@@ -96,14 +99,7 @@ export function WorkflowFilterChoices({
       <Button
         variant="ghost"
         onClick={() => {
-          change({
-            view: 'active',
-            publication: null,
-            query: null,
-            tagId: null,
-            folderId: null,
-            favoritesOnly: null,
-          });
+          change(clearWorkflowListFilters);
         }}
       >
         Clear filters
