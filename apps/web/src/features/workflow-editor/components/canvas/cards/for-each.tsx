@@ -45,6 +45,8 @@ export function ForEachNodeCard({
         {
           selected,
           proposed: data.proposed,
+          running:
+            data.lastRun?.kind === 'ran' && data.lastRun.status === 'running',
           disabled: data.disabled,
         },
         'w-auto p-0',

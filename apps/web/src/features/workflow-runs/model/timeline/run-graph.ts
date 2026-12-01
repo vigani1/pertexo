@@ -1,5 +1,11 @@
 import type { WorkflowGraphContract } from '@pertexo/contracts';
-import { TIMED_OUT_PORT } from '@pertexo/workflow-model';
+import { TIMED_OUT_PORT, WORKFLOW_FAILURE_PORT } from '@pertexo/workflow-model';
+import {
+  observedRunLinks,
+  runLinkKey,
+  runLinkLabels,
+  type RunLinkState,
+} from './run-links';
 import type { StatusTone } from '@/components/patterns/status/status-mark';
 import type { RunTimelineRow, RunTimelineStepStatus } from './runs';
 import {
@@ -29,13 +35,11 @@ export type GraphLink = Readonly<{
   sourceHandle: string;
   target: string;
   targetHandle: string;
-  tone: StatusTone;
-  /** Work is flowing into the target step right now. */
-  active: boolean;
+  label: string;
+  execution: RunLinkState | undefined;
   /** The branch this connection leaves from ("true", "Branch 2"), if any. */
   branch?: string;
-  /** The run didn't take this path: its target was skipped. */
-  skipped: boolean;
+  failure: boolean;
   /** The path an Approval or Request input takes when nobody responds. */
   timedOut: boolean;
 }>;
@@ -54,12 +58,6 @@ const statusPriority: Readonly<Record<GraphStepStatus, number>> = {
   waiting: 9,
   running: 10,
 };
-
-const activeStatuses = new Set<GraphStepStatus>([
-  'ready',
-  'running',
-  'waiting',
-]);
 
 interface Ports {
   inputs: Set<string>;
@@ -100,12 +98,12 @@ export function projectRunGraph(
   graph: WorkflowGraphContract,
   rows: readonly RunTimelineRow[],
   describe: DescribeStep = describeStep,
+  live = false,
 ): Readonly<{ nodes: readonly GraphStep[]; edges: readonly GraphLink[] }> {
   const rowsByNode = new Map<string, RunTimelineRow[]>();
   for (const row of rows)
     rowsByNode.set(row.nodeId, [...(rowsByNode.get(row.nodeId) ?? []), row]);
   const ports = collectPorts(graph);
-  const looks = new Map<string, Pick<GraphStep, 'status' | 'tone'>>();
   const nodes = graph.nodes.map((node): GraphStep => {
     const invocations = (rowsByNode.get(node.id) ?? []).filter(
       (row) => row.status !== 'not_started',
@@ -113,7 +111,6 @@ export function projectRunGraph(
     const strongest = strongestRow(rowsByNode.get(node.id) ?? []);
     const status = strongest?.status ?? 'not_started';
     const tone = strongest?.tone ?? 'neutral';
-    looks.set(node.id, { status, tone });
     const kind = describe(node.definition).name;
     const custom = node.label?.trim();
     const nodePorts = ports.get(node.id);
@@ -130,20 +127,27 @@ export function projectRunGraph(
       outputs: nodePorts === undefined ? [] : [...nodePorts.outputs],
     };
   });
+  const observed = observedRunLinks(graph.edges, rows, live);
+  const labels = new Map(nodes.map(({ id, label }) => [id, label]));
   const edges = graph.edges.map((edge): GraphLink => {
-    const target = looks.get(edge.target.nodeId);
+    const execution = observed.get(runLinkKey(edge));
+    const branch =
+      edge.source.port === 'out' ? undefined : portName(edge.source.port);
+    const source = labels.get(edge.source.nodeId) ?? 'a step';
+    const target = labels.get(edge.target.nodeId) ?? 'a step';
+    const branchLabel = branch === undefined ? '' : ` (${branch})`;
+    const routeLabel =
+      execution === undefined ? '' : `, ${runLinkLabels[execution]}`;
     return {
       id: edge.id,
       source: edge.source.nodeId,
       sourceHandle: edge.source.port,
       target: edge.target.nodeId,
       targetHandle: edge.target.port,
-      tone: target?.tone ?? 'neutral',
-      active: target !== undefined && activeStatuses.has(target.status),
-      ...(edge.source.port === 'out'
-        ? {}
-        : { branch: portName(edge.source.port) }),
-      skipped: target?.status === 'skipped',
+      label: `Link from ${source}${branchLabel} to ${target}${routeLabel}`,
+      execution,
+      ...(branch === undefined ? {} : { branch }),
+      failure: edge.source.port === WORKFLOW_FAILURE_PORT,
       timedOut: edge.source.port === TIMED_OUT_PORT,
     };
   });

@@ -53,7 +53,7 @@ export function SessionCommandBar({
 }: SessionCommandBarProps) {
   const { scope, editing } = useEditorSession();
   const { apiClient, userId, workspace, workflowId } = scope;
-  const { workflow, paused, actions, flushSave, issues, effects } = editing;
+  const { workflow, paused, actions, flushSave, issues } = editing;
   const { onReviewConflict, headerPresence, renderHeaderStatus } = header;
   const {
     commandSession,
@@ -131,9 +131,6 @@ export function SessionCommandBar({
                 renderFeedback={chrome.renderFeedback}
                 commandSession={commandSession}
                 renderTestAction={chrome.renderTestAction}
-                onPublished={(receipt) => {
-                  if (!receipt.reused) effects.weaveIn();
-                }}
                 validation={{
                   issues,
                   onFix: chrome.onFix,

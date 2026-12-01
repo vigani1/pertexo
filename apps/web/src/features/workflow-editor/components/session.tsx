@@ -67,7 +67,7 @@ export function WorkflowEditorSession({
     });
   const { graph, generation, revision, saveStatus, inspectorScratch } = draft;
   const actions = useEditorActions({ store, isPaused: verification.isPaused });
-  const effects = useCanvasEffects(graph);
+  const effects = useCanvasEffects();
   const triggersAvailable = definitions.some(isStartTrigger);
   const [compareOpen, setCompareOpen] = useState(false);
 

@@ -62,6 +62,7 @@ export function cardClassName(
     selected: boolean;
     disabled: boolean;
     proposed?: boolean | undefined;
+    running?: boolean | undefined;
     /** The last run finished without reaching this step. */
     passedBy?: boolean;
   }>,
@@ -73,6 +74,7 @@ export function cardClassName(
     state.proposed === true &&
       'border-dashed border-action-line bg-action-soft',
     state.selected && 'bg-select-raised ring-1 ring-action-line',
+    state.running === true && state.proposed !== true && 'live-edge',
     (state.disabled || (state.passedBy ?? false)) && 'opacity-55',
     className,
   );

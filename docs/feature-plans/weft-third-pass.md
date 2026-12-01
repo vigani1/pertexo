@@ -128,6 +128,16 @@ track implementation. Release verification follows the PR checks.
 The faster Core (particles drawn on the GPU in one call, Canvas 2D kept as the
 fallback) is separate: measure first, then decide.
 
+## Canvas highlights
+
+The Build canvas and the Run diagram share the execution-route treatment.
+A steady line shows an observed route and a travelling dot leads into a
+running step. The run's published graph and step records determine those
+highlights. Links with ambiguous provenance stay quiet. Selection changes
+the weight of a link, proposals use a labeled dashed line, and an issue
+belongs on the affected step. Publishing keeps its version confirmation
+and a step test shows its result on the tested step.
+
 ## Verification
 
 Per slice: `pnpm check`, the unit and mocked browser tests of the touched

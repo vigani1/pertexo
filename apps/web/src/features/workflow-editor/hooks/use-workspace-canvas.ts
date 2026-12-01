@@ -46,8 +46,8 @@ function useAddStepFold({
 }
 
 /**
- * What the canvas draws over the steps: issue counts, a passed test's path
- * and output size, the last run's results and the publish weave. A valid step says nothing: a
+ * What the canvas draws over the steps: issue counts, test output size,
+ * and the last run’s results. A valid step says nothing: a
  * mark that came and went with every check made each card grow and shrink.
  */
 export function useCanvasOverlays(
@@ -65,8 +65,6 @@ export function useCanvasOverlays(
   return useMemo(
     () => ({
       issuesByNode: issues.countsByNode,
-      flowingEdgeIds: effects.flowingEdgeIds,
-      weaveOrder: effects.weaveOrder,
       testOutputBytes: effects.testOutputBytes,
       testStatuses,
       lastRun: lastRunShown,
@@ -76,9 +74,7 @@ export function useCanvasOverlays(
       lastRunShown,
       proposal,
       testStatuses,
-      effects.flowingEdgeIds,
       effects.testOutputBytes,
-      effects.weaveOrder,
       issues.countsByNode,
     ],
   );

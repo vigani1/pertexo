@@ -1,3 +1,4 @@
+import { runLinkKey } from '@/features/workflow-runs/public';
 import { createElement } from 'react';
 import { render, screen } from '@testing-library/react';
 import { StepRunLine } from '@/features/workflow-editor/components/canvas/cards/parts';
@@ -73,7 +74,7 @@ describe('the last run under the steps', () => {
           safeErrorCode: 'provider.unavailable',
         }),
       ],
-      true,
+      { finished: true },
     );
     expect(Object.fromEntries(overlay.results)).toEqual({
       intake: { kind: 'ran', status: 'succeeded', detail: '2.6s' },
@@ -86,19 +87,31 @@ describe('the last run under the steps', () => {
         tries: '3 tries',
       },
     });
-    expect(overlay.runningNodeIds.size).toBe(0);
-    expect(overlay.liveEdgeIds.size).toBe(0);
+    expect(overlay.currentSteps).toEqual([]);
+    expect(overlay.links.size).toBe(0);
   });
 
   it('breathes on the working step and flows along the link into it while the run is live', () => {
     const overlay = lastRunOverlay(
       graph,
       run('20000000-0000-4000-8000-000000000002', 'running'),
-      [nodeRun('intake', 'succeeded'), nodeRun('erp', 'running')],
-      false,
+      [
+        nodeRun('intake', 'succeeded'),
+        nodeRun('erp', 'running', { startedAt: '2026-11-27T10:00:03.000Z' }),
+      ],
+      { finished: false, graph },
     );
-    expect([...overlay.runningNodeIds]).toEqual(['erp']);
-    expect([...overlay.liveEdgeIds]).toEqual(['intake-erp']);
+    expect(overlay.currentSteps.map((step) => step.nodeId)).toEqual(['erp']);
+    expect([...overlay.links]).toEqual([
+      [
+        runLinkKey({
+          id: 'intake-erp',
+          source: { nodeId: 'intake', port: 'out' },
+          target: { nodeId: 'erp', port: 'in' },
+        }),
+        'live',
+      ],
+    ]);
     // Steps the live run hasn't reached yet simply wait: no result.
     expect(overlay.results.has('receipt')).toBe(false);
     expect(overlay.results.get('erp')).toEqual({
@@ -106,6 +119,30 @@ describe('the last run under the steps', () => {
       status: 'running',
       detail: null,
     });
+  });
+
+  it('leaves a link rewired in the draft quiet even when both steps ran', () => {
+    const rewired: GraphLevel = {
+      ...graph,
+      edges: [
+        {
+          id: 'intake-erp',
+          source: { nodeId: 'intake', port: 'other' },
+          target: { nodeId: 'erp', port: 'in' },
+        },
+      ],
+    };
+    const overlay = lastRunOverlay(
+      rewired,
+      run('20000000-0000-4000-8000-000000000002', 'running'),
+      [
+        nodeRun('intake', 'succeeded'),
+        nodeRun('erp', 'running', { startedAt: '2026-11-27T10:00:03.000Z' }),
+      ],
+      { finished: false, graph },
+    );
+    expect(overlay.links.size).toBe(0);
+    expect(overlay.currentSteps.map((step) => step.nodeId)).toEqual(['erp']);
   });
 
   it('shows the latest try of a step that ran again', () => {
@@ -123,7 +160,7 @@ describe('the last run under the steps', () => {
           completedAt: '2026-11-27T10:05:00.400Z',
         }),
       ],
-      true,
+      { finished: true },
     );
     expect(overlay.results.get('receipt')).toEqual({
       kind: 'ran',
@@ -143,7 +180,7 @@ it('retains the timed-out step status alongside its error and tries', () => {
         safeErrorCode: 'provider.timeout',
       }),
     ],
-    true,
+    { finished: true },
   );
   expect(overlay.results.get('receipt')).toEqual({
     kind: 'failed',
@@ -167,7 +204,7 @@ it('shows the Agent parent usage and duration beneath the step instead of the la
         startedAt: '2026-11-27T10:00:01.000Z',
       }),
     ],
-    true,
+    { finished: true },
   );
   render(
     createElement(StepRunLine, { result: overlay.results.get('receipt') }),

@@ -34,35 +34,6 @@ export function stepDepths(graph: GraphLevel): ReadonlyMap<string, number> {
   return depths;
 }
 
-/** Each link lights in the order its source step would run. */
-export function edgeWeaveOrder(graph: GraphLevel): ReadonlyMap<string, number> {
-  const depths = stepDepths(graph);
-  return new Map(
-    graph.edges.map((edge) => [edge.id, depths.get(edge.source.nodeId) ?? 0]),
-  );
-}
-
-/** Links on any path that leads into `nodeId`: a test's path. */
-export function upstreamEdgeIds(
-  graph: GraphLevel,
-  nodeId: string,
-): ReadonlySet<string> {
-  const edgeIds = new Set<string>();
-  const seen = new Set<string>([nodeId]);
-  const queue = [nodeId];
-  while (queue.length > 0) {
-    const current = queue.shift();
-    for (const edge of graph.edges) {
-      if (edge.target.nodeId !== current) continue;
-      edgeIds.add(edge.id);
-      if (seen.has(edge.source.nodeId)) continue;
-      seen.add(edge.source.nodeId);
-      queue.push(edge.source.nodeId);
-    }
-  }
-  return edgeIds;
-}
-
 /** Steps on any path that leads into `nodeId`, nearest first. */
 export function upstreamStepIds(
   graph: GraphLevel,

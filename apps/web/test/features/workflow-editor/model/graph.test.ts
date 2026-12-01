@@ -11,11 +11,6 @@ import { insertStepIntoLink } from '@/features/workflow-editor/model/graph/inser
 import { duplicateWorkflowNodes } from '@/features/workflow-editor/model/graph/copies';
 
 import {
-  edgeWeaveOrder,
-  upstreamEdgeIds,
-} from '@/features/workflow-editor/model/graph/order';
-
-import {
   removeWorkflowElements,
   restoreWorkflowElements,
 } from '@/features/workflow-editor/model/graph/removal';
@@ -162,16 +157,6 @@ describe('editor graph commands', () => {
       updateWorkflowNode(graph, 'check', { disabled: true }).nodes[1]?.disabled,
     ).toBe(true);
   });
-  it('orders a publish weave and a test path by execution', () => {
-    const graph = branchingGraph();
-    expect([...edgeWeaveOrder(graph)]).toEqual([
-      ['e1', 0],
-      ['e2', 1],
-      ['e3', 1],
-    ]);
-    expect([...upstreamEdgeIds(graph, 'post')].sort()).toEqual(['e1', 'e3']);
-    expect(upstreamEdgeIds(graph, 'trigger').size).toBe(0);
-  });
   it('reads the path into a tested step from the graph, naming branch ports', () => {
     const labelled: WorkflowGraphContract = {
       ...branchingGraph(),
@@ -234,8 +219,6 @@ describe('editor graph commands', () => {
       [editorDefinition('slack.send_message')],
       {
         issuesByNode: new Map([['slack', 2]]),
-        flowingEdgeIds: new Set(['e1']),
-        weaveOrder: null,
         selectedNodeIds: ['slack'],
         selectedEdgeIds: [],
         dragPositions: new Map([['trigger', { x: 5, y: 6 }]]),
@@ -251,8 +234,6 @@ describe('editor graph commands', () => {
       family: 'action',
     });
     expect(projection.edges[0]?.data).toMatchObject({
-      flowing: true,
-      intoIssue: true,
       sourceLabel: 'Set fields',
       targetLabel: 'Send Slack message',
     });

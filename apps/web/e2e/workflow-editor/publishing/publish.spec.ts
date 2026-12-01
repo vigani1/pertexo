@@ -252,6 +252,17 @@ test('animates active execution flow and disables the marker for reduced motion'
         run: runningRun,
         nodes: [
           {
+            id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+            nodeId: 'source-node',
+            invocationKey: 'source-node:1',
+            status: 'succeeded',
+            currentAttemptNumber: 1,
+            startedAt: '2026-09-14T10:02:00.000Z',
+            completedAt: '2026-09-14T10:02:01.000Z',
+            resumeAt: null,
+            safeErrorCode: null,
+          },
+          {
             id: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
             nodeId: 'target-node',
             invocationKey: 'target-node:1',
@@ -291,4 +302,7 @@ test('animates active execution flow and disables the marker for reduced motion'
   await expect(marker).toBeVisible();
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(marker).toBeHidden();
+  await expect(
+    page.getByLabel(/live route/u).locator('.react-flow__edge-path'),
+  ).toHaveCSS('stroke-width', '2px');
 });

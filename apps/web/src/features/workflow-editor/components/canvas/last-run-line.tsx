@@ -70,7 +70,9 @@ function LastRunLine({
       </StatusMark>
       {!live && shown ? (
         <span className="max-xl:hidden">
-          Under each step: what it did in that run
+          {overlay.links.size > 0
+            ? 'Brighter links show the route taken'
+            : 'Under each step: what it did in that run'}
         </span>
       ) : null}
       <Link

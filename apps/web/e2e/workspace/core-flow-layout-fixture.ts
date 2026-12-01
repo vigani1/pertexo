@@ -83,9 +83,9 @@ const liveRun = run(liveRunId, 'running', 1);
 function failedNodes() {
   return [
     nodeRun('intake', 'succeeded', [19, 0.02]),
-    nodeRun('check', 'succeeded', [19, 0.05]),
-    nodeRun('over', 'succeeded', [19, 0.01]),
-    nodeRun('erp', 'succeeded', [19, 2.6]),
+    nodeRun('check', 'succeeded', [18.99, 0.05]),
+    nodeRun('over', 'succeeded', [18.98, 0.01]),
+    nodeRun('erp', 'succeeded', [18.97, 2.6]),
     nodeRun('receipt', 'failed', [18.5, 0.4], {
       currentAttemptNumber: 3,
       safeErrorCode: 'provider.unavailable',
@@ -97,8 +97,8 @@ function failedNodes() {
 function liveNodes() {
   return [
     nodeRun('intake', 'succeeded', [1, 0.02]),
-    nodeRun('check', 'succeeded', [1, 0.05]),
-    nodeRun('over', 'succeeded', [1, 0.01]),
+    nodeRun('check', 'succeeded', [0.99, 0.05]),
+    nodeRun('over', 'succeeded', [0.98, 0.01]),
     nodeRun('erp', 'running', [0.5, 0]),
   ];
 }

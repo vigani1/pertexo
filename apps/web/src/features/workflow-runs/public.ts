@@ -22,3 +22,10 @@ export {
   isActiveRunStatus,
 } from './model/presentation/run-status';
 export { useRunEvents } from './data/run-events';
+
+export {
+  observedRunLinks,
+  runLinkKey,
+  runLinkLabels,
+  type RunLinkState,
+} from './model/timeline/run-links';

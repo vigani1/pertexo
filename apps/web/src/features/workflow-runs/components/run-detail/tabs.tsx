@@ -153,6 +153,7 @@ export function RunDetailTabs({
           >
             <RunGraphView
               graph={graph}
+              live={active}
               rows={view.rows}
               selectedNodeId={selectedNodeId}
               onSelectNode={(nodeId) => {
