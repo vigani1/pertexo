@@ -62,76 +62,20 @@ export function DailyChart({
   appearance?: 'outcomes' | 'failure-share';
   timeZone?: string;
 }>) {
-  const title = useId();
-  const scale = 156 / Math.max(1, ...snapshot.days.map((day) => day.total));
+  const peak = Math.max(0, ...snapshot.days.map((day) => day.total));
   return (
     <figure className="min-w-0 max-w-full space-y-4">
-      <div role="img" aria-labelledby={title} className="space-y-2">
-        <p id={title} className="sr-only">
-          Daily runs by outcome, {timeZone}. Exact counts are in Daily data
-          below.
-        </p>
-        <p className="text-xs text-muted-foreground">
-          Peak{' '}
-          {Math.max(0, ...snapshot.days.map((day) => day.total)).toLocaleString(
-            FORMAT_LOCALE,
-          )}{' '}
-          runs in a day
-        </p>
-        <div
-          className="grid h-44"
-          style={{
-            gridTemplateColumns: `repeat(${String(snapshot.days.length)}, minmax(0, 1fr))`,
-          }}
-        >
-          {snapshot.days.map((day) => (
-            <svg
-              key={day.day}
-              aria-hidden="true"
-              viewBox="0 0 12 184"
-              preserveAspectRatio="none"
-              className="h-44 w-full overflow-hidden"
-            >
-              <title>
-                {day.day}: {day.total} runs
-              </title>
-              <path
-                d="M0 176H12"
-                stroke="currentColor"
-                vectorEffect="non-scaling-stroke"
-                className="text-border"
-              />
-              {segments(day, scale, appearance).map((segment) => (
-                <path
-                  key={segment.key}
-                  d={`M6 ${String(segment.from)}V${String(segment.to)}`}
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  strokeLinecap="round"
-                  vectorEffect="non-scaling-stroke"
-                  className={statusToneText[segment.tone]}
-                />
-              ))}
-            </svg>
-          ))}
-        </div>
-        <div
-          aria-hidden="true"
-          className="flex justify-between text-micro text-muted-foreground"
-        >
-          {snapshot.days
-            .filter(
-              (_, index) =>
-                index === 0 ||
-                index === snapshot.days.length - 1 ||
-                index % Math.ceil(snapshot.days.length / 5) === 0,
-            )
-            .map((day) => (
-              <span key={day.day}>{day.day.slice(5)}</span>
-            ))}
-        </div>
-      </div>
-      {appearance === 'outcomes' ? (
+      {peak === 0 ? (
+        <p className="text-sm text-muted-foreground">No runs in this period.</p>
+      ) : (
+        <DailyChartPlot
+          days={snapshot.days}
+          appearance={appearance}
+          timeZone={timeZone}
+          peak={peak}
+        />
+      )}
+      {appearance === 'outcomes' && peak > 0 ? (
         <figcaption className="flex flex-wrap gap-x-4 gap-y-2 text-xs">
           {workflowRunStatusSchema.options
             .filter((status) => snapshot.byStatus[status] > 0)
@@ -154,12 +98,12 @@ export function DailyChart({
         >
           <table className="w-full min-w-[40rem] text-left tabular-nums">
             <caption className="sr-only">
-              Daily outcomes and elapsed durations in UTC
+              Daily outcomes and elapsed durations in {timeZone}
             </caption>
             <thead>
               <tr>
                 <th scope="col" className="py-2 pr-4 whitespace-nowrap">
-                  UTC day
+                  Day
                 </th>
                 {workflowRunStatusSchema.options.map((status) => (
                   <th key={status} scope="col" className="px-2 py-2">
@@ -201,5 +145,86 @@ export function DailyChart({
         </div>
       </Disclosure>
     </figure>
+  );
+}
+
+function DailyChartPlot({
+  days,
+  appearance,
+  timeZone,
+  peak,
+}: Readonly<{
+  days: UsageTrendsResponse['days'];
+  appearance: 'outcomes' | 'failure-share';
+  timeZone: string;
+  peak: number;
+}>) {
+  const title = useId();
+  const scale = 156 / peak;
+  return (
+    <div role="img" aria-labelledby={title} className="space-y-2">
+      <p id={title} className="sr-only">
+        Daily runs by outcome, {timeZone}. Exact counts are in Daily data below.
+      </p>
+      <p className="text-xs text-muted-foreground">
+        Peak {peak.toLocaleString(FORMAT_LOCALE)} runs in a day
+      </p>
+      <div
+        className="grid h-44"
+        style={{
+          gridTemplateColumns: `repeat(${String(days.length)}, minmax(0, 1fr))`,
+        }}
+      >
+        {days.map((day) => (
+          <svg
+            key={day.day}
+            aria-hidden="true"
+            viewBox="0 0 12 184"
+            preserveAspectRatio="none"
+            className="h-44 w-full overflow-hidden"
+          >
+            <title>
+              {day.day}: {day.total} runs
+            </title>
+            <path
+              d="M0 176H12"
+              stroke="currentColor"
+              vectorEffect="non-scaling-stroke"
+              className="text-border"
+            />
+            {segments(day, scale, appearance).map((segment) => (
+              <rect
+                key={segment.key}
+                x={2}
+                y={segment.to}
+                width={8}
+                height={segment.from - segment.to}
+                fill="currentColor"
+                className={
+                  segment.key === 'other'
+                    ? 'text-muted-foreground/70'
+                    : statusToneText[segment.tone]
+                }
+              />
+            ))}
+          </svg>
+        ))}
+      </div>
+      <div
+        aria-hidden="true"
+        className="flex justify-between text-micro text-muted-foreground"
+      >
+        {days
+          .filter(
+            (_, index) =>
+              index === 0 ||
+              index === days.length - 1 ||
+              index % Math.ceil(days.length / 5) === 0,
+          )
+          .map((day) => (
+            <span key={day.day}>{day.day.slice(5)}</span>
+          ))}
+      </div>
+    </div>
   );
 }

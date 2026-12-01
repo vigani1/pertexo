@@ -105,6 +105,7 @@ for (const [width, height] of viewports)
         await assertCoreFlow(page, name, width);
         await shot(page, name, size);
         if (name === 'approval' && width < 768) {
+          await checkApprovalCommentFocus(page);
           await page.getByRole('link', { name: /^Next: Pay Fjord/u }).click();
           await expect(
             page.getByRole('heading', { name: /^Pay Fjord/u }),
@@ -278,8 +279,25 @@ async function assertCoreFlow(page: Page, name: string, width: number) {
   }
 }
 
+async function checkApprovalCommentFocus(page: Page) {
+  const comment = page.getByRole('textbox', { name: 'Comment (optional)' });
+  const actions = page.getByRole('group', { name: 'Approval decision' });
+  await comment.focus();
+  await expect(comment).toBeInViewport({ ratio: 1 });
+  const [field, controls] = await Promise.all([
+    comment.boundingBox(),
+    actions.boundingBox(),
+  ]);
+  expect(field).not.toBeNull();
+  expect(controls).not.toBeNull();
+  expect((field?.y ?? 0) + (field?.height ?? 0)).toBeLessThanOrEqual(
+    controls?.y ?? 0,
+  );
+}
+
 test('the canvas shows a live run as it happens', async ({ page, context }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
   await mockIdentity(page, { authenticated: false });
   await installCoreFlowRoutes(page, { live: true });
   await addCsrfCookie(context);
@@ -319,7 +337,7 @@ test('the canvas lays AI steps and their categories in lanes', async ({
   context,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
   await mockIdentity(page, { authenticated: false });
   await installCoreFlowRoutes(page, { graph: triageGraph() });
   await page.route('**/v1/workspaces/*/runs?**', (route) =>

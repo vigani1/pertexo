@@ -52,6 +52,33 @@ describe('workspace Usage', () => {
     expect(seen.map((query) => query.get('period'))).toContain('90d');
   });
 
+  it('shows a compact quiet range and keeps local daily data available', async () => {
+    const snapshot = fixtureUsageTrends();
+    install({
+      trendsResponse: () =>
+        HttpResponse.json({
+          ...snapshot,
+          total: 0,
+          byStatus: snapshot.days[0]?.byStatus,
+          days: snapshot.days.slice(0, -1),
+          busiest: [],
+          mostFailures: [],
+        }),
+    });
+    await renderLoadedApp(path);
+    const perDay = within(
+      await screen.findByRole('region', { name: 'Runs per day' }),
+    );
+    expect(await perDay.findByText('No runs in this period.')).toBeVisible();
+    expect(perDay.queryByRole('img')).toBeNull();
+    await userEvent.click(
+      perDay.getByText('Daily data', { selector: 'summary' }),
+    );
+    expect(perDay.getByRole('table')).toHaveAccessibleName(
+      `Daily outcomes and elapsed durations in ${localTimeZone()}`,
+    );
+  });
+
   it('writes counts in the thousands with separators', async () => {
     install({
       snapshot: {

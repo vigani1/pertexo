@@ -1,3 +1,4 @@
+import { comparisonScreens } from './comparison-screens';
 import { ownerItemsScreens } from './owner-items-screens';
 import type { Locator, Page } from '@playwright/test';
 import {
@@ -38,6 +39,7 @@ const homeHeading = (page: Page) =>
   )(page);
 
 export const workspaceScreens: readonly Screen[] = [
+  ...comparisonScreens,
   ...ownerItemsScreens,
   {
     name: 'home',
@@ -150,8 +152,14 @@ export const workspaceScreens: readonly Screen[] = [
     open: async (page) => {
       await homeHeading(page).waitFor();
       await page.keyboard.press('Control+k');
+      await page
+        .getByRole('combobox', { name: 'Search pages, workflows and actions' })
+        .fill('inv');
     },
-    ready: (page) => page.getByRole('dialog', { name: 'Search Pertexo' }),
+    ready: (page) =>
+      page
+        .getByRole('dialog', { name: 'Search Pertexo' })
+        .getByRole('option', { name: 'Invoice intake' }),
   },
   {
     name: 'create-workflow',

@@ -19,6 +19,7 @@ export function ConnectionCollection({
   query,
   items,
   revokedCount,
+  canManage,
   view,
   onViewChange,
   selectedId,
@@ -27,6 +28,7 @@ export function ConnectionCollection({
   query: ConnectionsQuery;
   items: readonly ConnectionResponse[];
   revokedCount: number;
+  canManage: boolean;
   view: 'current' | 'revoked';
   onViewChange: (view: 'current' | 'revoked') => void;
   selectedId: string | undefined;
@@ -35,6 +37,9 @@ export function ConnectionCollection({
   const visible = items.filter((item) =>
     view === 'revoked' ? item.status === 'revoked' : item.status !== 'revoked',
   );
+  const emptyCurrentCopy = canManage
+    ? 'Every connection here has been revoked. Add a new one to use it again.'
+    : 'Every connection here has been revoked.';
   return (
     <section aria-labelledby="your-connections" className="flex flex-col gap-2">
       <RuleHeading id="your-connections" count={visible.length}>
@@ -68,9 +73,7 @@ export function ConnectionCollection({
       </div>
       {visible.length === 0 ? (
         <p className="py-6 text-sm text-muted-foreground">
-          {view === 'revoked'
-            ? 'No revoked connections.'
-            : 'Every connection here has been revoked. Add a new one to use it again.'}
+          {view === 'revoked' ? 'No revoked connections.' : emptyCurrentCopy}
         </p>
       ) : (
         <ConnectionList

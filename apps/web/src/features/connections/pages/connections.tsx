@@ -105,7 +105,6 @@ function ConnectionsBody({
 }: Readonly<
   Omit<ComponentProps<typeof ConnectionCollection>, 'query'> & {
     connections: ComponentProps<typeof ConnectionCollection>['query'];
-    canManage: boolean;
     onConnect: ComponentProps<typeof ProviderSockets>['onConnect'];
   }
 >) {
@@ -117,7 +116,11 @@ function ConnectionsBody({
       error={(failed) => (
         <FailedReadState title="Connections couldn’t be loaded" {...failed} />
       )}
-      isEmpty={() => items.length === 0}
+      isEmpty={() =>
+        collection.view === 'current' &&
+        items.length === 0 &&
+        !connections.hasNextPage
+      }
       empty={
         <Empty>
           <EmptyMedia treatment="symbol">
@@ -141,6 +144,7 @@ function ConnectionsBody({
         <ConnectionCollection
           query={connections}
           items={items}
+          canManage={canManage}
           {...collection}
         />
       )}

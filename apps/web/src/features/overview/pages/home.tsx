@@ -114,6 +114,8 @@ export function HomePage({
   const shownStatistics = shownData(statistics);
   const newWorkspace = isNewWorkspace(facts);
   const showActivity = !newWorkspace && canReadRuns;
+  const showRecentlyChanged =
+    canReadWorkflows && shouldShowRecentWorkflows(narrow, newWorkspace, facts);
 
   const settled =
     (!canReadRuns || readSettled(anyRun)) &&
@@ -160,7 +162,7 @@ export function HomePage({
               compact
             />
           )}
-          {canReadWorkflows && (!narrow || newWorkspace) ? (
+          {showRecentlyChanged ? (
             <RecentlyChanged
               apiClient={apiClient}
               userId={user.id}
@@ -183,6 +185,15 @@ export function HomePage({
 
 function readSettled(query: Readonly<{ data: unknown; isError: boolean }>) {
   return query.data !== undefined || query.isError;
+}
+
+function shouldShowRecentWorkflows(
+  narrow: boolean,
+  newWorkspace: boolean,
+  facts: FirstThreadFacts,
+) {
+  if (newWorkspace) return facts.workflows?.length !== 0;
+  return !narrow;
 }
 
 function HomeActivity({
