@@ -95,15 +95,22 @@ const workspaceApi = `**/v1/workspaces/${workspaceId}`;
 
 async function installWorkspaceDataRoutes(page: Page) {
   await page.route(`${workspaceApi}/run-days?**`, (route) => {
-    const day = new URL(route.request().url()).searchParams.get('from');
-    return route.fulfill({
-      json:
-        day === null
-          ? { items: [] }
-          : {
-              items: [{ day, runs: 39, failed: 1, finished: 38 }],
-            },
+    const { searchParams } = new URL(route.request().url());
+    const from = searchParams.get('from');
+    const before = searchParams.get('before');
+    if (from === null || before === null)
+      return route.fulfill({ json: { items: [] } });
+    const end = new Date(`${before}T00:00:00.000Z`);
+    const items = [39, 27, 13, 31, 24, 9, 30].flatMap((runs, index) => {
+      const day = new Date(end);
+      day.setUTCDate(day.getUTCDate() - index - 1);
+      const date = day.toISOString().slice(0, 10);
+      const failed = index % 3 === 0 ? 1 : 0;
+      return date < from
+        ? []
+        : [{ day: date, runs, failed, finished: runs - 1 }];
     });
+    return route.fulfill({ json: { items: items.reverse() } });
   });
   await page.route(`${workspaceApi}/data-tables`, (route) =>
     route.fulfill({ json: { tables, quotas: tableQuotas } }),

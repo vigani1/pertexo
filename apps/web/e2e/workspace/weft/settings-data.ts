@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { API_TOKEN_SCOPES } from '@pertexo/policy';
 import { AUTHENTICATION_PROVIDERS } from '@pertexo/workflow-model';
+import { fixtureUsageTrends } from '../../../test/support/fixtures/usage-trends';
 import { user, workspaceId } from '../../workflow-editor/support';
 
 const workspaceApi = `**/v1/workspaces/${workspaceId}`;
@@ -78,5 +79,59 @@ export async function installSettingsRoutes(page: Page) {
           ],
         },
       }),
+  );
+}
+
+export async function installUsageReview(
+  page: Page,
+  activity: 'dense' | 'quiet',
+) {
+  const snapshot = fixtureUsageTrends();
+  const days = snapshot.days.map((day, index) => {
+    const total = activity === 'quiet' ? 0 : 20 + ((index * 23) % 57);
+    const failed = activity === 'dense' && index % 4 === 0 ? 2 : 0;
+    return {
+      ...day,
+      total,
+      byStatus: {
+        ...day.byStatus,
+        queued: 0,
+        failed,
+        succeeded: total - failed,
+      },
+      elapsed: { measuredRuns: 0, averageMs: null, slowestMs: null },
+    };
+  });
+  const total = days.reduce((sum, day) => sum + day.total, 0);
+  const failed = days.reduce((sum, day) => sum + day.byStatus.failed, 0);
+  const [workflow] = snapshot.busiest;
+  const rankings =
+    total === 0 || workflow === undefined
+      ? []
+      : [
+          {
+            ...workflow,
+            workflowName: 'Invoice intake',
+            runs: total,
+            failures: failed,
+          },
+        ];
+  await page.route(`${workspaceApi}/usage-trends?**`, (route) =>
+    route.fulfill({
+      json: {
+        ...snapshot,
+        days,
+        total,
+        byStatus: {
+          ...snapshot.byStatus,
+          queued: 0,
+          failed,
+          succeeded: total - failed,
+        },
+        elapsed: { measuredRuns: 0, averageMs: null, slowestMs: null },
+        busiest: rankings,
+        mostFailures: rankings,
+      },
+    }),
   );
 }

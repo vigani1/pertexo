@@ -7,6 +7,7 @@ import { useState, type ReactNode } from 'react';
 import { CopyButton } from '@/components/ui/copy-button';
 import type { ApiClient } from '@/lib/api/client';
 import { formatDate, formatDateTime } from '@/lib/format/time';
+import { Row } from '@/components/patterns/lists/row';
 import { SettingRow, SettingsGroup } from '@/components/patterns/settings/row';
 import { WorkspaceLifecycleControls } from '../components/settings/workspace-danger-zone';
 import { WorkspaceLeave } from '../components/settings/workspace-leave';
@@ -124,9 +125,9 @@ export function WorkspaceGeneralPage({
       {assistantSettings}
       {automaticPauseSettings === undefined ? null : (
         <SettingsGroup title="Automatic pause">
-          <SettingRow title="Workspace default">
+          <Row lift="none" className="pt-4 pb-2">
             {automaticPauseSettings}
-          </SettingRow>
+          </Row>
         </SettingsGroup>
       )}
       {canManage || workspace.status === 'active' ? (

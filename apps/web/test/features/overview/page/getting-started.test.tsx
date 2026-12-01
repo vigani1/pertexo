@@ -22,6 +22,19 @@ function checklist() {
 }
 
 describe('getting started on Home', () => {
+  it('uses getting started as the single first-workflow prompt in an empty workspace', async () => {
+    mockServer.use(
+      ...identityHandlers([...readerCapabilities, 'workflow:create']),
+      workflowHandlers([]),
+      ...runHandlers({ problems: [], any: [] }),
+    );
+    await renderLoadedApp(`/w/${workspaceId}`);
+    expect(await checklist()).toBeVisible();
+    expect(
+      screen.queryByRole('region', { name: 'Recently changed' }),
+    ).toBeNull();
+  });
+
   it('creates the first-run example in one click and opens its guided run', async () => {
     const imports: Record<string, unknown>[] = [];
     mockServer.use(

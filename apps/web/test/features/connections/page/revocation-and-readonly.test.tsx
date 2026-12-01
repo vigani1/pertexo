@@ -191,6 +191,21 @@ describe('connections page', () => {
     for (const name of ['Test', 'Replace credential', 'Revoke'])
       expect(lens().queryByRole('button', { name })).not.toBeInTheDocument();
   });
+  it('lets people leave the revoked view when no connections have been added', async () => {
+    mockServer.use(
+      ...identityHandlers(),
+      listOf(() => []),
+    );
+    await renderLoadedApp(`/w/${workspaceId}/connections?view=revoked`);
+    expect(await screen.findByText('No revoked connections.')).toBeVisible();
+    await userEvent
+      .setup()
+      .click(screen.getByRole('button', { name: /^In use/u }));
+    expect(
+      await screen.findByRole('heading', { name: 'Nothing connected yet' }),
+    ).toBeVisible();
+  });
+
   it('keeps a failed list distinct from an empty workspace and offers retry', async () => {
     mockServer.use(
       ...identityHandlers(),
