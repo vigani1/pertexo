@@ -216,6 +216,8 @@ function EdgeActions({
       x={x}
       y={y}
       isVisible
+      role="group"
+      aria-label={`Actions for ${link}`}
       className="nodrag nopan lens flex items-center rounded-lg"
       onMouseEnter={onShow}
       onMouseLeave={onHide}
