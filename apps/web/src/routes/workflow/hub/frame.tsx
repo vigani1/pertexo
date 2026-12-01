@@ -53,7 +53,7 @@ export function WorkflowHubTabFrame({
           }}
         />
       </div>
-      <div className="mx-auto w-full max-w-6xl px-4 pt-8 pb-16 sm:px-6">
+      <div className="mx-auto w-full max-w-7xl px-4 pt-8 pb-16 sm:px-6">
         <WorkflowPausedBanner
           key={`${user.id}:${workspace.id}:${workflowId}`}
           apiClient={apiClient}

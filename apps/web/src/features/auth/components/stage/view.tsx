@@ -9,8 +9,8 @@ import { formatTimeSpan } from '@/lib/format/time';
 type StageLayout = 'docked' | 'centered';
 
 // Below 900px the Core is a band above the lens, at most 180px and smaller
-// on a short phone so the lens fits without scrolling, and the threads turn
-// off. Above it, `docked` sets the Core in the stage beside the lens: its
+// on a short phone so the lens fits without scrolling. Above it,
+// `docked` sets the Core in the stage beside the lens: its
 // size is capped by the height so it ends above the product facts, and by
 // the width left of the lens so the two never collide. `centered` keeps the
 // Core as a band above the lens at every size, so the glass never sits on
@@ -18,7 +18,7 @@ type StageLayout = 'docked' | 'centered';
 // the lens near the Core instead of a screen's width away.
 const CORE_SLOT: Record<StageLayout, string> = {
   docked:
-    'min-[900px]:absolute min-[900px]:top-[40%] min-[900px]:left-[34%] min-[900px]:mx-0 min-[900px]:size-[min(26rem,calc(110dvh-26rem),calc(132vw-57.5rem))] min-[900px]:-translate-x-1/2 min-[900px]:-translate-y-1/2',
+    'min-[900px]:absolute min-[900px]:top-[40%] min-[900px]:left-[34%] min-[900px]:mx-0 min-[900px]:size-[min(18rem,calc(110dvh-26rem),calc(132vw-57.5rem))] min-[900px]:-translate-x-1/2 min-[900px]:-translate-y-1/2',
   centered: 'min-[900px]:mt-[max(3rem,calc(28dvh-7rem))] min-[900px]:size-52',
 };
 
@@ -26,7 +26,7 @@ const CORE_SLOT: Record<StageLayout, string> = {
 // it downward instead of moving it.
 const MAIN_LAYOUT: Record<StageLayout, string> = {
   docked:
-    'min-[900px]:min-h-dvh min-[900px]:justify-end min-[900px]:pt-[max(4rem,calc(50dvh-13rem))] min-[900px]:pr-14',
+    'min-[900px]:min-h-dvh min-[900px]:justify-end min-[900px]:pt-[max(4rem,17dvh)] min-[900px]:pr-14 xl:pr-20',
   centered: 'min-[900px]:pt-2',
 };
 

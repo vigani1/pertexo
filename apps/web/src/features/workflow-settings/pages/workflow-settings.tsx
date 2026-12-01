@@ -115,7 +115,7 @@ function SettingsSession({
           />
         </SettingsGroup>
       ) : null}
-      <SettingsGroup {...policySections.failure}>
+      <SettingsGroup {...policySections.failure} className="scroll-mt-28">
         <FailureAlertsSection
           apiClient={apiClient}
           userId={user.id}
@@ -135,7 +135,7 @@ function SettingsSession({
           workflowId={workflowId}
         />
       </SettingsGroup>
-      <SettingsGroup {...policySections.execution}>
+      <SettingsGroup {...policySections.execution} className="scroll-mt-28">
         <RunDurationSection
           apiClient={apiClient}
           userId={user.id}

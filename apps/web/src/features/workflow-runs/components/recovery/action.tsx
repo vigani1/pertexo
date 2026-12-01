@@ -72,13 +72,13 @@ export function RunRecoveryAction({
     <>
       <Button
         type="button"
-        variant={compact ? 'default' : 'outline'}
+        variant="primary"
         className={compact ? 'flex-auto px-3' : undefined}
         onClick={() => {
           setOpen(true);
         }}
       >
-        <CornerDownRightIcon aria-hidden="true" />
+        <CornerDownRightIcon aria-hidden="true" data-icon="inline-start" />
         {command.unconfirmed ? 'Retry same request' : 'Retry from this step'}
       </Button>
       {command.unconfirmed ? (

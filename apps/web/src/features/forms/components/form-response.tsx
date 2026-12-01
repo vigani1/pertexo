@@ -81,7 +81,7 @@ export function FormResponse({
       className={cn(
         'grid min-w-0 gap-8',
         intro !== undefined &&
-          'md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-12 lg:gap-18',
+          'md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-12 lg:gap-18',
       )}
     >
       {intro === undefined ? null : (
@@ -92,7 +92,7 @@ export function FormResponse({
       <div
         className={cn(
           'flex min-w-0 flex-col gap-5',
-          intro !== undefined && 'lg:pt-10',
+          intro !== undefined && 'lg:pt-2',
         )}
       >
         <fieldset

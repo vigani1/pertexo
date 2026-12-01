@@ -89,20 +89,46 @@ export function WorkflowHubBar({
         overflowRef={overflowRef}
       />
     );
+  const utility = (
+    <div className="ml-auto flex shrink-0 items-center gap-1">
+      <div
+        className={
+          build ? 'max-sm:absolute max-sm:right-2 max-sm:bottom-0.5' : undefined
+        }
+      >
+        {presence}
+      </div>
+      {/* The discussion sits beside who's here, not among the five
+              tabs that build and run the workflow. */}
+      <Link
+        to="/w/$workspaceId/workflows/$workflowId/comments"
+        params={{ workspaceId: workspace.id, workflowId }}
+        aria-label="Comments"
+        aria-current={activeTab === 'comments' ? 'page' : undefined}
+        className={cn(
+          buttonVariants({ variant: 'ghost', size: 'icon-sm' }),
+          // A phone keeps its row for the name and save state; Comments
+          // waits in ⋯ there.
+          activeTab === 'build' ? 'hidden' : 'max-sm:hidden',
+        )}
+      >
+        <MessageSquareIcon aria-hidden="true" />
+      </Link>
+      {actions === undefined ? secondaryActions : null}
+    </div>
+  );
   return (
-    // Build keeps the tabs beside its commands at laptop widths to leave
-    // more room for the canvas.
     <header
       className={cn(
-        'lens relative z-30 flex min-h-14 flex-wrap items-center gap-x-4 gap-y-0 rounded-xl px-2 py-1 sm:gap-y-1 sm:py-2 min-[1728px]:grid min-[1728px]:grid-cols-[minmax(20rem,1fr)_auto_auto]',
+        'lens relative z-30 flex min-h-14 flex-wrap items-center gap-x-4 gap-y-0 rounded-xl px-2 py-1 sm:gap-y-1 sm:py-2 xl:grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]',
         build &&
-          'max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:gap-x-1 max-sm:py-0.5 xl:grid xl:grid-cols-[minmax(0,1fr)_auto_auto] xl:max-2xl:gap-x-2',
+          'max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:gap-x-1 max-sm:py-0.5 xl:grid-cols-[minmax(0,1fr)_auto_auto] xl:max-2xl:gap-x-2',
       )}
     >
       <div
         className={cn(
-          'flex min-w-[min(100%,20rem)] flex-1 items-center gap-3 min-[1728px]:min-w-0',
-          build && 'max-sm:min-w-0 max-sm:gap-1 xl:min-w-0 xl:max-2xl:gap-2',
+          'flex min-w-[min(100%,20rem)] flex-1 items-center gap-3 max-sm:min-w-0 xl:min-w-0',
+          build && 'max-sm:gap-1 xl:max-2xl:gap-2',
         )}
       >
         <Link
@@ -126,34 +152,7 @@ export function WorkflowHubBar({
           metadata={slots.metadata}
           renderStatus={renderStatus}
         />
-        <div className="ml-auto flex shrink-0 items-center gap-1">
-          <div
-            className={
-              build
-                ? 'max-sm:absolute max-sm:right-2 max-sm:bottom-0.5'
-                : undefined
-            }
-          >
-            {presence}
-          </div>
-          {/* The discussion sits beside who's here, not among the five
-              tabs that build and run the workflow. */}
-          <Link
-            to="/w/$workspaceId/workflows/$workflowId/comments"
-            params={{ workspaceId: workspace.id, workflowId }}
-            aria-label="Comments"
-            aria-current={activeTab === 'comments' ? 'page' : undefined}
-            className={cn(
-              buttonVariants({ variant: 'ghost', size: 'icon-sm' }),
-              // A phone keeps its row for the name and save state; Comments
-              // waits in ⋯ there.
-              activeTab === 'build' ? 'hidden' : 'max-sm:hidden',
-            )}
-          >
-            <MessageSquareIcon aria-hidden="true" />
-          </Link>
-          {actions === undefined ? secondaryActions : null}
-        </div>
+        {build ? utility : null}
       </div>
       <WorkflowHubTabs
         activeTab={activeTab}
@@ -161,18 +160,19 @@ export function WorkflowHubBar({
         workflowId={workflowId}
         className={cn(
           build &&
-            'max-sm:col-span-2 max-sm:row-start-2 max-[380px]:ml-11 max-[380px]:w-auto xl:order-none xl:w-auto',
+            'max-sm:col-span-2 max-sm:row-start-2 max-[380px]:ml-11 max-[380px]:w-auto',
           build && presence !== undefined && 'max-sm:mr-11 max-sm:w-auto',
         )}
       />
       <div
         className={cn(
-          'flex max-w-full flex-wrap items-center gap-1.5 max-sm:w-full max-sm:flex-nowrap min-[1728px]:justify-self-end',
+          'ml-auto flex max-w-full items-center gap-1.5 xl:justify-self-end',
           build &&
             'max-sm:col-start-2 max-sm:row-start-1 max-sm:w-auto max-sm:gap-0.5',
-          actions === undefined && 'hidden',
+          build && actions === undefined && 'hidden',
         )}
       >
+        {build ? null : utility}
         {actions === undefined ? null : secondaryActions}
         {actions}
       </div>
