@@ -107,30 +107,34 @@ function InboxHeader({
   );
 }
 
-function InboxEmpty({ filter }: Readonly<{ filter: WorkspaceInboxFilter }>) {
+const emptyNotices = {
+  filtered: {
+    title: 'No notices match these filters',
+    description: 'Choose All notices to clear the notice kind filter.',
+  },
+  unread: {
+    title: 'You’re caught up',
+    description: 'New unread notices appear here as they happen.',
+  },
+  all: {
+    title: 'No notices to show',
+    description:
+      'Workflow failures, auto-paused workflows, connections, limits and waiting approvals appear here when they need a look.',
+  },
+} as const;
+
+function InboxEmpty({
+  filter,
+  filteredByKind,
+}: Readonly<{ filter: WorkspaceInboxFilter; filteredByKind: boolean }>) {
+  const message = emptyNotices[filteredByKind ? 'filtered' : filter];
   return (
     <Empty>
       <EmptyMedia className="w-full max-w-56">
         <FinishedThread />
       </EmptyMedia>
-      {filter === 'unread' ? (
-        <>
-          <EmptyTitle>You’re caught up</EmptyTitle>
-          <EmptyDescription>
-            Nothing needs your attention. New notices show up here as they
-            happen.
-          </EmptyDescription>
-        </>
-      ) : (
-        <>
-          <EmptyTitle>Everything finished</EmptyTitle>
-          <EmptyDescription>
-            No notices need your attention. Workflow failures, auto-paused
-            workflows, connections, limits and waiting approvals appear here
-            when they need a look.
-          </EmptyDescription>
-        </>
-      )}
+      <EmptyTitle>{message.title}</EmptyTitle>
+      <EmptyDescription>{message.description}</EmptyDescription>
     </Empty>
   );
 }
@@ -254,6 +258,7 @@ export function InboxPage({
         scope={scope}
         threads={threads}
         filter={filter}
+        filteredByKind={noticeKind !== undefined}
         canMark={workspace.status === 'active'}
         markAllFailed={markAll.isError}
       />
@@ -266,12 +271,14 @@ function InboxThreadResults({
   scope,
   threads,
   filter,
+  filteredByKind,
   canMark,
   markAllFailed,
 }: Readonly<{
   scope: InboxScope;
   threads: UseInfiniteQueryResult<InfiniteData<WorkspaceInboxListResponse>>;
   filter: WorkspaceInboxFilter;
+  filteredByKind: boolean;
   /** Opening a notice still reads it, but a suspended workspace records nothing. */
   canMark: boolean;
   markAllFailed: boolean;
@@ -290,7 +297,7 @@ function InboxThreadResults({
         resource="The inbox"
         loading={<InboxSkeleton />}
         isEmpty={(data) => data.pages.every((page) => page.items.length === 0)}
-        empty={<InboxEmpty filter={filter} />}
+        empty={<InboxEmpty filter={filter} filteredByKind={filteredByKind} />}
       >
         {(data) => (
           <ul aria-label="Notices" className="flex flex-col">

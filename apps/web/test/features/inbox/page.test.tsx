@@ -265,7 +265,7 @@ describe('workspace inbox', () => {
     await renderLoadedApp(`/w/${workspaceId}/inbox?filter=all`);
 
     expect(
-      await screen.findByRole('heading', { name: 'Everything finished' }),
+      await screen.findByRole('heading', { name: 'No notices to show' }),
     ).toBeVisible();
     expect(spineInbox().getByRole('link', { name: 'Inbox' })).toBeVisible();
   });

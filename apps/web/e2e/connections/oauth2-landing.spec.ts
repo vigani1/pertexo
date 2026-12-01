@@ -19,7 +19,7 @@ const named = `workspaceId=${workspaceId}&connectionId=${connectionId}`;
 
 // Landing page table: each result's text, exactly as written.
 for (const [result, text] of [
-  ['connected', 'Connected. You can close this tab.'],
+  ['connected', 'You can close this tab.'],
   ['denied', "You didn't allow access. Nothing changed."],
   [
     'token_refused',
@@ -43,6 +43,18 @@ for (const [result, text] of [
     );
   });
 
+test('landing: gives the consent outcome a heading and a phone-sized next action', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(landing(`result=connected&${named}`));
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Connection authorized' }),
+  ).toBeVisible();
+  const link = page.getByRole('link', { name: 'Open this connection' });
+  expect((await link.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(40);
+});
+
 // Landing page table, S7: invalid names no connection, so nothing to link to.
 test('landing: invalid says so, with no connection link', async ({ page }) => {
   await page.goto(landing('result=invalid'));
@@ -64,7 +76,7 @@ test('landing: is public and reads no data', async ({ page }) => {
   });
   await page.goto(landing(`result=connected&${named}`));
   await expect(
-    page.getByText('Connected. You can close this tab.', { exact: true }),
+    page.getByText('You can close this tab.', { exact: true }),
   ).toBeVisible();
   expect(called).toEqual([]);
 });
