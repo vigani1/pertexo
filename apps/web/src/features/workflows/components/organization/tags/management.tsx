@@ -285,10 +285,7 @@ function TagChoices({
   onChoose: (tag: WorkflowTag | undefined) => void;
 }>) {
   return tags.length === 0 ? (
-    <p className="text-sm text-muted-foreground">
-      No tags yet. Tags help people find workflows; they never change who can
-      open them.
-    </p>
+    <p className="text-sm text-muted-foreground">No tags yet.</p>
   ) : (
     <ul aria-label="Workspace tags" className="flex flex-wrap gap-1.5">
       {tags.map((tag) => (

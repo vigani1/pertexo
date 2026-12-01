@@ -133,6 +133,7 @@ async function captureOrganizationDrawers(
   await page.getByRole('button', { name: 'Filters' }).click();
   await page.getByRole('button', { name: 'Manage tags…' }).click();
   const tags = page.getByRole('dialog', { name: 'Tags' });
+  await expect(tags.getByText('No tags yet.', { exact: true })).toBeVisible();
   await expect(tags.getByRole('button', { name: 'Done' })).toBeVisible();
   await assertDrawerWidth(tags, width);
   await shot(page, 'workflow-tags', size);

@@ -225,7 +225,7 @@ test('personal schedules survive exact retry, real failures reach Inbox and SMTP
   await page.keyboard.press('Escape');
   await page.goto(`/w/${workspaceId}/inbox?filter=all`);
   await expect(
-    page.getByRole('heading', { name: 'Everything finished', exact: true }),
+    page.getByRole('heading', { name: 'No notices to show', exact: true }),
   ).toBeVisible();
   const stillFailed = await waitForRun(page, workspaceId, runId, 'failed');
   expect(stillFailed.run.status).toBe('failed');

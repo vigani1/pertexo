@@ -85,9 +85,11 @@ function ScopedUpload(props: Props) {
 }
 
 const phases: Readonly<
-  Record<UploadPhase, Readonly<{ label: string; tone: StatusTone }>>
+  Record<
+    Exclude<UploadPhase, 'empty'>,
+    Readonly<{ label: string; tone: StatusTone }>
+  >
 > = {
-  empty: { label: 'Choose a file', tone: 'neutral' },
   hashing: { label: 'Checking file…', tone: 'live' },
   reserving: { label: 'Preparing upload…', tone: 'live' },
   uploading: { label: 'Sending file…', tone: 'live' },
@@ -108,7 +110,8 @@ function UploadSession({
   const attachment = useUploadedFileUse(onUse);
   const upload = useUpload(scope.apiClient, scope.workspaceId);
   const [attachmentError, setAttachmentError] = useState<string>();
-  const phase = phases[upload.state.phase];
+  const phase =
+    upload.state.phase === 'empty' ? undefined : phases[upload.state.phase];
   function close() {
     attachment.abort();
     upload.cancel();
@@ -137,12 +140,18 @@ function UploadSession({
         )}
       </LabelledField>
       <div
-        className="flex min-w-0 flex-col gap-2 rounded-lg border border-surface-ink/8 bg-recess-ink/18 p-3"
+        className={
+          phase === undefined
+            ? 'sr-only'
+            : 'flex min-w-0 flex-col gap-2 rounded-lg border border-surface-ink/8 bg-recess-ink/18 p-3'
+        }
         role="status"
         aria-live="polite"
         aria-atomic="true"
       >
-        <StatusMark tone={phase.tone}>{phase.label}</StatusMark>
+        {phase === undefined ? null : (
+          <StatusMark tone={phase.tone}>{phase.label}</StatusMark>
+        )}
       </div>
       {upload.state.error === undefined ? null : (
         <Notice tone="warning">{upload.state.error}</Notice>

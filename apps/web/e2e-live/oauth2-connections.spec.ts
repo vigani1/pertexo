@@ -93,7 +93,7 @@ async function createConnected(
   await fillForm(sheet, clientId, name);
   const popup = await clickConnect(page, sheet);
   await popup.getByRole('button', { name: 'Approve', exact: true }).click();
-  await closesOrSays(popup, 'Connected. You can close this tab.');
+  await closesOrSays(popup, 'Connection authorized');
   await expect(
     sheet.getByRole('button', { name: 'Call this address', exact: true }),
   ).toBeVisible();
@@ -190,7 +190,7 @@ test('adds a connection and connects it with no reload', async ({ page }) => {
     }),
   ).toBeVisible();
   await popup.getByRole('button', { name: 'Approve', exact: true }).click();
-  await closesOrSays(popup, 'Connected. You can close this tab.');
+  await closesOrSays(popup, 'Connection authorized');
   await expect(
     sheet.getByRole('button', { name: 'Call this address', exact: true }),
   ).toBeVisible();
@@ -250,7 +250,7 @@ test('runs, shows a revoked grant, and reconnects without editing the workflow',
   ).toBeVisible();
   const popup = await clickConnect(page, lens, 'Reconnect');
   await popup.getByRole('button', { name: 'Approve', exact: true }).click();
-  await closesOrSays(popup, 'Connected. You can close this tab.');
+  await closesOrSays(popup, 'Connection authorized');
   await expect(lens.getByText('Healthy', { exact: true })).toBeVisible();
 
   await page.goto(workflowUrl);
@@ -295,7 +295,7 @@ test('a New HTTP sheet keeps the unsaved draft and selects the connection', asyn
   await fillForm(sheet, uniqueClient('non-rotating'), name);
   const popup = await clickConnect(page, sheet);
   await popup.getByRole('button', { name: 'Approve', exact: true }).click();
-  await closesOrSays(popup, 'Connected. You can close this tab.');
+  await closesOrSays(popup, 'Connection authorized');
   await expect(
     page.getByLabel('HTTP connection', { exact: true }),
   ).toContainText(name);
@@ -329,7 +329,7 @@ test('a blocked window shows Open sign-in page, which works', async ({
   await link.click();
   const popup = await opened;
   await popup.getByRole('button', { name: 'Approve', exact: true }).click();
-  await closesOrSays(popup, 'Connected. You can close this tab.');
+  await closesOrSays(popup, 'Connection authorized');
   await expect(
     sheet.getByRole('button', { name: 'Call this address', exact: true }),
   ).toBeVisible();

@@ -13,7 +13,7 @@ export const OAUTH2_CHANNEL = 'pertexo.connections.oauth2';
 
 const LANDING_TEXT: Readonly<Record<OAuth2CallbackLanding['result'], string>> =
   {
-    connected: 'Connected. You can close this tab.',
+    connected: 'You can close this tab.',
     denied: "You didn't allow access. Nothing changed.",
     token_refused:
       "The service refused the sign-in. Check the client ID, secret and token URL. If they're right, try sending them in the request body.",
@@ -22,6 +22,16 @@ const LANDING_TEXT: Readonly<Record<OAuth2CallbackLanding['result'], string>> =
     invalid:
       'This sign-in link is no longer valid. Start again from Connections.',
   };
+
+export const landingTitle: Readonly<
+  Record<OAuth2CallbackLanding['result'], string>
+> = {
+  connected: 'Connection authorized',
+  denied: 'Connection access declined',
+  token_refused: 'Sign-in was refused',
+  provider_unavailable: 'The service is unavailable',
+  invalid: 'Sign-in link unavailable',
+};
 
 /** How a sign-in ended, with the service's own code when it gave one worth acting on. */
 export function landingMessage(landing: OAuth2CallbackLanding): string {

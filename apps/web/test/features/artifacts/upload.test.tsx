@@ -34,6 +34,14 @@ async function open(onUse = vi.fn()) {
   return { event, onUse, view, opener };
 }
 
+it('shows the file picker without a separate idle upload status', async () => {
+  await open();
+  expect(screen.getByLabelText('File', { exact: true })).toBeInTheDocument();
+  expect(
+    screen.queryByText('Choose a file', { exact: true }),
+  ).not.toBeInTheDocument();
+});
+
 it('finalizes opaque bytes before inserting only the descriptor, without application credentials', async () => {
   const calls = setup();
   const { event, onUse } = await open();

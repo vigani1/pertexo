@@ -1,7 +1,18 @@
 import { oauth2CallbackLandingSchema } from '@pertexo/contracts';
 import { Link } from '@tanstack/react-router';
 import { useEffect, useMemo } from 'react';
-import { landingMessage, OAUTH2_CHANNEL } from '../model/oauth2-copy';
+import { buttonVariants } from '@/components/ui/button-variants';
+import {
+  SystemState,
+  SystemStateActions,
+  SystemStateDescription,
+  SystemStateTitle,
+} from '@/components/patterns/states/system';
+import {
+  landingMessage,
+  landingTitle,
+  OAUTH2_CHANNEL,
+} from '../model/oauth2-copy';
 
 /**
  * Where a consent ends, in the tab it opened. It reads no data and needs no
@@ -27,19 +38,24 @@ export function OAuth2FinishedPage({ search }: Readonly<{ search: unknown }>) {
       className="relative grid min-h-svh place-items-center bg-background px-5"
     >
       <div className="ambient" aria-hidden="true" />
-      <div className="relative z-10 flex max-w-md flex-col gap-4 text-center">
-        <p className="text-lg text-pretty">{landingMessage(landing)}</p>
+      <SystemState className="relative z-10 items-center text-center">
+        <SystemStateTitle>{landingTitle[landing.result]}</SystemStateTitle>
+        <SystemStateDescription>
+          {landingMessage(landing)}
+        </SystemStateDescription>
         {!('connectionId' in landing) ? null : (
-          <Link
-            to="/w/$workspaceId/connections"
-            params={{ workspaceId: landing.workspaceId }}
-            search={{ connection: landing.connectionId }}
-            className="text-sm text-accent-foreground underline-offset-3 hover:underline"
-          >
-            Open this connection
-          </Link>
+          <SystemStateActions className="justify-center">
+            <Link
+              to="/w/$workspaceId/connections"
+              params={{ workspaceId: landing.workspaceId }}
+              search={{ connection: landing.connectionId }}
+              className={buttonVariants({ variant: 'primary', size: 'lg' })}
+            >
+              Open this connection
+            </Link>
+          </SystemStateActions>
         )}
-      </div>
+      </SystemState>
     </main>
   );
 }
