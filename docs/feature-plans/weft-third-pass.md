@@ -135,7 +135,9 @@ A steady line shows an observed route and a travelling dot leads into a
 running step. The run's published graph and step records determine those
 highlights. Links with ambiguous provenance stay quiet. Selection changes
 the weight of a link, proposals use a labeled dashed line, and an issue
-belongs on the affected step. Publishing keeps its version confirmation
+belongs on the affected step. The dashed **On failure** output on a step
+labels its conditional connection. The failed-run mark belongs to the
+step result. Publishing keeps its version confirmation
 and a step test shows its result on the tested step.
 
 ## Verification

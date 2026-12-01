@@ -1,5 +1,4 @@
 import { WORKFLOW_FAILURE_PORT } from '@pertexo/workflow-model';
-import { StatusMark } from '@/components/patterns/status/status-mark';
 import {
   Handle,
   Position,
@@ -102,13 +101,15 @@ export function WorkflowNodeCard({
             type="source"
             position={Position.Right}
             role="img"
-            aria-label={`${title}: Failure output`}
+            aria-label={`${title}: On failure output`}
             style={{ top: 'calc(100% - 14px)' }}
-            className="!size-2.5 !border-destructive !bg-background !border-dashed"
+            className="!size-2.5 !border-subtle-foreground !bg-background !border-dashed"
           />
-          <span className="pointer-events-none absolute bottom-1 right-3 flex items-center gap-1 rounded bg-card px-1 text-micro text-destructive">
-            <StatusMark display="mark" tone="failure" />
-            Failure
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-1 right-3 px-1 text-caption text-muted-foreground"
+          >
+            On failure
           </span>
         </>
       ) : null}
