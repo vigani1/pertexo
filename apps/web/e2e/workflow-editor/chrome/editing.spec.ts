@@ -236,12 +236,14 @@ test('shows keyboard focus on step cards, links and step panel tabs', async ({
 
   const link = page.getByTestId('rf__edge-manual-target');
   const thread = link.locator('.react-flow__edge-path');
-  const stroke = () =>
-    thread.evaluate((element) => getComputedStyle(element).stroke);
-  const resting = await stroke();
+  const strokeWidth = () =>
+    thread.evaluate((element) =>
+      Number.parseFloat(getComputedStyle(element).strokeWidth),
+    );
+  const restingWidth = await strokeWidth();
   await arrive(link);
-  // The thread eases into its new colour.
-  await expect.poll(stroke).not.toBe(resting);
+  // Focus adds weight without reusing the live execution color.
+  await expect.poll(strokeWidth).toBeGreaterThan(restingWidth);
 
   await step.click();
   const inputsTab = page.getByRole('tab', { name: 'Inputs' });
