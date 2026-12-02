@@ -1,0 +1,2 @@
+# Linux containers run these scripts from the host checkout.
+*.sh text eol=lf

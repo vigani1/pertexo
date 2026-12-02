@@ -108,8 +108,10 @@ ones, and [CONTEXT.md](./CONTEXT.md) is the glossary.
 ## Try it on your machine
 
 **Not for production:** this is for looking around on one machine. It listens
-only on this machine, over plain HTTP, with development settings and no mail.
-With Docker and a checkout of this repository, one command starts everything:
+only on this machine, over plain HTTP, with development settings and no mail. On
+Windows and macOS, start Docker Desktop with Linux containers. On Linux, start
+Docker Engine and install the Docker Compose plugin. From the root of this
+checkout, run this command in your terminal (PowerShell works on Windows):
 
 ```sh
 docker compose -f infrastructure/quickstart/compose.yaml up -d --wait
