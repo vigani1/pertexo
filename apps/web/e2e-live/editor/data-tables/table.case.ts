@@ -48,7 +48,7 @@ for (const width of [1280, 375])
     ).toBeVisible();
     await expect(
       page.getByText(
-        'Create a table to keep orders, reference values or workflow state here.',
+        'Create a table to keep orders, reference values or workflow state.',
         { exact: true },
       ),
     ).toBeVisible();
