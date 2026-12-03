@@ -130,5 +130,6 @@
   "e2e/workspace/publication-recovery.spec.ts": 3000,
   "e2e/workspace/two-factor.spec.ts": 29700,
   "e2e/workspace/variables-dirty-exit.spec.ts": 3800,
-  "e2e/workspace/variables.spec.ts": 12600
+  "e2e/workspace/variables.spec.ts": 12600,
+  "e2e/workspace/weft/layout.spec.ts": 2120000
 }
