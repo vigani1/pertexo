@@ -59,7 +59,7 @@ describeIntegration(
         },
       });
       const archiveEvent = await latestEventForWorkflow(environment);
-      const archiveDispatcher = environment.createDispatcher(
+      const archiveDispatcher = await environment.createDispatcher(
         'workflow-lifecycle-dispatcher-archive-one',
       );
       await expect(archiveDispatcher.dispatchOnce()).resolves.toMatchObject({
@@ -104,7 +104,7 @@ describeIntegration(
         },
       });
       const restoreEvent = await latestEventForWorkflow(environment);
-      const stoppedDispatcher = environment.createDispatcher(
+      const stoppedDispatcher = await environment.createDispatcher(
         'workflow-lifecycle-dispatcher-restore-one-stopped-worker',
       );
       await expect(stoppedDispatcher.dispatchOnce()).resolves.toMatchObject({
@@ -180,7 +180,7 @@ describeIntegration(
         'workflow-lifecycle-restore-two',
       );
       const restoreTwoEvent = await latestEventForWorkflow(environment);
-      const restoreTwoDispatcher = environment.createDispatcher(
+      const restoreTwoDispatcher = await environment.createDispatcher(
         'workflow-lifecycle-dispatcher-restore-two',
       );
       await expect(restoreTwoDispatcher.dispatchOnce()).resolves.toMatchObject({
@@ -193,7 +193,7 @@ describeIntegration(
       expect(beforeReorderedArchive.workflow.activationStatus).toBe('degraded');
 
       await environment.makeDue(archiveTwoEvent.id);
-      const reorderedDispatcher = environment.createDispatcher(
+      const reorderedDispatcher = await environment.createDispatcher(
         'workflow-lifecycle-dispatcher-archive-two-reordered',
       );
       await expect(reorderedDispatcher.dispatchOnce()).resolves.toMatchObject({

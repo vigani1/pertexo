@@ -108,6 +108,6 @@ export type WorkflowLifecycleWorkerEnvironment = Readonly<{
   readOutboxEvent(id: string): Promise<LifecycleOutboxEvent>;
   makeDue(id: string): Promise<void>;
   createRuntime(leaseOwner: string): Promise<TriggerRuntime>;
-  createDispatcher(leaseOwner: string): OutboxDispatcher;
+  createDispatcher(leaseOwner: string): Promise<OutboxDispatcher>;
   close(): Promise<void>;
 }>;
