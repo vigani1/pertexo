@@ -1,6 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 
+import type { WorkflowNode } from '@pertexo/workflow-model';
+
+import { workflowNode } from '../support/workflow-node.js';
 import type { Reply, Stack } from './stack.js';
 
 export const PASSWORD = 'a long enough integration password';
@@ -124,21 +127,19 @@ export async function publishWorkflow(
 export type NodeInput = Readonly<{
   id: string;
   key: string;
-  config?: unknown;
-  inputMappings?: unknown;
+  config?: WorkflowNode['config'];
+  inputMappings?: WorkflowNode['inputMappings'];
 }>;
 
 export function graphOf(nodes: readonly NodeInput[]) {
   return {
-    nodes: nodes.map((node, index) => ({
-      id: node.id,
-      definition: { key: node.key, version: 1 },
-      position: { x: index * 280, y: 0 },
-      configVersion: 1,
-      config: node.config ?? {},
-      inputMappings: node.inputMappings ?? {},
-      connectionRefs: {},
-    })),
+    nodes: nodes.map((node, index) =>
+      workflowNode(node.id, node.key, {
+        position: { x: index * 280, y: 0 },
+        config: node.config ?? {},
+        inputMappings: node.inputMappings ?? {},
+      }),
+    ),
     edges: nodes.slice(1).map((node, index) => ({
       id: `edge-${String(index)}`,
       source: { nodeId: nodes[index]?.id, port: 'out' },
