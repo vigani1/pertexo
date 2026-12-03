@@ -1,7 +1,6 @@
 import {
   AGENT_SEND_SLACK_MESSAGE,
   AGENT_SLACK_CONNECTION_SLOT,
-  AGENT_STEP_V3,
   readAgentConfig,
   isAgentDefinition,
 } from '@pertexo/workflow-model';
@@ -67,8 +66,7 @@ function sendsSlack(node: PublishedNode, invocationKey: string): boolean {
     config?.tools.some(
       (tool) =>
         tool.definition.key === AGENT_SEND_SLACK_MESSAGE.key &&
-        (definition.version !== AGENT_STEP_V3.version ||
-          tool.alias === toolAlias),
+        tool.alias === toolAlias,
     ) ?? false
   );
 }

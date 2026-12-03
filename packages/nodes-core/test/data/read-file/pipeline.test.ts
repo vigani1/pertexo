@@ -6,7 +6,7 @@ import { parseCsvFile } from '../../../src/data/read-file/csv/inline.js';
 const registry = createCoreNodeRegistry();
 const signal = new AbortController().signal;
 function run(key: string, config: unknown, input: unknown) {
-  const identity = { key: `core.${key}`, version: 1 };
+  const identity = { key: `core.${key}`, version: key === 'terminate' ? 1 : 2 };
   return registry.execute({
     definition: identity,
     executor: identity,

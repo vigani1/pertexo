@@ -94,7 +94,7 @@ it.each(['variable', 'connection', 'task audience', 'Call pin'] as const)(
           target: {
             workflowId: child.workflowId,
             workflowVersionId: randomUUID(),
-            executableChecksum: `wf:sha256:${'a'.repeat(64)}`,
+            executableChecksum: `wf:sha256:v2:${'a'.repeat(64)}`,
           },
         },
       };

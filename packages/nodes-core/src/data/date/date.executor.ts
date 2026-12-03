@@ -4,11 +4,11 @@ import type {
   NodeExecutionInvocation,
   NodeExecutorRegistration,
 } from '@pertexo/node-sdk/server';
-import { CORE_DATE_EXECUTOR } from './date.definition.js';
+import { CORE_DATE_DEFINITION } from './date.definition.js';
 import type { CoreDateConfig, CoreDateInput } from './date.schemas.js';
 import { transformDateValue } from './semantics.js';
-export const coreDateExecutor: NodeExecutorRegistration = Object.freeze({
-  executor: CORE_DATE_EXECUTOR,
+const coreDateExecutor: NodeExecutorRegistration = Object.freeze({
+  executor: CORE_DATE_DEFINITION,
   execute: (invocation: NodeExecutionInvocation<unknown, unknown>) =>
     Promise.resolve(
       transformDateValue(

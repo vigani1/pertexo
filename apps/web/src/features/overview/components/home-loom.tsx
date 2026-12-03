@@ -126,7 +126,6 @@ export function HomeLoom({
           laneTotals={laneTotals}
           currentRunning={current?.running}
           currentWaiting={current?.waiting}
-          converge={windowKey === '1h'}
         />
         {caption === undefined ? null : (
           <p className="text-xs text-subtle-foreground">{caption}</p>

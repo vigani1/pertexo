@@ -51,6 +51,85 @@ function graph(overrides: Readonly<Record<string, unknown>> = {}) {
 }
 
 describe('pure node preview validation', () => {
+  it.each([
+    {
+      format: 'csv',
+      config: { delimiter: ',', columns: [] },
+      bad: 'orders',
+      good: [{ order: 42 }],
+      message: 'CSV needs a list of objects',
+    },
+    {
+      format: 'xlsx',
+      config: { columns: [] },
+      bad: [42],
+      good: [{ order: 42 }],
+      message: 'Excel row 1 needs an object',
+    },
+    {
+      format: 'text',
+      config: {},
+      bad: { order: 42 },
+      good: 'orders',
+      message: 'Text files need text',
+    },
+  ] as const)(
+    'checks the mapped sample against the selected $format format',
+    async ({ format, config, bad, good, message }) => {
+      const fileGraph = graph({
+        definition: { key: 'core.create_file', version: 1 },
+        config: { format, ...config },
+        inputMappings: { data: { kind: 'run_input', path: '$.value' } },
+        connectionRefs: {},
+      });
+      const invalid = await prepareNodeValidation({
+        graph: fileGraph,
+        nodeId: 'http',
+        sampleInput: { value: bad },
+      });
+      expect(invalid.issues).toMatchObject([
+        {
+          path: '$.resolvedInput.data',
+          code: 'node.input_invalid',
+          message: expect.stringContaining(message) as string,
+        },
+      ]);
+      const valid = await prepareNodeValidation({
+        graph: fileGraph,
+        nodeId: 'http',
+        sampleInput: { value: good },
+      });
+      expect(valid.issues).toEqual([]);
+    },
+  );
+
+  it('explains why paged CSV needs explicit columns', async () => {
+    const result = await prepareNodeValidation({
+      graph: graph({
+        definition: { key: 'core.create_file', version: 1 },
+        config: {
+          format: 'csv',
+          delimiter: ',',
+          columns: [],
+          inputMode: 'pages',
+        },
+        inputMappings: { pages: { kind: 'run_input', path: '$.pages' } },
+        connectionRefs: {},
+      }),
+      nodeId: 'http',
+      sampleInput: { pages: [] },
+    });
+    expect(result.issues).toMatchObject([
+      {
+        path: '$.resolvedInput.pages',
+        code: 'node.input_invalid',
+        message: expect.stringContaining(
+          'Choose CSV columns explicitly',
+        ) as string,
+      },
+    ]);
+  });
+
   it('resolves sample mappings and derives disclosure without an execution dependency', async () => {
     const result = await prepareNodeValidation({
       graph: graph(),

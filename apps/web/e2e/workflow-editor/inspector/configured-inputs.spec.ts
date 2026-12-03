@@ -97,7 +97,7 @@ for (const width of [375, 1280]) {
     await addCsrfCookie(context);
     const node = (id: string) => ({
       id,
-      definition: { key: 'core.set', version: 1 },
+      definition: { key: 'core.set', version: 2 },
       configVersion: 1,
       position: { x: id === 'switch' ? 80 : 400, y: 80 },
       config: {},
@@ -109,7 +109,7 @@ for (const width of [375, 1280]) {
         {
           ...node('switch'),
           label: 'Choose branch',
-          definition: { key: 'core.switch', version: 1 },
+          definition: { key: 'core.switch', version: 2 },
           config: { cases: [{ id: 'case-01', equals: 'ready' }] },
         },
         node('target'),

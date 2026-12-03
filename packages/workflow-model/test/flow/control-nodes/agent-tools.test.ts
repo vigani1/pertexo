@@ -1,6 +1,6 @@
 import { FIND_ROWS_V2 } from '@pertexo/node-sdk';
 import { expect, it } from 'vitest';
-import { agentConfigV3Schema, AGENT_TOOL_LIMITS } from '../../../src/index.js';
+import { agentConfigSchema, AGENT_TOOL_LIMITS } from '../../../src/index.js';
 
 const tool = {
   definition: FIND_ROWS_V2,
@@ -11,7 +11,7 @@ const tool = {
 it('rejects a repeated alias for an Agent tool', () => {
   const lookup = { ...tool, alias: 'lookup' };
   expect(
-    agentConfigV3Schema.safeParse({ model: 'orders', tools: [lookup, lookup] })
+    agentConfigSchema.safeParse({ model: 'orders', tools: [lookup, lookup] })
       .success,
   ).toBe(false);
 });
@@ -21,14 +21,14 @@ it('requires a tool list within the configured bound', () => {
     ...tool,
     alias: `lookup_${String(index)}`,
   }));
+  expect(agentConfigSchema.safeParse({ model: 'orders', tools }).success).toBe(
+    true,
+  );
   expect(
-    agentConfigV3Schema.safeParse({ model: 'orders', tools }).success,
-  ).toBe(true);
-  expect(
-    agentConfigV3Schema.safeParse({ model: 'orders', tools: [] }).success,
+    agentConfigSchema.safeParse({ model: 'orders', tools: [] }).success,
   ).toBe(false);
   expect(
-    agentConfigV3Schema.safeParse({
+    agentConfigSchema.safeParse({
       model: 'orders',
       tools: [...tools, { ...tool, alias: 'extra' }],
     }).success,

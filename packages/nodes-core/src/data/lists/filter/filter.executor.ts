@@ -4,11 +4,11 @@ import type {
   NodeExecutionInvocation,
   NodeExecutorRegistration,
 } from '@pertexo/node-sdk/server';
-import { CORE_FILTER_EXECUTOR } from './filter.definition.js';
+import { CORE_FILTER_DEFINITION } from './filter.definition.js';
 import type { CoreFilterConfig, CoreFilterInput } from './filter.schemas.js';
 import { filterItems } from './semantics.js';
-export const coreFilterExecutor: NodeExecutorRegistration = Object.freeze({
-  executor: CORE_FILTER_EXECUTOR,
+const coreFilterExecutor: NodeExecutorRegistration = Object.freeze({
+  executor: CORE_FILTER_DEFINITION,
   execute: (invocation: NodeExecutionInvocation<unknown, unknown>) =>
     Promise.resolve(
       filterItems(

@@ -13,6 +13,7 @@ import { Notice } from '@/components/patterns/notices/inline-notice';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { QueryView } from '@/components/patterns/states/query-view';
+import { UnavailablePage } from '@/components/patterns/states/unavailable-page';
 import { isApiError } from '@/lib/api/error';
 import { FormResponse } from '../components/form-response';
 import type { FormScope } from '../data/forms.api';
@@ -24,10 +25,11 @@ function formUnavailable(error: unknown) {
   if (!isApiError(error) || error.problem?.code !== 'form.unavailable')
     return undefined;
   return (
-    <Notice tone="warning">
-      This form is not available. Its owner may have turned it off or changed
-      the link.
-    </Notice>
+    <UnavailablePage
+      heading="Form"
+      title="This form is not available."
+      description="Its owner may have turned it off or changed the link."
+    />
   );
 }
 

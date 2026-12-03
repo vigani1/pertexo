@@ -11,13 +11,10 @@ import {
   type NodeArtifactRuntime,
   type JsonValue,
 } from '@pertexo/node-sdk/server';
-import type { RowFormat } from './encode.js';
+import type { RowFormat, selectFileSource } from './file-input.js';
 import { refuseFileCreation } from './create-file.errors.js';
 import { writeWorkbook, XLSX_MEDIA_TYPE } from './xlsx/workbook.js';
-import type {
-  CoreCreateFileConfig,
-  CoreCreateFileInput,
-} from './create-file.schemas.js';
+import type { CoreCreateFileInput } from './create-file.schemas.js';
 
 /** Read one authorized ordinary page at a time; no array of all records is built. */
 async function* records(
@@ -82,22 +79,13 @@ async function* records(
   }
 }
 export function createFileFromPages(
-  config: CoreCreateFileConfig,
-  input: CoreCreateFileInput,
+  {
+    config,
+    pages,
+  }: Extract<ReturnType<typeof selectFileSource>, { kind: 'pages' }>,
   artifacts: NodeArtifactRuntime,
   signal: AbortSignal,
 ) {
-  if (config.format === 'text' || !('pages' in input))
-    refuseFileCreation(
-      'data',
-      'Map the ordered page references to Pages and choose JSON, CSV or Excel.',
-    );
-  if (config.format !== 'json' && config.columns.length === 0)
-    refuseFileCreation(
-      'columns',
-      `Choose ${config.format === 'csv' ? 'CSV' : 'Excel'} columns explicitly, in output order, when creating a file from pages.`,
-    );
-  const pages = input.pages;
   if (config.format === 'xlsx')
     return artifacts.write({
       body: limitedWorkbook(

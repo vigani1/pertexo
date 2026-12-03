@@ -3,6 +3,7 @@ import { StatusMark } from '@/components/patterns/status/status-mark';
 import { describeNodeStatus } from '@/features/workflow-runs/public';
 import { Handle, Position } from '@xyflow/react';
 import {
+  AlertTriangleIcon,
   ArrowRightToLineIcon,
   MessageSquareIcon,
   PinIcon,
@@ -20,7 +21,9 @@ import type { WorkflowFlowNode } from '../../../model/graph/adapter';
 import { portLinkLabel } from '../../../model/step-card';
 import { StepDiscussionsContext } from '../../../model/state/discussions';
 import { handleClass } from './style';
-import { pluralWord } from '@/lib/format/count';
+import { formatCount, pluralWord } from '@/lib/format/count';
+import { Button } from '@/components/ui/button';
+import { CanvasActionsContext } from '../../../model/canvas/actions-context';
 
 /**
  * Family tile, title and human type: the top of every step card. Sized so
@@ -93,15 +96,31 @@ function StepRunWords({
   );
 }
 
-export function IssueBadge({ count }: Readonly<{ count: number }>) {
+export function IssueBadge({
+  id,
+  count,
+  title,
+}: Readonly<{ id: string; count: number; title: string }>) {
+  const { viewIssues } = use(CanvasActionsContext);
   if (count <= 0) return null;
   return (
-    <span
-      aria-hidden="true"
-      className="absolute -top-2.5 -right-2.5 grid h-5 min-w-5 place-items-center rounded-full bg-destructive px-1 font-mono text-caption font-bold text-background ring-2 ring-background"
+    <Button
+      type="button"
+      variant="destructive"
+      size="xs"
+      aria-label={`View ${formatCount(count, 'issue')} for ${title}`}
+      className="nodrag nopan absolute -top-3 -right-2"
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') event.stopPropagation();
+      }}
+      onClick={(event) => {
+        event.stopPropagation();
+        viewIssues(id, event.currentTarget);
+      }}
     >
+      <AlertTriangleIcon data-icon="inline-start" />
       {count}
-    </span>
+    </Button>
   );
 }
 

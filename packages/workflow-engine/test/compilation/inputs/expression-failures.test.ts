@@ -23,7 +23,7 @@ function refusing(
 function resolving(evaluator: ExpressionEvaluator): Promise<unknown> {
   return resolveMappedNodeInput(
     {
-      definition: { key: 'core.set', version: 1 },
+      definition: { key: 'core.set', version: 2 },
       inputMappings: {
         value: { kind: 'expression', language: 'jsonata', expression: '1' },
       },
@@ -86,7 +86,7 @@ describe('what a missing workspace variable does to its step', () => {
       try {
         const failure: unknown = await resolveMappedNodeInput(
           {
-            definition: { key: 'core.set', version: 1 },
+            definition: { key: 'core.set', version: 2 },
             inputMappings: { value },
           },
           {
@@ -109,7 +109,7 @@ describe('what a missing workspace variable does to its step', () => {
   it('resolves a captured value, including zero, false and empty text', async () => {
     const mapped = await resolveMappedNodeInput(
       {
-        definition: { key: 'core.set', version: 1 },
+        definition: { key: 'core.set', version: 2 },
         inputMappings: {
           zero: { kind: 'workspace_variable', name: 'ZERO' },
           off: { kind: 'workspace_variable', name: 'OFF' },

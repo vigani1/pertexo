@@ -77,11 +77,6 @@ function CatalogSetupTab({
   loopPorts,
   onOpenInputs,
 }: SetupTabProps) {
-  const { connections } = useInspectorSession();
-  const guidance =
-    node.definition.key === DATABASE_POLL_TRIGGER.key
-      ? databasePollingGuidance
-      : pollingGuidance;
   const fields = useMemo(
     () => withStepChoices(schemaFields(definition?.configSchema), node, graph),
     [definition?.configSchema, node, graph],
@@ -98,12 +93,6 @@ function CatalogSetupTab({
   const onlyJson = definition === undefined;
   const showJson = onlyJson || jsonMode;
   const agent = node.definition.key === AGENT_STEP.key;
-  const sendsSlack = agent && hasSlackAgentTool(agentDraftTools(node.config));
-  const slots = (definition?.connectionRequirements ?? []).filter(
-    (slot) =>
-      !isGuardrailsDefinition(node.definition) &&
-      (!agent || slot !== AGENT_SLACK_CONNECTION_SLOT || sendsSlack),
-  );
   // A step whose schema has nothing to set (Condition, say) is decided by
   // its inputs: point there instead of offering an empty JSON object.
   const nothingToSet =
@@ -117,30 +106,8 @@ function CatalogSetupTab({
       {agent && !showJson ? (
         <AgentTask node={node} graph={graph} onOpenInputs={onOpenInputs} />
       ) : null}
-      {agent && slots.length > 0 ? (
-        <RuleHeading appearance="compact">Model</RuleHeading>
-      ) : null}
-      {slots.map((requirement) => (
-        <ConnectionSlot
-          key={requirement}
-          requirement={requirement}
-          optional={
-            !(agent && requirement === AGENT_SLACK_CONNECTION_SLOT) &&
-            (definition?.optionalConnections?.includes(requirement) ?? false)
-          }
-          selectedId={node.connectionRefs[requirement]}
-          connections={connections}
-          form={form}
-        />
-      ))}
-      {isPollingTriggerDefinition(node.definition) ? (
-        <div className="space-y-1 text-sm text-muted-foreground">
-          <p>{guidance.baseline}</p>
-          <p>
-            {guidance.keys} {guidance.retention} {guidance.interval}
-          </p>
-        </div>
-      ) : null}
+      <SetupConnections node={node} definition={definition} form={form} />
+      <PollingGuidance node={node} />
       <CatalogFields
         context={{
           node,
@@ -164,6 +131,55 @@ function CatalogSetupTab({
         />
       )}
     </FieldGroup>
+  );
+}
+
+function SetupConnections({
+  node,
+  definition,
+  form,
+}: Pick<SetupTabProps, 'node' | 'definition' | 'form'>) {
+  const { connections } = useInspectorSession();
+  if (definition === undefined || isGuardrailsDefinition(node.definition))
+    return null;
+  const agent = node.definition.key === AGENT_STEP.key;
+  const sendsSlack = agent && hasSlackAgentTool(agentDraftTools(node.config));
+  const slots = definition.connectionRequirements.filter(
+    (slot) => !agent || slot !== AGENT_SLACK_CONNECTION_SLOT || sendsSlack,
+  );
+  if (slots.length === 0) return null;
+  const optional = new Set(definition.optionalConnections);
+  if (agent) optional.delete(AGENT_SLACK_CONNECTION_SLOT);
+  return (
+    <>
+      {agent ? <RuleHeading appearance="compact">Model</RuleHeading> : null}
+      {slots.map((requirement) => (
+        <ConnectionSlot
+          key={requirement}
+          requirement={requirement}
+          optional={optional.has(requirement)}
+          selectedId={node.connectionRefs[requirement]}
+          connections={connections}
+          form={form}
+        />
+      ))}
+    </>
+  );
+}
+
+function PollingGuidance({ node }: Pick<SetupTabProps, 'node'>) {
+  if (!isPollingTriggerDefinition(node.definition)) return null;
+  const guidance =
+    node.definition.key === DATABASE_POLL_TRIGGER.key
+      ? databasePollingGuidance
+      : pollingGuidance;
+  return (
+    <div className="space-y-1 text-sm text-muted-foreground">
+      <p>{guidance.baseline}</p>
+      <p>
+        {guidance.keys} {guidance.retention} {guidance.interval}
+      </p>
+    </div>
   );
 }
 

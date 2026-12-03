@@ -23,7 +23,7 @@ export const manualNode = {
 export function setNode(id: string, y: number, value = id) {
   return {
     id,
-    definition: { key: 'core.set', version: 1 },
+    definition: { key: 'core.set', version: 2 },
     position: { x: 20, y },
     configVersion: 1,
     config: {},

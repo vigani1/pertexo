@@ -140,7 +140,7 @@ export function nestedParallelGraph() {
               setNode('right', 10),
               {
                 id: 'merge',
-                definition: { key: 'core.merge', version: 1 },
+                definition: { key: 'core.merge', version: 2 },
                 position: { x: 30, y: 0 },
                 configVersion: 1,
                 config: {

@@ -185,7 +185,10 @@ describe('immutable Call publication dependencies', () => {
     const noncallable = await publish(child, ordinary);
     const parent = await create('Rejected pins');
     for (const target of [
-      { ...pin(callable), executableChecksum: `wf:sha256:${'0'.repeat(64)}` },
+      {
+        ...pin(callable),
+        executableChecksum: `wf:sha256:v2:${'0'.repeat(64)}`,
+      },
       { ...pin(callable), workflowVersionId: randomUUID() },
       pin(noncallable),
     ])

@@ -226,7 +226,7 @@ for (const width of [390, 1280]) {
               workflowId,
               versionNumber: 1,
               graph: remote.graph,
-              checksum: `wf:sha256:${'a'.repeat(64)}`,
+              checksum: `wf:sha256:v2:${'a'.repeat(64)}`,
               publishedAt: '2026-09-14T10:00:00.000Z',
             },
           ],

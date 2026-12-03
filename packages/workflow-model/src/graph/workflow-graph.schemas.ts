@@ -114,6 +114,8 @@ export const WORKFLOW_EXECUTION_LIMITS = Object.freeze({
   maxRunDurationMs: 3_600_000,
 });
 export const WORKFLOW_VALIDATION_MAX_ISSUES = 100;
+/** Format of step IDs written to run records and attempt scopes. */
+export const STORED_STEP_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u;
 /** How deeply JSON values inside a graph (static inputs, settings) may nest. */
 export const WORKFLOW_GRAPH_JSON_VALUE_DEPTH = 64;
 

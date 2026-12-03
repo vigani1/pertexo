@@ -12,11 +12,10 @@ import {
 import { buttonVariants } from '@/components/ui/button-variants';
 import { ProgressButton } from '@/components/ui/progress-button';
 import {
-  LiveRunCounts,
   RunCount,
+  RunCountSnapshot,
 } from '@/features/workflow-runs/workflow-runs-views.public';
 import type { RunStatistics } from '@/features/workflow-runs/workflow-runs-queries.public';
-import { formatShortTime } from '@/lib/format/time';
 import { homeGreeting } from '../model/home-greeting';
 
 /**
@@ -34,8 +33,8 @@ export function HomeHeader({
   actions: ReactNode;
 }>) {
   return (
-    <PageHeader>
-      <div className="min-w-0 flex-1">
+    <PageHeader className="w-full min-w-0 flex-1">
+      <div className="min-w-0 flex-1 basis-[calc(100%-7.5rem)] md:basis-auto">
         <PageHeaderTitle size="hero" className="break-words">
           {homeGreeting(name, new Date().getHours())}
         </PageHeaderTitle>
@@ -48,15 +47,13 @@ export function HomeHeader({
           {statistics === undefined ? (
             '\u00a0'
           ) : (
-            <>
-              <LiveRunCounts current={statistics.current} />
+            <RunCountSnapshot statistics={statistics}>
               <RunCount
                 tone="failure"
                 count={statistics.window.byStatus.failed}
                 label="failed in 24 h"
               />
-              <span>as of {formatShortTime(statistics.asOf, 'h23')}</span>
-            </>
+            </RunCountSnapshot>
           )}
         </PageHeaderMeta>
       </div>
@@ -81,7 +78,7 @@ export function HomeRefresh({
       type="button"
       variant="ghost"
       size="sm"
-      className="self-start"
+      className="w-29 shrink-0"
       pending={refreshing}
       pendingLabel="Refreshing…"
       icon={<RefreshCwIcon data-icon="inline-start" aria-hidden="true" />}

@@ -11,7 +11,7 @@ import {
 import {
   landingMessage,
   landingTitle,
-  OAUTH2_CHANNEL,
+  CONSENT_RESULT_CHANNEL,
 } from '../model/oauth2-copy';
 
 /**
@@ -26,7 +26,7 @@ export function OAuth2FinishedPage({ search }: Readonly<{ search: unknown }>) {
   }, [search]);
 
   useEffect(() => {
-    const channel = new BroadcastChannel(OAUTH2_CHANNEL);
+    const channel = new BroadcastChannel(CONSENT_RESULT_CHANNEL);
     channel.postMessage(landing);
     channel.close();
     window.close();

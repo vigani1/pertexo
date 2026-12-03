@@ -2,7 +2,8 @@ import { WorkflowHubTabs, type WorkflowHubTab } from './workflow-hub-tabs';
 import { useRef, useState, type ReactNode, type RefObject } from 'react';
 import type { AccessibleWorkspace, WorkflowSummary } from '@pertexo/contracts';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { ArrowLeftIcon, EllipsisIcon, MessageSquareIcon } from 'lucide-react';
+import { ArrowLeftIcon, EllipsisIcon } from 'lucide-react';
+import { HubUtility } from './workflow-hub-utility';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { useMediaQuery } from '@/lib/hooks/use-media-query';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -90,32 +91,14 @@ export function WorkflowHubBar({
       />
     );
   const utility = (
-    <div className="ml-auto flex shrink-0 items-center gap-1">
-      <div
-        className={
-          build ? 'max-sm:absolute max-sm:right-2 max-sm:bottom-0.5' : undefined
-        }
-      >
-        {presence}
-      </div>
-      {/* The discussion sits beside who's here, not among the five
-              tabs that build and run the workflow. */}
-      <Link
-        to="/w/$workspaceId/workflows/$workflowId/comments"
-        params={{ workspaceId: workspace.id, workflowId }}
-        aria-label="Comments"
-        aria-current={activeTab === 'comments' ? 'page' : undefined}
-        className={cn(
-          buttonVariants({ variant: 'ghost', size: 'icon-sm' }),
-          // A phone keeps its row for the name and save state; Comments
-          // waits in ⋯ there.
-          activeTab === 'build' ? 'hidden' : 'max-sm:hidden',
-        )}
-      >
-        <MessageSquareIcon aria-hidden="true" />
-      </Link>
+    <HubUtility
+      activeTab={activeTab}
+      workspaceId={workspace.id}
+      workflowId={workflowId}
+      presence={presence}
+    >
       {actions === undefined ? secondaryActions : null}
-    </div>
+    </HubUtility>
   );
   return (
     <header

@@ -91,94 +91,132 @@ export function HomePage({
   const headerActions = <HomeHeaderActions workspace={workspace} />;
 
   if (!canReadRuns && !canReadWorkflows)
-    return (
-      <div className="flex flex-col gap-10">
-        <HomeHeader
-          name={user.displayName}
-          statistics={undefined}
-          actions={headerActions}
-        />
-        <Empty>
-          <EmptyTitle>Nothing to show for your role</EmptyTitle>
-          <EmptyDescription>
-            {roleLimitSentence(
-              workspace.role,
-              'workflow:read',
-              `see workflows or runs in ${workspace.name}`,
-            )}
-          </EmptyDescription>
-        </Empty>
-      </div>
-    );
+    return <UnreadableHome user={user} workspace={workspace} />;
 
   const shownStatistics = shownData(statistics);
-  const newWorkspace = isNewWorkspace(facts);
-  const showActivity = !newWorkspace && canReadRuns;
-  const showRecentlyChanged =
-    canReadWorkflows && shouldShowRecentWorkflows(narrow, newWorkspace, facts);
 
   const settled =
     (!canReadRuns || readSettled(anyRun)) &&
     (!canReadWorkflows || readSettled(workflows));
   return (
     <div className="flex flex-col gap-10">
-      <HomeHeader
-        name={user.displayName}
-        statistics={shownStatistics}
-        actions={narrow ? null : headerActions}
-      />
+      <div className="flex flex-col items-start gap-3 md:flex-row md:items-end">
+        <HomeHeader
+          name={user.displayName}
+          statistics={shownStatistics}
+          actions={headerActions}
+        />
+        <HomeRefresh refreshing={refreshing} onRefresh={refresh} />
+      </div>
       {/* One block holds the place until Home knows which layout it has. */}
       {settled ? (
-        <>
-          {newWorkspace ? (
-            <FirstThreadSection
-              apiClient={apiClient}
-              userId={user.id}
-              workspace={workspace}
-              facts={facts}
-              firstRun={firstRun}
-            />
-          ) : null}
-          <AttentionSection
-            apiClient={apiClient}
-            userId={user.id}
-            workspace={workspace}
-          />
-          {showActivity ? (
-            <HomeActivity
-              narrow={narrow}
-              apiClient={apiClient}
-              userId={user.id}
-              workspace={workspace}
-              statistics={shownStatistics}
-            />
-          ) : null}
-          {newWorkspace ? null : (
-            <FirstThreadSection
-              apiClient={apiClient}
-              userId={user.id}
-              workspace={workspace}
-              facts={facts}
-              compact
-            />
-          )}
-          {showRecentlyChanged ? (
-            <RecentlyChanged
-              apiClient={apiClient}
-              userId={user.id}
-              workspaceId={workspace.id}
-            />
-          ) : null}
-        </>
+        <HomeSections
+          scope={{ apiClient, userId: user.id, workspace }}
+          statistics={shownStatistics}
+          facts={facts}
+          firstRun={firstRun}
+          narrow={narrow}
+          canReadRuns={canReadRuns}
+          canReadWorkflows={canReadWorkflows}
+        />
       ) : (
         <SkeletonLines label="Loading Home" lines={4} className="min-h-80" />
       )}
-      {settled ? (
-        <div className="flex flex-wrap items-center gap-2">
-          {narrow ? headerActions : null}
-          <HomeRefresh refreshing={refreshing} onRefresh={refresh} />
-        </div>
+    </div>
+  );
+}
+
+function HomeSections({
+  scope: { apiClient, userId, workspace },
+  statistics,
+  facts,
+  firstRun,
+  narrow,
+  canReadRuns,
+  canReadWorkflows,
+}: Readonly<{
+  scope: Readonly<{
+    apiClient: ApiClient;
+    userId: string;
+    workspace: AccessibleWorkspace;
+  }>;
+  statistics: RunStatistics | undefined;
+  facts: FirstThreadFacts;
+  firstRun: ReturnType<typeof useFirstRunOffer>;
+  narrow: boolean;
+  canReadRuns: boolean;
+  canReadWorkflows: boolean;
+}>) {
+  const newWorkspace = isNewWorkspace(facts);
+  const showActivity = !newWorkspace && canReadRuns;
+  const showRecentlyChanged =
+    canReadWorkflows && shouldShowRecentWorkflows(narrow, newWorkspace, facts);
+  return (
+    <>
+      {newWorkspace ? (
+        <FirstThreadSection
+          apiClient={apiClient}
+          userId={userId}
+          workspace={workspace}
+          facts={facts}
+          firstRun={firstRun}
+        />
       ) : null}
+      <AttentionSection
+        apiClient={apiClient}
+        userId={userId}
+        workspace={workspace}
+      />
+      {showActivity ? (
+        <HomeActivity
+          narrow={narrow}
+          apiClient={apiClient}
+          userId={userId}
+          workspace={workspace}
+          statistics={statistics}
+        />
+      ) : null}
+      {newWorkspace ? null : (
+        <FirstThreadSection
+          apiClient={apiClient}
+          userId={userId}
+          workspace={workspace}
+          facts={facts}
+          compact
+        />
+      )}
+      {showRecentlyChanged ? (
+        <RecentlyChanged
+          apiClient={apiClient}
+          userId={userId}
+          workspaceId={workspace.id}
+        />
+      ) : null}
+    </>
+  );
+}
+
+function UnreadableHome({
+  user,
+  workspace,
+}: Readonly<{ user: UserProfileResponse; workspace: AccessibleWorkspace }>) {
+  return (
+    <div className="flex flex-col gap-10">
+      <HomeHeader
+        name={user.displayName}
+        statistics={undefined}
+        actions={<HomeHeaderActions workspace={workspace} />}
+      />
+      <Empty>
+        <EmptyTitle>Nothing to show for your role</EmptyTitle>
+        <EmptyDescription>
+          {roleLimitSentence(
+            workspace.role,
+            'workflow:read',
+            `see workflows or runs in ${workspace.name}`,
+          )}
+        </EmptyDescription>
+      </Empty>
     </div>
   );
 }

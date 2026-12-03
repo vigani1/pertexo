@@ -1,3 +1,4 @@
+import { CORE_INLINE_DEFINITION_VERSION } from '@pertexo/workflow-model';
 import { generateSchemaDocument, type NodeManifest } from '@pertexo/node-sdk';
 import {
   CORE_BOUNDED_JSON_POLICY,
@@ -9,13 +10,9 @@ import {
   CORE_CONCAT_INPUT_SCHEMA,
   CORE_CONCAT_OUTPUT_SCHEMA,
 } from './concat.schemas.js';
-const CORE_CONCAT_DEFINITION = Object.freeze({
+export const CORE_CONCAT_DEFINITION = Object.freeze({
   key: 'core.concat',
-  version: 1,
-});
-export const CORE_CONCAT_EXECUTOR = Object.freeze({
-  key: 'core.concat',
-  version: 1,
+  version: CORE_INLINE_DEFINITION_VERSION,
 });
 const semantics = Object.freeze([
   ...COLLECTION_SEMANTICS,
@@ -23,6 +20,7 @@ const semantics = Object.freeze([
 ] as const);
 const CORE_CONCAT_MANIFEST: NodeManifest = Object.freeze({
   definition: CORE_CONCAT_DEFINITION,
+  execution: 'inline',
   family: 'transform',
   display: Object.freeze({
     name: 'Concatenate lists',
@@ -45,7 +43,7 @@ const CORE_CONCAT_MANIFEST: NodeManifest = Object.freeze({
   retryClass: 'safe',
   resourceClass: 'cpu',
   capabilities: Object.freeze([]),
-  executor: CORE_CONCAT_EXECUTOR,
+  executor: CORE_CONCAT_DEFINITION,
   executorAbi: 1,
   policyReferences: Object.freeze([
     CORE_BOUNDED_JSON_POLICY,

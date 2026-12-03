@@ -14,7 +14,7 @@ function withOrdinaryWork(): WorkflowGraph {
       {
         ...parent,
         id: 'ordinary',
-        definition: { key: 'core.set', version: 1 },
+        definition: { key: 'core.set', version: 2 },
         inputMappings: { input: { kind: 'run_input', path: '$' } },
       },
     ],

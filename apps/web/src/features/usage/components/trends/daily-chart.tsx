@@ -6,7 +6,7 @@ import {
 import { StatusMark } from '@/components/patterns/status/status-mark';
 import { statusToneText } from '@/components/patterns/status/status-tone';
 import { describeRunStatus } from '@/features/workflow-runs/public';
-import { formatDurationMs } from '@/lib/format/time';
+import { formatDurationMs, formatUtcDayMonth } from '@/lib/format/time';
 import { FORMAT_LOCALE } from '@/lib/format/locale';
 import { countFailureOutcomes } from '../../model/chart-window';
 import { Disclosure } from '@/components/ui/disclosure';
@@ -64,34 +64,36 @@ export function DailyChart({
 }>) {
   const peak = Math.max(0, ...snapshot.days.map((day) => day.total));
   return (
-    <figure className="min-w-0 max-w-full space-y-4">
+    <div className="min-w-0 max-w-full space-y-4">
       {peak === 0 ? (
         <p className="text-sm text-muted-foreground">No runs in this period.</p>
       ) : (
-        <DailyChartPlot
-          days={snapshot.days}
-          appearance={appearance}
-          timeZone={timeZone}
-          peak={peak}
-        />
+        <figure className="space-y-4">
+          <DailyChartPlot
+            days={snapshot.days}
+            appearance={appearance}
+            timeZone={timeZone}
+            peak={peak}
+          />
+          {appearance === 'outcomes' ? (
+            <figcaption className="flex flex-wrap gap-x-4 gap-y-2 text-xs">
+              {workflowRunStatusSchema.options
+                .filter((status) => snapshot.byStatus[status] > 0)
+                .map((status) => (
+                  <StatusMark
+                    key={status}
+                    tone={describeRunStatus({ status }).tone}
+                  >
+                    {describeRunStatus({ status }).label}
+                  </StatusMark>
+                ))}
+            </figcaption>
+          ) : null}
+        </figure>
       )}
-      {appearance === 'outcomes' && peak > 0 ? (
-        <figcaption className="flex flex-wrap gap-x-4 gap-y-2 text-xs">
-          {workflowRunStatusSchema.options
-            .filter((status) => snapshot.byStatus[status] > 0)
-            .map((status) => (
-              <StatusMark
-                key={status}
-                tone={describeRunStatus({ status }).tone}
-              >
-                {describeRunStatus({ status }).label}
-              </StatusMark>
-            ))}
-        </figcaption>
-      ) : null}
       <Disclosure summary="Daily data">
         <div
-          className="max-h-96 min-w-0 max-w-full overflow-auto"
+          className="mt-3 max-h-96 min-w-0 max-w-full overflow-auto rounded-lg border border-border focus-ring"
           tabIndex={0}
           role="region"
           aria-label="Daily run counts"
@@ -100,9 +102,9 @@ export function DailyChart({
             <caption className="sr-only">
               Daily outcomes and elapsed durations in {timeZone}
             </caption>
-            <thead>
+            <thead className="sticky top-0 bg-card text-muted-foreground">
               <tr>
-                <th scope="col" className="py-2 pr-4 whitespace-nowrap">
+                <th scope="col" className="px-3 py-2 whitespace-nowrap">
                   Day
                 </th>
                 {workflowRunStatusSchema.options.map((status) => (
@@ -123,9 +125,9 @@ export function DailyChart({
                 <tr key={day.day} className="border-t border-border">
                   <th
                     scope="row"
-                    className="py-2 pr-4 font-normal whitespace-nowrap"
+                    className="px-3 py-2 font-medium whitespace-nowrap"
                   >
-                    {day.day}
+                    <time dateTime={day.day}>{formatUtcDayMonth(day.day)}</time>
                   </th>
                   {workflowRunStatusSchema.options.map((status) => (
                     <td key={status} className="px-2">
@@ -144,7 +146,7 @@ export function DailyChart({
           </table>
         </div>
       </Disclosure>
-    </figure>
+    </div>
   );
 }
 
@@ -170,28 +172,26 @@ function DailyChartPlot({
         Peak {peak.toLocaleString(FORMAT_LOCALE)} runs in a day
       </p>
       <div
-        className="grid h-44"
+        className="relative grid h-44 border-b border-border"
         style={{
           gridTemplateColumns: `repeat(${String(days.length)}, minmax(0, 1fr))`,
         }}
       >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-1/2 border-t border-border"
+        />
         {days.map((day) => (
           <svg
             key={day.day}
             aria-hidden="true"
-            viewBox="0 0 12 184"
+            viewBox={`0 0 12 ${String(BASELINE)}`}
             preserveAspectRatio="none"
             className="h-44 w-full overflow-hidden"
           >
             <title>
-              {day.day}: {day.total} runs
+              {formatUtcDayMonth(day.day)}: {day.total} runs
             </title>
-            <path
-              d="M0 176H12"
-              stroke="currentColor"
-              vectorEffect="non-scaling-stroke"
-              className="text-border"
-            />
             {segments(day, scale, appearance).map((segment) => (
               <rect
                 key={segment.key}
@@ -222,7 +222,7 @@ function DailyChartPlot({
               index % Math.ceil(days.length / 5) === 0,
           )
           .map((day) => (
-            <span key={day.day}>{day.day.slice(5)}</span>
+            <span key={day.day}>{formatUtcDayMonth(day.day)}</span>
           ))}
       </div>
     </div>

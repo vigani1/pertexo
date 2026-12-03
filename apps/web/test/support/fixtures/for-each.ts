@@ -27,7 +27,7 @@ export function step(
   return {
     id,
     label,
-    definition: { key: 'core.set', version: 1 },
+    definition: { key: 'core.set', version: 2 },
     position,
     configVersion: 1,
     config: {},

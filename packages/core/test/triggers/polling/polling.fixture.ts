@@ -74,7 +74,7 @@ export function pollingFixture() {
           workflowId,
           ++versionNumber,
           graph,
-          `wf:sha256:${'c'.repeat(64)}`,
+          `wf:sha256:v2:${'c'.repeat(64)}`,
           fixture.actorId,
         ],
       );

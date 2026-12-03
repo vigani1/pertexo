@@ -2,7 +2,6 @@ import type { PoolClient } from 'pg';
 
 import {
   approvalConfigSchema,
-  AGENT_STEP_V3,
   readAgentConfig,
   inputRequestConfigSchema,
   InvalidWorkflowGraphError,
@@ -62,14 +61,10 @@ function taskAudiences(node: WorkflowNode) {
         tool.writePermission.kind !== 'approval'
       )
         return [];
-      const path =
-        node.definition.version === AGENT_STEP_V3.version
-          ? `tools[${String(index)}]`
-          : 'tool';
       return [
         {
           audience: tool.writePermission.config.audience,
-          path: `config.${path}.writePermission.config.audience.memberIds`,
+          path: `config.tools[${String(index)}].writePermission.config.audience.memberIds`,
         },
       ];
     });

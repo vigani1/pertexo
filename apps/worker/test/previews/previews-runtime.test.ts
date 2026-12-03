@@ -40,7 +40,7 @@ describe('platform preview node invoker', () => {
       config: {},
       configVersion: 1,
       connectionRefs: {},
-      definition: { key: 'core.set', version: 1 },
+      definition: { key: 'core.set', version: 2 },
       id: 'node-1',
       inputMappings: {},
     });
@@ -71,7 +71,7 @@ describe('platform preview node invoker', () => {
       config: {},
       configVersion: 1,
       connectionRefs: {},
-      definition: { key: 'core.set', version: 1 },
+      definition: { key: 'core.set', version: 2 },
       id: 'node-1',
       inputMappings: {},
     });
@@ -338,7 +338,7 @@ describe('platform preview node invoker', () => {
       config: {},
       configVersion: 1,
       connectionRefs: {},
-      definition: { key: 'core.set', version: 1 },
+      definition: { key: 'core.set', version: 2 },
       id: 'node-1',
       inputMappings: {
         doubled: {
@@ -380,7 +380,7 @@ describe('platform preview node invoker', () => {
       config: {},
       configVersion: 1,
       connectionRefs: {},
-      definition: { key: 'core.set', version: 1 },
+      definition: { key: 'core.set', version: 2 },
       id: 'node-1',
       inputMappings: {},
     });
@@ -423,7 +423,7 @@ describe('platform preview node invoker', () => {
       config: {},
       configVersion: 1,
       connectionRefs: {},
-      definition: { key: 'core.set', version: 1 },
+      definition: { key: 'core.set', version: 2 },
       id: 'node-1',
       inputMappings: {
         name: { kind: 'run_input', path: '$.name' },
@@ -458,7 +458,7 @@ describe('platform preview node invoker', () => {
         config: {},
         configVersion: 1,
         connectionRefs: {},
-        definition: { key: 'core.set', version: 1 },
+        definition: { key: 'core.set', version: 2 },
         id: 'node-1',
         inputMappings: {},
       }),
@@ -491,7 +491,7 @@ describe('platform preview node invoker', () => {
         config: {},
         configVersion: 1,
         connectionRefs: {},
-        definition: { key: 'core.set', version: 1 },
+        definition: { key: 'core.set', version: 2 },
         id: 'node-1',
         inputMappings: {},
       }),
@@ -521,7 +521,7 @@ describe('platform preview node invoker', () => {
         config: {},
         configVersion: 1,
         connectionRefs: {},
-        definition: { key: 'core.set', version: 1 },
+        definition: { key: 'core.set', version: 2 },
         id: 'node-1',
         inputMappings: {},
       }),
@@ -623,7 +623,7 @@ describe('platform preview node invoker', () => {
       config: {},
       configVersion: 1,
       connectionRefs: {},
-      definition: { key: 'core.set', version: 1 },
+      definition: { key: 'core.set', version: 2 },
       id: 'node-1',
       inputMappings: {},
     });
@@ -647,7 +647,7 @@ describe('platform preview node invoker', () => {
         config: {},
         configVersion: 1,
         connectionRefs: {},
-        definition: { key: 'core.set', version: 1 },
+        definition: { key: 'core.set', version: 2 },
         id: 'node-1',
         inputMappings: {
           value: { kind: 'workspace_variable', name: 'ABSENT' },
@@ -682,7 +682,7 @@ describe('platform preview node invoker', () => {
         config: {},
         configVersion: 1,
         connectionRefs: {},
-        definition: { key: 'core.set', version: 1 },
+        definition: { key: 'core.set', version: 2 },
         id: 'node-1',
         inputMappings: {},
       }),
@@ -715,7 +715,7 @@ describe('platform preview node invoker', () => {
         config: {},
         configVersion: 1,
         connectionRefs: {},
-        definition: { key: 'core.set', version: 1 },
+        definition: { key: 'core.set', version: 2 },
         id: 'node-1',
         inputMappings: {},
       });

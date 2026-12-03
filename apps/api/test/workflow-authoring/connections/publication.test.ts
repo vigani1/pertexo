@@ -5,7 +5,7 @@ import { missingConnectionIssues } from '../../../src/platform/workflow/connecti
 
 const catalog: WorkflowDefinitionCatalog = {
   definitions: [
-    { key: 'core.set', version: 1 },
+    { key: 'core.set', version: 2 },
     {
       key: 'http.request',
       version: 1,

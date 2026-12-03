@@ -2,6 +2,7 @@ import { createPortal } from 'react-dom';
 import {
   useCallback,
   useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useRef,
   useState,
@@ -86,10 +87,13 @@ export function SessionPauseBoundary({
     if (reason === 'checking') void check(false);
   }, [check, reason]);
   // Coming back from the sign-in tab resumes without another click.
+  const recheckOnReturn = useEffectEvent(() => {
+    if (document.visibilityState === 'visible') void check(false);
+  });
   useEffect(() => {
-    if (reason === undefined) return;
+    if (!paused) return;
     const onReturn = () => {
-      if (document.visibilityState === 'visible') void check(false);
+      recheckOnReturn();
     };
     window.addEventListener('focus', onReturn);
     document.addEventListener('visibilitychange', onReturn);
@@ -97,7 +101,7 @@ export function SessionPauseBoundary({
       window.removeEventListener('focus', onReturn);
       document.removeEventListener('visibilitychange', onReturn);
     };
-  }, [check, reason]);
+  }, [paused]);
 
   const here = useLocation({
     select: (location) => location.pathname + location.searchStr,

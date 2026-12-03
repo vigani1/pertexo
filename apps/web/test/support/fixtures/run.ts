@@ -169,7 +169,7 @@ export function fixtureVersion(graph: unknown = emptyGraph) {
     workflowId: fixtureIds.workflow,
     versionNumber: 7,
     graph,
-    checksum: `wf:sha256:${'a'.repeat(64)}`,
+    checksum: `wf:sha256:v2:${'a'.repeat(64)}`,
     graphDigest: 'f'.repeat(64),
     publishedAt: fixtureTimestamp,
   };

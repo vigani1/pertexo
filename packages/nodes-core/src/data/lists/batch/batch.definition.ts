@@ -1,3 +1,4 @@
+import { CORE_INLINE_DEFINITION_VERSION } from '@pertexo/workflow-model';
 import { generateSchemaDocument, type NodeManifest } from '@pertexo/node-sdk';
 import {
   CORE_BOUNDED_JSON_POLICY,
@@ -9,13 +10,9 @@ import {
   CORE_BATCH_INPUT_SCHEMA,
   CORE_BATCH_OUTPUT_SCHEMA,
 } from './batch.schemas.js';
-const CORE_BATCH_DEFINITION = Object.freeze({
+export const CORE_BATCH_DEFINITION = Object.freeze({
   key: 'core.batch',
-  version: 1,
-});
-export const CORE_BATCH_EXECUTOR = Object.freeze({
-  key: 'core.batch',
-  version: 1,
+  version: CORE_INLINE_DEFINITION_VERSION,
 });
 const semantics = Object.freeze([
   ...COLLECTION_SEMANTICS,
@@ -23,6 +20,7 @@ const semantics = Object.freeze([
 ] as const);
 const CORE_BATCH_MANIFEST: NodeManifest = Object.freeze({
   definition: CORE_BATCH_DEFINITION,
+  execution: 'inline',
   family: 'transform',
   display: Object.freeze({
     name: 'Batch items',
@@ -45,7 +43,7 @@ const CORE_BATCH_MANIFEST: NodeManifest = Object.freeze({
   retryClass: 'safe',
   resourceClass: 'cpu',
   capabilities: Object.freeze([]),
-  executor: CORE_BATCH_EXECUTOR,
+  executor: CORE_BATCH_DEFINITION,
   executorAbi: 1,
   policyReferences: Object.freeze([
     CORE_BOUNDED_JSON_POLICY,

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type { DataTableDefinition } from '@pertexo/contracts';
 import type { DataTableRow, DataTableColumn } from '@pertexo/node-sdk';
 import { Button } from '@/components/ui/button';
@@ -14,13 +14,8 @@ import {
   useFieldValidation,
   type FieldValidation,
 } from '@/components/ui/use-field-validation';
-import {
-  Sheet,
-  SheetFooter,
-  SheetContent,
-  SheetTitle,
-  SheetDescription,
-} from '@/components/ui/sheet';
+import { SheetClose } from '@/components/ui/sheet';
+import { ActionDialog } from '@/components/patterns/actions/dialog';
 import { useTableCommand } from '../data/tables.mutations';
 import type { TableScope, TableCommand } from '../data/tables.api';
 import {
@@ -43,6 +38,7 @@ export function TableRowEditor({
   schemaChanged?: boolean;
   onClose: () => void;
 }>) {
+  const formId = useId();
   const [draft, setDraft] = useState(() =>
     editTableValues(table.columns, row?.values),
   );
@@ -54,116 +50,111 @@ export function TableRowEditor({
   });
   const locked = command.pending || command.uncertain;
   return (
-    <Sheet
-      open
-      onOpenChange={(open) => {
-        if (!open && !locked) onClose();
-      }}
-    >
-      <SheetContent variant="form">
-        <SheetTitle>{row === undefined ? 'Add row' : 'Edit row'}</SheetTitle>
-        <SheetDescription>
-          {table.name} ·{' '}
-          {row === undefined
-            ? 'All required fields need a value.'
-            : `Editing revision ${String(row.revision)}. Your edits are kept if the row changes.`}
-        </SheetDescription>
-        {schemaChanged ? (
-          <Notice tone="warning">
-            Columns changed while this form was open. Your values are kept.
-            Close and reopen the row to review the current columns.
-          </Notice>
-        ) : null}
-        <form
-          className="mt-5 grid gap-4"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (schemaChanged) return;
-            setError(undefined);
-            if (!validation.submit(tableValueErrors(table.columns, draft)))
-              return;
-            try {
-              const values = readTableValues(table.columns, draft);
-              void command.send({
-                kind: 'write',
-                tableId: table.id,
-                body:
-                  row === undefined
-                    ? {
-                        command: {
-                          operation: 'insert',
-                          table: table.name,
-                          values,
-                        },
-                      }
-                    : {
-                        command: {
-                          operation: 'update',
-                          table: table.name,
-                          values,
-                          query: { filters: [], limit: 100, offset: 0 },
-                        },
-                        rowId: row.id,
-                        expectedRevision: row.revision,
-                      },
-              });
-            } catch (cause) {
-              setError(
-                cause instanceof Error
-                  ? cause.message
-                  : 'Check the row values.',
-              );
-            }
-          }}
-        >
-          <fieldset
-            disabled={locked || schemaChanged}
-            className="grid min-w-0 gap-4"
+    <ActionDialog
+      surface="drawer"
+      title={row === undefined ? 'Add row' : 'Edit row'}
+      description={`${table.name} · ${
+        row === undefined
+          ? 'All required fields need a value.'
+          : `Editing revision ${String(row.revision)}. Your edits are kept if the row changes.`
+      }`}
+      locked={locked}
+      onClose={onClose}
+      footer={
+        <>
+          <SheetClose
+            render={<Button type="button" variant="ghost" disabled={locked} />}
           >
-            {table.columns.map((column) => {
-              const set = (text: string) => {
-                const next = { ...draft, [column.name]: text };
-                setDraft(next);
-                validation.change(
-                  column.name,
-                  tableValueErrors([column], next)[column.name],
-                );
-              };
-              const text = draft[column.name] ?? '';
-              return (
-                <RowField
-                  key={column.name}
-                  column={column}
-                  text={text}
-                  error={validation.error(column.name)}
-                  registerInput={validation.register}
-                  onChange={set}
-                />
+            Cancel
+          </SheetClose>
+          <Button
+            type="submit"
+            form={formId}
+            variant="primary"
+            disabled={locked || schemaChanged}
+          >
+            {command.pending ? 'Saving…' : 'Save row'}
+          </Button>
+        </>
+      }
+    >
+      {schemaChanged ? (
+        <Notice tone="warning">
+          Columns changed while this form was open. Your values are kept. Close
+          and reopen the row to review the current columns.
+        </Notice>
+      ) : null}
+      <form
+        id={formId}
+        className="grid gap-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (schemaChanged) return;
+          setError(undefined);
+          if (!validation.submit(tableValueErrors(table.columns, draft)))
+            return;
+          try {
+            const values = readTableValues(table.columns, draft);
+            void command.send({
+              kind: 'write',
+              tableId: table.id,
+              body:
+                row === undefined
+                  ? {
+                      command: {
+                        operation: 'insert',
+                        table: table.name,
+                        values,
+                      },
+                    }
+                  : {
+                      command: {
+                        operation: 'update',
+                        table: table.name,
+                        values,
+                        query: { filters: [], limit: 100, offset: 0 },
+                      },
+                      rowId: row.id,
+                      expectedRevision: row.revision,
+                    },
+            });
+          } catch (cause) {
+            setError(
+              cause instanceof Error ? cause.message : 'Check the row values.',
+            );
+          }
+        }}
+      >
+        <fieldset
+          disabled={locked || schemaChanged}
+          className="grid min-w-0 gap-4"
+        >
+          {table.columns.map((column) => {
+            const set = (text: string) => {
+              const next = { ...draft, [column.name]: text };
+              setDraft(next);
+              validation.change(
+                column.name,
+                tableValueErrors([column], next)[column.name],
               );
-            })}
-          </fieldset>
-          {error === undefined ? null : <Notice tone="warning">{error}</Notice>}
-          <TableCommandFeedback command={command} />
-          <SheetFooter>
-            <Button
-              type="button"
-              variant="ghost"
-              disabled={locked}
-              onClick={onClose}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              variant="primary"
-              disabled={locked || schemaChanged}
-            >
-              {command.pending ? 'Saving…' : 'Save row'}
-            </Button>
-          </SheetFooter>
-        </form>
-      </SheetContent>
-    </Sheet>
+            };
+            const text = draft[column.name] ?? '';
+            return (
+              <RowField
+                key={column.name}
+                column={column}
+                text={text}
+                error={validation.error(column.name)}
+                registerInput={validation.register}
+                onChange={set}
+              />
+            );
+          })}
+        </fieldset>
+        {error === undefined ? null : <Notice tone="warning">{error}</Notice>}
+        <TableCommandFeedback command={command} />
+      </form>
+    </ActionDialog>
   );
 }
 

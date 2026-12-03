@@ -36,10 +36,9 @@ import {
 const versionId = '00000000-0000-4000-8000-000000000101';
 const occurredAt = '2026-11-21T10:00:00.000Z';
 const fields = boundedNodeJsonRecordSchema;
+const externalStep = manifest('test.unrelated');
 const echo = {
   ...manifest('core.set', [boundedPolicy, jsonataPolicy]),
-  definition: { key: 'core.set', version: 2 },
-  executor: { key: 'core.set', version: 2 },
   execution: 'inline',
   configSchema: generateSchemaDocument(fields),
   inputSchema: generateSchemaDocument(fields),
@@ -109,7 +108,7 @@ async function start(
   const external = {
     ...last,
     id: 'external',
-    definition: { key: 'core.set', version: 1 },
+    definition: externalStep.definition,
     config: {},
     inputMappings: {},
   };
@@ -135,8 +134,20 @@ async function start(
     policies: echo.policyReferences,
   });
   const catalog = createNodeCatalog({
-    definitions: [...original.definitions, echo],
-    executors: [...original.executors, executorManifestFor(echo)],
+    definitions: [
+      ...original.definitions.filter(
+        ({ definition }) => definition.key !== echo.definition.key,
+      ),
+      echo,
+      externalStep,
+    ],
+    executors: [
+      ...original.executors.filter(
+        ({ executor }) => executor.key !== echo.executor.key,
+      ),
+      executorManifestFor(echo),
+      executorManifestFor(externalStep),
+    ],
     policies: original.policies,
   });
   const executable = buildWorkflowExecutable({

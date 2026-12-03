@@ -278,7 +278,7 @@ describe('workflow run API persistence', () => {
          (id, workspace_id, workflow_id, version_number, graph_json, checksum, executable_json, published_by)
        select gen_random_uuid(), $1, workflow.id, 1,
               '{"nodes":[],"edges":[],"settings":{}}'::jsonb,
-              'wf:sha256:' || repeat('d', 64),
+              'wf:sha256:v2:' || repeat('d', 64),
               '{}'::jsonb, $2
         from app.workflows workflow
        where workflow.workspace_id = $1
@@ -1482,7 +1482,7 @@ describe('workflow run API persistence', () => {
             },
           ],
         }),
-        `wf:sha256:${'d'.repeat(64)}`,
+        `wf:sha256:v2:${'d'.repeat(64)}`,
         JSON.stringify({ marker: 'run-api-loop' }),
         actorId,
       ],

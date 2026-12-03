@@ -1,12 +1,16 @@
 import { useState } from 'react';
 import type { DataTableDefinition } from '@pertexo/contracts';
 import { dataTableCsvValue, type DataTableQuery } from '@pertexo/node-sdk';
-import { FilterIcon } from 'lucide-react';
+import { ListFilterIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DismissibleFilterChip } from '@/components/patterns/lists/filter-chip';
 import {
   Sheet,
+  SheetBody,
+  SheetClose,
   SheetContent,
+  SheetFooter,
+  SheetHeader,
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
@@ -54,15 +58,17 @@ export function DataTableFilters({
           setOpen(next);
         }}
       >
-        <SheetTrigger render={<Button variant="outline" size="sm" />}>
-          <FilterIcon aria-hidden="true" data-icon="inline-start" />
+        <SheetTrigger render={<Button variant="filter" size="sm" />}>
+          <ListFilterIcon aria-hidden="true" data-icon="inline-start" />
           Filter
         </SheetTrigger>
-        <SheetContent variant="form">
-          <SheetTitle>Filter rows</SheetTitle>
+        <SheetContent>
+          <SheetHeader>
+            <SheetTitle>Filter rows</SheetTitle>
+          </SheetHeader>
           <form
             aria-label="Filter rows"
-            className="mt-5 flex min-w-0 flex-col gap-3"
+            className="flex min-h-0 flex-1 flex-col"
             onSubmit={(event) => {
               event.preventDefault();
               const field = table.columns.find((item) => item.name === column);
@@ -94,39 +100,45 @@ export function DataTableFilters({
               }
             }}
           >
-            {/* One sentence to read: "colour · contains · red". */}
-            <TableChoice
-              label="Column"
-              value={column}
-              className="w-full"
-              choices={table.columns.map((item) => ({
-                value: item.name,
-                label: item.name,
-              }))}
-              onChange={setColumn}
-            />
-            <TableChoice
-              label="Match"
-              value={operator}
-              className="w-full"
-              choices={OPERATORS}
-              onChange={setOperator}
-            />
-            <Input
-              aria-label="Value"
-              placeholder="Value"
-              className="w-full"
-              value={value}
-              onChange={(event) => {
-                setValue(event.target.value);
-              }}
-            />
-            {error === undefined ? null : (
-              <Notice tone="warning">{error}</Notice>
-            )}
-            <Button type="submit" variant="primary" className="self-end">
-              Apply filter
-            </Button>
+            <SheetBody className="flex flex-col gap-3">
+              <TableChoice
+                label="Column"
+                value={column}
+                className="w-full"
+                choices={table.columns.map((item) => ({
+                  value: item.name,
+                  label: item.name,
+                }))}
+                onChange={setColumn}
+              />
+              <TableChoice
+                label="Match"
+                value={operator}
+                className="w-full"
+                choices={OPERATORS}
+                onChange={setOperator}
+              />
+              <Input
+                aria-label="Value"
+                placeholder="Value"
+                className="w-full"
+                value={value}
+                onChange={(event) => {
+                  setValue(event.target.value);
+                }}
+              />
+              {error === undefined ? null : (
+                <Notice tone="warning">{error}</Notice>
+              )}
+            </SheetBody>
+            <SheetFooter>
+              <SheetClose render={<Button variant="ghost" />}>
+                Cancel
+              </SheetClose>
+              <Button type="submit" variant="primary">
+                Apply filter
+              </Button>
+            </SheetFooter>
           </form>
         </SheetContent>
       </Sheet>

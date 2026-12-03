@@ -1,6 +1,6 @@
 import { noteTextStart } from '@/features/workflow-drafts/public';
 import { noteElementId } from './canvas-note-identity';
-import { useState, type RefObject } from 'react';
+import { useRef, useState, type RefObject } from 'react';
 import { useReactFlow } from '@xyflow/react';
 import { ListIcon, StickyNoteIcon } from 'lucide-react';
 import {
@@ -22,13 +22,13 @@ import {
 import { useEditorStore } from '../../../model/state/context';
 import {
   CANVAS_COVER_ATTRIBUTE,
-  uncoveredArea,
   inset,
   revealedViewport,
 } from '../../../model/canvas/framing';
 import { boundedNotePosition } from '../../../model/notes/note-commands';
 import { NoteForm } from './form';
 import { useNoteActions } from '../../../hooks/canvas/use-notes-actions';
+import { readCanvasArea } from '../../../hooks/canvas/use-framing';
 
 type NoteToolsProps = Readonly<{
   editable: boolean;
@@ -38,21 +38,26 @@ type NoteToolsProps = Readonly<{
 export function NoteTools({ editable, containerRef }: NoteToolsProps) {
   const notes = useEditorStore((state) => state.graph.notes);
   const count = notes?.length ?? 0;
+  const addTrigger = useRef<HTMLButtonElement>(null);
+  const listTrigger = useRef<HTMLButtonElement>(null);
   const [candidate, setCandidate] =
     useState<Readonly<{ note: WorkflowNote; mode: 'add' | 'edit' }>>();
   const flow = useReactFlow();
   const actions = useNoteActions();
   if (!editable) return null;
+  function returnToToolbar() {
+    const trigger = candidate?.mode === 'edit' ? listTrigger : addTrigger;
+    setCandidate(undefined);
+    requestAnimationFrame(() => {
+      (trigger.current ?? addTrigger.current)?.focus({ preventScroll: true });
+    });
+  }
   function add() {
-    const canvas = containerRef.current?.getBoundingClientRect();
-    if (canvas === undefined) return;
-    const covers = [
-      ...document.querySelectorAll(`[${CANVAS_COVER_ATTRIBUTE}]`),
-    ].map((element) => element.getBoundingClientRect());
-    const area = uncoveredArea(canvas, covers);
+    const area = readCanvasArea(containerRef.current);
+    if (area === undefined) return;
     const centre = flow.screenToFlowPosition({
-      x: canvas.left + area.x + area.width / 2,
-      y: canvas.top + area.y + area.height / 2,
+      x: area.screenOrigin.x + area.x + area.width / 2,
+      y: area.screenOrigin.y + area.y + area.height / 2,
     });
     const nodes = flow.getNodes();
     const bounds = flow.getNodesBounds(nodes);
@@ -87,17 +92,18 @@ export function NoteTools({ editable, containerRef }: NoteToolsProps) {
         <TooltipTrigger
           render={
             <Button
+              ref={addTrigger}
               type="button"
               variant="ghost"
-              size="icon-sm"
+              size="sm"
               aria-label="Add note"
               disabled={count >= limits.count}
               onClick={add}
             />
           }
         >
-          <StickyNoteIcon aria-hidden="true" />
-          <span className="sr-only">Add note</span>
+          <StickyNoteIcon data-icon="inline-start" />
+          <span>Add note</span>
         </TooltipTrigger>
         <TooltipContent>
           {count >= limits.count
@@ -110,9 +116,10 @@ export function NoteTools({ editable, containerRef }: NoteToolsProps) {
           <DropdownMenuTrigger
             render={
               <Button
+                ref={listTrigger}
                 type="button"
                 variant="ghost"
-                size="icon-xs"
+                size="icon-sm"
                 aria-label="Canvas notes"
               />
             }
@@ -142,31 +149,26 @@ export function NoteTools({ editable, containerRef }: NoteToolsProps) {
           key={candidate.note.id}
           mode={candidate.mode}
           note={candidate.note}
-          onClose={() => {
-            setCandidate(undefined);
-          }}
+          onClose={returnToToolbar}
           {...(candidate.mode === 'edit'
             ? {
                 onRemove: () => {
                   actions.remove(candidate.note);
-                  setCandidate(undefined);
+                  returnToToolbar();
                 },
               }
             : {})}
           onApply={(note) => {
             if (candidate.mode === 'edit') {
               actions.update(note);
-              setCandidate(undefined);
+              returnToToolbar();
             } else if (actions.add(note)) {
               setCandidate(undefined);
-              const canvas = containerRef.current?.getBoundingClientRect();
-              if (canvas !== undefined) {
-                const covers = [
-                  ...document.querySelectorAll(`[${CANVAS_COVER_ATTRIBUTE}]`),
-                ].map((element) => element.getBoundingClientRect());
+              const area = readCanvasArea(containerRef.current);
+              if (area !== undefined) {
                 const next = revealedViewport(
                   { ...note.position, ...note.size },
-                  inset(uncoveredArea(canvas, covers), 24),
+                  inset(area, 24),
                   flow.getViewport(),
                 );
                 if (next !== undefined)

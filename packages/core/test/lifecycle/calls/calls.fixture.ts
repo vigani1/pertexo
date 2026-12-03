@@ -12,7 +12,7 @@ export const daysAgo = (days: number): Date =>
   new Date(Date.now() - days * 86_400_000);
 export const inline = (value: unknown): string =>
   JSON.stringify({ kind: 'inline', value });
-export const checksum = `wf:sha256:${'a'.repeat(64)}`;
+export const checksum = `wf:sha256:v2:${'a'.repeat(64)}`;
 export let admin!: Client;
 
 beforeAll(async () => {

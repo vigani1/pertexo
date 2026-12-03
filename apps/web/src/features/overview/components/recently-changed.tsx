@@ -2,6 +2,7 @@ import type { WorkflowSummary } from '@pertexo/contracts';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { StatusMark } from '@/components/patterns/status/status-mark';
+import { Row, RowList } from '@/components/patterns/lists/row';
 import { workflowRunVersionQueryOptions } from '@/features/workflow-runs/workflow-runs-queries.public';
 import { describeWorkflowState } from '@/features/workflows/public';
 import { recentWorkflowsQueryOptions } from '@/features/workflows/workflows-queries.public';
@@ -82,15 +83,15 @@ export function RecentlyChanged({
       }
     >
       {workflows.length === 0 ? (
-        <p className="border-t border-surface-ink/6 py-3.5 text-sm text-muted-foreground">
+        <p className="py-3.5 text-sm text-muted-foreground">
           No workflows yet. Create one from Workflows.
         </p>
       ) : (
-        <ul aria-label="Recently changed workflows" className="flex flex-col">
+        <RowList aria-label="Recently changed workflows">
           {workflows.map((workflow) => (
-            <li
+            <Row
               key={workflow.id}
-              className="grid grid-cols-[3.9rem_minmax(0,1fr)_auto] items-center gap-3 border-t border-surface-ink/6 py-3"
+              className="grid-cols-[3.9rem_minmax(0,1fr)_auto] gap-3"
             >
               <WorkflowGlyph
                 apiClient={apiClient}
@@ -120,9 +121,9 @@ export function RecentlyChanged({
               >
                 {formatRelativeTime(workflow.updatedAt)}
               </time>
-            </li>
+            </Row>
           ))}
-        </ul>
+        </RowList>
       )}
     </HomeBlock>
   );

@@ -128,16 +128,15 @@ export async function prepareNodeValidation(
     return Object.freeze({ issues: Object.freeze(issues) });
   }
 
+  const config = input.pinnedSample
+    ? undefined
+    : validateNodeSetup(node, definition, issues);
   const mapped: Record<string, JsonValue> = {};
-  if (!input.pinnedSample) {
-    validateNodeSetup(node, definition, issues);
-    if (!input.deferInput)
-      await resolveNodeMappings(node, { input, mapped, issues });
-    const resolvedInput = normalizeJson(mapped);
-    if (!input.deferInput)
-      validateMappedInput(definition, resolvedInput, issues);
-  }
+  if (config !== undefined && !input.deferInput)
+    await resolveNodeMappings(node, { input, mapped, issues });
   const resolvedInput = normalizeJson(mapped);
+  if (config !== undefined && !input.deferInput)
+    validateMappedInput(definition, resolvedInput, config, issues);
 
   return Object.freeze({
     definition: Object.freeze({ ...definition.manifest.definition }),
@@ -188,7 +187,7 @@ function validateNodeSetup(
   node: WorkflowNode,
   definition: PreviewNodeDefinition,
   issues: NodeValidationIssue[],
-): void {
+) {
   if (node.configVersion !== definition.manifest.configVersion)
     issue(issues, {
       path: '$.configVersion',
@@ -227,6 +226,7 @@ function validateNodeSetup(
         code: 'node.connection_unexpected',
         message: 'Connection reference is not declared by this definition',
       });
+  return parsedConfig;
 }
 
 async function resolveNodeMappings(
@@ -269,14 +269,18 @@ async function resolveNodeMappings(
 function validateMappedInput(
   definition: PreviewNodeDefinition,
   resolvedInput: JsonValue,
+  config: ReturnType<typeof validateNodeSetup>,
   issues: NodeValidationIssue[],
 ): void {
   const parsedInput = definition.inputSchema.safeParse(resolvedInput);
-  if (!parsedInput.success)
-    for (const problem of parsedInput.error.issues)
-      issue(issues, {
-        path: zodPath('$.resolvedInput', problem.path),
-        code: 'node.input_invalid',
-        message: problem.message,
-      });
+  const problems =
+    parsedInput.success && config.success
+      ? (definition.inputIssuesForConfig?.(config.data, parsedInput.data) ?? [])
+      : (parsedInput.error?.issues ?? []);
+  for (const problem of problems)
+    issue(issues, {
+      path: zodPath('$.resolvedInput', problem.path),
+      code: 'node.input_invalid',
+      message: problem.message,
+    });
 }

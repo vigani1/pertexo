@@ -101,7 +101,7 @@ export async function artifactOwnerFixture(
             state.workflowId,
             workspaceId,
             JSON.stringify(location === 'snapshot' ? graph : {}),
-            'wf:sha256:' + 'a'.repeat(64),
+            'wf:sha256:v2:' + 'a'.repeat(64),
           ],
         );
         if (location === 'suite-case') {

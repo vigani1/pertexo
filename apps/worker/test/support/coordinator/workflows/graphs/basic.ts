@@ -5,7 +5,10 @@ import { edgesFromTuples, manualNode, setNode } from '../nodes.js';
 export function linearGraph() {
   const node = (id: string, key: string, x: number) => ({
     id,
-    definition: { key, version: 1 },
+    definition: {
+      key,
+      version: key === 'core.set' ? CORE_INLINE_DEFINITION_VERSION : 1,
+    },
     position: { x, y: 0 },
     configVersion: 1,
     config: {},
@@ -42,7 +45,7 @@ export function branchGraph(kind: 'condition' | 'switch') {
     kind === 'condition'
       ? {
           id: 'condition',
-          definition: { key: 'core.condition', version: 1 },
+          definition: { key: 'core.condition', version: 2 },
           position: { x: 10, y: 0 },
           configVersion: 1,
           config: {},
@@ -53,7 +56,7 @@ export function branchGraph(kind: 'condition' | 'switch') {
         }
       : {
           id: 'switch',
-          definition: { key: 'core.switch', version: 1 },
+          definition: { key: 'core.switch', version: 2 },
           position: { x: 10, y: 0 },
           configVersion: 1,
           config: { cases: [{ id: 'case-01', equals: 'selected' }] },

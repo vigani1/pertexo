@@ -103,7 +103,7 @@ export function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        'flex shrink-0 flex-wrap items-center justify-end gap-2 max-sm:[&>button]:min-h-11 max-sm:[&>button]:max-w-full max-sm:[&>button]:whitespace-normal',
+        'flex shrink-0 flex-wrap items-center justify-end gap-2 [&>button]:min-h-10 max-sm:[&>button]:min-h-11 max-sm:[&>button]:max-w-full max-sm:[&>button]:whitespace-normal',
         appearance === 'sheet' && 'border-t border-border px-5 py-4',
         className,
       )}

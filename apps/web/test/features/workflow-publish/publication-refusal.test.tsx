@@ -82,7 +82,7 @@ it('keeps every publication refusal and its field fixes until the attempted draf
       nodes: [
         {
           id: 'target',
-          definition: { key: 'core.set', version: 1 },
+          definition: { key: 'core.set', version: 2 },
           configVersion: 1,
           position: { x: 0, y: 0 },
           config: {},

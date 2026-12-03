@@ -104,7 +104,7 @@ describe('workflow draft persistence', () => {
         nodes: [
           {
             id: 'shape',
-            definition: { key: 'core.set', version: 1 },
+            definition: { key: 'core.set', version: 2 },
             position: { x: 0, y: 0 },
             configVersion: 1,
             config: {},
@@ -345,7 +345,7 @@ describe('workflow draft persistence', () => {
           randomUUID(),
           otherWorkspaceId,
           otherWorkflowId,
-          `wf:sha256:${'1'.repeat(64)}`,
+          `wf:sha256:v2:${'1'.repeat(64)}`,
           otherActorId,
         ],
       ],

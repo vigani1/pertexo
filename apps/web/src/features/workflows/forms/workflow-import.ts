@@ -1,6 +1,7 @@
 import {
   importDraftReducer,
   initialImportDraft,
+  readyImportPreview,
 } from './workflow-import-state';
 import {
   startAnotherImport,
@@ -15,10 +16,11 @@ import {
   useRef,
   useReducer,
 } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import type {
   AccessibleWorkspace,
   NodeDefinitionCatalogItem,
+  NodeDefinitionListResponse,
 } from '@pertexo/contracts';
 import type {
   PortableConnectionBinding,
@@ -32,11 +34,14 @@ import {
   optionalConnectionSlots,
 } from '../model/portability';
 import { authoringCatalogQueryOptions } from '@/features/catalog/catalog-queries.public';
+import { QUERY_FRESHNESS } from '@/lib/api/query-timings';
+import { CURATED_WORKFLOW_TEMPLATES } from '@pertexo/templates';
 import { usePortabilityLifetime } from '../data/portability/portability-lifetime';
 import { useWorkflowImportCommand } from '../data/portability/mutations';
 import {
   configureTemplate,
   templateOrigin,
+  templateUnavailableReasons,
   type CuratedTemplate,
 } from '../model/templates/curated-setup';
 /** Owns source edits and the validity of the import preview. */
@@ -45,12 +50,21 @@ export function useImportDraft(
   apiClient: ApiClient,
   userId: string,
   workspace: AccessibleWorkspace,
-  initialName = '',
+  {
+    initialName = '',
+    initialExample,
+    examplesVisible = false,
+  }: Readonly<{
+    initialName?: string | undefined;
+    initialExample?: string | undefined;
+    examplesVisible?: boolean;
+  }> = {},
 ) {
   const [draft, dispatch] = useReducer(
     importDraftReducer,
-    initialName,
-    initialImportDraft,
+    { initialName, initialExample },
+    (initial) =>
+      initialImportDraft(initial.initialName, initial.initialExample),
   );
   const {
     template,
@@ -64,14 +78,12 @@ export function useImportDraft(
   } = draft;
   const reading = draft.activity === 'reading';
   const previewing = draft.activity === 'previewing';
-  const customName = useRef(initialName.trim() !== '');
   const sourceIntent = useRef(0);
   const commandClear = useRef<() => void>(() => undefined);
   const validation = useFieldValidation<string>();
-  const clear = useCallback((name = '') => {
+  const clear = useCallback((name = '', example?: string) => {
     sourceIntent.current += 1;
-    dispatch({ type: 'reset', name });
-    customName.current = name.trim() !== '';
+    dispatch({ type: 'reset', name, example });
     commandClear.current();
   }, []);
   const lifetime = usePortabilityLifetime(userId, workspace.id, {
@@ -92,18 +104,24 @@ export function useImportDraft(
     template === undefined
       ? manifest
       : configureTemplate(template, setupValues);
-  const catalog = useQuery({
-    ...authoringCatalogQueryOptions(apiClient, userId),
-    enabled: manifest !== undefined,
+  const canReadExamples = examplesVisible && !lifetime.denied;
+  const catalog = useImportCatalog(apiClient, userId, {
+    hasManifest: manifest !== undefined,
+    showExamples: canReadExamples,
   });
+  // Accept the requested default once, before rendering a partial form.
+  // The reducer consumes it, so a refetch cannot reset a person's edits.
+  if (draft.openingExample !== undefined && canReadExamples && !locked) {
+    const opening = availableOpeningExample(draft.openingExample, catalog);
+    if (opening !== undefined)
+      dispatch({ type: 'template-chosen', template: opening });
+  }
   const { optionalSlots, complete } = importConnectionSetup(
     manifest,
     catalog.data?.definitions.items,
     bindings,
   );
-  const previewReady =
-    preview?.compatible && !preview.truncated && complete && !previewing;
-  const readyPreview = previewReady ? preview : undefined;
+  const readyPreview = readyImportPreview(draft, complete);
   const context: ImportPhaseContext = {
     draft,
     dispatch,
@@ -146,14 +164,10 @@ export function useImportDraft(
   };
   const checkPreview = () => checkImportPreview(context);
   function chooseTemplate(next: CuratedTemplate) {
-    if (locked) return;
+    if (locked || next === template) return;
     sourceIntent.current += 1;
     validation.reset();
-    dispatch({
-      type: 'template-chosen',
-      template: next,
-      ...(customName.current ? {} : { name: next.title }),
-    });
+    dispatch({ type: 'template-chosen', template: next });
   }
   // An example that needs nothing filled in is checked as soon as it's
   // chosen, so Import is the next click; one with setup waits for values.
@@ -162,17 +176,16 @@ export function useImportDraft(
   });
   const autoChecked = useRef<CuratedTemplate>(undefined);
   useEffect(() => {
-    if (
-      template === undefined ||
-      template.setupTargets.length > 0 ||
-      autoChecked.current === template
-    )
+    if (template === undefined) {
+      autoChecked.current = undefined;
+      return;
+    }
+    if (template.setupTargets.length > 0 || autoChecked.current === template)
       return;
     autoChecked.current = template;
     checkChosenExample();
   }, [template]);
   function changeName(next: string) {
-    customName.current = next.trim() !== '';
     dispatch({ type: 'source-edited', edit: { field: 'name', value: next } });
   }
   function changeSetup(index: number, next: string) {
@@ -188,6 +201,7 @@ export function useImportDraft(
     });
   }
   return {
+    catalog,
     template,
     setupValues,
     name,
@@ -211,8 +225,10 @@ export function useImportDraft(
       (command.state.kind === 'sending' || command.state.kind === 'uncertain'),
     retryImport: command.retry,
     startNewImportAttempt: command.clear,
-    resetSource: (name: string) => {
-      if (!locked) clear(name);
+    resetSource: (name: string, example?: string) => {
+      if (locked) return;
+      clear(name, example);
+      validation.reset();
     },
     chooseTemplate,
     chooseFile,
@@ -223,6 +239,40 @@ export function useImportDraft(
     submitImport,
     startAnother,
   };
+}
+
+function useImportCatalog(
+  apiClient: ApiClient,
+  userId: string,
+  {
+    hasManifest,
+    showExamples,
+  }: Readonly<{ hasManifest: boolean; showExamples: boolean }>,
+): UseQueryResult<Readonly<{ definitions: NodeDefinitionListResponse }>> {
+  return useQuery({
+    ...authoringCatalogQueryOptions(apiClient, userId),
+    enabled: showExamples || hasManifest,
+    ...(showExamples ? { staleTime: QUERY_FRESHNESS.none } : {}),
+  });
+}
+
+function availableOpeningExample(
+  id: string,
+  catalog: Readonly<{
+    data: Readonly<{ definitions: NodeDefinitionListResponse }> | undefined;
+    isError: boolean;
+    isFetching: boolean;
+  }>,
+): CuratedTemplate | undefined {
+  if (catalog.isFetching || catalog.isError || catalog.data === undefined)
+    return undefined;
+  const template = CURATED_WORKFLOW_TEMPLATES.find(
+    (candidate) => candidate.templateId === id,
+  );
+  return template !== undefined &&
+    templateUnavailableReasons(template, catalog.data.definitions).length === 0
+    ? template
+    : undefined;
 }
 function importConnectionSetup(
   manifest: WorkflowPortableManifest | undefined,

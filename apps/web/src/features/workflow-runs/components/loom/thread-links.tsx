@@ -1,6 +1,6 @@
 import { useMediaQuery } from '@/lib/hooks/use-media-query';
 import { Link } from '@tanstack/react-router';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { StatusMark } from '@/components/patterns/status/status-mark';
 import {
   Tooltip,
@@ -19,7 +19,10 @@ import {
 import { describeRunStatus } from '../../model/presentation/run-status';
 import { pluralWord } from '@/lib/format/count';
 
-/** Native links share the renderer's geometry, including overlapping runs. */
+/**
+ * Native links share the renderer's geometry, including overlapping runs.
+ * SVG links need an explicit tab stop in WebKit.
+ */
 export function LoomThreadLinks({
   model,
   workspaceId,
@@ -33,6 +36,7 @@ export function LoomThreadLinks({
 }>) {
   const coarse = useMediaQuery('(pointer: coarse)');
   const targetSize = coarse ? 40 : 24;
+  const timelineId = useId();
   const svgRef = useRef<SVGSVGElement>(null);
   const [width, setWidth] = useState(0);
   useLayoutEffect(() => {
@@ -63,28 +67,33 @@ export function LoomThreadLinks({
             const y = loomLaneY(layout, laneIndex);
             return lane.runs.map((run) => {
               const span = loomRunSpan(layout, model, nowMs, run);
+              const hitWidth = Math.max(targetSize, span.x1 - span.x0 + 10);
+              const previewId = `${timelineId}-${run.id}`;
               return (
                 <Tooltip key={run.id}>
                   <TooltipTrigger
-                    render={
+                    render={(triggerProps, { open }) => (
                       <Link
+                        {...triggerProps}
                         to="/w/$workspaceId/runs/$runId"
                         params={{ workspaceId, runId: run.id }}
+                        tabIndex={0}
                         aria-label={`${run.workflowName}: ${describeRunStatus({ status: run.status, handledFailureCount: run.handledFailureCount }).label}, ${formatDateTime(run.createdAt)}`}
+                        aria-describedby={open ? previewId : undefined}
                         className="group outline-none"
                       />
-                    }
+                    )}
                   >
                     <rect
-                      x={span.x0 - 5}
+                      x={(span.x0 + span.x1 - hitWidth) / 2}
                       y={y - targetSize / 2}
-                      width={Math.max(targetSize, span.x1 - span.x0 + 10)}
+                      width={hitWidth}
                       height={targetSize}
                       rx={4}
-                      className="fill-transparent stroke-transparent stroke-2 group-focus-visible:fill-primary/15 group-focus-visible:stroke-primary"
+                      className="fill-transparent stroke-transparent stroke-2 group-hover:fill-primary/8 group-focus-visible:fill-primary/15 group-focus-visible:stroke-primary"
                     />
                   </TooltipTrigger>
-                  <TooltipContent>
+                  <TooltipContent role="tooltip" id={previewId}>
                     <LoomRunPreview
                       run={run}
                       neighbors={lane.runs}

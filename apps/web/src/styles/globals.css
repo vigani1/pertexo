@@ -191,8 +191,9 @@
   --ring: var(--action);
   --core-live: var(--live);
   --core-glint: var(--glint);
-  --core-accent: var(--glint);
+  --core-accent: #d0bcff;
   --core-failed: var(--destructive);
+  --core-failed-glint: #ffb4ab;
   --core-waiting: var(--waiting);
   --core-succeeded: var(--muted-foreground);
   --node-shadow: var(--raised-shadow);
@@ -210,7 +211,6 @@
   --recess-ink: #000000;
   --canvas-composite: lighter;
   --loom-thread-opacity: 0.85;
-  --loom-success-opacity: 0.6;
   --loom-label-opacity: 0.85;
   --action-hover: color-mix(in srgb, var(--action) 94%, white);
   --glass-popup: color-mix(in srgb, var(--card) 55%, var(--glass-background));
@@ -256,6 +256,8 @@
   --action-line: rgba(18, 53, 91, 0.22);
   --nav-on: #12355b;
   --waiting: #5b45b4;
+  --core-accent: var(--waiting);
+  --core-failed-glint: #a65349;
   --waiting-soft: rgba(91, 69, 180, 0.08);
   --warn: #8a5200;
   --warn-soft: rgba(138, 82, 0, 0.08);
@@ -276,7 +278,6 @@
   --recess-ink: #e4eaec;
   --canvas-composite: source-over;
   --loom-thread-opacity: 1;
-  --loom-success-opacity: 1;
   --loom-label-opacity: 1;
   --ambient-glow: transparent;
 }
@@ -290,6 +291,12 @@
     @apply font-sans;
     color-scheme: light dark;
     background: var(--background);
+    scrollbar-gutter: stable;
+  }
+
+  /* Build scrolls inside its panels and needs the full document viewport. */
+  html:has([data-editor-workspace]) {
+    scrollbar-gutter: auto;
   }
 
   body {
@@ -478,7 +485,7 @@
    Router links in running text and `Button variant="link"` share it. */
 /* A row in a list that highlights on hover: an inset hairline above it
    instead of a full-width border, so a rounded hover never crosses a line.
-   A hovered or focused row hides its own line and the next row's. */
+   A highlighted row hides its own line and the next row's. */
 @utility row-divider {
   position: relative;
 
@@ -493,8 +500,8 @@
   }
 
   &:first-child::before,
-  &:where(:hover, :focus-within)::before,
-  &:where(:hover, :focus-within) + &::before {
+  &:where(:hover, :focus-within, [data-selected])::before,
+  &:where(:hover, :focus-within, [data-selected]) + &::before {
     opacity: 0;
   }
 }
@@ -558,15 +565,22 @@
     );
 }
 
-/* A single quiet dot grid on the Build canvas. */
-@utility editor-grid {
-  background-color: var(--canvas-ground);
-  background-image: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--surface-ink) 12%, transparent) 1px,
-    transparent 1.2px
-  );
-  background-size: 24px 24px;
+@utility editor-weave {
+  @apply weave;
+  --weave-line: color-mix(in srgb, var(--surface-ink) 5%, transparent);
+  --weave-accent: color-mix(in srgb, var(--surface-ink) 3%, transparent);
+
+  &::before {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    content: '';
+    background: radial-gradient(
+      ellipse at 55% 40%,
+      transparent 35%,
+      color-mix(in srgb, var(--canvas-ground) 75%, transparent) 95%
+    );
+  }
 }
 
 /* Live edge (aurora v2): a light travelling around a surface's border while
@@ -1010,16 +1024,6 @@
   }
 }
 
-@keyframes validation-sweep {
-  0% {
-    transform: translateX(-100%);
-  }
-  35%,
-  100% {
-    transform: translateX(8rem);
-  }
-}
-
 @keyframes loading-orb-primary {
   from {
     transform: rotateX(62deg) rotateZ(0deg);
@@ -1099,7 +1103,7 @@
   }
 }
 
-/* A fixed 20px thread with a terminal for each state. Only Running moves. */
+/* Active work has a thread. Finished work stands on its own. */
 @utility status-terminal {
   position: relative;
   display: inline-block;
@@ -1113,25 +1117,24 @@
     content: '';
   }
 
-  &::before {
+  &[data-state='running']::before,
+  &[data-state='waiting']::before {
     top: 5.5px;
     left: 0;
     width: 12px;
     height: 1px;
-    background: var(--subtle-foreground);
-    opacity: 0.7;
   }
 
   &::after {
     top: 2px;
-    left: 12px;
+    left: 6px;
     width: 8px;
     height: 8px;
     border-radius: 50%;
   }
 
   &[data-state='succeeded']::after {
-    background: var(--muted-foreground);
+    background: var(--success);
   }
 
   &[data-state='failed']::after {
@@ -1151,13 +1154,23 @@
       );
   }
 
+  &[data-state='waiting']::before {
+    width: 10px;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--waiting) 0 2px,
+      transparent 2px 4px
+    );
+  }
+
   &[data-state='waiting']::after {
+    left: 12px;
     box-shadow: inset 0 0 0 1.5px var(--waiting);
   }
 
   &[data-state='attention']::after {
     top: 2.5px;
-    left: 12.5px;
+    left: 6.5px;
     width: 7px;
     height: 7px;
     border-radius: 1px;
@@ -1194,6 +1207,8 @@
 
   &[data-state='queued']::after {
     top: 5px;
+    left: 4px;
+    width: 12px;
     height: 2px;
     border-radius: 0;
     background: radial-gradient(
@@ -1201,7 +1216,7 @@
         var(--subtle-foreground) 0 1px,
         transparent 1.2px
       )
-      0 0 / 3px 2px repeat-x;
+      0 0 / 4px 2px repeat-x;
   }
 
   &[data-state='draft']::after {
@@ -1209,15 +1224,21 @@
   }
 
   &[data-state='skipped']::after {
-    left: 13px;
+    left: 9px;
     width: 1.5px;
     border-radius: 0;
     background: var(--subtle-foreground);
   }
 
-  &[data-state='off']::before,
+  &[data-state='timeout']::after {
+    left: 9px;
+    width: 2px;
+    border-radius: 1px;
+    background: var(--destructive);
+  }
+
   &[data-state='off']::after {
-    opacity: 0.35;
+    opacity: 0.6;
   }
 
   &[data-state='off']::after {
@@ -1225,6 +1246,23 @@
     height: 1px;
     border-radius: 0;
     background: var(--subtle-foreground);
+  }
+
+  &[data-endpoint] {
+    width: 8px;
+  }
+
+  &[data-endpoint]::before {
+    display: none;
+  }
+
+  &[data-endpoint]::after {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  &[data-endpoint][data-state='attention']::after {
+    transform: translateX(-50%) rotate(45deg);
   }
 }
 

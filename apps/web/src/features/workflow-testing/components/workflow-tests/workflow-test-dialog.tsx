@@ -1,4 +1,3 @@
-import { ConfirmationDetails } from '@/components/patterns/actions/confirm-dialog';
 import { useRunInput } from '@/features/workflow-runs/public';
 import { WorkflowTestActions } from './workflow-test-controls';
 import { useEffect, useRef, useState } from 'react';
@@ -14,9 +13,12 @@ import {
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
+  SheetBody,
   SheetContent,
   SheetTitle,
   SheetDescription,
+  SheetFooter,
+  SheetHeader,
 } from '@/components/ui/sheet';
 import { Textarea } from '@/components/ui/textarea';
 import { LabelledField } from '@/components/ui/field';
@@ -44,113 +46,111 @@ export function WorkflowTestDialog(props: WorkflowTestDialogProps) {
       }}
     >
       <SheetContent
-        variant="form"
-        className="flex h-[44rem] flex-col gap-4 overflow-hidden max-sm:[&_button]:min-h-11 max-sm:[&_button]:min-w-11"
+        closeLabel="Dismiss drawer"
+        className="max-sm:[&_button]:min-h-11 max-sm:[&_button]:min-w-11"
       >
-        <div className="shrink-0">
+        <SheetHeader>
           <SheetTitle>Test workflow</SheetTitle>
           <SheetDescription>
             Runs the saved draft. Pins replace their steps; every other step
             runs for real. Test data stays for{' '}
             {formatCount(DATA_RETENTION_DAYS.testRuns, 'day')}.
           </SheetDescription>
-        </div>
-        <div className="flex min-h-0 flex-1 flex-col">
-          <ConfirmationDetails>
-            {model.tests.preparing ? (
-              <p role="status">Saving and preparing the draft…</p>
-            ) : null}
-            {model.tests.preparationError === undefined ? null : (
-              <Notice tone="destructive">{model.tests.preparationError}</Notice>
-            )}
-            {model.tests.preparation === undefined ? null : (
-              <>
-                <p className="text-sm text-muted-foreground">
-                  Draft revision {model.tests.preparation.draftRevision} ·{' '}
-                  {formatCount(
-                    model.tests.preparation.samples.length,
-                    'pinned step',
-                  )}
-                  . Wait finishes immediately. Pin Approval, Request input and
-                  Call steps to continue past them.
-                </p>
-                {model.workflow === undefined ? null : (
-                  <InputCasesPanel
-                    cases={model.cases}
+        </SheetHeader>
+        <SheetBody className="flex flex-col gap-5">
+          {model.tests.preparing ? (
+            <p role="status">Saving and preparing the draft…</p>
+          ) : null}
+          {model.tests.preparationError === undefined ? null : (
+            <Notice tone="destructive">{model.tests.preparationError}</Notice>
+          )}
+          {model.tests.preparation === undefined ? null : (
+            <>
+              <p className="text-sm text-muted-foreground">
+                Draft revision {model.tests.preparation.draftRevision} ·{' '}
+                {formatCount(
+                  model.tests.preparation.samples.length,
+                  'pinned step',
+                )}
+                . Wait finishes immediately. Pin Approval, Request input and
+                Call steps to continue past them.
+              </p>
+              {model.workflow === undefined ? null : (
+                <InputCasesPanel
+                  cases={model.cases}
+                  disabled={model.locked}
+                  editing={model.editingCase}
+                  onEditingChange={model.setEditingCase}
+                  onLoad={(loaded) => {
+                    model.replaceInput(JSON.stringify(loaded.input, null, 2));
+                  }}
+                  onAccessLost={() => {
+                    model.replaceInput();
+                  }}
+                  scope={{
+                    workspace: model.workspace,
+                    workflow: model.workflow,
+                  }}
+                />
+              )}
+              <TriggerSampleControl model={model} />
+              <LabelledField
+                id="workflow-test-input"
+                label="Test input (JSON)"
+                error={model.input.validation.error('input')}
+                description="Use {} if the workflow doesn’t read any input."
+              >
+                {(control) => (
+                  <Textarea
+                    {...control}
+                    ref={model.input.validation.register('input')}
+                    value={model.input.input}
+                    onChange={(event) => {
+                      model.changeInput(event.currentTarget.value);
+                    }}
                     disabled={model.locked}
-                    editing={model.editingCase}
-                    onEditingChange={model.setEditingCase}
-                    onLoad={(loaded) => {
-                      model.replaceInput(JSON.stringify(loaded.input, null, 2));
-                    }}
-                    onAccessLost={() => {
-                      model.replaceInput();
-                    }}
-                    scope={{
-                      workspace: model.workspace,
-                      workflow: model.workflow,
-                    }}
+                    autoComplete="off"
+                    spellCheck={false}
+                    className="min-h-28"
+                    typography="mono"
                   />
                 )}
-                <TriggerSampleControl model={model} />
-                <LabelledField
-                  id="workflow-test-input"
-                  label="Test input (JSON)"
-                  error={model.input.validation.error('input')}
-                  description="Use {} if the workflow doesn’t read any input."
+              </LabelledField>
+              {model.tests.preparation.effectfulSteps.length === 0 ? null : (
+                <section
+                  aria-label="Steps with effects"
+                  className="flex flex-col gap-3"
                 >
-                  {(control) => (
-                    <Textarea
-                      {...control}
-                      ref={model.input.validation.register('input')}
-                      value={model.input.input}
-                      onChange={(event) => {
-                        model.changeInput(event.currentTarget.value);
-                      }}
-                      disabled={model.locked}
-                      autoComplete="off"
-                      spellCheck={false}
-                      className="min-h-28"
-                      typography="mono"
-                    />
-                  )}
-                </LabelledField>
-                {model.tests.preparation.effectfulSteps.length === 0 ? null : (
-                  <section
-                    aria-label="Steps with effects"
-                    className="flex flex-col gap-3"
+                  <p className="text-sm">
+                    These unpinned steps can change real data:
+                  </p>
+                  <ul className="list-inside list-disc text-sm">
+                    {model.tests.preparation.effectfulSteps.map((step) => (
+                      <li key={step.nodeId}>{step.label}</li>
+                    ))}
+                  </ul>
+                  <LabelledField
+                    id="workflow-test-effects"
+                    label="I understand this test runs for real"
                   >
-                    <p className="text-sm">
-                      These unpinned steps can change real data:
-                    </p>
-                    <ul className="list-inside list-disc text-sm">
-                      {model.tests.preparation.effectfulSteps.map((step) => (
-                        <li key={step.nodeId}>{step.label}</li>
-                      ))}
-                    </ul>
-                    <LabelledField
-                      id="workflow-test-effects"
-                      label="I understand this test runs for real"
-                    >
-                      {(control) => (
-                        <Switch
-                          {...control}
-                          checked={model.acknowledged}
-                          onCheckedChange={model.setAcknowledged}
-                          disabled={model.locked}
-                        />
-                      )}
-                    </LabelledField>
-                  </section>
-                )}
-              </>
-            )}
-            {model.tests.start.error === undefined ? null : (
-              <Notice tone="destructive">{model.tests.start.error}</Notice>
-            )}
-          </ConfirmationDetails>
-        </div>
-        <div className="flex shrink-0 flex-col gap-2">
+                    {(control) => (
+                      <Switch
+                        {...control}
+                        checked={model.acknowledged}
+                        onCheckedChange={model.setAcknowledged}
+                        disabled={model.locked}
+                      />
+                    )}
+                  </LabelledField>
+                </section>
+              )}
+            </>
+          )}
+          {model.tests.start.error === undefined ? null : (
+            <Notice tone="destructive">{model.tests.start.error}</Notice>
+          )}
+        </SheetBody>
+        <SheetFooter>
           <WorkflowTestActions
             tests={model.tests}
             inputBlocked={
@@ -169,7 +169,7 @@ export function WorkflowTestDialog(props: WorkflowTestDialogProps) {
               void model.tests.prepare();
             }}
           />
-        </div>
+        </SheetFooter>
       </SheetContent>
     </Sheet>
   );

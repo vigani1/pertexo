@@ -1,9 +1,10 @@
-import { useState } from 'react';
 import type { AccessibleWorkspace } from '@pertexo/contracts';
 import {
   Sheet,
+  SheetBody,
   SheetContent,
   SheetDescription,
+  SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
 import { Notice } from '@/components/patterns/notices/inline-notice';
@@ -52,7 +53,12 @@ export function WorkflowImportDialog(props: WorkflowImportDialogProps) {
     );
   return props.draft === undefined ? (
     <OwnedImportDialog
-      key={`${props.scope.userId}:${props.scope.workspace.id}`}
+      key={JSON.stringify([
+        props.scope.userId,
+        props.scope.workspace.id,
+        props.example,
+        props.initialName,
+      ])}
       {...props}
     />
   ) : (
@@ -62,7 +68,11 @@ export function WorkflowImportDialog(props: WorkflowImportDialogProps) {
 
 function OwnedImportDialog(props: WorkflowImportDialogProps) {
   const { apiClient, userId, workspace } = props.scope;
-  const draft = useImportDraft(apiClient, userId, workspace, props.initialName);
+  const draft = useImportDraft(apiClient, userId, workspace, {
+    initialName: props.initialName,
+    initialExample: props.example,
+    examplesVisible: (props.open ?? true) && props.example !== undefined,
+  });
   return <WorkflowImportSession {...props} draft={draft} />;
 }
 
@@ -78,8 +88,6 @@ function WorkflowImportSession({
   Readonly<{ draft: ReturnType<typeof useImportDraft> }>) {
   const { apiClient, userId, workspace } = scope;
 
-  // The example the dialog opened on is chosen once; after that, by hand.
-  const [opening, setOpening] = useState(example);
   return (
     <>
       <WorkflowImportLeaveGuard
@@ -93,77 +101,91 @@ function WorkflowImportSession({
           if (!open) onClose();
         }}
       >
-        <SheetContent variant="form">
-          <SheetTitle>
-            {example === undefined
-              ? 'Import workflow'
-              : 'Start from an example'}
-          </SheetTitle>
-          <SheetDescription>
-            {importDescription({
-              denied: draft.denied,
-              fromExample: example !== undefined,
-              workspaceName: workspace.name,
-            })}
-          </SheetDescription>
-          {draft.denied ? null : (
-            <div className="mt-5 flex flex-col gap-5">
-              <WorkflowImportSourceFields
-                locked={draft.locked}
-                validation={draft.validation}
-                fields={{
-                  setupValues: draft.setupValues,
-                  name: draft.name,
-                  onNameChange: draft.changeName,
-                  onSetupChange: draft.changeSetup,
-                }}
-                source={{
-                  template: draft.template,
-                  manifest: draft.manifest,
-                  optionalSlots: draft.optionalSlots,
-                  fileGeneration: draft.fileGeneration,
-                  reading: draft.reading,
-                  example,
-                  opening,
-                  onChooseTemplate: (template) => {
-                    setOpening(undefined);
-                    draft.chooseTemplate(template);
-                  },
-                  onChooseFile: (file) => void draft.chooseFile(file),
-                }}
-                scope={{ apiClient, userId: userId }}
-              />
-              <WorkflowImportReview
-                manifest={draft.manifest}
-                preview={draft.preview}
-                bindings={draft.bindings}
-                optionalSlots={draft.optionalSlots}
-                disabled={draft.locked}
-                onBindingsChange={draft.changeBindings}
-                scope={{
-                  apiClient,
-                  userId,
-                  workspace,
-                }}
-              />
-              {draft.manifest === undefined ? null : (
-                <Notice tone="warning">
-                  Imported steps can call services and send messages once you
-                  publish and run them. Check each step’s setup in Build before
-                  publishing; this check doesn’t run anything.
-                </Notice>
-              )}
-            </div>
-          )}
-          <WorkflowImportFeedback
-            state={draft.commandState}
-            error={draft.error}
-            denied={draft.denied}
-            onStartNewAttempt={draft.startNewImportAttempt}
-          />
+        <SheetContent closeLabel="Dismiss drawer">
+          <SheetHeader>
+            <SheetTitle>
+              {example === undefined
+                ? 'Import workflow'
+                : 'Start from an example'}
+            </SheetTitle>
+            <SheetDescription>
+              {importDescription({
+                denied: draft.denied,
+                fromExample: example !== undefined,
+                workspaceName: workspace.name,
+              })}
+            </SheetDescription>
+          </SheetHeader>
+          <SheetBody className="flex flex-col gap-5">
+            {draft.denied ? null : (
+              <div className="flex flex-col gap-5">
+                <WorkflowImportSourceFields
+                  locked={draft.locked}
+                  validation={draft.validation}
+                  fields={{
+                    setupValues: draft.setupValues,
+                    name: draft.name,
+                    onNameChange: draft.changeName,
+                    onSetupChange: draft.changeSetup,
+                  }}
+                  source={{
+                    template: draft.template,
+                    manifest: draft.manifest,
+                    optionalSlots: draft.optionalSlots,
+                    fileGeneration: draft.fileGeneration,
+                    reading: draft.reading,
+                    catalog: example === undefined ? undefined : draft.catalog,
+                    onChooseTemplate: draft.chooseTemplate,
+                    onChooseFile: (file) => void draft.chooseFile(file),
+                  }}
+                />
+                {draft.locked ? null : (
+                  <div className="self-start">
+                    <ProgressButton
+                      variant="outline"
+                      pending={draft.previewing}
+                      pendingLabel="Checking…"
+                      disabled={!draft.complete || draft.reading}
+                      onClick={() => void draft.checkPreview()}
+                    >
+                      {draft.commandState.kind === 'editable' &&
+                      draft.commandState.failure?.recovery === 'preview'
+                        ? 'Preview again'
+                        : 'Preview import'}
+                    </ProgressButton>
+                  </div>
+                )}
+                <WorkflowImportReview
+                  manifest={draft.manifest}
+                  preview={draft.preview}
+                  bindings={draft.bindings}
+                  optionalSlots={draft.optionalSlots}
+                  disabled={draft.locked}
+                  onBindingsChange={draft.changeBindings}
+                  scope={{
+                    apiClient,
+                    userId,
+                    workspace,
+                  }}
+                />
+                {draft.manifest === undefined ? null : (
+                  <Notice tone="warning">
+                    Imported steps can call services and send messages once you
+                    publish and run them. Check each step’s setup in Build
+                    before publishing; this check doesn’t run anything.
+                  </Notice>
+                )}
+              </div>
+            )}
+            <WorkflowImportFeedback
+              state={draft.commandState}
+              error={draft.error}
+              denied={draft.denied}
+              onStartNewAttempt={draft.startNewImportAttempt}
+            />
+          </SheetBody>
           <WorkflowImportActions
             commandState={draft.commandState}
-            onClose={onClose}
             onStartAnotherImport={draft.startAnother}
             onOpenWorkflow={onCreated}
             onSubmitImport={draft.submitImport}
@@ -172,22 +194,7 @@ function WorkflowImportSession({
               accessDenied: draft.denied,
               canImport: draft.canImport,
             }}
-          >
-            {!draft.locked ? (
-              <ProgressButton
-                variant="outline"
-                pending={draft.previewing}
-                pendingLabel="Checking…"
-                disabled={!draft.complete || draft.reading}
-                onClick={() => void draft.checkPreview()}
-              >
-                {draft.commandState.kind === 'editable' &&
-                draft.commandState.failure?.recovery === 'preview'
-                  ? 'Preview again'
-                  : 'Preview import'}
-              </ProgressButton>
-            ) : null}
-          </WorkflowImportActions>
+          />
         </SheetContent>
       </Sheet>
     </>

@@ -49,14 +49,20 @@ export async function seedReferenceIndexOwners(admin: Pool) {
       workspaceId,
       workflowId,
       graph,
-      'wf:sha256:' + 'a'.repeat(64),
+      'wf:sha256:v2:' + 'a'.repeat(64),
       ownerId,
     ],
   );
   await admin.query(
     `insert into app.workflow_test_snapshots(id,workspace_id,workflow_id,draft_revision,graph_json,checksum,executable_json,dispositions,pins,expires_at)
     values($1,$2,$3,1,$4::json,$5,'{}','{}','{}',clock_timestamp()+interval '1 day')`,
-    [snapshotId, workspaceId, workflowId, graph, 'wf:sha256:' + 'a'.repeat(64)],
+    [
+      snapshotId,
+      workspaceId,
+      workflowId,
+      graph,
+      'wf:sha256:v2:' + 'a'.repeat(64),
+    ],
   );
   await admin.query(
     `insert into app.workflow_test_suites(id,workspace_id,workflow_id,started_by,snapshot_id,signature,uses_connections,case_duration_ms,initial_checkpoint,status,deadline_at,expires_at)

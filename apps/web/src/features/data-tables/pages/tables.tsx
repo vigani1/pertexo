@@ -2,7 +2,7 @@ import { UnavailableDataTable } from '../components/unavailable';
 import { QueryView } from '@/components/patterns/states/query-view';
 import { shownData } from '@/lib/api/error-copy';
 import { isAdministrativeRole } from '@pertexo/policy';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type {
   AccessibleWorkspace,
@@ -52,6 +52,21 @@ export function DataTablesPage({
   const quotas = data?.quotas;
   const createInEmptyState =
     editable && isEmptyTableCollection(data) && tableId === undefined;
+  function create() {
+    setDialog('create');
+  }
+  const detail =
+    shownId === undefined && unavailable === undefined ? null : (
+      <TableDetail
+        unavailableName={unavailable?.name}
+        scope={scope}
+        table={table}
+        quotas={quotas}
+        pending={query.isPending}
+        editable={editable}
+        onDialog={setDialog}
+      />
+    );
   return (
     <div className="flex min-w-0 max-w-300 flex-col gap-10">
       <PageHeader>
@@ -84,32 +99,10 @@ export function DataTablesPage({
               quotas={quotas}
               selectedId={shownId}
               workspaceId={workspace.id}
-              onCreate={
-                createInEmptyState
-                  ? () => {
-                      setDialog('create');
-                    }
-                  : undefined
-              }
+              onCreate={createInEmptyState ? create : undefined}
             />
           }
-          detail={
-            shownId === undefined && unavailable === undefined ? null : (
-              <TableDetail
-                unavailableName={unavailable?.name}
-                scope={scope}
-                table={table}
-                quotas={quotas}
-                pending={query.isPending}
-                editable={editable}
-                actions={
-                  table === undefined || !editable ? null : (
-                    <TableActions onDialog={setDialog} />
-                  )
-                }
-              />
-            )
-          }
+          detail={detail}
         />
       )}
       <TableDialogs
@@ -144,7 +137,7 @@ function TableDetail({
   quotas,
   pending,
   editable,
-  actions,
+  onDialog,
 }: Readonly<{
   scope: TableScope;
   table: DataTableDefinition | undefined;
@@ -152,7 +145,7 @@ function TableDetail({
   quotas: DataTablesResponse['quotas'] | undefined;
   pending: boolean;
   editable: boolean;
-  actions: ReactNode;
+  onDialog: (dialog: TableDialog) => void;
 }>) {
   if (unavailableName !== undefined)
     return <UnavailableDataTable name={unavailableName} />;
@@ -187,7 +180,7 @@ function TableDetail({
               : `unique by ${table.keyColumn}`}
           </p>
         </div>
-        {actions}
+        {editable ? <TableActions onDialog={onDialog} /> : null}
       </div>
       <DataTableRows
         key={table.id}

@@ -36,7 +36,7 @@ const graph = workflowGraphSchema.parse({
     },
     {
       id: 'handler',
-      definition: { key: 'core.set', version: 1 },
+      definition: { key: 'core.set', version: 2 },
       position: { x: 300, y: 200 },
       configVersion: 1,
       config: {},
@@ -62,7 +62,7 @@ const manifest = {
   requirements: {
     definitions: [
       { key: 'slack.send_message', version: 1, configVersion: 1 },
-      { key: 'core.set', version: 1, configVersion: 1 },
+      { key: 'core.set', version: 2, configVersion: 1 },
     ],
   },
   connectionSlots: [

@@ -25,7 +25,7 @@ it.each([
     };
     const successor = {
       ...base.nodes[1],
-      definition: { key: 'core.set', version: 1 },
+      definition: { key: 'core.set', version: 2 },
       inputMappings: {
         result: { kind: 'node_output', nodeId: 'task', path: '$' },
       },

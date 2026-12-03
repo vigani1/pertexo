@@ -55,33 +55,37 @@ export function useInboxLive({
     if (!enabled) return;
     const controller = new AbortController();
     const { signal } = controller;
-    let refreshTimer: number | undefined;
     let stream: Awaited<ReturnType<typeof openInboxEvents>> | undefined;
-    const refresh = () => {
-      if (refreshTimer !== undefined) return;
-      refreshTimer = window.setTimeout(() => {
-        refreshTimer = undefined;
-        void queryClient.invalidateQueries({
-          queryKey: inboxKeys.scope(userId, workspaceId),
-        });
-      }, COALESCE_MS);
+    const closeStream = () => {
+      const opened = stream;
+      stream = undefined;
+      opened?.close();
     };
+    const refresh = coalesceInboxRefresh(() => {
+      void queryClient.invalidateQueries({
+        queryKey: inboxKeys.scope(userId, workspaceId),
+      });
+    }, signal);
     const report = (next: InboxLiveStatus) => {
       if (!signal.aborted) setStatus(next);
     };
     const onVisible = () => {
       if (document.visibilityState === 'visible') refresh();
     };
-    document.addEventListener('visibilitychange', onVisible);
+    document.addEventListener('visibilitychange', onVisible, { signal });
 
     const run = async () => {
       let failures = 0;
       while (!signal.aborted) {
         let openedAt: number | undefined;
         let delivered = false;
+        let retryAfter: number;
         try {
           report(failures === 0 ? 'connecting' : 'reconnecting');
           stream = await openInboxEvents(apiClient, workspaceId, signal);
+          // Cancellation can arrive while the stream is being opened.
+          // oxlint-disable-next-line typescript/no-unnecessary-condition
+          if (signal.aborted) return;
           openedAt = now();
           report('live');
           for await (const message of decodeSseMessages(stream.body)) {
@@ -109,22 +113,39 @@ export function useInboxLive({
           report('reconnecting');
           // Whatever arrived while disconnected shows up now.
           refresh();
-          await waitToReconnect(recovery.delayMs, signal);
+          retryAfter = recovery.delayMs;
         } finally {
-          stream?.close();
-          stream = undefined;
+          closeStream();
         }
+        await waitToReconnect(retryAfter, signal);
       }
     };
     void run();
 
     return () => {
       controller.abort();
-      stream?.close();
-      document.removeEventListener('visibilitychange', onVisible);
-      if (refreshTimer !== undefined) window.clearTimeout(refreshTimer);
+      closeStream();
     };
   }, [apiClient, enabled, queryClient, userId, workspaceId, now]);
 
   return enabled ? status : 'paused';
+}
+
+/** The stream's abort signal also owns any pending refresh. */
+function coalesceInboxRefresh(refresh: () => void, signal: AbortSignal) {
+  let timer: number | undefined;
+  signal.addEventListener(
+    'abort',
+    () => {
+      window.clearTimeout(timer);
+    },
+    { once: true },
+  );
+  return () => {
+    if (signal.aborted || timer !== undefined) return;
+    timer = window.setTimeout(() => {
+      timer = undefined;
+      refresh();
+    }, COALESCE_MS);
+  };
 }

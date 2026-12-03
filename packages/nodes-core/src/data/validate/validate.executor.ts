@@ -6,7 +6,7 @@ import {
   type NodeExecutorRegistration,
 } from '@pertexo/node-sdk/server';
 
-import { CORE_VALIDATE_EXECUTOR } from './validate.definition.js';
+import { CORE_VALIDATE_DEFINITION } from './validate.definition.js';
 import { evaluateCoreValidate } from './semantics.js';
 import { CoreValidateExecutionAbortedError } from './validate.errors.js';
 import type {
@@ -14,8 +14,8 @@ import type {
   CoreValidateInput,
 } from './validate.schemas.js';
 
-export const coreValidateExecutor: NodeExecutorRegistration = Object.freeze({
-  executor: CORE_VALIDATE_EXECUTOR,
+const coreValidateExecutor: NodeExecutorRegistration = Object.freeze({
+  executor: CORE_VALIDATE_DEFINITION,
   execute: (invocation: NodeExecutionInvocation<unknown, unknown>) => {
     try {
       return Promise.resolve(

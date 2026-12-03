@@ -1,3 +1,4 @@
+import { isCoreMergeDefinition } from '@pertexo/workflow-model';
 import { graphSteps } from '@/features/workflow-drafts/public';
 import jsonata from 'jsonata';
 import { isRecord, remapCallbackReferences } from '@pertexo/workflow-model';
@@ -129,8 +130,7 @@ function copyStep(
 ): WorkflowNode {
   const parallelId = node.config.parallelNodeId;
   const hasCopiedParallel =
-    node.definition.key === 'core.merge' &&
-    node.definition.version === 1 &&
+    isCoreMergeDefinition(node.definition) &&
     typeof parallelId === 'string' &&
     idMap.has(parallelId);
   const parallel = hasCopiedParallel

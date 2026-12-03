@@ -219,10 +219,18 @@ describe('connections page', () => {
     const nextToken = 'xoxb-1234567890-rotated';
     const keys: string[] = [];
     const bodies: unknown[] = [];
+    let listReads = 0;
+    let detailReads = 0;
     mockServer.use(
       ...identityHandlers(),
-      listOf(() => [connection('Operations Slack')]),
-      detailOf(() => connection('Operations Slack')),
+      listOf(() => {
+        listReads += 1;
+        return [connection('Operations Slack')];
+      }),
+      detailOf(() => {
+        detailReads += 1;
+        return connection('Operations Slack');
+      }),
       http.put(`${base}/${connectionId}/secret`, async ({ request }) => {
         keys.push(request.headers.get('idempotency-key') ?? '');
         bodies.push(await request.json());
@@ -257,11 +265,15 @@ describe('connections page', () => {
         /couldn’t confirm whether the new credential was saved/u,
       ),
     ).toBeVisible();
+    const listReadsBeforeRetry = listReads;
+    const detailReadsBeforeRetry = detailReads;
     await event.click(lens().getByRole('button', { name: 'Try again' }));
     expect(
       await screen.findByText('Replaced the bot token for Operations Slack'),
     ).toBeVisible();
     expect(keys).toHaveLength(2);
+    expect(listReads).toBeGreaterThan(listReadsBeforeRetry);
+    expect(detailReads).toBe(detailReadsBeforeRetry);
     expect(keys[1]).toBe(keys[0]);
     expect(bodies[1]).toEqual(bodies[0]);
     expect(bodies[0]).toEqual({

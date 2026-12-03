@@ -1,3 +1,4 @@
+import { CORE_INLINE_DEFINITION_VERSION } from '../../src/flow/control-nodes/control-node-definitions.js';
 import { describe, expect, it } from 'vitest';
 import {
   parseWorkflowGraphDraft,
@@ -45,7 +46,13 @@ describe('step retry settings', () => {
     'core.approval',
     'core.request_input',
   ])('refuses an override on %s', (key) => {
-    const definition = { key, version: 1 };
+    const definition = {
+      key,
+      version:
+        key === 'core.condition' || key === 'core.switch'
+          ? CORE_INLINE_DEFINITION_VERSION
+          : 1,
+    };
     expect(supportsStepRetrySettings(definition)).toBe(false);
     const graph = parseWorkflowGraphDraft({
       settings: {},

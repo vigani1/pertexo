@@ -73,7 +73,7 @@ for (const width of [375, 1280]) {
           workflowId,
           versionNumber,
           graph,
-          checksum: `wf:sha256:${'b'.repeat(64)}`,
+          checksum: `wf:sha256:v2:${'b'.repeat(64)}`,
           publishedAt: '2026-09-14T10:00:00.000Z',
           publishedBy: { id: workspaceId, displayName: 'Ada Lovelace' },
         });

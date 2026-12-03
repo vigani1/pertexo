@@ -47,20 +47,20 @@ describe('workflow executable identity', () => {
     expect(documented.envelope).toEqual(before.envelope);
     expect(documented.checksum).toBe(before.checksum);
   });
-  it('pins retry settings and loads them without changing legacy executable identity', () => {
+  it('pins retry settings and loads them from the stored executable', () => {
     const catalog = composeExecutableCatalog(nodeCatalog());
     const original = graph();
     const baseline = buildWorkflowExecutable({ graph: original, catalog });
+    const checksum =
+      'wf:sha256:v2:44d3849a38474c421a02cc0b502eaf53f3ee64494c5d124a09a40958452d4cf0';
+    expect(baseline.checksum).toBe(checksum);
     expect(
       verifyWorkflowExecutable({
         envelope: baseline.envelope,
-        checksum:
-          'wf:sha256:bc624efc7e092d274f7655954b21da21501b8ac128fafb5095fdd91e7bb1e6d7',
+        checksum,
         catalog,
       }).checksum,
-    ).toBe(
-      'wf:sha256:bc624efc7e092d274f7655954b21da21501b8ac128fafb5095fdd91e7bb1e6d7',
-    );
+    ).toBe(checksum);
     const configured = buildWorkflowExecutable({
       graph: {
         ...original,
@@ -270,7 +270,7 @@ describe('workflow executable identity', () => {
       ),
     ).toEqual(['safe', 'safe', 'safe']);
     expect(compiled.checksum).toBe(
-      'wf:sha256:v2:75c996f9ac6a0f68128faf4da83b14ef2df967e3b5573e3513ab22a709e42ebb',
+      'wf:sha256:v2:44d3849a38474c421a02cc0b502eaf53f3ee64494c5d124a09a40958452d4cf0',
     );
     expect(
       verifyWorkflowExecutable({

@@ -65,7 +65,7 @@ export const emptyGraph: WorkflowGraphContract = {
 };
 
 export const setDefinition = {
-  definition: { key: 'core.set', version: 1 },
+  definition: { key: 'core.set', version: 2 },
   family: 'transform',
   configVersion: 1,
   configSchema: {
@@ -239,7 +239,7 @@ export function versionBody(
     workflowId,
     versionNumber,
     graph,
-    checksum: `wf:sha256:${'b'.repeat(64)}`,
+    checksum: `wf:sha256:v2:${'b'.repeat(64)}`,
     graphDigest: 'f'.repeat(64),
     publishedAt: '2026-09-14T10:02:00.000Z',
   };

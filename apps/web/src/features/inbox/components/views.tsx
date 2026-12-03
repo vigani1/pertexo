@@ -4,9 +4,7 @@ import type { AccessibleWorkspace } from '@pertexo/contracts';
 import { tasksQueryOptions } from '@/features/pending-tasks/pending-tasks-queries.public';
 import type { ApiClient } from '@/lib/api/client';
 import { inboxSummaryQueryOptions } from '../data/inbox.queries';
-
-const viewClass =
-  'flex shrink-0 items-center gap-2 pointer-coarse:min-h-10 rounded-sm px-3 py-1.5 text-label font-medium whitespace-nowrap text-subtle-foreground outline-none hover:text-foreground focus-ring aria-[current=page]:bg-action/10 aria-[current=page]:text-accent-foreground aria-[current=page]:inset-ring aria-[current=page]:inset-ring-action-line';
+import { tabTileClass } from '@/components/ui/tabs';
 
 function Count({ value }: Readonly<{ value: number | undefined }>) {
   if (value === undefined || value === 0) return null;
@@ -59,14 +57,14 @@ export function InboxViews({
   return (
     <nav
       aria-label="Inbox views"
-      className="flex w-fit max-w-full flex-wrap items-center gap-1 rounded-md border border-surface-ink/6 bg-recess-ink/25 p-[3px]"
+      className="flex w-fit max-w-full flex-wrap items-center gap-1 rounded-md border border-border bg-well p-[3px]"
     >
       <Link
         to="/w/$workspaceId/requests"
         params={{ workspaceId: workspace.id }}
         search={{ kind: 'approval', view: 'mine', status: 'pending' }}
         aria-current={current === 'approvals' ? 'page' : undefined}
-        className={viewClass}
+        className={tabTileClass}
       >
         Approvals
         <Count value={pendingApprovals} />
@@ -81,7 +79,7 @@ export function InboxViews({
             ? 'Requests'
             : `Requests, ${String(pending)} waiting for you`
         }
-        className={viewClass}
+        className={tabTileClass}
       >
         Requests
         <Count value={pending} />
@@ -92,7 +90,7 @@ export function InboxViews({
         search={{ filter: 'all' }}
         aria-current={current === 'notices' ? 'page' : undefined}
         aria-label={unread ? `Notices, ${String(unread)} unread` : 'Notices'}
-        className={viewClass}
+        className={tabTileClass}
       >
         Notices
         <Count value={unread} />

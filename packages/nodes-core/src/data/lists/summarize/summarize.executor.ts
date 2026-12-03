@@ -7,14 +7,14 @@ import type {
   NodeExecutionInvocation,
   NodeExecutorRegistration,
 } from '@pertexo/node-sdk/server';
-import { CORE_SUMMARIZE_EXECUTOR } from './summarize.definition.js';
+import { CORE_SUMMARIZE_DEFINITION } from './summarize.definition.js';
 import type {
   CoreSummarizeConfig,
   CoreSummarizeInput,
 } from './summarize.schemas.js';
 import { summarizeItems } from './semantics.js';
-export const coreSummarizeExecutor: NodeExecutorRegistration = Object.freeze({
-  executor: CORE_SUMMARIZE_EXECUTOR,
+const coreSummarizeExecutor: NodeExecutorRegistration = Object.freeze({
+  executor: CORE_SUMMARIZE_DEFINITION,
   execute: (invocation: NodeExecutionInvocation<unknown, unknown>) => {
     try {
       return Promise.resolve(

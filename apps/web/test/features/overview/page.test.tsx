@@ -171,16 +171,19 @@ describe('workspace home', () => {
   });
   it('shows exact counts from one statistics snapshot in the header and spine', async () => {
     const runQueries: URLSearchParams[] = [];
+    const asOf = '2026-09-15T10:00:42.000000Z';
     mockServer.use(
       ...identityHandlers([...readerCapabilities, 'workflow:create']),
       workflowHandlers(),
       ...runHandlers(
         {
-          statistics: () =>
-            fixtureStatistics({
+          statistics: () => ({
+            ...fixtureStatistics({
               current: { running: 142, waiting: 3, queued: 250 },
               byStatus: { failed: 118, succeeded: 900 },
             }),
+            asOf,
+          }),
         },
         runQueries,
       ),
@@ -207,6 +210,9 @@ describe('workspace home', () => {
           ),
       ).toBe(true);
     expect(within(main).getByText('as of', { exact: false })).toBeVisible();
+    expect(
+      within(main).getByText(/:\d\d:42$/u, { selector: 'time' }),
+    ).toHaveAttribute('datetime', asOf);
     expect(within(main).queryByText(/\d\+/u)).not.toBeInTheDocument();
     expect(
       await screen.findByRole('link', { name: 'Runs, 142 running' }),

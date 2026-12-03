@@ -1,3 +1,4 @@
+import { CORE_INLINE_DEFINITION_VERSION } from '@pertexo/workflow-model';
 import { generateSchemaDocument, type NodeManifest } from '@pertexo/node-sdk';
 
 import { CORE_BOUNDED_JSON_POLICY } from '../../catalog/core-policies.js';
@@ -9,11 +10,7 @@ import {
 
 export const CORE_VALIDATE_DEFINITION = Object.freeze({
   key: 'core.validate',
-  version: 1,
-});
-export const CORE_VALIDATE_EXECUTOR = Object.freeze({
-  key: 'core.validate',
-  version: 1,
+  version: CORE_INLINE_DEFINITION_VERSION,
 });
 
 const CORE_VALIDATE_RUNTIME_SEMANTICS = Object.freeze([
@@ -28,6 +25,7 @@ const CORE_VALIDATE_RUNTIME_SEMANTICS = Object.freeze([
 
 const CORE_VALIDATE_MANIFEST: NodeManifest = Object.freeze({
   definition: CORE_VALIDATE_DEFINITION,
+  execution: 'inline',
   family: 'transform',
   display: Object.freeze({
     name: 'Validate',
@@ -50,7 +48,7 @@ const CORE_VALIDATE_MANIFEST: NodeManifest = Object.freeze({
   retryClass: 'safe',
   resourceClass: 'cpu',
   capabilities: Object.freeze([]),
-  executor: CORE_VALIDATE_EXECUTOR,
+  executor: CORE_VALIDATE_DEFINITION,
   executorAbi: 1,
   policyReferences: Object.freeze([CORE_BOUNDED_JSON_POLICY]),
 });

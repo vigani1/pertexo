@@ -174,7 +174,7 @@ test('shows the pinned branch label and groups Agent activity under its full dur
                 edges: [],
                 settings: {},
               },
-              checksum: `wf:sha256:${'a'.repeat(64)}`,
+              checksum: `wf:sha256:v2:${'a'.repeat(64)}`,
               publishedAt: timestamp,
             },
           ],

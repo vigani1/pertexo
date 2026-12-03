@@ -56,6 +56,7 @@ type WorkflowOrganizedResultsProps = Readonly<{
   >;
   actions: WorkflowRowActions;
   filtering: boolean;
+  publicationFiltered: boolean;
   folderOnly: boolean;
   onShowAll: () => void;
 }>;
@@ -68,6 +69,7 @@ export function WorkflowOrganizedResults({
   workflows,
   actions,
   filtering,
+  publicationFiltered,
   folderOnly,
   onShowAll,
 }: WorkflowOrganizedResultsProps) {
@@ -142,6 +144,7 @@ export function WorkflowOrganizedResults({
             workflows={visible.map((item) => item.workflow)}
             actions={actions}
             {...(canEdit ? { rowSelection: selectionControl } : {})}
+            rowSelected={(id) => selected.includes(id)}
             rowTags={(id) => workflowTags(byId.get(id))}
             rowMenu={(id, runnable) => {
               const item = byId.get(id);
@@ -182,9 +185,11 @@ export function WorkflowOrganizedResults({
         hasNextPage={workflows.hasNextPage}
         loadingNextPage={workflows.isFetchingNextPage}
         nextPageError={workflows.isFetchNextPageError}
-        filtering={filtering}
-        loadedCount={items.length}
-        onLoadMore={() => void workflows.fetchNextPage()}
+        publicationFiltered={publicationFiltered}
+        onLoadMore={() => {
+          setExpanded(true);
+          void workflows.fetchNextPage();
+        }}
       />
       <WorkflowResultCounts items={items} partial={workflows.hasNextPage} />
       {editing === undefined ? null : (

@@ -139,7 +139,6 @@ export {
   dataTableConfigSchema,
   type DataTableConfig,
   dataTableFindConfigSchema,
-  FIND_ROWS_V1,
   FIND_ROWS_V2,
   isIdBoundFindRows,
   type DataTableFindConfig,

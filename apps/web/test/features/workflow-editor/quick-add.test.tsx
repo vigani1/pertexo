@@ -51,7 +51,7 @@ describe('quick add graph commands', () => {
     });
     expect(next?.nodes.at(-1)).toMatchObject({
       id: 'added',
-      definition: { key: 'core.set', version: 1 },
+      definition: { key: 'core.set', version: 2 },
       position: { x: 600, y: 80 },
     });
     expect(next?.edges.at(-1)).toEqual({
@@ -246,7 +246,7 @@ describe('quick add in the editor', { timeout: 30_000 }, () => {
         {
           ...graph.nodes[1],
           id: 'check',
-          definition: { key: 'core.condition', version: 1 },
+          definition: { key: 'core.condition', version: 2 },
           label: 'Over 5,000?',
         } as WorkflowGraphContract['nodes'][number],
       ],

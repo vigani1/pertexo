@@ -315,7 +315,7 @@ export async function installCoreFlowRoutes(
               workflowId,
               versionNumber: 3,
               graph: invoiceGraph(),
-              checksum: `wf:sha256:${'b'.repeat(64)}`,
+              checksum: `wf:sha256:v2:${'b'.repeat(64)}`,
               publishedAt: at(60 * 24),
             },
           ],

@@ -127,7 +127,7 @@ it('preserves nested loop products and scoped site identities in publication sum
   const pin = {
     workflowId: '11111111-1111-4111-8111-111111111111',
     workflowVersionId: '22222222-2222-4222-8222-222222222222',
-    executableChecksum: `wf:sha256:${'a'.repeat(64)}`,
+    executableChecksum: `wf:sha256:v2:${'a'.repeat(64)}`,
   };
   const node = (id: string, key: string) => ({
     id,

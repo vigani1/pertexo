@@ -56,7 +56,7 @@ describe.skipIf(!fixture.enabled)('published Guardrails workflow', () => {
             setNode('fail', 10),
             {
               ...setNode('join', 0),
-              definition: { key: 'core.merge', version: 1 },
+              definition: { key: 'core.merge', version: 2 },
               config: { parallelNodeId: 'parallel', policy: { kind: 'all' } },
               inputMappings: {},
             },

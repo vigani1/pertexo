@@ -55,7 +55,7 @@ export const validateWorkflowGraph = {
     },
     {
       id: 'validate',
-      definition: { key: 'core.validate', version: 1 },
+      definition: { key: 'core.validate', version: 2 },
       position: { x: 20, y: 0 },
       configVersion: 1,
       config: {

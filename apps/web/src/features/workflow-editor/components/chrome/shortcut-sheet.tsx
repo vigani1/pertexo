@@ -8,6 +8,8 @@ const shortcuts: readonly Readonly<{
   action: string;
 }>[] = [
   { keys: ['/'], action: 'Add a step' },
+  { keys: ['Enter'], action: 'Select a focused step' },
+  { keys: ['Esc'], action: 'Close the active panel' },
   { keys: shortcutKeys('B'), action: 'Show or hide the step list' },
   { keys: shortcutKeys('Z'), action: 'Undo' },
   { keys: shortcutKeys('Z', { shift: true }), action: 'Redo' },

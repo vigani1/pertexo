@@ -20,7 +20,7 @@ const base: WorkflowGraphContract = {
   nodes: ['a', 'b'].map((id) => ({
     id,
     label: `Step ${id}`,
-    definition: { key: 'core.set', version: 1 },
+    definition: { key: 'core.set', version: 2 },
     configVersion: 1,
     config: {},
     inputMappings: {},
@@ -36,7 +36,7 @@ function version(graph: WorkflowGraphContract): WorkflowVersionResponse {
     workflowId: id,
     versionNumber: 1,
     graph,
-    checksum: `wf:sha256:${'a'.repeat(64)}`,
+    checksum: `wf:sha256:v2:${'a'.repeat(64)}`,
     publishedAt: '2026-10-22T00:00:00Z',
   };
 }

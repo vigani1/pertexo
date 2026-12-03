@@ -11,13 +11,20 @@ export function useWorkspaceChrome({
   onFix: EditorChrome['onFix'];
 }>) {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
-  const [issuesOpen, setIssuesOpen] = useState(false);
+  const [issues, setIssues] = useState<Readonly<{ nodeId?: string }>>();
+  const issueOpener = useRef<HTMLButtonElement | null>(null);
   const [feedbackTarget, setFeedbackTarget] = useState<HTMLDivElement | null>(
     null,
   );
   const overflowRef = useRef<HTMLButtonElement>(null);
   const chrome: Omit<EditorChrome, 'openProposal'> = {
     overflowRef,
+    issueNodeId: issues?.nodeId,
+    returnFromIssues: () => {
+      const opener = issueOpener.current;
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
+      else overflowRef.current?.focus({ preventScroll: true });
+    },
     renderFeedback: (feedback) =>
       feedbackTarget === null ? null : createPortal(feedback, feedbackTarget),
     renderTestAction: (runItems, runPending) => (
@@ -29,9 +36,23 @@ export function useWorkspaceChrome({
     ),
     shortcutsOpen,
     onShortcutsOpenChange: setShortcutsOpen,
-    issuesOpen,
-    onIssuesOpenChange: setIssuesOpen,
+    issuesOpen: issues !== undefined,
+    onIssuesOpenChange: (open) => {
+      if (open) issueOpener.current = null;
+      setIssues(open ? {} : undefined);
+    },
     onFix: onFix,
   };
-  return { chrome, setFeedbackTarget };
+  function viewNodeIssues(nodeId: string, opener: HTMLButtonElement) {
+    issueOpener.current = opener;
+    setIssues({ nodeId });
+    requestAnimationFrame(() => {
+      document
+        .querySelector<HTMLButtonElement>(
+          '#editor-issues-lens button[aria-label="Close issues"]',
+        )
+        ?.focus({ preventScroll: true });
+    });
+  }
+  return { chrome, viewNodeIssues, setFeedbackTarget };
 }

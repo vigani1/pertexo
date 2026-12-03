@@ -5,14 +5,13 @@ import {
 } from '@pertexo/node-sdk';
 import {
   AGENT_FIND_ROWS,
-  AGENT_STEP_V3,
   readAgentConfig,
 } from '../flow/control-nodes/agent.js';
 import type { JsonValue } from '../values/json/canonical.js';
 import type { WorkflowNode } from './workflow-graph.schemas.js';
 
 type TableBinding = Readonly<{
-  location: 'step' | 'tool' | number;
+  location: 'step' | number;
   toolAlias?: string;
   find: boolean;
   idBound: boolean;
@@ -37,10 +36,7 @@ export function workflowDataTableBindings(
       'table' in tool.config
         ? [
             {
-              location:
-                node.definition.version === AGENT_STEP_V3.version
-                  ? index
-                  : 'tool',
+              location: index,
               toolAlias: tool.alias,
               find: tool.definition.key === AGENT_FIND_ROWS.key,
               idBound: isIdBoundFindRows(tool.definition),
@@ -63,25 +59,16 @@ export function replaceWorkflowDataTableBinding(
     ...(columnBindings === undefined ? {} : { columnBindings }),
   };
   if (location === 'step') return { ...node, config };
-  if (typeof location === 'number') {
-    const tools = node.config.tools as readonly Readonly<
-      Record<string, JsonValue>
-    >[];
-    return {
-      ...node,
-      config: {
-        ...node.config,
-        tools: tools.map((tool, index) =>
-          index === location ? { ...tool, config } : tool,
-        ),
-      },
-    };
-  }
+  const tools = node.config.tools as readonly Readonly<
+    Record<string, JsonValue>
+  >[];
   return {
     ...node,
     config: {
       ...node.config,
-      tool: { ...(node.config.tool as Record<string, JsonValue>), config },
+      tools: tools.map((tool, index) =>
+        index === location ? { ...tool, config } : tool,
+      ),
     },
   };
 }

@@ -67,7 +67,7 @@ export type VerifiedWorkflowExecutable = WorkflowExecutable & {
 
 export interface CompiledWorkflowExecutable {
   readonly envelope: VerifiedWorkflowExecutable;
-  readonly checksum: `wf:sha256:${string}`;
+  readonly checksum: `wf:sha256:v2:${string}`;
 }
 export type ExecutionFailureRoute = WorkflowFailureRoute &
   Readonly<{ normalSuffixNodeIds: readonly string[] }>;

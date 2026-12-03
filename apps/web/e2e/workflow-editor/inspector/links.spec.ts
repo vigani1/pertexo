@@ -9,6 +9,25 @@ import {
   remoteDraft,
 } from '../support';
 
+test('keeps incoming-link controls off a start trigger even when other steps exist', async ({
+  page,
+  context,
+}) => {
+  await addCsrfCookie(context);
+  await installEditorRoutes(page, remoteDraft(mappingGraph()), {
+    definitions: [manualDefinition, definition],
+  });
+  await page.goto(editorUrl);
+  await page.getByTestId('rf__node-manual').press('Enter');
+  await page.getByRole('tab', { name: 'Inputs', exact: true }).click();
+
+  const panel = page.getByRole('complementary', { name: 'Step panel' });
+  await expect(panel.getByText(/no inputs to map/u)).toBeVisible();
+  await expect(panel.getByRole('region', { name: 'Linked from' })).toHaveCount(
+    0,
+  );
+});
+
 for (const width of [390, 1280]) {
   test(`adds, removes and restores a link through keyboard controls at ${String(width)}px`, async ({
     page,

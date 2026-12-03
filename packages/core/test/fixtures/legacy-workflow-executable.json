@@ -31,7 +31,7 @@
           "id": "set",
           "definition": {
             "key": "core.set",
-            "version": 1
+            "version": 2
           },
           "configVersion": 1,
           "config": {},
@@ -50,7 +50,7 @@
           "sideEffectClass": "safe",
           "executor": {
             "key": "core.set",
-            "version": 1
+            "version": 2
           },
           "executorAbi": 1,
           "policyReferences": [
@@ -102,5 +102,5 @@
       }
     }
   },
-  "checksum": "wf:sha256:40305a375e03eba694bcc04751339e0b10f55e7f78fbf0d4c28dc1b638315242"
+  "checksum": "wf:sha256:00d61f9406cd04a95cb4915c9cb78ec628bca611f0f58c136e8814e1a46e2f6d"
 }

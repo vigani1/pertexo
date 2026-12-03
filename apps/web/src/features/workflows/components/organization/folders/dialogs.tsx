@@ -11,6 +11,7 @@ import {
   ConfirmationDetails,
 } from '@/components/patterns/actions/confirm-dialog';
 import { Button } from '@/components/ui/button';
+import { SheetClose } from '@/components/ui/sheet';
 import { LabelledField } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Notice } from '@/components/patterns/notices/inline-notice';
@@ -103,14 +104,17 @@ export function FolderNameDialog({
       onClose={onClose}
       footer={
         <>
-          <Button
-            type="button"
-            variant="ghost"
-            disabled={command.pending}
-            onClick={onClose}
+          <SheetClose
+            render={
+              <Button
+                type="button"
+                variant="ghost"
+                disabled={command.pending}
+              />
+            }
           >
             Cancel
-          </Button>
+          </SheetClose>
           <ProgressButton
             type="submit"
             form={id}
@@ -183,6 +187,7 @@ export function FolderMoveDialog({
   const reviewing = audience.review !== undefined;
   return (
     <ActionDialog
+      surface="drawer"
       title={`Move ${folder.name}`}
       description="Everything inside moves with it."
       locked={busy}
@@ -193,14 +198,11 @@ export function FolderMoveDialog({
       footer={
         reviewing ? null : (
           <>
-            <Button
-              type="button"
-              variant="ghost"
-              disabled={busy}
-              onClick={onClose}
+            <SheetClose
+              render={<Button type="button" variant="ghost" disabled={busy} />}
             >
               Cancel
-            </Button>
+            </SheetClose>
             <ProgressButton
               type="button"
               variant="primary"

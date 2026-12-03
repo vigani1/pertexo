@@ -67,10 +67,11 @@ describe('workflow executable identity', () => {
       'body-sink',
     ]);
     expect(
-      loop?.structured?.body.nodes.every(
-        ({ executor }) => executor.version === 1,
-      ),
-    ).toBe(true);
+      loop?.structured?.body.nodes.map(({ executor }) => executor),
+    ).toEqual([
+      { key: 'core.set', version: 2 },
+      { key: 'core.set', version: 2 },
+    ]);
     expect(compiled.checksum).toBe(
       buildWorkflowExecutable({ graph: forEachGraph(), catalog }).checksum,
     );
@@ -83,7 +84,7 @@ describe('workflow executable identity', () => {
     if (mutatedLoop?.structured === undefined)
       throw new Error('fixture For Each body missing');
     Object.assign(mutatedLoop.structured.body.nodes[0]?.executor ?? {}, {
-      version: 2,
+      version: 1,
     });
     expect(() =>
       parseWorkflowExecutable({
@@ -169,7 +170,7 @@ describe('workflow executable identity', () => {
       { length: WORKFLOW_GRAPH_LIMITS.nodes - 2 },
       (_, index) => ({
         id: `set-${String(index)}`,
-        definition: { key: 'core.set', version: 1 } as const,
+        definition: { key: 'core.set', version: 2 } as const,
         position: { x: index + 1, y: 0 },
         configVersion: 1,
         config: {},

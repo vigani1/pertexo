@@ -23,7 +23,7 @@ async function refusal(
   return resolveSingleNodePreviewInput({
     node: {
       id: 'step',
-      definition: { key: 'core.set', version: 1 },
+      definition: { key: 'core.set', version: 2 },
       configVersion: 1,
       config: {},
       connectionRefs: {},

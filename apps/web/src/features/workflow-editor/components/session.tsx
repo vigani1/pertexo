@@ -123,10 +123,20 @@ export function WorkflowEditorSession({
           bottomLens={(chrome) =>
             paused ? null : (
               <IssuesLens
-                onReturnFocus={() => chrome.overflowRef.current?.focus()}
+                onReturnFocus={chrome.returnFromIssues}
                 workspaceId={workspace.id}
                 open={chrome.issuesOpen}
-                state={issues}
+                state={
+                  chrome.issueNodeId === undefined ||
+                  issues.groups === undefined
+                    ? issues
+                    : {
+                        ...issues,
+                        groups: issues.groups.filter(
+                          (group) => group.nodeId === chrome.issueNodeId,
+                        ),
+                      }
+                }
                 graph={graph}
                 triggersAvailable={triggersAvailable}
                 onOpenChange={chrome.onIssuesOpenChange}

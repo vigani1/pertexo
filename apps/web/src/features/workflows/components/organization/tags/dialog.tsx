@@ -7,6 +7,7 @@ import type { ApiClient } from '@/lib/api/client';
 import { ActionDialog } from '@/components/patterns/actions/dialog';
 import { LoadMore } from '@/components/patterns/lists/load-more';
 import { Button } from '@/components/ui/button';
+import { SheetClose } from '@/components/ui/sheet';
 import { Notice } from '@/components/patterns/notices/inline-notice';
 import { QueryView } from '@/components/patterns/states/query-view';
 import { workflowTagsInfiniteQueryOptions } from '../../../data/organization/workflow-organization.queries';
@@ -35,9 +36,9 @@ export function WorkflowTagsDialog(props: Props) {
         locked={false}
         onClose={props.onClose}
         footer={
-          <Button type="button" variant="ghost" onClick={props.onClose}>
+          <SheetClose render={<Button type="button" variant="ghost" />}>
             Done
-          </Button>
+          </SheetClose>
         }
       >
         {null}
@@ -52,7 +53,6 @@ export function WorkflowTagsDialog(props: Props) {
 }
 function TagsDialogContent({ apiClient, userId, workspace, onClose }: Props) {
   const lifetime = useOrganizationReadLifetime(userId, workspace.id);
-  const readDenied = lifetime.error !== undefined;
   const tags = useInfiniteQuery(
     workflowTagsInfiniteQueryOptions(apiClient, userId, workspace.id),
   );
@@ -65,11 +65,15 @@ function TagsDialogContent({ apiClient, userId, workspace, onClose }: Props) {
   const [cleanup, setCleanup] = useState<WorkflowTag>();
   const [pendingKind, setPendingKind] =
     useState<WorkflowOrganizationInput['kind']>();
-  const locked = command.pending || command.denied || readDenied;
-  const start = (attempt: WorkflowOrganizationInput) => {
+  const denied = command.denied || lifetime.error !== undefined;
+  const locked = command.pending || denied;
+  const start = (
+    attempt: WorkflowOrganizationInput,
+    onAccepted?: () => void,
+  ) => {
     if (locked) return;
     setPendingKind(attempt.kind);
-    void command.start(attempt);
+    void command.start(attempt, onAccepted);
   };
   const items = tags.data?.pages.flatMap((page) => page.items) ?? [];
   return (
@@ -87,17 +91,16 @@ function TagsDialogContent({ apiClient, userId, workspace, onClose }: Props) {
       locked={command.pending}
       onClose={onClose}
       footer={
-        <Button
-          type="button"
-          variant="ghost"
-          disabled={command.pending}
-          onClick={onClose}
+        <SheetClose
+          render={
+            <Button type="button" variant="ghost" disabled={command.pending} />
+          }
         >
           Done
-        </Button>
+        </SheetClose>
       }
     >
-      {command.denied || readDenied ? (
+      {denied ? (
         <Notice tone="warning">
           Your access changed, so tags can’t be edited here. Close this and
           check your role in the workspace.
@@ -105,7 +108,7 @@ function TagsDialogContent({ apiClient, userId, workspace, onClose }: Props) {
       ) : null}
 
       <QueryView query={tags} resource="Tags" loading={null} />
-      {!command.denied && !readDenied && cleanup === undefined ? (
+      {!denied && cleanup === undefined ? (
         <>
           <TagManagement
             tags={items}
@@ -136,7 +139,7 @@ function TagsDialogContent({ apiClient, userId, workspace, onClose }: Props) {
           />
         </>
       ) : null}
-      {!command.denied && !readDenied && cleanup !== undefined ? (
+      {!denied && cleanup !== undefined ? (
         <WorkflowTagCleanup
           apiClient={apiClient}
           userId={userId}

@@ -5,7 +5,6 @@ import type {
 } from '@pertexo/node-sdk';
 import {
   AGENT_LIMITS,
-  AGENT_STEP_V3,
   type AgentToolConfig,
   AGENT_SLACK_CONNECTION_SLOT,
   readAgentConfig,
@@ -150,9 +149,5 @@ export function agentToolForAlias(
   tools: readonly ReturnType<typeof pinAgentTool>[],
   alias: string | undefined,
 ) {
-  if (alias !== undefined) return tools.find((tool) => tool.alias === alias);
-  const first = tools[0];
-  return first?.agentDefinition.version === AGENT_STEP_V3.version
-    ? undefined
-    : first;
+  return tools.find((tool) => tool.alias === alias);
 }

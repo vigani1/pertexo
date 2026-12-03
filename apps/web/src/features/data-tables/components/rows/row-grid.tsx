@@ -175,7 +175,7 @@ function DataRow({
   onDelete: (row: DataTableRow) => void;
 }>) {
   return (
-    <tr className="group/row @max-2xl/records:grid border-b border-surface-ink/5 transition-colors last:border-0 hover:bg-select motion-reduce:transition-none">
+    <tr className="group/row @max-2xl/records:grid border-b border-border transition-colors last:border-0 hover:bg-select-raised focus-within:bg-select-raised motion-reduce:transition-none">
       {table.columns.map((column) => (
         <td
           key={column.name}

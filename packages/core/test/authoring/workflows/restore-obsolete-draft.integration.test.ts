@@ -112,7 +112,7 @@ it.each([
           target: {
             workflowId: target.workflowId,
             workflowVersionId: randomUUID(),
-            executableChecksum: `wf:sha256:${'a'.repeat(64)}`,
+            executableChecksum: `wf:sha256:v2:${'a'.repeat(64)}`,
           },
         },
       };

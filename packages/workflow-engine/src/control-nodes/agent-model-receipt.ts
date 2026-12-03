@@ -1,7 +1,7 @@
 import {
   type AgentToolCall,
-  AGENT_STEP_V3,
-  agentTurnOutputSchema,
+  agentFinalOutputSchema,
+  agentToolCallSchema,
   type JsonValue,
 } from '@pertexo/workflow-model';
 import { isJsonRecord, operationError } from '../input-checks/engine-values.js';
@@ -49,27 +49,27 @@ type Admission =
   | Readonly<{ kind: 'refused' }>;
 type StoredAgentTurn =
   | Readonly<{ text: string }>
-  | Readonly<{ proposal: AgentToolCall; admission?: Admission }>;
+  | Readonly<{ proposal: AgentToolCall; admission: Admission }>;
 
-/** A legacy receipt has only the model output; new proposals also retain input admission. */
 export function parseStoredAgentTurn(
   value: unknown,
 ): StoredAgentTurn | undefined {
-  if (!isJsonRecord(value) || value.admission === undefined)
-    return agentTurnOutputSchema.safeParse(value).data;
-  const { admission, ...output } = value;
+  if (!isJsonRecord(value)) return undefined;
+  if (!hasExactFields(value, ['proposal', 'admission']))
+    return agentFinalOutputSchema.safeParse(value).data;
+  const { admission } = value;
   if (!isJsonRecord(admission)) return undefined;
-  const parsed = agentTurnOutputSchema.safeParse(output).data;
-  if (parsed === undefined || !('proposal' in parsed)) return undefined;
+  const proposal = agentToolCallSchema.safeParse(value.proposal).data;
+  if (proposal === undefined) return undefined;
   if (admission.kind === 'refused' && hasExactFields(admission, ['kind']))
-    return { ...parsed, admission: { kind: 'refused' } };
+    return { proposal, admission: { kind: 'refused' } };
   if (
     admission.kind === 'accepted' &&
     hasExactFields(admission, ['kind', 'input']) &&
     admission.input !== undefined
   )
     return {
-      ...parsed,
+      proposal,
       admission: { kind: 'accepted', input: admission.input },
     };
   return undefined;
@@ -78,9 +78,7 @@ export function parseStoredAgentTurn(
 export function settleModelReceipt(
   agent: AgentContinuation,
   receipt: ReturnType<typeof readAgentModelReceipt>,
-  tool:
-    | Readonly<{ alias: string; agentDefinition: { version: number } }>
-    | undefined,
+  tool: Readonly<{ alias: string }> | undefined,
 ) {
   const usage = settleAgentTurnUsage(agent, receipt.usage);
   if (usage.kind === 'refused') return usage;
@@ -92,7 +90,7 @@ export function settleModelReceipt(
   if (
     decision.kind !== 'continue' ||
     decision.agent.phase.kind !== 'proposed_call' ||
-    tool?.agentDefinition.version !== AGENT_STEP_V3.version
+    tool === undefined
   )
     return decision;
   return {

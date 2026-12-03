@@ -12,6 +12,7 @@ export function useRunExplanation(
 ) {
   const path =
     `/v1/workspaces/${encodeURIComponent(workspaceId)}/runs/${encodeURIComponent(runId)}/explanation` as const;
+  // react-doctor-disable-next-line react-doctor/query-mutation-missing-invalidation -- The panel consumes this on-demand disclosure directly.
   const disclosure = useMutation({
     mutationFn: () =>
       apiClient.request({
@@ -22,6 +23,7 @@ export function useRunExplanation(
         },
       }),
   });
+  // react-doctor-disable-next-line react-doctor/query-mutation-missing-invalidation -- The report is consumed by the panel. The stored run is unchanged.
   const explanation = useMutation({
     mutationFn: (confirmation: string) =>
       apiClient.request({

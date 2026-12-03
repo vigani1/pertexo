@@ -2,6 +2,7 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import type { PendingTaskListQuery } from '@pertexo/contracts';
 import { LoadMore } from '@/components/patterns/lists/load-more';
+import { RowList } from '@/components/patterns/lists/row';
 import { QueryView } from '@/components/patterns/states/query-view';
 import { InboxIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -108,7 +109,7 @@ export function TaskList({
                 onShowAll={status === 'all' ? undefined : onShowAllStatuses}
               />
             ) : (
-              <ul aria-label="Requests" className="-mx-3">
+              <RowList aria-label="Requests">
                 {(compact ? ordered.slice(0, 5) : ordered).map((task) => (
                   <TaskRow
                     key={task.id}
@@ -120,7 +121,7 @@ export function TaskList({
                     search={requestSearch}
                   />
                 ))}
-              </ul>
+              </RowList>
             )}
             {compact ? (
               <Link

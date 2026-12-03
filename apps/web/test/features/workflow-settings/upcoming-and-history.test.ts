@@ -36,5 +36,7 @@ it('shortens a version checksum to three groups of four', () => {
   expect(shortChecksum(`wf:sha256:v2:9c1e44ab07f2${'a'.repeat(52)}`)).toBe(
     '9c1e·44ab·07f2',
   );
-  expect(shortChecksum(`wf:sha256:${'b'.repeat(64)}`)).toBe('bbbb·bbbb·bbbb');
+  expect(shortChecksum(`wf:sha256:v2:${'b'.repeat(64)}`)).toBe(
+    'bbbb·bbbb·bbbb',
+  );
 });

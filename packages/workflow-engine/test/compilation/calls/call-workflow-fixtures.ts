@@ -17,7 +17,7 @@ import { graph, nodeCatalog } from '../../support/executable-workflow.js';
 export const target = {
   workflowId: randomUUID(),
   workflowVersionId: randomUUID(),
-  executableChecksum: `wf:sha256:${'a'.repeat(64)}`,
+  executableChecksum: `wf:sha256:v2:${'a'.repeat(64)}`,
 };
 export const occurredAt = '2026-10-11T01:00:00.000Z';
 export function callGraph(): WorkflowGraph {

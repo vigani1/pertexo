@@ -1,11 +1,14 @@
 import type { WorkflowActor } from '../../shared/access/workflow-actor.types.js';
 import type { PoolClient } from 'pg';
-import type {
-  WorkflowGraph,
-  GraphValidationResult,
+import {
+  InvalidWorkflowGraphError,
+  STORED_STEP_ID_PATTERN,
+  WORKFLOW_VALIDATION_MAX_ISSUES,
+  type GraphValidationIssue,
+  type GraphValidationResult,
+  type WorkflowGraph,
 } from '@pertexo/workflow-model';
 import { WorkflowEngineError } from '@pertexo/workflow-engine/server';
-import { InvalidWorkflowGraphError } from '@pertexo/workflow-model';
 import { parseWorkflowGraphForPublish } from '@pertexo/workflow-model/server';
 import { generatePersistedId } from '@pertexo/database/platform';
 import { bindPublicationTables } from '../../data-tables/columns/table-references.js';
@@ -65,6 +68,8 @@ export async function compilePublicationGraph(
       graphJson,
       variant.definitionCatalog,
     );
+    const idIssues = storedStepIdIssues(parsedGraph);
+    if (idIssues.length > 0) throw new InvalidWorkflowGraphError(idIssues);
     const settingsIssues = stepSettingsIssues(
       parsedGraph,
       variant.portableCatalog,
@@ -143,6 +148,33 @@ export async function compilePublicationGraph(
       graph,
     }),
   };
+}
+
+// Keep historical drafts editable and prevent new publications that cannot run.
+function storedStepIdIssues(
+  graph: WorkflowGraph,
+  path = '$',
+  issues: GraphValidationIssue[] = [],
+): readonly GraphValidationIssue[] {
+  for (const node of graph.nodes) {
+    if (issues.length === WORKFLOW_VALIDATION_MAX_ISSUES) break;
+    const nodePath = `${path}.nodes.${node.id}`;
+    if (!STORED_STEP_ID_PATTERN.test(node.id)) {
+      issues.push({
+        code: 'invalid_graph',
+        path: `${nodePath}.id`,
+        message:
+          'This step has an invalid ID. Replace the step to generate a new ID.',
+      });
+    }
+    if (node.structured !== undefined)
+      storedStepIdIssues(
+        node.structured.body,
+        `${nodePath}.structured.body`,
+        issues,
+      );
+  }
+  return issues;
 }
 
 type PublicationRefusal = Exclude<PublicationInspection, { kind: 'ready' }>;

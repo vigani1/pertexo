@@ -6,6 +6,8 @@ import {
   Sheet,
   SheetFooter,
   SheetContent,
+  SheetBody,
+  SheetHeader,
   SheetTitle,
   SheetDescription,
   SheetTrigger,
@@ -70,7 +72,7 @@ function ScopedUpload(props: Props) {
         <UploadIcon data-icon="inline-start" />
         {props.label ?? 'Upload file'}
       </SheetTrigger>
-      <SheetContent variant="form" className="flex flex-col gap-5">
+      <SheetContent closeLabel="Dismiss drawer">
         {open ? (
           <UploadSession
             {...props}
@@ -119,52 +121,54 @@ function UploadSession({
   }
   return (
     <>
-      <div>
+      <SheetHeader>
         <SheetTitle>Upload a file</SheetTitle>
         <SheetDescription>{description}</SheetDescription>
-      </div>
-      <LabelledField
-        id="upload-file"
-        label="File"
-        description={`Up to ${formatByteSize(FILE_PAGE_LIMITS.fileBytes)} (or the server’s lower storage limit). Files are not virus-checked.`}
-      >
-        {(control) => (
-          <FileDrop
-            {...control}
-            disabled={upload.pending || attachment.pending}
-            onChoose={(file) => {
-              setAttachmentError(undefined);
-              void upload.select(file);
-            }}
-          />
+      </SheetHeader>
+      <SheetBody className="flex flex-col gap-5">
+        <LabelledField
+          id="upload-file"
+          label="File"
+          description={`Up to ${formatByteSize(FILE_PAGE_LIMITS.fileBytes)} (or the server’s lower storage limit). Files are not virus-checked.`}
+        >
+          {(control) => (
+            <FileDrop
+              {...control}
+              disabled={upload.pending || attachment.pending}
+              onChoose={(file) => {
+                setAttachmentError(undefined);
+                void upload.select(file);
+              }}
+            />
+          )}
+        </LabelledField>
+        <div
+          className={
+            phase === undefined
+              ? 'sr-only'
+              : 'flex min-w-0 flex-col gap-2 rounded-lg border border-surface-ink/8 bg-recess-ink/18 p-3'
+          }
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          {phase === undefined ? null : (
+            <StatusMark tone={phase.tone}>{phase.label}</StatusMark>
+          )}
+        </div>
+        {upload.state.error === undefined ? null : (
+          <Notice tone="warning">{upload.state.error}</Notice>
         )}
-      </LabelledField>
-      <div
-        className={
-          phase === undefined
-            ? 'sr-only'
-            : 'flex min-w-0 flex-col gap-2 rounded-lg border border-surface-ink/8 bg-recess-ink/18 p-3'
-        }
-        role="status"
-        aria-live="polite"
-        aria-atomic="true"
-      >
-        {phase === undefined ? null : (
-          <StatusMark tone={phase.tone}>{phase.label}</StatusMark>
+        {children?.({ disabled: attachment.pending })}
+        {attachmentError === undefined ? null : (
+          <Notice tone="destructive">{attachmentError}</Notice>
         )}
-      </div>
-      {upload.state.error === undefined ? null : (
-        <Notice tone="warning">{upload.state.error}</Notice>
-      )}
-      {children?.({ disabled: attachment.pending })}
-      {attachmentError === undefined ? null : (
-        <Notice tone="destructive">{attachmentError}</Notice>
-      )}
-      <p className="text-xs leading-relaxed text-subtle-foreground">
-        Only a verified file reference is inserted. Saved drafts, versions,
-        input cases and runs keep their files. Unused finalized files expire
-        after {formatCount(DATA_RETENTION_DAYS.unusedUploads, 'day')}.
-      </p>
+        <p className="text-xs leading-relaxed text-subtle-foreground">
+          Only a verified file reference is inserted. Saved drafts, versions,
+          input cases and runs keep their files. Unused finalized files expire
+          after {formatCount(DATA_RETENTION_DAYS.unusedUploads, 'day')}.
+        </p>
+      </SheetBody>
       <SheetFooter>
         <Button type="button" variant="ghost" onClick={close}>
           {upload.pending ? 'Cancel upload' : 'Cancel'}

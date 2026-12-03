@@ -43,8 +43,9 @@ describe.runIf(betterAuthIntegrationEnabled)(
     let upgraded: Awaited<ReturnType<typeof prepareUpgrade>>;
     const config = parseConnectionEncryptionConfig(
       {
-        CONNECTION_ENCRYPTION_MODE: 'local',
-        CONNECTION_LOCAL_KEY: randomBytes(32).toString('base64url'),
+        CONNECTION_ENCRYPTION_MODE: 'self-managed',
+        CONNECTION_SELF_MANAGED_KEY: randomBytes(32).toString('base64url'),
+        CONNECTION_SELF_MANAGED_KEY_VERSION: '1',
       },
       { deployed: false },
     );

@@ -11,6 +11,51 @@ import {
 } from '../workflow-editor/support';
 import { workflowListBody } from './list-support';
 
+test('keeps expanded workflows after closing New workflow and focuses search with slash', async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 768 });
+  await addCsrfCookie(context);
+  await installEditorRoutes(page, remoteDraft(), {
+    accessibleWorkspace: {
+      ...workspace,
+      capabilities: [...workspace.capabilities, 'workflow:create'],
+    },
+  });
+  const workflows = Array.from({ length: 8 }, (_, index) => ({
+    ...workflowSummary(`Workflow ${String(index + 1)}`).workflow,
+    id: `aaaaaaaa-aaaa-4aaa-8aaa-${String(index).padStart(12, '0')}`,
+  }));
+  await page.route(`**/v1/workspaces/${workspaceId}/workflows?**`, (route) =>
+    route.fulfill({
+      json: workflowListBody(route.request().url(), workflows),
+    }),
+  );
+  await page.goto(`/w/${workspaceId}/workflows`);
+  const last = page.getByRole('link', { name: 'Workflow 8', exact: true });
+  await expect(last).toHaveCount(0);
+  await page.getByRole('button', { name: 'Show all 8', exact: true }).click();
+  await expect(last).toBeVisible();
+
+  const create = page.getByRole('button', {
+    name: 'New workflow',
+    exact: true,
+  });
+  await create.click();
+  const drawer = page.getByRole('dialog', { name: 'New workflow' });
+  await expect(drawer.getByLabel('Workflow name')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(drawer).toBeHidden();
+  await expect(last).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Show fewer' })).toBeVisible();
+
+  const search = page.getByRole('searchbox', { name: 'Search workflows' });
+  await page.keyboard.press('/');
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue('');
+});
+
 for (const width of [1280, 390]) {
   test(`searches and organizes workflows through compact controls at ${String(width)}px`, async ({
     page,

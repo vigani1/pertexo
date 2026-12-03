@@ -130,7 +130,7 @@ function OverviewActions({
                 onMode('replace');
               }}
             >
-              Replace credential
+              {reconnect ? 'Reconnect' : 'Replace credential'}
             </Button>
           </>
         ) : null}
@@ -139,6 +139,15 @@ function OverviewActions({
   );
 }
 
+type DetailBodyProps = Readonly<{
+  scope: ConnectionMutationScope;
+  connection: ConnectionResponse;
+  permissions: ConnectionPermissions;
+  sharing: ReturnType<typeof useConnectionSharingEditor>;
+  mode: Mode;
+  onMode: (mode: Mode) => void;
+}>;
+
 function DetailBody({
   scope,
   connection,
@@ -146,81 +155,26 @@ function DetailBody({
   sharing,
   mode,
   onMode: setMode,
-}: Readonly<{
-  scope: ConnectionMutationScope;
-  connection: ConnectionResponse;
-  permissions: ConnectionPermissions;
-  sharing: ReturnType<typeof useConnectionSharingEditor>;
-  mode: Mode;
-  onMode: (mode: Mode) => void;
-}>) {
+}: DetailBodyProps) {
   const test = useConnectionTest(scope);
+  const revoked = connection.status === 'revoked';
+  const canModify = permissions.canManage && !revoked;
   const back = () => {
     setMode('overview');
   };
   return (
     <div className="flex flex-col gap-5">
       {mode === 'overview' ? (
-        <>
-          <OverviewActions
-            scope={scope}
-            connection={connection}
-            permissions={permissions}
-            onMode={setMode}
-          />
-          <ConnectionState connection={connection} />
-          <ConnectionUsage
-            scope={scope}
-            connectionId={connection.id}
-            connectionName={connection.name}
-            canRead={permissions.canReadUsage ?? false}
-          />
-          <ConnectionFacts connection={connection} />
-          <ConnectionDetails connection={connection} />
-          {permissions.canManage && connection.status !== 'revoked' ? (
-            <Button
-              type="button"
-              variant="outline"
-              className="self-start"
-              onClick={() => {
-                setMode('sharing');
-              }}
-            >
-              Share
-            </Button>
-          ) : null}
-          {permissions.canFollow === false ? null : (
-            <>
-              <NoticeSubjectActions
-                scope={scope}
-                subject={{
-                  subjectKind: 'connection',
-                  subjectId: connection.id,
-                }}
-                name={connection.name}
-              />
-            </>
-          )}
-          {/* Last, after everything it would stop. */}
-          {permissions.canManage && connection.status !== 'revoked' ? (
-            <>
-              <section
-                aria-label="Danger zone"
-                className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5"
-              >
-                <p className="max-w-64 text-sm text-muted-foreground">
-                  Revoking stops every step and alert that uses it.
-                </p>
-                <RevokeConnectionDialog scope={scope} connection={connection} />
-              </section>
-            </>
-          ) : null}
-        </>
+        <ConnectionOverview
+          scope={scope}
+          connection={connection}
+          permissions={permissions}
+          onMode={setMode}
+          canModify={canModify}
+        />
       ) : null}
       {mode === 'overview' ? null : <ConnectionState connection={connection} />}
-      {mode === 'test' &&
-      permissions.canTest &&
-      connection.status !== 'revoked' ? (
+      {mode === 'test' && permissions.canTest && !revoked ? (
         <>
           <Button
             type="button"
@@ -244,9 +198,7 @@ function DetailBody({
       {mode === 'sharing' && permissions.canManage ? (
         <ConnectionSharingPanel scope={scope} editor={sharing} onDone={back} />
       ) : null}
-      {mode === 'replace' &&
-      permissions.canManage &&
-      connection.status !== 'revoked' ? (
+      {mode === 'replace' && canModify ? (
         <ReplaceCredentialForm
           scope={scope}
           connection={connection}
@@ -254,6 +206,66 @@ function DetailBody({
         />
       ) : null}
     </div>
+  );
+}
+
+function ConnectionOverview({
+  scope,
+  connection,
+  permissions,
+  onMode: setMode,
+  canModify,
+}: Pick<DetailBodyProps, 'scope' | 'connection' | 'permissions' | 'onMode'> &
+  Readonly<{ canModify: boolean }>) {
+  return (
+    <>
+      <OverviewActions
+        scope={scope}
+        connection={connection}
+        permissions={permissions}
+        onMode={setMode}
+      />
+      <ConnectionState connection={connection} />
+      <ConnectionUsage
+        scope={scope}
+        connectionId={connection.id}
+        connectionName={connection.name}
+        canRead={permissions.canReadUsage ?? false}
+      />
+      <ConnectionFacts connection={connection} />
+      <ConnectionDetails connection={connection} />
+      {canModify ? (
+        <Button
+          type="button"
+          variant="outline"
+          className="self-start"
+          onClick={() => {
+            setMode('sharing');
+          }}
+        >
+          Share
+        </Button>
+      ) : null}
+      {permissions.canFollow === false ? null : (
+        <NoticeSubjectActions
+          scope={scope}
+          subject={{ subjectKind: 'connection', subjectId: connection.id }}
+          name={connection.name}
+        />
+      )}
+      {/* Last, after everything it would stop. */}
+      {canModify ? (
+        <section
+          aria-label="Danger zone"
+          className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5"
+        >
+          <p className="max-w-64 text-sm text-muted-foreground">
+            Revoking stops every step and alert that uses it.
+          </p>
+          <RevokeConnectionDialog scope={scope} connection={connection} />
+        </section>
+      ) : null}
+    </>
   );
 }
 

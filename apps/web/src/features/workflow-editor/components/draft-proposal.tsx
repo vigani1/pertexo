@@ -2,7 +2,6 @@ import {
   DRAFT_PROPOSAL_MAX_REQUEST_CHARACTERS,
   type WorkflowGraphContract,
 } from '@pertexo/contracts';
-import { SparklesIcon, XIcon } from 'lucide-react';
 import { useId, useLayoutEffect, useRef, type RefObject } from 'react';
 import { AssistantDisclosure } from '@/components/patterns/actions/assistant-disclosure';
 import { Disclosure } from '@/components/ui/disclosure';
@@ -16,6 +15,7 @@ import {
   useEscapeFromPanel,
 } from '../hooks/use-assistant-panel';
 import { DraftProposalReview } from './draft-proposal-review';
+import { AssistantHeader } from './draft-proposal-header';
 import { CANVAS_COVER_ATTRIBUTE } from '../model/canvas/framing';
 import { useEditorSession, useEditorStore } from '../model/state/context';
 
@@ -37,19 +37,25 @@ const outcomeCopy = {
 /** The assistant reviews one proposal and saves it only on Apply. */
 export function DraftProposal({
   open,
+  active,
   onClose,
   onPreview,
+  onShowStep,
 }: Readonly<{
   open: boolean;
+  active: boolean;
   onClose: () => void;
   onPreview: (graph: WorkflowGraphContract | undefined) => void;
+  onShowStep: (() => void) | undefined;
 }>) {
   const { editing } = useEditorSession();
   const graph = useEditorStore((state) => state.graph);
   if (!open || !editing.canUpdate || editing.paused) return null;
   return (
     <AssistantPanel
+      active={active}
       onClose={onClose}
+      onShowStep={onShowStep}
       graph={graph}
       onPreview={onPreview}
       onFix={editing.actions.navigation.fix}
@@ -58,12 +64,16 @@ export function DraftProposal({
 }
 
 function AssistantPanel({
+  active,
   onClose,
+  onShowStep,
   graph,
   onPreview,
   onFix,
 }: Readonly<{
+  active: boolean;
   onClose: () => void;
+  onShowStep: (() => void) | undefined;
   graph: WorkflowGraphContract;
   onPreview: (graph: WorkflowGraphContract | undefined) => void;
   onFix: (target: WorkflowValidationTarget) => void;
@@ -72,23 +82,16 @@ function AssistantPanel({
   const requestRef = useRef<HTMLTextAreaElement>(null);
   const panel = useAssistantPanel({ requestRef, onApplied: onClose });
   const { canRequest, destination, review, pending, stale } = panel;
-  const preview =
-    review?.kind === 'inspected' && !stale ? review.draft.graph : undefined;
+  const reviewed = review?.kind === 'inspected' && !stale ? review : undefined;
+  const preview = reviewed?.draft.graph;
   useLayoutEffect(() => {
     onPreview(preview);
     return () => {
       onPreview(undefined);
     };
   }, [onPreview, preview]);
-  const disclosure =
-    destination?.kind === 'ready' ? (
-      <AssistantDisclosure destination={destination} inDialog={false}>
-        The request includes your description, draft structure, step settings
-        and input mappings, and relevant catalog definitions. Protected settings
-        and connections are masked.
-      </AssistantDisclosure>
-    ) : null;
   const { panelRef, reviewRef, scrollRef } = useAssistantPanelFocus({
+    active,
     canRequest,
     requestRef,
     review,
@@ -106,22 +109,31 @@ function AssistantPanel({
   const close = () => {
     if (!pending) onClose();
   };
-  useEscapeFromPanel(panelRef, close);
+  useEscapeFromPanel(panelRef, active, close);
   return (
     <aside
       ref={panelRef}
       tabIndex={-1}
+      hidden={!active}
+      inert={!active}
       aria-labelledby={titleId}
       data-slot="assistant-panel"
       {...{ [CANVAS_COVER_ATTRIBUTE]: '' }}
-      className="lens pointer-events-auto absolute inset-x-0 top-[22%] bottom-16 z-50 flex flex-col overflow-hidden rounded-xl md:top-0 md:left-auto md:w-[min(26rem,100%)] lg:bottom-0"
+      className="lens pointer-events-auto absolute inset-x-0 top-0 bottom-16 z-50 flex flex-col overflow-hidden rounded-xl [&[hidden]]:hidden md:left-auto md:w-[min(26rem,100%)] lg:bottom-0"
     >
-      <AssistantHeader titleId={titleId} pending={pending} onClose={close} />
+      <AssistantHeader
+        titleId={titleId}
+        pending={pending}
+        onClose={close}
+        onShowStep={onShowStep}
+      />
       <div
         ref={scrollRef}
         className="relative grid min-h-0 flex-1 content-start gap-6 overflow-y-auto overscroll-contain px-4.5 pt-2 pb-4.5"
       >
-        {review === undefined ? disclosure : null}
+        {review === undefined ? (
+          <ProposalDisclosure destination={destination} />
+        ) : null}
         {panel.asked === undefined ? null : (
           <AskedRequest
             asked={panel.asked}
@@ -153,10 +165,8 @@ function AssistantPanel({
             />
           </section>
         )}
-        {review === undefined || disclosure === null ? null : (
-          <Disclosure summary="What the assistant receives">
-            {disclosure}
-          </Disclosure>
+        {review === undefined ? null : (
+          <ProposalDisclosure destination={destination} collapsed />
         )}
         <ProposalFeedback
           activity={panel.activity}
@@ -177,55 +187,41 @@ function AssistantPanel({
         ) : null}
         {review === undefined ? null : requestForm}
       </div>
-      {review?.kind === 'inspected' && !stale ? (
+      {reviewed === undefined ? null : (
         <div className="border-t border-border px-4.5 py-3">
           <ProposalActions
             pending={pending}
             onDiscard={panel.discard}
             onApply={() => {
-              panel.apply(review);
+              panel.apply(reviewed);
             }}
           />
         </div>
-      ) : null}
+      )}
       {review === undefined ? requestForm : null}
     </aside>
   );
 }
 
-function AssistantHeader({
-  titleId,
-  pending,
-  onClose,
-}: Readonly<{ titleId: string; pending: boolean; onClose: () => void }>) {
-  return (
-    <header className="flex items-start gap-3 px-4.5 pt-4.5 pb-3">
-      <span
-        aria-hidden="true"
-        className="grid size-8 shrink-0 place-items-center rounded-md bg-action-soft text-glint [&_svg]:size-4"
-      >
-        <SparklesIcon />
-      </span>
-      <div className="min-w-0 flex-1">
-        <h2 id={titleId} className="font-heading text-section font-semibold">
-          Assistant
-        </h2>
-        <p className="mt-0.5 text-meta text-muted-foreground">
-          It proposes changes to your draft. Nothing changes until you apply
-          them.
-        </p>
-      </div>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon-sm"
-        aria-label="Close the assistant"
-        disabled={pending}
-        onClick={onClose}
-      >
-        <XIcon aria-hidden="true" />
-      </Button>
-    </header>
+function ProposalDisclosure({
+  destination,
+  collapsed = false,
+}: Readonly<{
+  destination: ReturnType<typeof useAssistantPanel>['destination'];
+  collapsed?: boolean;
+}>) {
+  if (destination?.kind !== 'ready') return null;
+  const detail = (
+    <AssistantDisclosure destination={destination} inDialog={false}>
+      The request includes your description, draft structure, step settings and
+      input mappings, and relevant catalog definitions. Protected settings and
+      connections are masked.
+    </AssistantDisclosure>
+  );
+  return collapsed ? (
+    <Disclosure summary="What the assistant receives">{detail}</Disclosure>
+  ) : (
+    detail
   );
 }
 

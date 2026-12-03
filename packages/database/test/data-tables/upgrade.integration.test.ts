@@ -46,7 +46,7 @@ it('backfills stable IDs without changing populated rows or published graphs and
       nodes: [
         {
           id: 'find',
-          definition: { key: 'core.table_find', version: 1 },
+          definition: { key: 'core.table_find', version: 2 },
           config: { table: 'Orders' },
         },
       ],
@@ -81,7 +81,7 @@ it('backfills stable IDs without changing populated rows or published graphs and
         workflow,
         JSON.stringify(graph),
         JSON.stringify({ graph }),
-        `wf:sha256:${'a'.repeat(64)}`,
+        `wf:sha256:v2:${'a'.repeat(64)}`,
         user,
       ],
     );
@@ -120,7 +120,7 @@ it('backfills stable IDs without changing populated rows or published graphs and
       {
         graph_json: graph,
         executable_json: { graph },
-        checksum: `wf:sha256:${'a'.repeat(64)}`,
+        checksum: `wf:sha256:v2:${'a'.repeat(64)}`,
       },
     ]);
     expect(

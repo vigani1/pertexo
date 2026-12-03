@@ -4,6 +4,8 @@ import {
 } from '@/components/patterns/status/status-mark';
 import type { RunStatistics } from '../data/statistics.queries';
 import { FORMAT_LOCALE } from '@/lib/format/locale';
+import { formatClock, formatDateTime } from '@/lib/format/time';
+import type { ReactNode } from 'react';
 
 /**
  * One exact count in a page header's mono line, e.g. "3 running". Colour
@@ -31,15 +33,26 @@ export function RunCount({
   );
 }
 
-/** Running, waiting and queued runs right now, for the Home and Runs headers. */
-export function LiveRunCounts({
-  current,
-}: Readonly<{ current: RunStatistics['current'] }>) {
+/** The shared run counts and the time the server measured them. */
+export function RunCountSnapshot({
+  statistics: { current, asOf },
+  children,
+}: Readonly<{
+  statistics: Pick<RunStatistics, 'current' | 'asOf'>;
+  children?: ReactNode;
+}>) {
   return (
     <>
       <RunCount tone="live" count={current.running} label="running" />
       <RunCount tone="waiting" count={current.waiting} label="waiting" />
       <RunCount tone="queued" count={current.queued} label="queued" />
+      {children}
+      <span className="text-subtle-foreground">
+        as of{' '}
+        <time dateTime={asOf} title={formatDateTime(asOf)}>
+          {formatClock(asOf)}
+        </time>
+      </span>
     </>
   );
 }

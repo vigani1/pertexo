@@ -35,9 +35,11 @@ const failureArtifacts = failureArtifactJourney(process.env);
 // The API journey owner validates PERTEXO_LIVE_WEB_PORT, serves the preview
 // there and passes its origin, so the port has one reading.
 const liveWebOrigin = process.env.PERTEXO_LIVE_WEB_ORIGIN;
-if (liveWebOrigin === undefined)
+const liveWebUrl =
+  liveWebOrigin === undefined ? null : URL.parse(liveWebOrigin);
+if (liveWebOrigin === undefined || liveWebUrl === null)
   throw new Error(
-    'PERTEXO_LIVE_WEB_ORIGIN is missing: run live journeys through their apps/api integration test.',
+    'PERTEXO_LIVE_WEB_ORIGIN must be a valid URL: run live journeys through their apps/api integration test.',
   );
 
 const JOURNEY_TIMEOUT_MILLIS = 60_000;
@@ -46,7 +48,7 @@ const selectedTests = testMatch();
 export default defineConfig({
   testDir: './e2e-live',
   // Playwright empties this when it starts, and journeys run side by side.
-  outputDir: `test-results/live-${new URL(liveWebOrigin).port}${failureArtifacts === undefined ? '' : `/${failureArtifacts}`}`,
+  outputDir: `test-results/live-${liveWebUrl.port}${failureArtifacts === undefined ? '' : `/${failureArtifacts}`}`,
   testMatch: selectedTests,
   ...(selectedTests === LIVE_JOURNEYS
     ? {

@@ -298,7 +298,7 @@ function parseConnectionsConfig(
   rawEnvironment: Record<string, string | undefined>,
 ): ApiConfig['connections'] {
   const parsed = parseConfigurationSection(
-    'CONNECTION_ENCRYPTION_MODE / CONNECTION_LOCAL_KEY / CONNECTION_SELF_MANAGED_KEY / CONNECTION_SELF_MANAGED_KEY_VERSION / CONNECTION_SELF_MANAGED_PREVIOUS_KEYS / CONNECTION_KMS_KEY_REFERENCE / CONNECTION_KMS_REGION / CONNECTION_KMS_ENDPOINT',
+    'CONNECTION_ENCRYPTION_MODE / CONNECTION_SELF_MANAGED_KEY / CONNECTION_SELF_MANAGED_KEY_VERSION / CONNECTION_SELF_MANAGED_PREVIOUS_KEYS / CONNECTION_KMS_KEY_REFERENCE / CONNECTION_KMS_REGION / CONNECTION_KMS_ENDPOINT',
     'select one connection encryption mode and configure its matching keys or KMS settings; use private keys with distinct versions, a KMS key reference and region for KMS, and HTTPS endpoints when deployed. Use self-managed or KMS encryption when deployed.',
     () =>
       parseConnectionEncryptionConfig(rawEnvironment, {

@@ -31,10 +31,12 @@ function node(
   label: string,
   { x, inputMappings = {} }: Readonly<{ x: number; inputMappings?: unknown }>,
 ) {
+  const item = definitions.find(({ definition }) => definition.key === key);
+  if (item === undefined) throw new Error('Missing fixture step: ' + key);
   return {
     id,
     label,
-    definition: { key, version: 1 },
+    definition: item.definition,
     position: { x, y: 80 },
     configVersion: 1,
     config: {},

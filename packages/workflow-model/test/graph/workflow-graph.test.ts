@@ -50,7 +50,7 @@ describe('workflow graph public contract', () => {
       fingerprint:
         'wf-compat:sha256:16d5657818e64f80125a016b47a7bf2797b35d723d2259a216ffc7c167b58e74',
       issues: [
-        { code: 'unknown_definition', definitionKey: 'core.set', version: 1 },
+        { code: 'unknown_definition', definitionKey: 'core.set', version: 2 },
       ],
     });
   });

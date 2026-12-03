@@ -66,7 +66,7 @@ test('serves list summaries only on request, including organized list reads', as
       nodes: [
         {
           id: 'preview',
-          definition: { key: 'core.set', version: 1 },
+          definition: { key: 'core.set', version: 2 },
           position: { x: 80, y: 80 },
           label: 'Preview step',
         },

@@ -160,7 +160,7 @@ export async function seedEncryptedRecoveryFixture(sql, database) {
       workflow_id: workflow,
       version_number: '1',
       graph_json: '{}',
-      checksum: 'wf:sha256:' + '0'.repeat(64),
+      checksum: 'wf:sha256:v2:' + '0'.repeat(64),
       executable_json: '{}',
       published_by: actor,
     }),

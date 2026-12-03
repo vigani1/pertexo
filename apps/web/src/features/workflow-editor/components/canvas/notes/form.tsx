@@ -6,9 +6,12 @@ import {
 } from '@pertexo/workflow-model';
 import {
   Sheet,
+  SheetBody,
   SheetContent,
-  SheetTitle,
   SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
 } from '@/components/ui/sheet';
 import { LabelledField, FieldGroup } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -96,17 +99,10 @@ export function NoteForm({
         if (!open) onClose();
       }}
     >
-      <SheetContent variant="form">
-        <div className="flex flex-col gap-2">
-          <SheetTitle>{mode === 'add' ? 'Add a note' : 'Edit note'}</SheetTitle>
-          <SheetDescription>
-            Documentation for this workflow. Saving updates the draft; notes
-            never run.
-          </SheetDescription>
-        </div>
+      <SheetContent closeLabel="Dismiss drawer">
         <form
           noValidate
-          className="flex flex-col gap-5"
+          className="flex min-h-0 flex-1 flex-col"
           onSubmit={(event) => {
             event.preventDefault();
             if (validation.submit(noteFieldErrors(fields)))
@@ -123,63 +119,73 @@ export function NoteForm({
             }
           }}
         >
-          <FieldGroup>
-            <LabelledField
-              id="note-text"
-              label="Note"
-              description="Markdown: # heading, **bold**, *italic*, lists, code and links. Images and HTML stay out."
-              error={validation.error('text')}
-            >
-              {(control) => (
-                <Textarea
-                  {...control}
-                  ref={validation.register('text')}
-                  value={fields.text}
-                  onChange={(event) => {
-                    change('text', event.currentTarget.value);
-                  }}
-                  maxLength={limits.textLength}
-                  rows={7}
-                  placeholder="Explain why this part of the workflow exists…"
-                />
-              )}
-            </LabelledField>
-            <LabelledField id="note-color" label="Color">
-              {(control) => (
-                <Select
-                  items={colors}
-                  value={fields.color}
-                  onValueChange={(value) => {
-                    const parsed = workflowNoteColorSchema.safeParse(value);
-                    if (parsed.success) change('color', parsed.data);
-                  }}
-                >
-                  <SelectTrigger {...control}>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      {colors.map((color) => (
-                        <SelectItem key={color.value} value={color.value}>
-                          {color.label}
-                        </SelectItem>
-                      ))}
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-              )}
-            </LabelledField>
-            {/* Dragging and the keyboard move notes on the canvas; exact
+          <SheetHeader>
+            <SheetTitle>
+              {mode === 'add' ? 'Add a note' : 'Edit note'}
+            </SheetTitle>
+            <SheetDescription>
+              Notes document the workflow and save with its draft.
+            </SheetDescription>
+          </SheetHeader>
+          <SheetBody>
+            <FieldGroup>
+              <LabelledField
+                id="note-text"
+                label="Note"
+                description="Markdown: # heading, **bold**, *italic*, lists, code and links. Images and HTML stay out."
+                error={validation.error('text')}
+              >
+                {(control) => (
+                  <Textarea
+                    {...control}
+                    ref={validation.register('text')}
+                    value={fields.text}
+                    onChange={(event) => {
+                      change('text', event.currentTarget.value);
+                    }}
+                    maxLength={limits.textLength}
+                    rows={7}
+                    placeholder="Explain why this part of the workflow exists…"
+                  />
+                )}
+              </LabelledField>
+              <LabelledField id="note-color" label="Color">
+                {(control) => (
+                  <Select
+                    items={colors}
+                    value={fields.color}
+                    onValueChange={(value) => {
+                      const parsed = workflowNoteColorSchema.safeParse(value);
+                      if (parsed.success) change('color', parsed.data);
+                    }}
+                  >
+                    <SelectTrigger {...control}>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        {colors.map((color) => (
+                          <SelectItem key={color.value} value={color.value}>
+                            {color.label}
+                          </SelectItem>
+                        ))}
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
+                )}
+              </LabelledField>
+              {/* Dragging and the keyboard move notes on the canvas; exact
                 numbers are the rare case, so they stay folded and the
                 dialog's buttons stay in view on a phone. */}
-            <NoteGeometry
-              fields={fields}
-              validation={validation}
-              invalid={geometryInvalid}
-              onChange={change}
-            />
-          </FieldGroup>
-          <div className="flex flex-wrap justify-end gap-2">
+              <NoteGeometry
+                fields={fields}
+                validation={validation}
+                invalid={geometryInvalid}
+                onChange={change}
+              />
+            </FieldGroup>
+          </SheetBody>
+          <SheetFooter>
             {onRemove === undefined ? null : (
               <Button
                 type="button"
@@ -199,7 +205,7 @@ export function NoteForm({
                 {mode === 'add' ? 'Add note' : 'Save note'}
               </Button>
             </div>
-          </div>
+          </SheetFooter>
         </form>
       </SheetContent>
     </Sheet>

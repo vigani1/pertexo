@@ -42,9 +42,9 @@ export async function seedPurgeExecution(
       publishedVersionId,
       workspaceId,
       workflowId,
-      `wf:sha256:${'7'.repeat(64)}`,
+      `wf:sha256:v2:${'7'.repeat(64)}`,
       userId,
-      `wf:sha256:${'8'.repeat(64)}`,
+      `wf:sha256:v2:${'8'.repeat(64)}`,
     ],
   );
   await owner.query(

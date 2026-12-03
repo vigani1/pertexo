@@ -4595,7 +4595,6 @@ CREATE TABLE app.workflow_promotion_origins (
     published_version_id uuid,
     promotion_id uuid NOT NULL,
     applied_at timestamp with time zone DEFAULT clock_timestamp() NOT NULL,
-    CONSTRAINT promotion_origin_digests_valid CHECK ((((source_checksum)::text ~ '^wf:sha256:(v2:)?[a-f0-9]{64}$'::text) AND ((graph_digest)::text ~ '^[a-f0-9]{64}$'::text))),
     CONSTRAINT promotion_origin_name_valid CHECK (((length(btrim((target_name)::text)) >= 1) AND (length(btrim((target_name)::text)) <= 128))),
     CONSTRAINT promotion_origin_revision_positive CHECK ((draft_revision > 0))
 );
@@ -4838,7 +4837,6 @@ CREATE TABLE app.workflow_test_snapshots (
     pins json NOT NULL,
     expires_at timestamp with time zone NOT NULL,
     workflow_id uuid NOT NULL,
-    CONSTRAINT workflow_test_snapshots_checksum_valid CHECK (((checksum)::text ~ '^wf:sha256:(v2:)?[0-9a-f]{64}$'::text)),
     CONSTRAINT workflow_test_snapshots_executable_bound CHECK (((json_typeof(executable_json) = 'object'::text) AND (octet_length((executable_json)::text) <= 2097152))),
     CONSTRAINT workflow_test_snapshots_graph_bound CHECK (((json_typeof(graph_json) = 'object'::text) AND (octet_length((graph_json)::text) <= 2097152))),
     CONSTRAINT workflow_test_snapshots_pins_bound CHECK (((json_typeof(pins) = 'object'::text) AND (octet_length((pins)::text) <= 67108864))),
@@ -5016,8 +5014,7 @@ CREATE TABLE app.workflow_version_promotions (
     source_version_id uuid NOT NULL,
     source_checksum character varying(82) NOT NULL,
     promotion_id uuid NOT NULL,
-    created_at timestamp with time zone DEFAULT clock_timestamp() NOT NULL,
-    CONSTRAINT version_promotion_checksum_valid CHECK (((source_checksum)::text ~ '^wf:sha256:(v2:)?[a-f0-9]{64}$'::text))
+    created_at timestamp with time zone DEFAULT clock_timestamp() NOT NULL
 );
 
 
@@ -5037,7 +5034,6 @@ CREATE TABLE app.workflow_versions (
     executable_json json NOT NULL,
     published_by uuid NOT NULL,
     published_at timestamp with time zone DEFAULT clock_timestamp() NOT NULL,
-    CONSTRAINT workflow_versions_checksum_format CHECK (((checksum)::text ~ '^wf:sha256:(v2:)?[0-9a-f]{64}$'::text)),
     CONSTRAINT workflow_versions_executable_object CHECK (((json_typeof(executable_json) = 'object'::text) AND (octet_length((executable_json)::text) <= 1048576))),
     CONSTRAINT workflow_versions_graph_bounded CHECK ((octet_length((graph_json)::text) <= 2097152)),
     CONSTRAINT workflow_versions_graph_object CHECK ((json_typeof(graph_json) = 'object'::text)),
@@ -6391,6 +6387,14 @@ ALTER TABLE ONLY app.preview_runs
 
 
 --
+-- Name: workflow_promotion_origins promotion_origin_digests_valid; Type: CHECK CONSTRAINT; Schema: app; Owner: pertexo_owner
+--
+
+ALTER TABLE app.workflow_promotion_origins
+    ADD CONSTRAINT promotion_origin_digests_valid CHECK ((((source_checksum)::text ~ '^wf:sha256:v2:[a-f0-9]{64}$'::text) AND ((graph_digest)::text ~ '^[a-f0-9]{64}$'::text))) NOT VALID;
+
+
+--
 -- Name: run_checkpoints run_checkpoints_pkey; Type: CONSTRAINT; Schema: app; Owner: pertexo_owner
 --
 
@@ -6580,6 +6584,14 @@ ALTER TABLE ONLY app.user_profile_command_receipts
 
 ALTER TABLE ONLY app.users
     ADD CONSTRAINT users_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: workflow_version_promotions version_promotion_checksum_valid; Type: CHECK CONSTRAINT; Schema: app; Owner: pertexo_owner
+--
+
+ALTER TABLE app.workflow_version_promotions
+    ADD CONSTRAINT version_promotion_checksum_valid CHECK (((source_checksum)::text ~ '^wf:sha256:v2:[a-f0-9]{64}$'::text)) NOT VALID;
 
 
 --
@@ -7079,6 +7091,14 @@ ALTER TABLE ONLY app.workflow_template_origins
 
 
 --
+-- Name: workflow_test_snapshots workflow_test_snapshots_checksum_valid; Type: CHECK CONSTRAINT; Schema: app; Owner: pertexo_owner
+--
+
+ALTER TABLE app.workflow_test_snapshots
+    ADD CONSTRAINT workflow_test_snapshots_checksum_valid CHECK (((checksum)::text ~ '^wf:sha256:v2:[0-9a-f]{64}$'::text)) NOT VALID;
+
+
+--
 -- Name: workflow_test_snapshots workflow_test_snapshots_pkey; Type: CONSTRAINT; Schema: app; Owner: pertexo_owner
 --
 
@@ -7188,6 +7208,14 @@ ALTER TABLE ONLY app.workflow_version_dependencies
 
 ALTER TABLE ONLY app.workflow_version_promotions
     ADD CONSTRAINT workflow_version_promotions_pk PRIMARY KEY (workspace_id, version_id, source_workspace_id, source_workflow_id, source_version_id);
+
+
+--
+-- Name: workflow_versions workflow_versions_checksum_format; Type: CHECK CONSTRAINT; Schema: app; Owner: pertexo_owner
+--
+
+ALTER TABLE app.workflow_versions
+    ADD CONSTRAINT workflow_versions_checksum_format CHECK (((checksum)::text ~ '^wf:sha256:v2:[0-9a-f]{64}$'::text)) NOT VALID;
 
 
 --

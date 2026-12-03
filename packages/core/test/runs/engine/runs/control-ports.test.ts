@@ -19,7 +19,7 @@ const catalog = composeExecutableCatalog(CORE_NODE_CATALOG);
 // can't drift apart.
 describe('control ports published by the core definitions', () => {
   it('runs every branch a Parallel can publish', async () => {
-    const ports = outputPorts('core.parallel');
+    const ports = manifest('core.parallel').ports.outputs;
     const run = await startRun(
       workflow({
         key: 'core.parallel',
@@ -42,7 +42,7 @@ describe('control ports published by the core definitions', () => {
   });
 
   it('routes to every case a Switch can publish', async () => {
-    const cases = outputPorts('core.switch').filter(
+    const cases = manifest('core.switch').ports.outputs.filter(
       (port) => port !== 'default',
     );
     for (const selected of cases) {
@@ -64,12 +64,12 @@ describe('control ports published by the core definitions', () => {
   });
 });
 
-function outputPorts(key: string): readonly string[] {
+function manifest(key: string) {
   const definition = CORE_NODE_CATALOG.definitions.find(
     ({ definition }) => definition.key === key,
   );
   if (definition === undefined) throw new Error(`${key} is not published`);
-  return definition.ports.outputs;
+  return definition;
 }
 
 function workflow({
@@ -85,7 +85,7 @@ function workflow({
 }>) {
   const node = (id: string, definitionKey: string, x: number) => ({
     id,
-    definition: { key: definitionKey, version: 1 },
+    definition: manifest(definitionKey).definition,
     position: { x, y: 0 },
     configVersion: 1,
     config: {},

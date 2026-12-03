@@ -5,6 +5,7 @@ import {
   Sheet,
   SheetContent,
   SheetDescription,
+  SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
 import { useEditorStore, useEditorStoreApi } from '../../model/state/context';
@@ -51,17 +52,17 @@ export function DeclarationDialog({
     >
       {children}
       <SheetContent
-        variant="form"
+        closeLabel="Dismiss drawer"
         finalFocus={finalFocus}
-        className="flex max-w-2xl flex-col overflow-hidden p-0"
+        className="max-w-2xl"
       >
-        <div className="shrink-0 px-6 pt-6 pb-4">
+        <SheetHeader>
           <SheetTitle>Workflow contract</SheetTitle>
           <SheetDescription>
             Define accepted input and the value returned by completed runs.
             Contracts apply after you publish.
           </SheetDescription>
-        </div>
+        </SheetHeader>
         {session === null ? null : (
           <DeclarationForm
             graph={session.graph}

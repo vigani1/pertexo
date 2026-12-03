@@ -5,6 +5,7 @@ import type { ApiClient } from '@/lib/api/client';
 import { formatByteLength } from '@/lib/format/bytes';
 import { ArtifactDownload } from './artifact-download';
 import { pluralWord } from '@/lib/format/count';
+import { withOccurrenceKeys } from '@/lib/occurrence-keys';
 
 /** Metadata only; each ordinary download still checks current file access. */
 export function FilePages({
@@ -20,6 +21,7 @@ export function FilePages({
   });
   if (!parsed.success) return null;
   const bundle = parsed.data;
+  const pages = withOccurrenceKeys(bundle.pages, (page) => page.artifactId);
   const bytes = bundle.pages.reduce(
     (total, page) => total + page.byteLength,
     0,
@@ -36,8 +38,8 @@ export function FilePages({
           summary="Download data pages"
           contentClassName="flex flex-col gap-3"
         >
-          {bundle.pages.map((page, index) => (
-            <div key={`${String(index)}:${page.artifactId}`}>
+          {pages.map(({ item: page, key }, index) => (
+            <div key={key}>
               <p className="mb-1 text-xs text-muted-foreground">
                 Page {index + 1} · {formatByteLength(page.byteLength)}
               </p>

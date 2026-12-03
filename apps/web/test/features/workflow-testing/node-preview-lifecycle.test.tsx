@@ -185,7 +185,11 @@ describe('node test panel', () => {
     const event = userEvent.setup();
     const view = render(panel({ apiClient, nodeId: 'node-a' }));
 
-    fireEvent.change(screen.getByLabelText('Sample input (JSON)'), {
+    const input = screen.getByLabelText('Sample input (JSON)');
+    expect(input).toHaveAccessibleDescription(
+      'Enter the JSON you would start the workflow with. For steps that take mapped inputs, map those fields on the Inputs tab first.',
+    );
+    fireEvent.change(input, {
       target: { value: '{"a":1}' },
     });
     await event.click(

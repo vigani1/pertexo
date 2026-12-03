@@ -27,7 +27,7 @@ it('retains populated run pins, receipts and reservations, and keeps SQL capacit
           versionId,
           workspaceId,
           workflowId,
-          `wf:sha256:${'a'.repeat(64)}`,
+          `wf:sha256:v2:${'a'.repeat(64)}`,
           ownerId,
         ],
       );

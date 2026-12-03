@@ -50,7 +50,7 @@ describe('graph parsing in the browser schema and the server parser', () => {
   it('applies aggregate nested node limits identically in browser and server entrypoints', () => {
     const innerNode = (index: number) => ({
       id: `inner-${String(index)}`,
-      definition: { key: 'core.set', version: 1 },
+      definition: { key: 'core.set', version: 2 },
       position: { x: 0, y: 0 },
       configVersion: 1,
       config: {},
@@ -107,7 +107,7 @@ describe('graph parsing in the browser schema and the server parser', () => {
       nodes: [
         {
           id: 'non-finite',
-          definition: { key: 'core.set', version: 1 },
+          definition: { key: 'core.set', version: 2 },
           position: { x: Number.NaN, y: 0 },
           configVersion: 1,
           config: {},
@@ -175,7 +175,7 @@ describe('graph parsing in the browser schema and the server parser', () => {
     };
     const node = (config: unknown, inputMappings: Record<string, unknown>) => ({
       id: 'bounded',
-      definition: { key: 'core.set', version: 1 },
+      definition: { key: 'core.set', version: 2 },
       position: { x: 0, y: 0 },
       configVersion: 1,
       config,
@@ -320,7 +320,7 @@ describe('graph parsing in the browser schema and the server parser', () => {
     const shared = {};
     const node = {
       id: 'shared',
-      definition: { key: 'core.set', version: 1 },
+      definition: { key: 'core.set', version: 2 },
       position: { x: 0, y: 0 },
       configVersion: 1,
       config: shared,

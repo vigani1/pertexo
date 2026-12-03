@@ -8,7 +8,13 @@ import { useRequestAccountEmailChange } from '../../data/account-security/accoun
 import { newEmailProblem } from '../../forms/field-rules';
 import { ProgressButton } from '@/components/ui/progress-button';
 import { AccountCommandFailure } from './section';
-import { SheetDescription, SheetTitle } from '@/components/ui/sheet';
+import {
+  SheetBody,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
 import { Notice } from '@/components/patterns/notices/inline-notice';
 
 /** Change email: confirmed at the old address, then verified at the new. */
@@ -39,56 +45,61 @@ export function AccountEmailSection({
 
   return (
     <>
-      <SheetTitle>Change email</SheetTitle>
-      <SheetDescription>
-        We confirm it at your current address, then at the new one. Finishing
-        signs you out everywhere.
-      </SheetDescription>
+      <SheetHeader>
+        <SheetTitle>Change email</SheetTitle>
+        <SheetDescription>
+          We confirm it at your current address, then at the new one. Finishing
+          signs you out everywhere.
+        </SheetDescription>
+      </SheetHeader>
       <form
         noValidate
-        className="mt-5 flex max-w-md flex-col gap-4"
+        className="flex min-h-0 flex-1 flex-col"
         onSubmit={submit}
       >
-        <LabelledField
-          id="account-new-email"
-          label="New email"
-          {...fields.field('email')}
-        >
-          {(control) => (
-            <Input
-              {...control}
-              type="email"
-              autoComplete="email"
-              disabled={mutation.isPending}
-              {...fields.control('email')}
-              onChange={(event) => {
-                mutation.reset();
-                fields.setValue('email', event.target.value);
-              }}
+        <SheetBody className="flex flex-col gap-4">
+          <LabelledField
+            id="account-new-email"
+            label="New email"
+            {...fields.field('email')}
+          >
+            {(control) => (
+              <Input
+                {...control}
+                type="email"
+                autoComplete="email"
+                disabled={mutation.isPending}
+                {...fields.control('email')}
+                onChange={(event) => {
+                  mutation.reset();
+                  fields.setValue('email', event.target.value);
+                }}
+              />
+            )}
+          </LabelledField>
+          {mutation.error === null ? null : (
+            <AccountCommandFailure
+              error={mutation.error}
+              action="changing your email"
             />
           )}
-        </LabelledField>
-        {mutation.error === null ? null : (
-          <AccountCommandFailure
-            error={mutation.error}
-            action="changing your email"
-          />
-        )}
-        {mutation.isSuccess ? (
-          <Notice tone="info" glyph="waiting">
-            Check your current inbox to confirm the change. Then verify the new
-            address.
-          </Notice>
-        ) : null}
-        <ProgressButton
-          type="submit"
-          variant="primary"
-          className="w-fit"
-          pending={mutation.isPending}
-          pendingLabel="Sending…"
-        >
-          Change email
-        </ProgressButton>
+          {mutation.isSuccess ? (
+            <Notice tone="info" glyph="waiting">
+              Check your current inbox to confirm the change. Then verify the
+              new address.
+            </Notice>
+          ) : null}
+        </SheetBody>
+        <SheetFooter>
+          <ProgressButton
+            type="submit"
+            variant="primary"
+            pending={mutation.isPending}
+            pendingLabel="Sending…"
+          >
+            Change email
+          </ProgressButton>
+        </SheetFooter>
       </form>
     </>
   );

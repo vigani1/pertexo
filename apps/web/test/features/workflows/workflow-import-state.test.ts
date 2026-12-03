@@ -97,7 +97,6 @@ describe('import form transitions', () => {
     const named = run(initialImportDraft(''), {
       type: 'template-chosen',
       template,
-      name: template.title,
     });
     expect(named.name).toBe(template.title);
   });

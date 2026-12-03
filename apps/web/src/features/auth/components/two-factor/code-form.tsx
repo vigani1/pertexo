@@ -7,9 +7,13 @@ import type { useTwoFactorVerification } from '../../data/two-factor/two-factor-
 export function TwoFactorCodeForm({
   verification,
   secondaryAction,
+  layout,
+  intro,
 }: Readonly<{
   verification: ReturnType<typeof useTwoFactorVerification>;
   secondaryAction?: ReactNode;
+  layout?: 'lens' | 'drawer';
+  intro?: ReactNode;
 }>) {
   const { pending, method } = verification;
   const focusCode = useEffectEvent(() => {
@@ -21,6 +25,7 @@ export function TwoFactorCodeForm({
   return (
     <AuthForm
       secondaryAction={secondaryAction}
+      {...(layout === undefined ? {} : { layout })}
       failure={verification.failure}
       submission={{
         pending: verification.pending,
@@ -30,6 +35,7 @@ export function TwoFactorCodeForm({
         onSubmit: () => void verification.submit(),
       }}
     >
+      {intro}
       <LabelledField
         id="two-factor-code"
         label={

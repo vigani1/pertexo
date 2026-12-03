@@ -1,7 +1,6 @@
 import { StatusGuide } from '@/components/patterns/guidance/status-guide';
 import { WORKFLOW_LIST_GUIDE } from '../../model/guide';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { OrganizationVocabularyControls } from './vocabulary';
 import { isAdministrativeRole } from '@pertexo/policy';
 import { useState, type Ref } from 'react';
 import type { AccessibleWorkspace } from '@pertexo/contracts';
@@ -21,18 +20,23 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { SlidersHorizontalIcon } from 'lucide-react';
+import { Separator } from '@/components/ui/separator';
 import { LoadMore } from '@/components/patterns/lists/load-more';
 import type { ApiClient } from '@/lib/api/client';
 import {
+  clearWorkflowListFilters,
   updateWorkflowListSearch,
   type WorkflowListSearch,
   type WorkflowListSearchUpdate,
 } from '../../model/list-view';
 import { WorkflowTagsDialog } from './tags/dialog';
-import { OrganizationNameFilter } from './vocabulary';
 import { useWorkflowFilterVocabulary } from '../../hooks/organization/use-filter-vocabulary';
-import { WorkflowFilterChoices } from './vocabulary';
-import { OrganizationVocabularyReadFailure } from './vocabulary';
+import {
+  OrganizationNameFilter,
+  OrganizationVocabularyControls,
+  OrganizationVocabularyReadFailure,
+  WorkflowFavoritesFilter,
+} from './vocabulary';
 
 export function WorkflowOrganizationFilters({
   apiClient,
@@ -52,8 +56,6 @@ export function WorkflowOrganizationFilters({
   const [open, setOpen] = useState(false);
   const [managing, setManaging] = useState(false);
   const filterCount = [
-    search.view,
-    search.publication,
     search.folderId,
     search.tagId,
     search.favoritesOnly,
@@ -93,72 +95,65 @@ export function WorkflowOrganizationFilters({
           search={search}
           onChange={(next) => void change(next)}
         />
+        <WorkflowSortControl
+          sort={search.sort ?? 'updated'}
+          onChange={(sort) => void change({ sort })}
+        />
         <Popover open={open} onOpenChange={setOpen}>
-          <PopoverTrigger render={<Button variant="outline" />}>
-            <SlidersHorizontalIcon aria-hidden="true" />
+          <PopoverTrigger render={<Button variant="filter" />}>
+            <SlidersHorizontalIcon
+              aria-hidden="true"
+              data-icon="inline-start"
+            />
             Filters{filterCount === 0 ? '' : ` (${String(filterCount)})`}
           </PopoverTrigger>
           <PopoverContent className="flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-4">
             <PopoverTitle>Filter workflows</PopoverTitle>
-            <WorkflowFilterChoices
-              search={search}
-              onChange={(next) => {
-                void change(next);
+            <WorkflowFavoritesFilter
+              active={search.favoritesOnly === 'true'}
+              onChange={(active) => {
+                void change({ favoritesOnly: active ? 'true' : null });
               }}
-              onFavoritesChange={() => {
-                void onSearchChange((current) =>
-                  updateWorkflowListSearch(current, {
-                    favoritesOnly:
-                      current.favoritesOnly === 'true' ? null : 'true',
-                  }),
-                );
-              }}
-              {...(isAdministrativeRole(workspace.role)
-                ? {
-                    onManage: () => {
-                      setOpen(false);
-                      setManaging(true);
-                    },
-                  }
-                : {})}
-            >
-              <LoadMore
-                subject="tags"
-                label="Load more tags"
-                hasNextPage={vocabulary.hasMoreTags}
-                loading={vocabulary.loadingTags}
-                failed={vocabulary.failedNextTags}
-                onLoadMore={vocabulary.loadMoreTags}
-              />
-            </WorkflowFilterChoices>
-            <Select
-              items={[
-                { value: 'updated', label: 'Recently updated' },
-                { value: 'created', label: 'Oldest first' },
-              ]}
-              value={search.sort ?? 'updated'}
-              onValueChange={(sort) => {
-                if (sort === 'updated' || sort === 'created')
-                  void change({ sort });
-              }}
-            >
-              <SelectTrigger
-                aria-label="Sort workflows"
-                className="w-auto min-w-40"
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectItem value="updated">Recently updated</SelectItem>
-                  <SelectItem value="created">Oldest first</SelectItem>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-            <StatusGuide
-              sections={WORKFLOW_LIST_GUIDE}
-              className="self-start"
             />
+            <div className="flex flex-wrap justify-between gap-2">
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() => void change(clearWorkflowListFilters)}
+              >
+                Clear filters
+              </Button>
+              <StatusGuide sections={WORKFLOW_LIST_GUIDE} />
+            </div>
+            {vocabulary.hasMoreTags || isAdministrativeRole(workspace.role) ? (
+              <>
+                <Separator />
+                <div className="flex flex-wrap items-end gap-2">
+                  <LoadMore
+                    subject="tags"
+                    label="Load more tags"
+                    hasNextPage={vocabulary.hasMoreTags}
+                    loading={vocabulary.loadingTags}
+                    failed={vocabulary.failedNextTags}
+                    onLoadMore={vocabulary.loadMoreTags}
+                  />
+                  {isAdministrativeRole(workspace.role) ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setOpen(false);
+                        setManaging(true);
+                      }}
+                    >
+                      Manage tags…
+                    </Button>
+                  ) : null}
+                </div>
+              </>
+            ) : null}
           </PopoverContent>
         </Popover>
       </div>
@@ -198,18 +193,54 @@ function WorkflowStateFilter({
           ? 'archived'
           : (search.publication ?? search.view ?? 'active'),
       ]}
-      onValueChange={([value]) => {
-        if (value === 'live' || value === 'drafts')
-          onChange({ view: 'active', publication: value });
-        else if (value === 'archived' || value === 'all' || value === 'active')
-          onChange({ view: value, publication: null });
+      onValueChange={([view]) => {
+        if (view === 'live' || view === 'drafts')
+          onChange({ view: 'active', publication: view });
+        else if (view === 'archived' || view === 'all' || view === 'active')
+          onChange({ view, publication: null });
       }}
     >
       <ToggleGroupItem value="active">Active</ToggleGroupItem>
-      <ToggleGroupItem value="all">All</ToggleGroupItem>
-      <ToggleGroupItem value="live">Live</ToggleGroupItem>
+      <ToggleGroupItem value="live">Published</ToggleGroupItem>
       <ToggleGroupItem value="drafts">Drafts</ToggleGroupItem>
       <ToggleGroupItem value="archived">Archived</ToggleGroupItem>
+      <ToggleGroupItem value="all">All</ToggleGroupItem>
     </ToggleGroup>
+  );
+}
+
+const sortOptions = [
+  { value: 'updated', label: 'Recently updated' },
+  { value: 'created', label: 'Oldest first' },
+] as const;
+
+function WorkflowSortControl({
+  sort,
+  onChange,
+}: Readonly<{
+  sort: 'updated' | 'created';
+  onChange: (sort: 'updated' | 'created') => void;
+}>) {
+  return (
+    <Select
+      items={sortOptions}
+      value={sort}
+      onValueChange={(next) => {
+        if (next === 'updated' || next === 'created') onChange(next);
+      }}
+    >
+      <SelectTrigger aria-label="Sort workflows" className="w-43">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectGroup>
+          {sortOptions.map(({ value, label }) => (
+            <SelectItem key={value} value={value}>
+              {label}
+            </SelectItem>
+          ))}
+        </SelectGroup>
+      </SelectContent>
+    </Select>
   );
 }

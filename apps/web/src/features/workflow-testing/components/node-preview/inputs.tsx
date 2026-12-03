@@ -37,6 +37,7 @@ export function PreviewInputFields({
           <Textarea
             id={`test-input-${nodeId}`}
             name="previewInput"
+            aria-describedby={`test-input-description-${nodeId}`}
             autoComplete="off"
             spellCheck={false}
             typography="mono"
@@ -46,6 +47,10 @@ export function PreviewInputFields({
               onInputChange(event.target.value);
             }}
           />
+          <FieldDescription id={`test-input-description-${nodeId}`}>
+            Enter the JSON you would start the workflow with. For steps that
+            take mapped inputs, map those fields on the Inputs tab first.
+          </FieldDescription>
         </Field>
       )}
     </>

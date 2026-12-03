@@ -22,7 +22,7 @@ export function RunsToolbar({
 }>) {
   return (
     <>
-      <StatusGuide sections={RUN_LIST_GUIDE} compact />
+      <StatusGuide sections={RUN_LIST_GUIDE} variant="outline" compact />
       <label className="inline-flex items-center gap-2 text-sm text-muted-foreground">
         <Switch checked={live} onCheckedChange={onLiveChange} />
         Auto-refresh

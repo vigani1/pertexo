@@ -29,9 +29,9 @@ export function HelpMenu({ className }: Readonly<{ className: string }>) {
           {HELP.map((item) => (
             <DropdownMenuLinkItem
               key={item.href}
-              render={
-                <a href={item.href} target="_blank" rel="noopener noreferrer" />
-              }
+              href={item.href}
+              target="_blank"
+              rel="noopener noreferrer"
             >
               <BookOpenIcon aria-hidden="true" />
               {item.label}

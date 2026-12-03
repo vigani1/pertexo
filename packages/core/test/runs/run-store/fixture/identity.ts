@@ -78,7 +78,7 @@ export async function seedIdentityAndExecutables(): Promise<void> {
           versionId,
           workspaceId,
           workflowId,
-          `wf:sha256:${suffix.repeat(64)}`,
+          `wf:sha256:v2:${suffix.repeat(64)}`,
           JSON.stringify({
             graph: {
               nodes: [
@@ -89,11 +89,11 @@ export async function seedIdentityAndExecutables(): Promise<void> {
                 { id: 'loop', definition: { key: 'core.foreach', version: 1 } },
                 {
                   id: 'condition',
-                  definition: { key: 'core.condition', version: 1 },
+                  definition: { key: 'core.condition', version: 2 },
                 },
                 {
                   id: 'switch',
-                  definition: { key: 'core.switch', version: 1 },
+                  definition: { key: 'core.switch', version: 2 },
                 },
               ],
               edges: [],

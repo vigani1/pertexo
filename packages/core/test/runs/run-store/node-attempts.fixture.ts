@@ -217,7 +217,7 @@ export async function seedSlackDispatchPublication(connectionId: string) {
         versionId,
         workspaceA,
         workflowA,
-        `wf:sha256:${createHash('sha256').update(versionId).digest('hex')}`,
+        `wf:sha256:v2:${createHash('sha256').update(versionId).digest('hex')}`,
         JSON.stringify({
           graph: {
             nodes: [

@@ -2,9 +2,8 @@ import { StatusMark } from '@/components/patterns/status/status-mark';
 import { cn } from '@/lib/class-names';
 import { stepTag } from '../../../model/step-inspection/copy';
 import type { RunTimelineModel } from '../../../model/timeline/runs';
-import { toneBorderClass } from '../../../model/presentation/tone-styles';
-import { RunLoadingWave } from './loading-wave';
 import { RunTimelineTrack } from './track';
+import { Row } from '@/components/patterns/lists/row';
 
 /**
  * The signature run view: one row per step invocation on a shared time
@@ -24,14 +23,9 @@ export function RunTimeline({
   onSelectStep: (key: string) => void;
 }>) {
   const span = view.endMs - view.startMs;
-  // Queued, or started without a step yet: the loading wave runs under the
-  // plan of steps until the first one starts.
-  const waiting =
-    active && view.rows.every((row) => row.status === 'not_started');
   if (view.rows.length === 0)
     return (
       <div className="relative grid h-64 place-items-center overflow-hidden rounded-xl border border-surface-ink/6">
-        {active ? <RunLoadingWave /> : null}
         <p className="relative text-sm text-muted-foreground">
           {active
             ? 'Waiting for the first step to start…'
@@ -48,7 +42,6 @@ export function RunTimeline({
         active && 'live-edge',
       )}
     >
-      {waiting ? <RunLoadingWave /> : null}
       <div
         aria-hidden="true"
         className="grid grid-cols-[9rem_minmax(0,1fr)] px-2.5 font-mono text-micro text-subtle-foreground @xl:grid-cols-[13rem_minmax(0,1fr)]"
@@ -66,25 +59,19 @@ export function RunTimeline({
           ))}
         </div>
       </div>
-      <ol aria-label="Steps in this run" className="relative flex flex-col">
+      <ol
+        aria-label="Steps in this run"
+        className="relative flex flex-col gap-1"
+      >
         {view.rows.map((row) => {
           const selected = row.key === selectedKey;
           return (
-            // The divider is an inset line, not the row's border, so a
-            // selected or hovered row hides the lines on both its edges.
-            <li
-              key={row.key}
-              className="relative before:pointer-events-none before:absolute before:inset-x-2.5 before:top-0 before:h-px before:bg-surface-ink/5 first:before:hidden has-[button:hover]:before:opacity-0 has-[[aria-pressed=true]]:before:opacity-0 [:has(button:hover)+&]:before:opacity-0 [:has([aria-pressed=true])+&]:before:opacity-0"
-            >
+            <Row key={row.key} frame="bare" selected={selected}>
               <button
                 type="button"
                 aria-pressed={selected}
                 aria-label={`${row.label}: ${row.statusLabel}, ${stepTag(row, nowMs)}`}
-                className={cn(
-                  'grid h-13 w-full grid-cols-[9rem_minmax(0,1fr)] items-center rounded-lg px-2.5 text-left outline-none transition-colors duration-(--duration-quick) hover:bg-select focus-ring motion-reduce:transition-none @xl:grid-cols-[13rem_minmax(0,1fr)]',
-                  selected &&
-                    'bg-action-soft inset-ring inset-ring-action-line hover:bg-action-soft',
-                )}
+                className="grid h-13 w-full grid-cols-[9rem_minmax(0,1fr)] items-center rounded-[inherit] px-2.5 text-left outline-none focus-ring @xl:grid-cols-[13rem_minmax(0,1fr)]"
                 onClick={() => {
                   onSelectStep(row.key);
                 }}
@@ -95,18 +82,7 @@ export function RunTimeline({
                     row.agentWork !== undefined && 'pl-4',
                   )}
                 >
-                  <span
-                    className={cn(
-                      'grid size-7 shrink-0 place-items-center rounded-md border bg-card',
-                      toneBorderClass[row.tone],
-                    )}
-                  >
-                    <StatusMark
-                      display="mark"
-                      tone={row.tone}
-                      className="size-3.5"
-                    />
-                  </span>
+                  <StatusMark display="mark" tone={row.tone} />
                   <span className="min-w-0 leading-tight">
                     <span className="block truncate text-label font-semibold">
                       {row.label}
@@ -128,7 +104,7 @@ export function RunTimeline({
                   />
                 </span>
               </button>
-            </li>
+            </Row>
           );
         })}
       </ol>

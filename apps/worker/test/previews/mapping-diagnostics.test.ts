@@ -42,7 +42,7 @@ it.each([
       const lease = {
         ...leaseFixture({
           id: 'node-1',
-          definition: { key: 'core.set', version: 1 },
+          definition: { key: 'core.set', version: 2 },
           configVersion: 1,
           config: {},
           connectionRefs: {},
@@ -70,7 +70,7 @@ it('keeps syntactically valid absent-data mappings optional', async () => {
   try {
     const lease = leaseFixture({
       id: 'node-1',
-      definition: { key: 'core.set', version: 1 },
+      definition: { key: 'core.set', version: 2 },
       configVersion: 1,
       config: {},
       connectionRefs: {},
@@ -94,7 +94,7 @@ it('keeps long escaped field/path identifiers within the persisted diagnostic li
   try {
     const lease = leaseFixture({
       id: 'node-1',
-      definition: { key: 'core.set', version: 1 },
+      definition: { key: 'core.set', version: 2 },
       configVersion: 1,
       config: {},
       connectionRefs: {},

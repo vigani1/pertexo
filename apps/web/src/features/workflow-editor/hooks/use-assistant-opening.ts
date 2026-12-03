@@ -15,19 +15,23 @@ export function useAssistantOpening({
   onOpen: () => void;
   canvasRef: RefObject<HTMLDivElement | null>;
 }>) {
-  const [open, setOpen] = useState(false);
+  const [panel, setPanel] = useState<'closed' | 'assistant' | 'step'>('closed');
 
   return {
-    open,
+    open: panel !== 'closed',
+    active: panel === 'assistant',
+    showStep: () => {
+      setPanel((current) => (current === 'assistant' ? 'step' : current));
+    },
     /** What the command bar needs to open the panel. */
     chrome: {
       openProposal: () => {
         onOpen();
-        setOpen(true);
+        setPanel('assistant');
       },
     },
     close: () => {
-      setOpen(false);
+      setPanel('closed');
       const trigger = document.querySelector<HTMLElement>(
         `[${ASSISTANT_TRIGGER_ATTRIBUTE}]`,
       );

@@ -66,26 +66,18 @@ export function useSharingEditor<
     },
   );
   const revisionConflict = isRevisionConflict(command.cause);
-  const denied =
-    reader.isError &&
-    isApiError(reader.error) &&
-    [401, 403, 404].includes(reader.error.status ?? 0);
-  function currentSnapshot(): Snapshot | undefined {
-    if (denied || resourceId === undefined) return undefined;
-    return edited?.resourceId === resourceId ? edited.snapshot : reader.data;
-  }
-  const snapshot = currentSnapshot();
-  const locked = command.pending || command.uncertain || command.expired;
-  const closeLocked =
-    command.pending || (command.uncertain && !command.expired);
-  const stale =
-    snapshot !== undefined &&
-    reader.data !== undefined &&
-    (snapshot.revision !== reader.data.revision || revisionConflict);
+  const snapshot = visibleSharingSnapshot(resourceId, reader, edited);
+  const { locked, closeLocked } = sharingCommandLocks(command);
+  const stale = sharingRevisionChanged(snapshot, reader.data, revisionConflict);
   const canChangeSharing =
     snapshot !== undefined && !locked && !stale && reader.isSuccess;
   // Reading the current grants does not create an edit to save.
   const canSaveChanges = canChangeSharing && snapshot !== reader.data;
+  const canReview =
+    reader.isSuccess &&
+    !reader.isFetching &&
+    snapshot !== undefined &&
+    reader.data.revision !== snapshot.revision;
   return {
     reader,
     readFailure: sharingReadFailure(reader, locked),
@@ -99,22 +91,9 @@ export function useSharingEditor<
     closeLocked,
     stale,
     canSaveChanges,
-    canReview:
-      reader.isSuccess &&
-      !reader.isFetching &&
-      snapshot !== undefined &&
-      reader.data.revision !== snapshot.revision,
+    canReview,
     review: () => {
-      if (
-        locked ||
-        resourceId === undefined ||
-        snapshot === undefined ||
-        reader.data === undefined ||
-        !reader.isSuccess ||
-        reader.isFetching ||
-        reader.data.revision === snapshot.revision
-      )
-        return;
+      if (!canReview || locked || resourceId === undefined) return;
       setEdited({
         resourceId,
         snapshot: { ...snapshot, revision: reader.data.revision },
@@ -144,6 +123,44 @@ export function useSharingEditor<
       }
     },
   };
+}
+
+function visibleSharingSnapshot<Snapshot>(
+  resourceId: string | undefined,
+  reader: UseQueryResult<Snapshot>,
+  edited: Readonly<{ resourceId: string; snapshot: Snapshot }> | undefined,
+) {
+  if (resourceId === undefined) return undefined;
+  if (
+    reader.isError &&
+    isApiError(reader.error) &&
+    [401, 403, 404].includes(reader.error.status ?? 0)
+  )
+    return undefined;
+  return edited?.resourceId === resourceId ? edited.snapshot : reader.data;
+}
+
+function sharingCommandLocks({
+  pending,
+  uncertain,
+  expired,
+}: Readonly<{ pending: boolean; uncertain: boolean; expired: boolean }>) {
+  return {
+    locked: pending || uncertain || expired,
+    closeLocked: pending || (uncertain && !expired),
+  };
+}
+
+function sharingRevisionChanged(
+  snapshot: Readonly<{ revision: number }> | undefined,
+  current: Readonly<{ revision: number }> | undefined,
+  revisionConflict: boolean,
+) {
+  return (
+    snapshot !== undefined &&
+    current !== undefined &&
+    (snapshot.revision !== current.revision || revisionConflict)
+  );
 }
 
 /** Retrying a read never changes the locally edited snapshot. */

@@ -13,3 +13,14 @@ export function Kbd({ className, ...props }: ComponentProps<'kbd'>) {
     />
   );
 }
+
+export function SearchShortcutHint({ children }: ComponentProps<'kbd'>) {
+  return (
+    <Kbd
+      aria-hidden="true"
+      className="absolute top-1/2 right-3 hidden -translate-y-1/2 sm:peer-placeholder-shown:inline-flex pointer-coarse:hidden"
+    >
+      {children}
+    </Kbd>
+  );
+}

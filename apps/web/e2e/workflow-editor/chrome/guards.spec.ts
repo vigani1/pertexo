@@ -19,7 +19,7 @@ test('applies schema controls live and keeps invalid numbers as guarded scratch'
     nodes: [
       {
         id: 'node-a',
-        definition: { key: 'core.set', version: 1 },
+        definition: { key: 'core.set', version: 2 },
         position: { x: 80, y: 80 },
         configVersion: 1,
         config: { count: 7, legacy: { preserved: true } },

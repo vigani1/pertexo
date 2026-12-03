@@ -8,6 +8,8 @@ import { ProgressButton } from '@/components/ui/progress-button';
 import {
   Sheet,
   SheetContent,
+  SheetBody,
+  SheetHeader,
   SheetTitle,
   SheetDescription,
 } from '@/components/ui/sheet';
@@ -125,11 +127,17 @@ export function TwoFactorSetupDialog({
         if (!open && !busy && stage.kind !== 'codes') onClose();
       }}
     >
-      <SheetContent variant="form" aria-busy={busy || undefined}>
-        <SheetTitle ref={title} tabIndex={-1} className="outline-none">
-          {stage.kind === 'codes' ? 'Save your recovery codes' : copy.title}
-        </SheetTitle>
-        <SheetDescription>{copy.description}</SheetDescription>
+      <SheetContent
+        closeLabel="Dismiss drawer"
+        closeDisabled={busy || stage.kind === 'codes'}
+        aria-busy={busy || undefined}
+      >
+        <SheetHeader>
+          <SheetTitle ref={title} tabIndex={-1} className="outline-none">
+            {stage.kind === 'codes' ? 'Save your recovery codes' : copy.title}
+          </SheetTitle>
+          <SheetDescription>{copy.description}</SheetDescription>
+        </SheetHeader>
         <SetupStage
           stage={stage}
           password={
@@ -175,31 +183,33 @@ function PasswordSetup({
   return (
     <form
       noValidate
-      className="mt-6 flex flex-col gap-4"
+      className="flex min-h-0 flex-1 flex-col"
       onSubmit={(event) => {
         event.preventDefault();
         void onSubmit();
       }}
     >
-      <PasswordField
-        id="two-factor-password"
-        label="Current password"
-        autoComplete="current-password"
-        disabled={busy}
-        {...fields.field('password')}
-        {...fields.control('password')}
-      />
-      {failure === undefined ? null : (
-        <AccountCommandFailure
-          error={failure}
-          action="changing two-factor sign-in"
-          message={
-            isApiError(failure) && failure.status === 400
-              ? 'Your current password wasn’t accepted. Check it and try again.'
-              : undefined
-          }
+      <SheetBody className="flex flex-col gap-4">
+        <PasswordField
+          id="two-factor-password"
+          label="Current password"
+          autoComplete="current-password"
+          disabled={busy}
+          {...fields.field('password')}
+          {...fields.control('password')}
         />
-      )}
+        {failure === undefined ? null : (
+          <AccountCommandFailure
+            error={failure}
+            action="changing two-factor sign-in"
+            message={
+              isApiError(failure) && failure.status === 400
+                ? 'Your current password wasn’t accepted. Check it and try again.'
+                : undefined
+            }
+          />
+        )}
+      </SheetBody>
       <SheetFooter>
         <Button type="button" variant="ghost" disabled={busy} onClick={onClose}>
           Cancel
@@ -237,22 +247,21 @@ function SetupStage({
   if (stage.kind === 'password') return password;
   if (stage.kind === 'verify')
     return (
-      <div className="mt-6 flex flex-col gap-5">
-        <EnrollmentKey uri={stage.uri} />
-        <TwoFactorCodeForm
-          verification={verification}
-          secondaryAction={
-            <Button
-              type="button"
-              variant="ghost"
-              disabled={busy}
-              onClick={onClose}
-            >
-              Cancel setup
-            </Button>
-          }
-        />
-      </div>
+      <TwoFactorCodeForm
+        layout="drawer"
+        intro={<EnrollmentKey uri={stage.uri} />}
+        verification={verification}
+        secondaryAction={
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={busy}
+            onClick={onClose}
+          >
+            Cancel setup
+          </Button>
+        }
+      />
     );
   return (
     <RecoveryCodes codes={stage.codes} onDone={onComplete} pending={closing} />

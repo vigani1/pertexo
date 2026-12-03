@@ -1,12 +1,8 @@
-import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { selectOutputVariant } from '@pertexo/node-sdk';
 import { isRecord } from '@pertexo/workflow-model';
 
-import {
-  PLATFORM_NODE_CATALOG,
-  platformBrowserNodeDefinitionCatalog,
-} from '../src/index.js';
+import { platformBrowserNodeDefinitionCatalog } from '../src/index.js';
 
 function expectDeepFrozen(value: unknown): void {
   if (value === null || typeof value !== 'object') return;
@@ -14,23 +10,7 @@ function expectDeepFrozen(value: unknown): void {
   for (const child of Object.values(value)) expectDeepFrozen(child);
 }
 
-import { isLegacyDefinition } from './legacy-catalog.js';
-
 describe('browser-safe platform catalog projection', () => {
-  it('preserves the browser projection and implicit execution class of every legacy definition', () => {
-    const definitions = platformBrowserNodeDefinitionCatalog()
-      .definitions.filter(({ definition }) => isLegacyDefinition(definition))
-      .map(({ presentation: _presentation, ...projection }) => projection);
-    const projection = JSON.stringify({ definitions });
-    expect(createHash('sha256').update(projection).digest('hex')).toBe(
-      'b03fc3cb0eec3e7943bf07f0519a65d1c62c7243e98c21779cf8fe1715b31ab4',
-    );
-    for (const manifest of PLATFORM_NODE_CATALOG.definitions.filter(
-      ({ definition }) => isLegacyDefinition(definition),
-    ))
-      expect(manifest, manifest.definition.key).not.toHaveProperty('execution');
-  });
-
   it('returns deterministic metadata and schemas without runtime identities', () => {
     const first = platformBrowserNodeDefinitionCatalog();
     const second = platformBrowserNodeDefinitionCatalog();

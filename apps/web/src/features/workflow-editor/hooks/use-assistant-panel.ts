@@ -43,9 +43,10 @@ export function useAssistantPanel({
     setAsked(undefined);
     void disclosure.mutateAsync().catch(() => undefined);
   }
-  // Where requests go is read once, when the panel opens.
-  // oxlint-disable-next-line react/exhaustive-deps
-  useEffect(checkAssistant, []);
+  const { mutate: readDisclosure } = disclosure;
+  useEffect(() => {
+    readDisclosure();
+  }, [readDisclosure]);
 
   return {
     canRequest: destination?.kind === 'ready' && !stale,
@@ -92,21 +93,25 @@ export function useAssistantPanel({
 }
 
 /**
- * Escape puts a panel away from inside it, or when nothing else has focus
- * (a field the model was busy with gives focus back to the page).
+ * Escape puts the assistant away while focus is in the editor. A nested
+ * dialog or menu keeps its own Escape handling.
  */
 export function useEscapeFromPanel(
   panelRef: RefObject<HTMLElement | null>,
+  active: boolean,
   close: () => void,
 ) {
   useEffect(() => {
+    if (!active) return;
     function onKeyDown(event: KeyboardEvent) {
       if (event.key !== 'Escape' || event.defaultPrevented) return;
-      const active = document.activeElement;
+      const focused = document.activeElement;
+      const workspace = panelRef.current?.closest('[data-editor-workspace]');
+      if (focused !== document.body && !workspace?.contains(focused)) return;
       if (
-        active !== null &&
-        active !== document.body &&
-        panelRef.current?.contains(active) !== true
+        focused?.closest(
+          '[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"]',
+        )
       )
         return;
       event.preventDefault();
@@ -116,7 +121,7 @@ export function useEscapeFromPanel(
     return () => {
       window.removeEventListener('keydown', onKeyDown);
     };
-  });
+  }, [active, close, panelRef]);
 }
 
 function proposalReview(result: DraftProposalResult | undefined) {
@@ -137,10 +142,12 @@ function proposalActivity({
 }
 
 export function useAssistantPanelFocus({
+  active,
   canRequest,
   requestRef,
   review,
 }: Readonly<{
+  active: boolean;
   canRequest: boolean;
   requestRef: RefObject<HTMLTextAreaElement | null>;
   review: ReturnType<typeof useAssistantPanel>['review'];
@@ -149,22 +156,24 @@ export function useAssistantPanelFocus({
   const reviewRef = useRef<HTMLElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    panelRef.current?.focus();
-  }, []);
+    if (active) panelRef.current?.focus({ preventScroll: true });
+  }, [active]);
   useLayoutEffect(() => {
     if (
+      active &&
       canRequest &&
       (document.activeElement === panelRef.current ||
         document.activeElement === document.body)
     )
       requestRef.current?.focus();
-  }, [canRequest, requestRef]);
+  }, [active, canRequest, requestRef]);
   useLayoutEffect(() => {
     const proposal = reviewRef.current;
     const scroll = scrollRef.current;
-    if (review === undefined || proposal === null || scroll === null) return;
+    if (!active || review === undefined || proposal === null || scroll === null)
+      return;
     proposal.focus({ preventScroll: true });
     scroll.scrollTop = proposal.offsetTop;
-  }, [review]);
+  }, [active, review]);
   return { panelRef, reviewRef, scrollRef };
 }

@@ -35,6 +35,7 @@ export const NOT_LIMITS = Object.freeze({
   'packages/rate-limit/src/limiters/distributed-rate-limiter.ts: 6':
     'the length of the Lua script’s admission reply',
   'packages/templates/src/catalog.ts: 2': 'template versions',
+  'packages/templates/src/catalog.ts: 3': 'template versions',
   'packages/nodes-core/src/data/tables/data-tables.definition.ts: 2':
     'executor ABI versions',
   'packages/nodes-core/src/data/date/date.schemas.ts: "24 hours"':

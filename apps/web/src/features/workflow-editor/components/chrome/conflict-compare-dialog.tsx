@@ -4,9 +4,12 @@ import { MinusIcon, PencilIcon, PlusIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
+  SheetBody,
   SheetClose,
   SheetContent,
   SheetDescription,
+  SheetFooter,
+  SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -39,53 +42,61 @@ export function ConflictCompareDialog({
   const lines = comparison.lines;
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent variant="form">
-        <SheetTitle>Your copy and theirs</SheetTitle>
-        <SheetDescription>
-          Keep mine saves your copy over theirs. Load theirs replaces your copy.
-        </SheetDescription>
-        <Tabs defaultValue="steps" className="mt-4">
-          <TabsList>
-            <TabsTrigger value="steps">Changes</TabsTrigger>
-            <TabsTrigger value="json">JSON</TabsTrigger>
-          </TabsList>
-          <TabsContent value="steps" className="pt-4">
-            {lines.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                {comparison.layoutOnly
-                  ? 'Only step layout differs.'
-                  : 'No definition differences.'}
-              </p>
-            ) : (
-              <ul className="flex max-h-80 flex-col gap-2 overflow-y-auto pr-1">
-                {lines.map((line) => (
-                  <li
-                    key={`${line.target}:${line.id}`}
-                    className="flex items-center gap-3 text-sm"
-                  >
-                    <LineIcon kind={line.kind} />
-                    <span className="min-w-0 flex-1 truncate">
-                      <span className="font-medium">{line.label}</span>
-                      <span className="text-subtle-foreground">
-                        {' '}
-                        · {lineWords(line)}
+      <SheetContent closeLabel="Dismiss drawer">
+        <SheetHeader>
+          <SheetTitle>Your copy and theirs</SheetTitle>
+          <SheetDescription>
+            Keep mine saves your copy over theirs. Load theirs replaces your
+            copy.
+          </SheetDescription>
+        </SheetHeader>
+        <SheetBody>
+          <Tabs defaultValue="steps">
+            <TabsList>
+              <TabsTrigger value="steps">Changes</TabsTrigger>
+              <TabsTrigger value="json">JSON</TabsTrigger>
+            </TabsList>
+            <TabsContent value="steps" className="pt-4">
+              {lines.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  {comparison.layoutOnly
+                    ? 'Only step layout differs.'
+                    : 'No definition differences.'}
+                </p>
+              ) : (
+                <ul className="flex flex-col gap-2">
+                  {lines.map((line) => (
+                    <li
+                      key={`${line.target}:${line.id}`}
+                      className="flex items-center gap-3 text-sm"
+                    >
+                      <LineIcon kind={line.kind} />
+                      <span className="min-w-0 flex-1 truncate">
+                        <span className="font-medium">{line.label}</span>
+                        <span className="text-subtle-foreground">
+                          {' '}
+                          · {lineWords(line)}
+                        </span>
                       </span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </TabsContent>
-          <TabsContent value="json" className="grid gap-3 pt-4 lg:grid-cols-2">
-            <GraphJson label="Your copy" graph={conflict.local} />
-            <GraphJson label="Their version" graph={conflict.remote} />
-          </TabsContent>
-        </Tabs>
-        <div className="mt-6 flex justify-end">
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </TabsContent>
+            <TabsContent
+              value="json"
+              className="grid gap-3 pt-4 lg:grid-cols-2"
+            >
+              <GraphJson label="Your copy" graph={conflict.local} />
+              <GraphJson label="Their version" graph={conflict.remote} />
+            </TabsContent>
+          </Tabs>
+        </SheetBody>
+        <SheetFooter>
           <SheetClose render={<Button type="button" variant="ghost" />}>
             Close
           </SheetClose>
-        </div>
+        </SheetFooter>
       </SheetContent>
     </Sheet>
   );

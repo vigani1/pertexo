@@ -48,8 +48,11 @@ export function shownPorts(
   if (taskPorts !== undefined) {
     // A Timed out link left from before the step stopped offering it stays
     // drawn, so it can be seen and removed.
-    const linked = new Set(Object.keys(portLinks(node, level, side, noTitles)));
-    return ports.filter((port) => taskPorts.includes(port) || linked.has(port));
+    const visible = new Set([
+      ...taskPorts,
+      ...Object.keys(portLinks(node, level, side, noTitles)),
+    ]);
+    return ports.filter((port) => visible.has(port));
   }
   const categoryPorts = configuredCategoryPorts(node, side);
   if (categoryPorts !== undefined) {

@@ -1,4 +1,4 @@
-import { LiveRunCounts } from '../components/run-count';
+import { RunCountSnapshot } from '../components/run-count';
 import { runStatisticsQueryOptions } from '../data/statistics.queries';
 import { Disclosure } from '@/components/ui/disclosure';
 import type {
@@ -18,6 +18,7 @@ import {
   workflowSummaryQueryOptions,
 } from '@/features/workflows/workflows-queries.public';
 import type { ApiClient } from '@/lib/api/client';
+import { shownData } from '@/lib/api/error-copy';
 import {
   RunFilters,
   RunTriggerFilter,
@@ -49,7 +50,6 @@ function WorkflowFilter({
   const initialText = workflowName ?? search.workflowNamePrefix ?? '';
   return (
     <WorkflowPicker
-      key={`${search.workflowId ?? ''}:${search.workflowNamePrefix ?? ''}:${workflowName ?? ''}`}
       workflows={workflows}
       initialText={initialText}
       onPickWorkflow={(workflow) => {
@@ -113,14 +113,15 @@ export function RunHistoryPage({
   });
   const workflowName =
     search.workflowId === undefined ? undefined : selected.data?.name;
+  const shownStatistics = shownData(statistics);
 
   const historyOptions = (
     <Disclosure summary="History options">
       <div className="flex flex-wrap items-center gap-3">
-        {statistics.data === undefined ? null : (
-          <LiveRunCounts current={statistics.data.current} />
-        )}
         <RunTriggerFilter search={search} onSearchChange={onSearchChange} />
+        {shownStatistics === undefined ? null : (
+          <RunCountSnapshot statistics={shownStatistics} />
+        )}
         <RunsToolbar
           live={live}
           onLiveChange={setLive}
@@ -168,6 +169,7 @@ export function RunHistoryPage({
               ) : undefined
             }
           />
+          {historyOptions}
           <RunResults
             search={search}
             onSearchChange={onSearchChange}
@@ -184,7 +186,6 @@ export function RunHistoryPage({
             }
             scope={{ apiClient, userId: user.id, workspace }}
           />
-          {historyOptions}
         </>
       ) : (
         <>

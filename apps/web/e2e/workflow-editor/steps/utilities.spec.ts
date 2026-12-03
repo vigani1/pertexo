@@ -32,7 +32,7 @@ for (const theme of ['light', 'dark'] as const)
           {
             id: 'format',
             label: 'Prepare message',
-            definition: { key: 'core.text', version: 1 },
+            definition: { key: 'core.text', version: 2 },
             configVersion: 1,
             config: { operation: 'trim' },
             inputMappings: { value: { kind: 'literal', value: ' a b ' } },

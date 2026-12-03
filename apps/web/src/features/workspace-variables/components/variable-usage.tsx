@@ -1,6 +1,9 @@
 import {
   Sheet,
   SheetContent,
+  SheetBody,
+  SheetFooter,
+  SheetHeader,
   SheetTitle,
   SheetDescription,
 } from '@/components/ui/sheet';
@@ -185,28 +188,39 @@ function VariableUsage({
         </Notice>
       ) : null}
       {onRemove === undefined ? null : (
-        <>
-          <Notice tone="warning">
-            {phase === 'failed'
-              ? 'This check didn’t finish, so workflows it didn’t reach may still use this name. New runs that require it will fail; existing snapshots stay unchanged.'
-              : 'Removing a name does not rewrite these references. New runs that require it will fail; existing snapshots stay unchanged.'}
-          </Notice>
-          <Button
-            type="button"
-            variant="destructive"
-            disabled={phase === 'checking'}
-            onClick={onRemove}
-          >
-            {phase === 'failed' ? 'Remove anyway' : 'Remove from draft'}
-          </Button>
-          {phase === 'checking' ? (
-            <p className="text-xs text-muted-foreground">
-              You can remove this name when the check finishes.
-            </p>
-          ) : null}
-        </>
+        <RemoveUsedVariable phase={phase} onRemove={onRemove} />
       )}
     </div>
+  );
+}
+
+function RemoveUsedVariable({
+  phase,
+  onRemove,
+}: Readonly<{ phase: UsageCheckPhase; onRemove: () => void }>) {
+  const incomplete = phase === 'failed';
+  const checking = phase === 'checking';
+  return (
+    <>
+      <Notice tone="warning">
+        {incomplete
+          ? 'This check didn’t finish, so workflows it didn’t reach may still use this name. New runs that require it will fail; existing snapshots stay unchanged.'
+          : 'Removing a name does not rewrite these references. New runs that require it will fail; existing snapshots stay unchanged.'}
+      </Notice>
+      <Button
+        type="button"
+        variant="destructive"
+        disabled={checking}
+        onClick={onRemove}
+      >
+        {incomplete ? 'Remove anyway' : 'Remove from draft'}
+      </Button>
+      {checking ? (
+        <p className="text-xs text-muted-foreground">
+          You can remove this name when the check finishes.
+        </p>
+      ) : null}
+    </>
   );
 }
 
@@ -228,27 +242,25 @@ export function VariableUsageDialog({
         if (!open) onClose();
       }}
     >
-      <SheetContent variant="form" className="max-h-[85dvh] overflow-y-auto">
-        <div className="mb-4 flex flex-col gap-2">
+      <SheetContent closeLabel="Dismiss drawer">
+        <SheetHeader>
           <SheetTitle>References to {name}</SheetTitle>
           <SheetDescription>
             Check current uses before changing this shared name.
           </SheetDescription>
-        </div>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="mb-4"
-          onClick={onClose}
-        >
-          Close references
-        </Button>
-        <VariableUsage
-          scope={scope}
-          name={name}
-          {...(onRemove === undefined ? {} : { onRemove })}
-        />
+        </SheetHeader>
+        <SheetBody>
+          <VariableUsage
+            scope={scope}
+            name={name}
+            {...(onRemove === undefined ? {} : { onRemove })}
+          />
+        </SheetBody>
+        <SheetFooter>
+          <Button type="button" variant="outline" size="sm" onClick={onClose}>
+            Close references
+          </Button>
+        </SheetFooter>
       </SheetContent>
     </Sheet>
   );

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { DialogFooter } from '@/components/ui/dialog';
+import { SheetBody, SheetFooter } from '@/components/ui/sheet';
 import { Notice } from '@/components/patterns/notices/inline-notice';
 import { ProgressButton } from '@/components/ui/progress-button';
 import { cn } from '@/lib/class-names';
@@ -15,6 +16,7 @@ export function AuthForm({
   children,
   submission,
   secondaryAction,
+  layout = 'lens',
 }: Readonly<{
   failure: string | undefined;
   /** One way out of the failure, e.g. a link to reset the password. */
@@ -22,6 +24,7 @@ export function AuthForm({
   className?: string;
   children: ReactNode;
   secondaryAction?: ReactNode;
+  layout?: 'lens' | 'drawer';
   submission: Readonly<{
     pending: boolean;
     pendingLabel: string;
@@ -42,7 +45,11 @@ export function AuthForm({
     <ProgressButton
       type="submit"
       variant="primary"
-      className={secondaryAction === undefined ? 'mt-1 w-full' : undefined}
+      className={
+        layout === 'lens' && secondaryAction === undefined
+          ? 'mt-1 w-full'
+          : undefined
+      }
       pending={pending}
       pendingLabel={pendingLabel}
       waitSeconds={waitSeconds}
@@ -50,28 +57,49 @@ export function AuthForm({
       {submitLabel}
     </ProgressButton>
   );
-  return (
-    <form
-      noValidate
-      className={cn('flex flex-col gap-4', className)}
-      onSubmit={(event) => {
-        event.preventDefault();
-        onSubmit();
-      }}
-    >
+  const fields = (
+    <>
       {children}
       {failure === undefined ? null : (
         <Notice tone="destructive" action={failureAction}>
           {failure}
         </Notice>
       )}
-      {secondaryAction === undefined ? (
-        submit
+    </>
+  );
+  return (
+    <form
+      noValidate
+      className={cn(
+        'flex flex-col',
+        layout === 'drawer' ? 'min-h-0 flex-1' : 'gap-4',
+        className,
+      )}
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSubmit();
+      }}
+    >
+      {layout === 'drawer' ? (
+        <>
+          <SheetBody className="flex flex-col gap-4">{fields}</SheetBody>
+          <SheetFooter>
+            {secondaryAction}
+            {submit}
+          </SheetFooter>
+        </>
       ) : (
-        <DialogFooter>
-          {secondaryAction}
-          {submit}
-        </DialogFooter>
+        <>
+          {fields}
+          {secondaryAction === undefined ? (
+            submit
+          ) : (
+            <DialogFooter>
+              {secondaryAction}
+              {submit}
+            </DialogFooter>
+          )}
+        </>
       )}
     </form>
   );

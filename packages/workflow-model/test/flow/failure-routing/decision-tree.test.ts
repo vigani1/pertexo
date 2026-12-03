@@ -1,3 +1,4 @@
+import { CORE_INLINE_DEFINITION_VERSION } from '../../../src/flow/control-nodes/control-node-definitions.js';
 import { describe, expect, it } from 'vitest';
 import {
   inspectWorkflowDecisionTree,
@@ -6,7 +7,17 @@ import {
 import type { WorkflowEdge } from '../../../src/graph/workflow-graph.schemas.js';
 const node = (id: string, key = 'core.set'): DecisionTreeNode => ({
   id,
-  definition: { key, version: 1 },
+  definition: {
+    key,
+    version: [
+      'core.condition',
+      'core.switch',
+      'core.merge',
+      'core.set',
+    ].includes(key)
+      ? CORE_INLINE_DEFINITION_VERSION
+      : 1,
+  },
 });
 const edge = (source: string, target: string, port = 'out'): WorkflowEdge => ({
   id: `${source}-${target}`,

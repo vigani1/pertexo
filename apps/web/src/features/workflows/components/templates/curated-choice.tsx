@@ -1,11 +1,10 @@
-import { QUERY_FRESHNESS } from '@/lib/api/query-timings';
-import { QueryView } from '@/components/patterns/states/query-view';
-import { useEffect, useEffectEvent } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import {
+  QueryView,
+  type ReadQuery,
+} from '@/components/patterns/states/query-view';
+import type { NodeDefinitionListResponse } from '@pertexo/contracts';
 import { CURATED_WORKFLOW_TEMPLATES } from '@pertexo/templates';
 import { Button } from '@/components/ui/button';
-import { authoringCatalogQueryOptions } from '@/features/catalog/catalog-queries.public';
-import type { ApiClient } from '@/lib/api/client';
 import { cn } from '@/lib/class-names';
 import {
   templateUnavailableReasons,
@@ -16,48 +15,19 @@ import { Disclosure } from '@/components/ui/disclosure';
 
 /**
  * Ready-made workflows, each drawn as its own thread: one line on what it
- * does, and what it takes and touches folded under Details. `initialId` is
- * chosen once this workspace's catalog shows it can be built; otherwise its
- * reasons show and nothing is chosen.
+ * does, and what it takes and touches folded under Details.
  */
 export function CuratedTemplateChoice({
-  apiClient,
-  userId,
+  catalog,
   disabled,
   selectedId,
-  initialId,
   onChoose,
 }: Readonly<{
-  apiClient: ApiClient;
-  userId: string;
+  catalog: ReadQuery<Readonly<{ definitions: NodeDefinitionListResponse }>>;
   disabled: boolean;
   selectedId: string | undefined;
-  initialId?: string | undefined;
   onChoose: (template: CuratedTemplate) => void;
 }>) {
-  const catalog = useQuery({
-    ...authoringCatalogQueryOptions(apiClient, userId),
-    staleTime: QUERY_FRESHNESS.none,
-  });
-  const chooseInitial = useEffectEvent((template: CuratedTemplate) => {
-    onChoose(template);
-  });
-  const definitions =
-    catalog.isFetching || catalog.isError
-      ? undefined
-      : catalog.data?.definitions;
-  useEffect(() => {
-    if (initialId === undefined || definitions === undefined || disabled)
-      return;
-    const initial = CURATED_WORKFLOW_TEMPLATES.find(
-      (template) => template.templateId === initialId,
-    );
-    if (
-      initial !== undefined &&
-      templateUnavailableReasons(initial, definitions).length === 0
-    )
-      chooseInitial(initial);
-  }, [definitions, disabled, initialId]);
   return (
     <section
       aria-label="Curated workflow examples"

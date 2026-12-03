@@ -12,7 +12,7 @@ import { LastRunContext } from '../model/canvas/last-run-context';
 import { useLastRun } from '../hooks/use-last-run';
 import { useCanvasFraming } from '../hooks/canvas/use-framing';
 import { CanvasTopTools } from './canvas/last-run-line';
-import { useAssistantOpening } from '../hooks/use-assistant-opening';
+import { useWorkspacePanels } from '../hooks/use-workspace-panels';
 import { AddStepLens } from './add-step/lens';
 import { TestResultBar } from './chrome/test-result-bar';
 import { EditorLayout } from './editor-layout';
@@ -20,10 +20,7 @@ import { WorkspaceSurface, WorkspaceOverlay } from './workspace-surfaces';
 import { WorkspaceInspector } from './workspace-inspector';
 import { useEditorWorkflowTests } from '../hooks/publication/use-editor-workflow-tests';
 
-import {
-  useCanvasOverlays,
-  useCanvasEditing,
-} from '../hooks/use-workspace-canvas';
+import { useCanvasOverlays } from '../hooks/use-workspace-canvas';
 import { useWorkspaceChrome } from '../hooks/use-workspace-chrome';
 
 export type EditorChrome = Readonly<{
@@ -34,6 +31,8 @@ export type EditorChrome = Readonly<{
   onShortcutsOpenChange: (open: boolean) => void;
   /** The bottom issues lens, opened from the command bar's chip. */
   issuesOpen: boolean;
+  issueNodeId: string | undefined;
+  returnFromIssues: () => void;
   onIssuesOpenChange: (open: boolean) => void;
   onFix: (target: WorkflowValidationTarget) => void;
   openProposal: () => void;
@@ -57,7 +56,7 @@ export function EditorWorkspace({
 }: EditorWorkspaceProps) {
   const { scope, catalog, editing } = useEditorSession();
   const { apiClient, userId, workspace, workflowId } = scope;
-  const { definitions, codeSettings } = catalog;
+  const { definitions } = catalog;
   const { canUpdate, paused, actions, ensureSaved, effects } = editing;
   const { tests, testStatuses, revision, graph } = useEditorWorkflowTests({
     ...scope,
@@ -65,43 +64,41 @@ export function EditorWorkspace({
     ensureSaved,
     verifyIdentity: editing.verifyIdentity,
   });
-  const inspectorOpen = useEditorStore(
+  const stepSelected = useEditorStore(
     (state) => state.selectedNodeIds.length > 0,
   );
   const testRef = useRef<NodeTestHandle>(null);
   const { navigation } = actions;
   const lastTest = useLastTest();
   const lastRun = useLastRun({ apiClient, userId, workspace, workflowId });
-  const { chrome: workspaceChrome, setFeedbackTarget } = useWorkspaceChrome({
+  const {
+    chrome: workspaceChrome,
+    setFeedbackTarget,
+    viewNodeIssues,
+  } = useWorkspaceChrome({
     tests,
     onFix: navigation.fix,
   });
-  const { editable, canvasRef, addStep, adding, selection, placeable } =
-    useCanvasEditing({
-      definitions,
-      codeSettings,
-      canUpdate,
-      paused,
-      actions,
-      testRef,
-      flushSave: editing.flushSave,
-      onShortcuts: () => {
-        workspaceChrome.onShortcutsOpenChange(true);
-      },
-    });
-  const assistant = useAssistantOpening({
-    onOpen: adding.quickAdd.close,
-    canvasRef,
-  });
+  const {
+    canvas: { editable, canvasRef, addStep, adding, selection, placeable },
+    assistant,
+    inspectorRef,
+    chrome,
+    openStepPanel,
+    closeStepPanel,
+    dismissPanel,
+    changeMobilePanel,
+  } = useWorkspacePanels({ testRef, chrome: workspaceChrome });
   const [proposal, setProposal] = useState<WorkflowGraphContract>();
-  const chrome: EditorChrome = { ...workspaceChrome, ...assistant.chrome };
   const overlays = useCanvasOverlays(editing.issues, effects, testStatuses, {
     lastRun,
-    proposal: assistant.open ? proposal : undefined,
+    proposal: assistant.active ? proposal : undefined,
   });
   const framing = useCanvasFraming(canvasRef, overlays.proposal !== undefined);
   return (
     <EditorLayout
+      inspectorRef={inspectorRef}
+      onEscape={dismissPanel}
       addStep={
         <AddStepLens
           definitions={placeable}
@@ -115,6 +112,7 @@ export function EditorWorkspace({
       inspector={
         <LastRunContext value={lastRun.overlay}>
           <WorkspaceInspector
+            onClose={closeStepPanel}
             editable={editable && !paused}
             testing={{
               tests,
@@ -129,8 +127,10 @@ export function EditorWorkspace({
       assistant={
         <DraftProposal
           open={assistant.open}
+          active={assistant.active}
           onClose={assistant.close}
           onPreview={setProposal}
+          onShowStep={stepSelected ? openStepPanel : undefined}
         />
       }
       history={
@@ -156,13 +156,15 @@ export function EditorWorkspace({
         <WorkspaceSurface
           definitions={definitions}
           placeable={placeable}
-          editable={editable && proposal === undefined}
+          editable={editable && overlays.proposal === undefined}
           overlays={overlays}
           canvas={{ canvasRef, adding, selection }}
           checking={editing.checking}
-          showStartPicker={!assistant.open}
-          onOpenInspector={() => {
-            navigation.setMobilePanel('inspector');
+          showStartPicker={!assistant.active}
+          onOpenInspector={openStepPanel}
+          onViewIssues={(nodeId, opener) => {
+            assistant.showStep();
+            viewNodeIssues(nodeId, opener);
           }}
           onAddStep={addStep.focus}
           onFit={framing.fitCanvas}
@@ -185,9 +187,9 @@ export function EditorWorkspace({
         addStepCollapsed: addStep.collapsed,
         onOpenAddStep: addStep.focus,
         mobilePanel: navigation.mobilePanel,
-        onMobilePanelChange: navigation.setMobilePanel,
-        inspectorOpen: inspectorOpen && !assistant.open,
-        assistantOpen: assistant.open,
+        onMobilePanelChange: changeMobilePanel,
+        inspectorOpen: stepSelected && !assistant.active,
+        assistantOpen: assistant.active,
       }}
       header={{
         bar: bar(chrome),

@@ -38,7 +38,10 @@ export async function verifyStoredEncryptionKeys(
     for await (const record of records) {
       signal.throwIfAborted();
       const selfManaged = isSelfManagedKeyReference(record.keyReference);
-      if (selfManaged !== (providers !== undefined))
+      if (
+        record.keyReference === 'local:development' ||
+        selfManaged !== (providers !== undefined)
+      )
         throw new StoredKeyVerificationError('incompatible_provider');
       if (providers !== undefined) {
         const wrapped = Buffer.from(record.encryptedDataKey, 'base64url');

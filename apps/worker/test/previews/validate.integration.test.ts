@@ -55,7 +55,7 @@ describeIntegration('core.validate persisted preview execution', () => {
       executableNode: {
         config: validateConfigInput,
         configVersion: 1,
-        definition: { key: 'core.validate', version: 1 },
+        definition: { key: 'core.validate', version: 2 },
         id: 'validate-node',
         inputMappings: {
           profile: { kind: 'run_input', path: '$.profile' },
@@ -150,7 +150,7 @@ describeIntegration('core.validate persisted preview execution', () => {
           executableNode: {
             config: validateConfigInput,
             configVersion: 1,
-            definition: { key: 'core.validate', version: 1 },
+            definition: { key: 'core.validate', version: 2 },
             id: 'validate-node',
             inputMappings: {
               profile: { kind: 'run_input', path: '$.profile' },

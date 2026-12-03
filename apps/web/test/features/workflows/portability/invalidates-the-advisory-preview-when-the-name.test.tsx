@@ -270,7 +270,7 @@ describe('Portable workflow review and import', () => {
       ...manifest,
       graph,
       requirements: {
-        definitions: [{ key: 'core.set', version: 1, configVersion: 1 }],
+        definitions: [{ key: 'core.set', version: 2, configVersion: 1 }],
       },
     });
     await expect(

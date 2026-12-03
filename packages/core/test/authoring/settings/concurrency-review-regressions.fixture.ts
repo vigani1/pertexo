@@ -48,7 +48,7 @@ export async function publishExecutableVersion(): Promise<void> {
         workflowVersionId,
         workspaceA,
         workflowId,
-        `wf:sha256:${'c'.repeat(64)}`,
+        `wf:sha256:v2:${'c'.repeat(64)}`,
         JSON.stringify({ graph: { nodes: [], edges: [] } }),
         workspaceCreatorId,
       ],

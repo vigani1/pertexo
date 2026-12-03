@@ -2,8 +2,10 @@ import { ReceiptFooter } from '@/components/patterns/actions/receipt-footer';
 import type { IssuedWebhookCredentials } from '../../../data/mutations/use-trigger-commands';
 import {
   Sheet,
+  SheetBody,
   SheetContent,
   SheetDescription,
+  SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
 import { webhookAddress } from '../../../model/triggers/endpoint-key';
@@ -20,12 +22,14 @@ function RevealContent({
   const { endpointKey, signingSecret, trigger } = response;
   return (
     <>
-      <SheetTitle>Store these now</SheetTitle>
-      <SheetDescription>
-        Pertexo shows them once. Keep them in your secrets manager — you can
-        rotate them later, but you can’t see them again.
-      </SheetDescription>
-      <div className="mt-5 flex flex-col gap-4">
+      <SheetHeader>
+        <SheetTitle>Store these now</SheetTitle>
+        <SheetDescription>
+          Pertexo shows them once. Keep them in your secrets manager — you can
+          rotate them later, but you can’t see them again.
+        </SheetDescription>
+      </SheetHeader>
+      <SheetBody className="flex flex-col gap-4">
         {endpointKey === undefined ? null : (
           <>
             <CopyField
@@ -47,8 +51,12 @@ function RevealContent({
             value={signingSecret}
           />
         )}
-      </div>
-      <ReceiptFooter acknowledgment="I’ve stored these" onDone={onDone} />
+      </SheetBody>
+      <ReceiptFooter
+        surface="drawer"
+        acknowledgment="I’ve stored these"
+        onDone={onDone}
+      />
     </>
   );
 }
@@ -66,7 +74,7 @@ export function SecretRevealDialog({
 }>) {
   return (
     <Sheet open={credentials !== undefined} disablePointerDismissal>
-      <SheetContent variant="form">
+      <SheetContent closeLabel="Dismiss drawer">
         {credentials === undefined ? null : (
           <RevealContent credentials={credentials} onDone={onDone} />
         )}

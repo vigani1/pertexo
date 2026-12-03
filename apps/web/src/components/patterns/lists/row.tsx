@@ -8,7 +8,7 @@ import { cn } from '@/lib/class-names';
  * background; the selected row lifts it further. The grid columns are the
  * caller's layout, passed in `className`.
  */
-const rowVariants = cva('row-divider', {
+const rowVariants = cva('row-divider rounded-lg', {
   variants: {
     lift: {
       none: '',
@@ -21,8 +21,7 @@ const rowVariants = cva('row-divider', {
     },
     frame: {
       bare: '',
-      standard:
-        'grid min-w-0 items-center gap-x-4 gap-y-1 rounded-lg px-3.5 py-3',
+      standard: 'grid min-w-0 items-center gap-x-4 gap-y-1 px-3.5 py-3',
     },
     typography: {
       body: 'text-sm',
@@ -47,10 +46,14 @@ const rowVariants = cva('row-divider', {
 export function RowList({ className, ...props }: ComponentProps<'ul'>) {
   // The negative margin lines row text up with the page; the lift overhangs.
   return (
-    <ul className={cn('-mx-3.5 flex min-w-0 flex-col', className)} {...props} />
+    <ul
+      className={cn('-mx-3.5 flex min-w-0 flex-col gap-0.5', className)}
+      {...props}
+    />
   );
 }
 
+// react-doctor-disable-next-line react-doctor/only-export-components -- Vite accepts the named component returned through Base UI useRender.
 export function Row({
   className,
   lift,
@@ -66,6 +69,7 @@ export function Row({
     render,
     props: {
       ...props,
+      'data-selected': selected === true ? '' : undefined,
       className: cn(
         rowVariants({ lift, selected, frame, transition, typography }),
         className,
@@ -74,6 +78,7 @@ export function Row({
   });
 }
 
+// react-doctor-disable-next-line react-doctor/only-export-components -- Vite accepts the named button component returned through Base UI useRender.
 export function DetailRowControl({
   className,
   render,

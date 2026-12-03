@@ -1,7 +1,7 @@
-import { Row } from '@/components/patterns/lists/row';
+import { Row, RowList } from '@/components/patterns/lists/row';
 import { formatDateTime, formatRelativeTime } from '@/lib/format/time';
 import { CLOCK_TICK, useNow } from '@/lib/hooks/use-now';
-import { useId, useState } from 'react';
+import { useId, useState, type ComponentProps } from 'react';
 import { SearchInput } from '@/components/ui/input';
 import {
   COLLAPSED_LIST_COUNT,
@@ -115,10 +115,6 @@ export function NeedsAttention({
   const listId = useId();
   const [expanded, setExpanded] = useState(false);
   const [search, setSearch] = useState('');
-  const now = useNow({
-    intervalMs: CLOCK_TICK.relativeTime,
-    enabled: items.some((item) => item.deadline !== undefined),
-  });
   // Nothing needs you: the block is gone, not an empty promise. Partial
   // evidence still shows, so its gap is said.
   if (!showAttention(items.length, state, moreWorkflows || moreFailedRuns))
@@ -160,17 +156,13 @@ export function NeedsAttention({
           }}
         />
       ) : null}
-      <ul id={listId} aria-label="Needs you" className="flex flex-col">
-        {shown.map((item, index) => (
-          <AttentionRow
-            key={item.key}
-            item={item}
-            workspace={workspace}
-            now={now}
-            hideOnPhone={!expanded && index >= PHONE_ATTENTION_PREVIEW}
-          />
-        ))}
-      </ul>
+      <AttentionRows
+        id={listId}
+        items={shown}
+        workspace={workspace}
+        expanded={expanded}
+        hasDeadline={items.some((item) => item.deadline !== undefined)}
+      />
       {moreWorkflows ? (
         <p className="border-t border-surface-ink/6 pt-2 text-xs text-subtle-foreground">
           <span>
@@ -191,22 +183,7 @@ export function NeedsAttention({
           No items match your search.
         </p>
       ) : null}
-      {!expanded &&
-      items.length > PHONE_ATTENTION_PREVIEW &&
-      items.length <= COLLAPSED_LIST_COUNT ? (
-        <button
-          type="button"
-          aria-controls={listId}
-          aria-expanded={false}
-          onClick={() => {
-            setExpanded(true);
-          }}
-          className="min-h-10 text-sm text-accent-foreground md:hidden"
-        >
-          Show all {items.length}
-        </button>
-      ) : null}
-      <ShowAll
+      <AttentionExpansion
         count={items.length}
         controls={listId}
         expanded={expanded}
@@ -221,6 +198,71 @@ export function NeedsAttention({
         </p>
       ) : null}
     </HomeBlock>
+  );
+}
+
+function AttentionRows({
+  id,
+  items,
+  workspace,
+  expanded,
+  hasDeadline,
+}: Readonly<{
+  id: string;
+  items: readonly AttentionItem[];
+  workspace: AccessibleWorkspace;
+  expanded: boolean;
+  hasDeadline: boolean;
+}>) {
+  const now = useNow({
+    intervalMs: CLOCK_TICK.relativeTime,
+    enabled: hasDeadline,
+  });
+  return (
+    <RowList id={id} aria-label="Needs you">
+      {items.map((item, index) => (
+        <AttentionRow
+          key={item.key}
+          item={item}
+          workspace={workspace}
+          now={now}
+          hideOnPhone={!expanded && index >= PHONE_ATTENTION_PREVIEW}
+        />
+      ))}
+    </RowList>
+  );
+}
+
+function AttentionExpansion({
+  count,
+  controls,
+  expanded,
+  onExpandedChange,
+}: ComponentProps<typeof ShowAll>) {
+  return (
+    <>
+      {!expanded &&
+      count > PHONE_ATTENTION_PREVIEW &&
+      count <= COLLAPSED_LIST_COUNT ? (
+        <button
+          type="button"
+          aria-controls={controls}
+          aria-expanded={false}
+          onClick={() => {
+            onExpandedChange(true);
+          }}
+          className="min-h-10 text-sm text-accent-foreground md:hidden"
+        >
+          Show all {count}
+        </button>
+      ) : null}
+      <ShowAll
+        count={count}
+        controls={controls}
+        expanded={expanded}
+        onExpandedChange={onExpandedChange}
+      />
+    </>
   );
 }
 
@@ -241,10 +283,8 @@ function AttentionRow({
 }>) {
   return (
     <Row
-      frame="bare"
-      lift="none"
-      transition="none"
-      className={`grid grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-3 py-3 ${hideOnPhone ? 'max-md:hidden' : ''}`}
+      lift={item.action === undefined ? 'none' : 'hover'}
+      className={`grid-cols-[1.25rem_minmax(0,1fr)_auto] gap-3 ${hideOnPhone ? 'max-md:hidden' : ''}`}
     >
       <StatusMark display="mark" tone={item.tone} />
       <div className="min-w-0">

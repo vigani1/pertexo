@@ -118,7 +118,7 @@ export function WorkflowNodeCard({
           Proposed step
         </span>
       ) : null}
-      <IssueBadge count={data.issueCount} />
+      <IssueBadge id={id} count={data.issueCount} title={title} />
       <StepRunLine result={data.lastRun} />
     </article>
   );

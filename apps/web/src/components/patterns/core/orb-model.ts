@@ -11,9 +11,9 @@ type Motion = Readonly<{
 
 const MOTION: Record<CoreOrbState, Motion> = {
   live: { speed: 1, amplitude: 1, loosen: false, glow: 1 },
-  idle: { speed: 0.6, amplitude: 0.4, loosen: false, glow: 1 },
+  idle: { speed: 0.6, amplitude: 0.4, loosen: false, glow: 1.32 },
   waiting: { speed: 0.45, amplitude: 0.55, loosen: false, glow: 1.3 },
-  failed: { speed: 0.35, amplitude: 0.7, loosen: true, glow: 1.35 },
+  failed: { speed: 0.35, amplitude: 0.7, loosen: true, glow: 1.55 },
   succeeded: { speed: 0.5, amplitude: 0.45, loosen: false, glow: 1.25 },
 };
 
@@ -21,9 +21,9 @@ const PALETTE_TOKENS: Record<CoreOrbState, readonly [string, string, string]> =
   {
     live: ['--core-live', '--core-glint', '--core-accent'],
     idle: ['--core-live', '--core-glint', '--core-accent'],
-    waiting: ['--core-waiting', '--core-accent', '--core-waiting'],
-    failed: ['--core-failed', '--core-failed', '--destructive'],
-    succeeded: ['--core-succeeded', '--success', '--core-live'],
+    waiting: ['--core-waiting', '--core-glint', '--core-accent'],
+    failed: ['--core-failed', '--core-failed-glint', '--core-accent'],
+    succeeded: ['--core-succeeded', '--core-glint', '--core-live'],
   };
 
 const FALLBACK_RGB: Rgb = [0, 229, 255];
@@ -71,7 +71,7 @@ export const SPRITE_STOPS = {
   light: [
     [0, 1],
     [0.18, 0.8],
-    [0.45, 0.18],
+    [0.45, 0.23],
     [1, 0],
   ],
   ink: [

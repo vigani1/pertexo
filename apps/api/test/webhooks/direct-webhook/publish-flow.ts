@@ -37,7 +37,7 @@ export const webhookStep = {
 export function setStep(value: number) {
   return {
     id: 'apply',
-    definition: { key: 'core.set', version: 1 },
+    definition: { key: 'core.set', version: 2 },
     position: { x: 300, y: 0 },
     configVersion: 1,
     config: {},

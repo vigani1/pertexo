@@ -81,7 +81,7 @@ beforeAll(async () => {
     [workflow, workspaceB, actor],
   );
   await admin.query(
-    "insert into app.workflow_versions(id,workspace_id,workflow_id,version_number,graph_json,checksum,executable_json,published_by) values($1,$2,$3,1,'{}','wf:sha256:'||repeat('0',64),'{}',$4)",
+    "insert into app.workflow_versions(id,workspace_id,workflow_id,version_number,graph_json,checksum,executable_json,published_by) values($1,$2,$3,1,'{}','wf:sha256:v2:'||repeat('0',64),'{}',$4)",
     [version, workspaceB, workflow, actor],
   );
   await admin.query(
@@ -212,7 +212,6 @@ describe('retained encryption key inventory', () => {
       CONNECTION_ENCRYPTION_MODE: 'kms',
       CONNECTION_KMS_KEY_REFERENCE: 'alias/fixture',
       CONNECTION_KMS_REGION: 'eu-central-1',
-      CONNECTION_LOCAL_KEY: undefined,
       CONNECTION_SELF_MANAGED_KEY: undefined,
       CONNECTION_SELF_MANAGED_KEY_VERSION: undefined,
       CONNECTION_SELF_MANAGED_PREVIOUS_KEYS: undefined,

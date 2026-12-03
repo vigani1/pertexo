@@ -326,7 +326,12 @@ describe('add-step choices', () => {
     const logic = (key: string) =>
       ({
         ...definition,
-        definition: { key, version: 1 },
+        definition: {
+          key,
+          version: ['core.condition', 'core.merge', 'core.switch'].includes(key)
+            ? 2
+            : 1,
+        },
         family: 'logic',
       }) satisfies NodeDefinitionCatalogItem;
     const catalog = [
@@ -347,7 +352,7 @@ describe('add-step choices', () => {
       bundle?.kind === 'bundle'
         ? bundle.bundle.choices.map((choice) => choice.identity)
         : [],
-    ).toEqual(['core.switch@1', 'core.parallel@1', 'core.merge@1']);
+    ).toEqual(['core.switch@2', 'core.parallel@1', 'core.merge@2']);
     expect(browsing?.choices).toHaveLength(5);
 
     const [searching] = groupStepChoices(catalog, 'merge');

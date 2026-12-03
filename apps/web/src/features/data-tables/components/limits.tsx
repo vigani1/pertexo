@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import {
   dataTableLimitsSchema,
   type DataTablesResponse,
@@ -6,13 +6,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { FieldLabel as Label } from '@/components/ui/field';
-import {
-  Sheet,
-  SheetFooter,
-  SheetContent,
-  SheetTitle,
-  SheetDescription,
-} from '@/components/ui/sheet';
+import { SheetClose } from '@/components/ui/sheet';
+import { ActionDialog } from '@/components/patterns/actions/dialog';
 import { Notice } from '@/components/patterns/notices/inline-notice';
 import { useTableCommand } from '../data/tables.mutations';
 import type { TableScope } from '../data/tables.api';
@@ -28,6 +23,7 @@ export function DataTableLimits({
   quotas: DataTablesResponse['quotas'];
   onClose: () => void;
 }>) {
+  const formId = useId();
   const [draft, setDraft] = useState(() => ({
     tableLimit: String(quotas.tableLimit),
     columnLimit: String(quotas.columnLimit),
@@ -51,73 +47,72 @@ export function DataTableLimits({
     { key: 'megabytes', label: 'Workspace storage (MB)', max: 1024 },
   ] as const;
   return (
-    <Sheet
-      open
-      onOpenChange={(open) => {
-        if (!open && !locked) onClose();
-      }}
+    <ActionDialog
+      surface="drawer"
+      title="Data table limits"
+      description={`${sentenceStart(ADMINISTRATORS)} can raise these bounded defaults. Limits cannot be below current use.`}
+      locked={locked}
+      onClose={onClose}
+      footer={
+        <>
+          <SheetClose
+            render={<Button type="button" variant="ghost" disabled={locked} />}
+          >
+            Cancel
+          </SheetClose>
+          <Button
+            type="submit"
+            form={formId}
+            variant="primary"
+            disabled={locked}
+          >
+            Save limits
+          </Button>
+        </>
+      }
     >
-      <SheetContent variant="form">
-        <SheetTitle>Data table limits</SheetTitle>
-        <SheetDescription>
-          {sentenceStart(ADMINISTRATORS)} can raise these bounded defaults.
-          Limits cannot be below current use.
-        </SheetDescription>
-        <form
-          className="mt-5 grid gap-4"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const parsed = dataTableLimitsSchema.safeParse({
-              tableLimit: Number(draft.tableLimit),
-              columnLimit: Number(draft.columnLimit),
-              rowLimit: Number(draft.rowLimit),
-              byteLimit: Number(draft.megabytes) * 1_048_576,
-            });
-            if (!parsed.success) {
-              setError(parsed.error.issues[0]?.message);
-              return;
-            }
-            void command.send(parsed.data);
-          }}
-        >
-          {fields.map((field) => (
-            <div key={field.key} className="grid gap-2">
-              <Label htmlFor={`limit-${field.key}`}>{field.label}</Label>
-              <Input
-                id={`limit-${field.key}`}
-                type="number"
-                min={1}
-                max={field.max}
-                step={1}
-                required
-                disabled={locked}
-                value={draft[field.key]}
-                onChange={(event) => {
-                  setDraft((current) => ({
-                    ...current,
-                    [field.key]: event.target.value,
-                  }));
-                }}
-              />
-            </div>
-          ))}
-          {error === undefined ? null : <Notice tone="warning">{error}</Notice>}
-          <TableCommandFeedback command={command} />
-          <SheetFooter>
-            <Button
-              type="button"
-              variant="ghost"
+      <form
+        id={formId}
+        className="grid gap-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const parsed = dataTableLimitsSchema.safeParse({
+            tableLimit: Number(draft.tableLimit),
+            columnLimit: Number(draft.columnLimit),
+            rowLimit: Number(draft.rowLimit),
+            byteLimit: Number(draft.megabytes) * 1_048_576,
+          });
+          if (!parsed.success) {
+            setError(parsed.error.issues[0]?.message);
+            return;
+          }
+          void command.send(parsed.data);
+        }}
+      >
+        {fields.map((field) => (
+          <div key={field.key} className="grid gap-2">
+            <Label htmlFor={`limit-${field.key}`}>{field.label}</Label>
+            <Input
+              id={`limit-${field.key}`}
+              type="number"
+              min={1}
+              max={field.max}
+              step={1}
+              required
               disabled={locked}
-              onClick={onClose}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" variant="primary" disabled={locked}>
-              Save limits
-            </Button>
-          </SheetFooter>
-        </form>
-      </SheetContent>
-    </Sheet>
+              value={draft[field.key]}
+              onChange={(event) => {
+                setDraft((current) => ({
+                  ...current,
+                  [field.key]: event.target.value,
+                }));
+              }}
+            />
+          </div>
+        ))}
+        {error === undefined ? null : <Notice tone="warning">{error}</Notice>}
+        <TableCommandFeedback command={command} />
+      </form>
+    </ActionDialog>
   );
 }

@@ -113,7 +113,7 @@ describe('the public address lookup', () => {
         workspaceId,
         verification.workflowId,
         JSON.stringify({ settings: {}, nodes: [], edges: [] }),
-        `wf:sha256:${hash(versionId)}`,
+        `wf:sha256:v2:${hash(versionId)}`,
         actorId,
       ],
     );

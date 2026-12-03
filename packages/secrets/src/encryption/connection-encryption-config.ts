@@ -22,10 +22,8 @@ export type ConnectionEnvelopeEncryptionConfig =
   AwsConnectionEnvelopeEncryptionConfig | SelfManagedConnectionEncryptionConfig;
 
 const environmentSchema = z.object({
-  CONNECTION_ENCRYPTION_MODE: z
-    .enum(['local', 'kms', 'self-managed'])
-    .optional(),
-  CONNECTION_LOCAL_KEY: z.string().min(1).optional(),
+  CONNECTION_ENCRYPTION_MODE: z.enum(['kms', 'self-managed']).optional(),
+  CONNECTION_LOCAL_KEY: z.never().optional(),
   CONNECTION_SELF_MANAGED_KEY: z.string().min(1).optional(),
   CONNECTION_SELF_MANAGED_KEY_VERSION: z.string().min(1).optional(),
   CONNECTION_SELF_MANAGED_PREVIOUS_KEYS: z.string().optional(),
@@ -65,16 +63,6 @@ export function parseConnectionEncryptionConfig(
     config.CONNECTION_SELF_MANAGED_KEY_VERSION,
     config.CONNECTION_SELF_MANAGED_PREVIOUS_KEYS,
   ].some((value) => value !== undefined);
-  if (config.CONNECTION_ENCRYPTION_MODE === 'local')
-    return localEncryptionConfig(config, {
-      deployed,
-      kmsConfigured,
-      selfManagedConfigured,
-    });
-  if (config.CONNECTION_LOCAL_KEY !== undefined)
-    throw new ConnectionEncryptionConfigurationError(
-      'CONNECTION_LOCAL_KEY requires local encryption mode',
-    );
   if (config.CONNECTION_ENCRYPTION_MODE === 'self-managed')
     return selfManagedEncryptionConfig(config, { deployed, kmsConfigured });
   if (selfManagedConfigured)
@@ -108,41 +96,6 @@ export function parseConnectionEncryptionConfig(
     ...(config.CONNECTION_KMS_ENDPOINT === undefined
       ? {}
       : { endpoint: config.CONNECTION_KMS_ENDPOINT }),
-  });
-}
-
-function localEncryptionConfig(
-  config: z.output<typeof environmentSchema>,
-  {
-    deployed,
-    kmsConfigured,
-    selfManagedConfigured,
-  }: Readonly<{
-    deployed: boolean;
-    kmsConfigured: boolean;
-    selfManagedConfigured: boolean;
-  }>,
-): SelfManagedConnectionEncryptionConfig {
-  if (deployed)
-    throw new ConnectionEncryptionConfigurationError(
-      'Local connection encryption is forbidden when deployed',
-    );
-  if (kmsConfigured || selfManagedConfigured)
-    throw new ConnectionEncryptionConfigurationError(
-      'Local and other connection encryption settings cannot be mixed',
-    );
-  if (config.CONNECTION_LOCAL_KEY === undefined)
-    throw new ConnectionEncryptionConfigurationError(
-      'Local connection encryption requires CONNECTION_LOCAL_KEY',
-    );
-  return Object.freeze({
-    mode: 'self-managed',
-    encryption: validateApplicationKeyRing({
-      current: {
-        version: 'local:development',
-        key: config.CONNECTION_LOCAL_KEY,
-      },
-    }),
   });
 }
 

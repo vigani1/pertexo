@@ -93,7 +93,7 @@ describe.runIf(requested)('workspace variables over the real store', () => {
           nodes: [
             {
               id: 'step',
-              definition: { key: 'core.set', version: 1 },
+              definition: { key: 'core.set', version: 2 },
               configVersion: 1,
               config: {},
               position: { x: 0, y: 0 },

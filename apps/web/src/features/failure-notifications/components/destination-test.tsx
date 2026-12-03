@@ -3,6 +3,8 @@ import {
   SheetFooter,
   Sheet,
   SheetContent,
+  SheetBody,
+  SheetHeader,
   SheetTitle,
   SheetDescription,
 } from '@/components/ui/sheet';
@@ -99,16 +101,20 @@ export function DestinationTest({
         )}
       </div>
       <Sheet open={confirming} onOpenChange={setConfirming}>
-        <SheetContent variant="form">
-          <SheetTitle>Send a test alert</SheetTitle>
-          <SheetDescription>
-            Send one real test message to {label}? It will say that no workflow
-            failed.
-          </SheetDescription>
-          <SheetFooter className="mt-6">
+        <SheetContent closeLabel="Dismiss drawer">
+          <SheetHeader>
+            <SheetTitle>Send a test alert</SheetTitle>
+          </SheetHeader>
+          <SheetBody>
+            <SheetDescription>
+              Send one real test message to {label}? It will say that no
+              workflow failed.
+            </SheetDescription>
+          </SheetBody>
+          <SheetFooter>
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               onClick={() => {
                 setConfirming(false);
               }}

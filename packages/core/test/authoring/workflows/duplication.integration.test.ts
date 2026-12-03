@@ -86,7 +86,7 @@ describe('same-workspace workflow duplication through the runtime database role'
         { key: 'test.placeholder', version: 1 },
         { key: 'core.foreach', version: 1 },
         { key: 'core.parallel', version: 1 },
-        { key: 'core.merge', version: 1 },
+        { key: 'core.merge', version: 2 },
       ],
     };
     const database = createWorkflowAuthoringStore(
@@ -138,7 +138,7 @@ describe('same-workspace workflow duplication through the runtime database role'
         },
         {
           ...draftNode('merge'),
-          definition: { key: 'core.merge', version: 1 },
+          definition: { key: 'core.merge', version: 2 },
           config: { parallelNodeId: 'parallel', policy: { kind: 'all' } },
           inputMappings: {
             dynamic: {

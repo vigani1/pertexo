@@ -119,7 +119,7 @@ export function disabledCondition(): Fixture {
           ...set,
           id: 'condition',
           disabled: true,
-          definition: { key: 'core.condition', version: 1 },
+          definition: { key: 'core.condition', version: 2 },
           inputMappings: { condition: { kind: 'literal', value: true } },
         },
         { ...terminate, inputMappings: {} },
@@ -169,7 +169,7 @@ export function bothBranches(
         {
           ...set,
           id: 'condition',
-          definition: { key: 'core.condition', version: 1 },
+          definition: { key: 'core.condition', version: 2 },
           inputMappings: { condition: { kind: 'literal', value: true } },
         },
         { ...terminate, id: 'yes-stop', inputMappings: {} },

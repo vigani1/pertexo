@@ -12,7 +12,7 @@ it('executes a supported 100-way fan-in with individually legal stored outputs a
   const predecessors = Array.from({ length: 100 }, (_, n) => ({
     ...template,
     id: `source-${String(n)}`,
-    definition: { key: 'core.set', version: 1 },
+    definition: { key: 'core.set', version: 2 },
     inputMappings: {},
   }));
   const { catalog, lease } = fixture('terminate');
@@ -23,7 +23,7 @@ it('executes a supported 100-way fan-in with individually legal stored outputs a
       ...predecessors,
       {
         ...template,
-        definition: { key: 'core.set', version: 1 },
+        definition: { key: 'core.set', version: 2 },
         inputMappings: {},
       },
     ],

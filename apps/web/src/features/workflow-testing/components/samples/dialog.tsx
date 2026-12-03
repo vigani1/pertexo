@@ -1,4 +1,3 @@
-import { SheetFooter } from '@/components/ui/sheet';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { stepSampleSourceSchema } from '@pertexo/contracts';
@@ -7,9 +6,12 @@ import { SampleContent } from './content';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
+  SheetBody,
   SheetContent,
   SheetTitle,
   SheetDescription,
+  SheetFooter,
+  SheetHeader,
 } from '@/components/ui/sheet';
 import { Notice } from '@/components/patterns/notices/inline-notice';
 import { ProgressButton } from '@/components/ui/progress-button';
@@ -60,8 +62,8 @@ export function PinSampleDialog({
         if (!open && (!locked || command.expired)) onClose();
       }}
     >
-      <SheetContent variant="form" className="flex flex-col gap-4">
-        <div>
+      <SheetContent closeLabel="Dismiss drawer">
+        <SheetHeader>
           <SheetTitle>
             {source === 'view' ? 'Pinned output' : 'Pin sample output'}
           </SheetTitle>
@@ -69,17 +71,19 @@ export function PinSampleDialog({
             Shared with people who can see run data. Editor tests use this
             output without calling the step. Published runs always run for real.
           </SheetDescription>
-        </div>
-        <SampleContent
-          query={query}
-          source={source}
-          text={text}
-          onTextChange={setText}
-          locked={locked}
-        />
-        {parseError === undefined && command.error === undefined ? null : (
-          <Notice tone="destructive">{parseError ?? command.error}</Notice>
-        )}
+        </SheetHeader>
+        <SheetBody className="flex flex-col gap-4">
+          <SampleContent
+            query={query}
+            source={source}
+            text={text}
+            onTextChange={setText}
+            locked={locked}
+          />
+          {parseError === undefined && command.error === undefined ? null : (
+            <Notice tone="destructive">{parseError ?? command.error}</Notice>
+          )}
+        </SheetBody>
         <SheetFooter>
           <Button
             variant="outline"

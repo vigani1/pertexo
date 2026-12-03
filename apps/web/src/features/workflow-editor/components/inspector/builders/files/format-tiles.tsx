@@ -42,7 +42,8 @@ export function FormatTiles({
         value={value === undefined ? [] : [value]}
         disabled={disabled}
         onValueChange={(values) => {
-          const next = formats.find((format) => values.includes(format));
+          const [selected] = values;
+          const next = formats.find((format) => format === selected);
           if (next !== undefined && next !== value) onChange(next);
         }}
         className="grid w-full auto-cols-fr grid-flow-col gap-1.5"

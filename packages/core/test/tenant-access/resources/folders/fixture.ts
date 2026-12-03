@@ -85,7 +85,7 @@ export async function beforeAllFixture1() {
     const version = randomUUID(),
       run = randomUUID();
     await queryAsOwner(
-      "insert into app.workflow_versions(id,workspace_id,workflow_id,version_number,graph_json,executable_json,checksum,published_by) values($1,$2,$3,1,$4::json,'{}','wf:sha256:'||repeat('a',64),$5)",
+      "insert into app.workflow_versions(id,workspace_id,workflow_id,version_number,graph_json,executable_json,checksum,published_by) values($1,$2,$3,1,$4::json,'{}','wf:sha256:v2:'||repeat('a',64),$5)",
       [version, workspaceId, id, JSON.stringify(emptyGraph), actorId],
       workspaceId,
     );

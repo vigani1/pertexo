@@ -13,7 +13,7 @@ const presentations = {
   skipped: ['skipped', 'Skipped'],
   off: ['off', 'Off'],
   canceled: ['off', 'Canceled'],
-  timeout: ['failed', 'Timed out'],
+  timeout: ['timeout', 'Timed out'],
 } as const;
 
 export type StatusTone = keyof typeof presentations;
@@ -22,7 +22,6 @@ const statusVariants = cva(
   'inline-flex shrink-0 items-center gap-1.5 leading-none whitespace-nowrap',
   {
     variants: {
-      appearance: { track: 'size-3.5 bg-background' },
       typography: {
         default: 'text-meta',
         label: 'font-sans text-label',
@@ -52,7 +51,7 @@ export function StatusMark({
   still = false,
   display = 'word',
   label,
-  appearance,
+  endpoint = false,
   typography,
   emphasis,
   className,
@@ -63,6 +62,7 @@ export function StatusMark({
   Readonly<{
     tone: StatusTone;
     still?: boolean;
+    endpoint?: boolean;
     display?: 'word' | 'mark' | 'compact';
     /** Names a mark that stands alone; ignored when the word is shown. */
     label?: string;
@@ -77,16 +77,14 @@ export function StatusMark({
       role={named ? 'img' : undefined}
       aria-label={named ? label : undefined}
       aria-hidden={display === 'mark' && !named ? true : undefined}
-      className={cn(
-        statusVariants({ appearance, typography, emphasis }),
-        className,
-      )}
+      className={cn(statusVariants({ typography, emphasis }), className)}
       {...props}
     >
       <span
         data-slot="status-glyph"
         data-state={state}
         data-still={still || undefined}
+        data-endpoint={endpoint || undefined}
         aria-hidden="true"
         className={cn(
           'status-terminal',

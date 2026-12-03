@@ -4,11 +4,11 @@ import type {
   NodeExecutionInvocation,
   NodeExecutorRegistration,
 } from '@pertexo/node-sdk/server';
-import { CORE_UNIQUE_EXECUTOR } from './unique.definition.js';
+import { CORE_UNIQUE_DEFINITION } from './unique.definition.js';
 import type { CoreUniqueConfig, CoreUniqueInput } from './unique.schemas.js';
 import { uniqueItems } from './semantics.js';
-export const coreUniqueExecutor: NodeExecutorRegistration = Object.freeze({
-  executor: CORE_UNIQUE_EXECUTOR,
+const coreUniqueExecutor: NodeExecutorRegistration = Object.freeze({
+  executor: CORE_UNIQUE_DEFINITION,
   execute: (invocation: NodeExecutionInvocation<unknown, unknown>) =>
     Promise.resolve(
       uniqueItems(

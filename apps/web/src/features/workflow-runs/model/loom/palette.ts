@@ -13,7 +13,7 @@ export const TOKENS = {
   tip: ['--core-glint', FALLBACK],
   success: ['--success', FALLBACK],
   failure: ['--destructive', FALLBACK],
-  pending: ['--secondary', FALLBACK],
+  waiting: ['--waiting', FALLBACK],
   warning: ['--warning', FALLBACK],
   muted: ['--subtle-foreground', FALLBACK],
   label: ['--muted-foreground', FALLBACK],
@@ -30,9 +30,9 @@ export function toneColor(palette: Palette, tone: StatusTone): Rgb {
     case 'failure':
     case 'timeout':
       return palette.failure;
-    case 'queued':
     case 'waiting':
-      return palette.pending;
+      return palette.waiting;
+    case 'queued':
     case 'attention':
       return palette.warning;
     case 'off':

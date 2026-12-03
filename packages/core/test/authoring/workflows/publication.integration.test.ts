@@ -518,7 +518,7 @@ describe('workflow publication projections', () => {
   });
 
   it('atomically persists an injected executable publication projection', async () => {
-    const checksum = `wf:sha256:${'a'.repeat(64)}` as const;
+    const checksum = `wf:sha256:v2:${'a'.repeat(64)}` as const;
     const executableDefinitionCatalog = baselineEmptyDefinitionCatalog;
     const executableJson = {
       marker: 'compiled-in-api',
@@ -614,7 +614,7 @@ describe('workflow publication projections', () => {
           randomUUID(),
           workspaceId,
           created.workflowId,
-          `wf:sha256:${'b'.repeat(64)}`,
+          `wf:sha256:v2:${'b'.repeat(64)}`,
           JSON.stringify(executableJson),
           actorId,
         ],

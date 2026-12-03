@@ -62,7 +62,7 @@ for (const theme of ['light', 'dark'] as const)
                     edges: [],
                     settings: {},
                   },
-                  checksum: `wf:sha256:${'a'.repeat(64)}`,
+                  checksum: `wf:sha256:v2:${'a'.repeat(64)}`,
                   publishedAt: timestamp,
                 },
               ],

@@ -60,6 +60,28 @@ export function FolderShelf({
         />
       )}
       {children.length === 0 && !canManage ? null : (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          {current === undefined ? (
+            <h2 className="text-sm font-medium">Folders</h2>
+          ) : (
+            <span className="text-sm font-medium">Subfolders</span>
+          )}
+          {canManage ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                onAction({ kind: 'create', parent: current ?? null });
+              }}
+            >
+              <PlusIcon aria-hidden="true" data-icon="inline-start" />
+              New folder
+            </Button>
+          ) : null}
+        </div>
+      )}
+      {children.length === 0 ? null : (
         <ul className="-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible">
           {children.map((folder) => (
             <FolderTile
@@ -70,21 +92,6 @@ export function FolderShelf({
               onAction={onAction}
             />
           ))}
-          {canManage ? (
-            <li className="shrink-0 snap-start">
-              <Button
-                type="button"
-                variant="add-tile"
-                className="h-11 px-4"
-                onClick={() => {
-                  onAction({ kind: 'create', parent: current ?? null });
-                }}
-              >
-                <PlusIcon aria-hidden="true" />
-                New folder
-              </Button>
-            </li>
-          ) : null}
         </ul>
       )}
     </section>

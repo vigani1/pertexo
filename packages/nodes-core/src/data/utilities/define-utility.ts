@@ -1,3 +1,4 @@
+import { CORE_INLINE_DEFINITION_VERSION } from '@pertexo/workflow-model';
 import {
   formatByteSize,
   formatCount,
@@ -26,6 +27,7 @@ export function defineUtility({
   outputSchema,
   semantics,
   connectionSlot,
+  inline = false,
 }: Readonly<{
   key: string;
   display: NodeDisplayMetadata;
@@ -35,8 +37,12 @@ export function defineUtility({
   outputSchema: ZodType;
   semantics: readonly [string, ...string[]];
   connectionSlot?: string;
+  inline?: boolean;
 }>): NodeDefinitionRegistration {
-  const identity = Object.freeze({ key, version: 1 });
+  const identity = Object.freeze({
+    key,
+    version: inline ? CORE_INLINE_DEFINITION_VERSION : 1,
+  });
   return Object.freeze({
     configSchema,
     assistantDisclosure,
@@ -44,6 +50,7 @@ export function defineUtility({
     outputSchema,
     manifest: Object.freeze({
       definition: identity,
+      ...(inline ? { execution: 'inline' as const } : {}),
       executor: identity,
       family: 'transform',
       display: Object.freeze({ ...display }),

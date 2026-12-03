@@ -1,3 +1,4 @@
+import { CORE_INLINE_DEFINITION_VERSION } from '@pertexo/workflow-model';
 import {
   createNodeCatalog,
   type NodeManifest,
@@ -151,13 +152,26 @@ const fixtureDefinitions: Readonly<
   },
 };
 
+export function fixtureDefinition(key: FixtureDefinitionKey) {
+  const inline: readonly FixtureDefinitionKey[] = [
+    'core.condition',
+    'core.merge',
+    'core.set',
+    'core.switch',
+  ];
+  return {
+    key,
+    version: inline.includes(key) ? CORE_INLINE_DEFINITION_VERSION : 1,
+  };
+}
+
 export function manifest(
   key: FixtureDefinitionKey,
   policies: readonly PolicyReference[] = [boundedPolicy],
 ): NodeManifest {
   const fixture = fixtureDefinitions[key];
   return {
-    definition: { key, version: 1 },
+    definition: fixtureDefinition(key),
     family: fixture.family,
     configVersion: 1,
     configSchema: schema,
@@ -172,7 +186,7 @@ export function manifest(
     retryClass: 'safe',
     resourceClass: 'cpu',
     capabilities: fixture.capabilities,
-    executor: { key, version: 1 },
+    executor: fixtureDefinition(key),
     executorAbi: 1,
     policyReferences: policies,
   };

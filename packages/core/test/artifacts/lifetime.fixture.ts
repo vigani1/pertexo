@@ -61,7 +61,7 @@ export async function fixture(
         id: 'file',
         definition: {
           key: shape === 'multipart' ? 'http.request' : 'core.set',
-          version: 1,
+          version: 2,
         },
         configVersion: 1,
         config:
@@ -162,7 +162,7 @@ export async function addVersion(
         workspaceId,
         state.workflowId,
         JSON.stringify(graph),
-        'wf:sha256:' + 'a'.repeat(64),
+        'wf:sha256:v2:' + 'a'.repeat(64),
         '{}',
         userId,
       ],

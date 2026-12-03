@@ -91,6 +91,31 @@ describe('inbox live updates', () => {
     });
   });
 
+  it('closes a failed stream before waiting to reconnect', async () => {
+    vi.useFakeTimers();
+    const close = vi.fn();
+    const stream = vi.fn<ApiClient['stream']>().mockResolvedValue({
+      close,
+      body: new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.error(new TypeError('Connection dropped'));
+        },
+      }),
+    });
+    const queryClient = new QueryClient();
+    const apiClient = client(stream);
+    const { result } = renderHook(
+      () => useInboxLive({ apiClient, userId, workspaceId, enabled: true }),
+      { wrapper: wrapper(queryClient) },
+    );
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(result.current).toBe('reconnecting');
+    expect(stream).toHaveBeenCalledOnce();
+    expect(close).toHaveBeenCalledOnce();
+  });
+
   it.each([502, 503])(
     'keeps reconnecting through a %i gateway answer without problem details',
     async (status) => {

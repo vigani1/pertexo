@@ -3,11 +3,11 @@ import type {
   NodeExecutorRegistration,
 } from '@pertexo/node-sdk/server';
 import { inlineCoreExecutor } from '../../catalog/inline-registration.js';
-import { CORE_CONDITION_EXECUTOR } from './condition.definition.js';
+import { CORE_CONDITION_DEFINITION } from './condition.definition.js';
 import { executeCondition, inlineCondition } from './condition-kernel.js';
 
-export const coreConditionExecutor: NodeExecutorRegistration = Object.freeze({
-  executor: CORE_CONDITION_EXECUTOR,
+const coreConditionExecutor: NodeExecutorRegistration = Object.freeze({
+  executor: CORE_CONDITION_DEFINITION,
   execute: (invocation: NodeExecutionInvocation<unknown, unknown>) =>
     Promise.resolve(executeCondition(invocation.input)),
 });

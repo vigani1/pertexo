@@ -60,7 +60,7 @@ measure('maximum loop checkpoint writes', () => {
       const rootPin = {
         workflowId: randomUUID(),
         workflowVersionId: randomUUID(),
-        executableChecksum: `wf:sha256:${'a'.repeat(64)}`,
+        executableChecksum: `wf:sha256:v2:${'a'.repeat(64)}`,
       };
       const childSummary = summarizeWorkflowCalls(
         { ...workspace, ...childPin },

@@ -1,3 +1,4 @@
+import { PLATFORM_NODE_CATALOG } from '@pertexo/node-catalog';
 import type { WorkflowNode } from '@pertexo/workflow-model';
 export function workflowNode(
   id: string,
@@ -6,7 +7,9 @@ export function workflowNode(
 ): WorkflowNode {
   return {
     id,
-    definition: { key, version: 1 },
+    definition: PLATFORM_NODE_CATALOG.definitions.find(
+      ({ definition }) => definition.key === key,
+    )?.definition ?? { key, version: 1 },
     position: { x: 0, y: 0 },
     configVersion: 1,
     config: {},

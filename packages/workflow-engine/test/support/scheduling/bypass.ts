@@ -1,3 +1,4 @@
+import { fixtureDefinition } from '../catalog.js';
 import { expect } from 'vitest';
 import type { WorkflowCheckpoint } from '../../../src/index.js';
 import {
@@ -28,7 +29,7 @@ function conditionParallelGraph(kind: 'condition' | 'switch') {
   const control = {
     ...parallel,
     id: kind,
-    definition: { key: `core.${kind}`, version: 1 } as const,
+    definition: fixtureDefinition(`core.${kind}`),
     config:
       kind === 'switch'
         ? { cases: [{ id: 'case-01', equals: 'selected' }] }

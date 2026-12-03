@@ -79,6 +79,7 @@ type WorkflowCanvasProps = Readonly<{
     onSelectNodes: (nodeIds: readonly string[]) => void;
     onInsertIntoLink: (edgeId: string, opener: HTMLElement) => void;
     onRemoveEdge: (edgeId: string) => void;
+    onViewIssues: (nodeId: string, opener: HTMLButtonElement) => void;
     onDropStep: (identity: string, position: Position) => void;
     onPortDrop: (from: PortRef, drop: PortDropLocation) => void;
     onAddToBody: (loopId: string, opener: HTMLElement) => void;
@@ -110,16 +111,17 @@ export function WorkflowCanvas(props: WorkflowCanvasProps) {
       tabIndex={0}
       aria-label="Workflow canvas"
       role="region"
-      className="editor-grid absolute inset-0 overflow-clip -outline-offset-2"
+      className="editor-weave absolute inset-x-1.5 inset-y-2 overflow-clip rounded-2xl border border-border -outline-offset-2"
       onKeyDown={(event) => {
+        if (event.defaultPrevented || !(event.target instanceof HTMLElement))
+          return;
         // React Flow blurs a step on Escape, which would leave focus on the
         // page; keep it on the canvas, as a click on empty canvas does.
         if (
           event.key === 'Escape' &&
-          event.target instanceof Element &&
           event.target.classList.contains('react-flow__node')
         )
-          event.currentTarget.focus();
+          event.currentTarget.focus({ preventScroll: true });
       }}
       onDragOver={(event) => {
         if (!editable || !event.dataTransfer.types.includes(STEP_DRAG_TYPE))
@@ -190,6 +192,7 @@ function useCanvasInteraction({
     onPortDrop,
     onAddToBody,
     onInsertIntoLink,
+    onViewIssues,
     onOpenStep,
   } = commands;
 
@@ -279,8 +282,9 @@ function useCanvasInteraction({
       insertIntoLink: onInsertIntoLink,
       removeEdge: onRemoveEdge,
       addToBody: onAddToBody,
+      viewIssues: onViewIssues,
     }),
-    [editable, onAddToBody, onInsertIntoLink, onRemoveEdge],
+    [editable, onAddToBody, onInsertIntoLink, onRemoveEdge, onViewIssues],
   );
 
   function onDrop(event: DragEvent<HTMLDivElement>) {
@@ -295,6 +299,11 @@ function useCanvasInteraction({
 
   const onNodeClick: NodeMouseHandler<CanvasFlowNode> = (event, node) => {
     if (node.type === 'note' || node.data.proposed === true) return;
+    if (
+      event.target instanceof Element &&
+      event.target.closest('button') !== null
+    )
+      return;
     const previous = lastTap.current;
     const now = event.timeStamp;
     lastTap.current = { id: node.id, at: now };

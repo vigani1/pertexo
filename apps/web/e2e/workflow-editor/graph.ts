@@ -30,7 +30,7 @@ export function mappingGraph(): Graph {
       {
         id: 'target',
         label: 'Target',
-        definition: { key: 'core.set', version: 1 },
+        definition: { key: 'core.set', version: 2 },
         position: { x: 380, y: 80 },
         configVersion: 1,
         config: {},

@@ -240,7 +240,7 @@ describe('reviewed browser-safe curated templates', () => {
     ['missing node', ['graph', 'nodes', 1], undefined],
     ['edge', ['graph', 'edges', 0, 'id'], 'changed'],
     ['settings', ['graph', 'settings', 'maxRunDurationMs'], 1],
-    ['requirements', ['requirements', 'definitions', 0, 'version'], 2],
+    ['requirements', ['requirements', 'definitions', 0, 'version'], 1],
     ['slot', ['connectionSlots', 0, 'slot'], 'changed'],
     [
       'bound connection',

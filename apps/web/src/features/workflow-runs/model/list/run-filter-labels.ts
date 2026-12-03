@@ -1,4 +1,4 @@
-import { formatDate, formatDateTime } from '@/lib/format/time';
+import { formatDate, formatDateTime, formatDayRange } from '@/lib/format/time';
 import type { RunPresetRange, RunSearch } from './run-search';
 import { describeRunStatus, describeTrigger } from '../presentation/run-status';
 
@@ -24,7 +24,7 @@ export function presetRangeLabel(range: RunPresetRange): string {
   return presetLabels[range];
 }
 
-/** "Last 24 hours", "Sep 14 – Sep 16, 2026", or undefined for any time. */
+/** A preset or a compact local calendar range. */
 export function timeRangeLabel(search: RunSearch): string | undefined {
   const { createdAtFrom: from, createdAtBefore: before, range } = search;
   if (from === undefined && before === undefined) return undefined;
@@ -33,11 +33,8 @@ export function timeRangeLabel(search: RunSearch): string | undefined {
     before === undefined
       ? undefined
       : new Date(Date.parse(before) - 1).toISOString();
-  if (from !== undefined && lastDay !== undefined) {
-    const start = formatDate(from);
-    const end = formatDate(lastDay);
-    return start === end ? start : `${start} – ${end}`;
-  }
+  if (from !== undefined && lastDay !== undefined)
+    return formatDayRange(new Date(from), new Date(lastDay));
   if (from !== undefined)
     return range === 'custom'
       ? `Since ${formatDate(from)}`

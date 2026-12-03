@@ -2,8 +2,10 @@ import { isWorkspaceBrowsable } from '@/features/workspaces/public';
 import {
   SheetFooter,
   Sheet,
+  SheetBody,
   SheetContent,
   SheetDescription,
+  SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
 import type { ComponentProps } from 'react';
@@ -87,30 +89,34 @@ function WorkflowExportSession({
       }}
     >
       <SheetContent
-        variant="form"
+        closeLabel="Dismiss drawer"
         finalFocus={finalFocus}
-        className="max-h-[90dvh] overflow-y-auto sm:max-w-3xl"
+        className="sm:max-w-3xl"
       >
-        <SheetTitle>Export workflow</SheetTitle>
-        <SheetDescription>
-          {denied
-            ? 'Access changed. The reviewed source has been cleared.'
-            : `Review the exact saved source of “${workflow.name}” before downloading it.`}
-        </SheetDescription>
-        {denied ? null : (
-          <ExportSourceReview
-            review={review}
-            acknowledgedDigest={acknowledgedDigest}
-            pending={pending}
-            onAcknowledge={setAcknowledgedDigest}
-          />
-        )}
-        {error === undefined ? null : (
-          <Notice tone="destructive" className="mt-4">
-            {error}
-          </Notice>
-        )}
-        <SheetFooter className="mt-5">
+        <SheetHeader>
+          <SheetTitle>Export workflow</SheetTitle>
+          <SheetDescription>
+            {denied
+              ? 'Access changed. The reviewed source has been cleared.'
+              : `Review the exact saved source of “${workflow.name}” before downloading it.`}
+          </SheetDescription>
+        </SheetHeader>
+        <SheetBody>
+          {denied ? null : (
+            <ExportSourceReview
+              review={review}
+              acknowledgedDigest={acknowledgedDigest}
+              pending={pending}
+              onAcknowledge={setAcknowledgedDigest}
+            />
+          )}
+          {error === undefined ? null : (
+            <Notice tone="destructive" className="mt-4">
+              {error}
+            </Notice>
+          )}
+        </SheetBody>
+        <SheetFooter>
           <Button variant="ghost" onClick={onClose}>
             Cancel
           </Button>
@@ -152,7 +158,7 @@ function ExportSourceReview({
   onAcknowledge: (value: string | undefined) => void;
 }>) {
   return (
-    <div className="mt-5 flex flex-col gap-4">
+    <div className="flex flex-col gap-4">
       <Notice tone="warning">
         Credentials and workspace connection references are excluded.
         Configuration, literals, labels and expressions may still contain

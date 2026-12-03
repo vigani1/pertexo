@@ -119,7 +119,7 @@ export async function insertScheduleTrigger(): Promise<string> {
       workflowVersionId,
       workspaceId,
       workflowId,
-      `wf:sha256:${'b'.repeat(64)}`,
+      `wf:sha256:v2:${'b'.repeat(64)}`,
       userId,
     ],
   );

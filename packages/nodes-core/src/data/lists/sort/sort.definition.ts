@@ -1,3 +1,4 @@
+import { CORE_INLINE_DEFINITION_VERSION } from '@pertexo/workflow-model';
 import { generateSchemaDocument, type NodeManifest } from '@pertexo/node-sdk';
 import {
   CORE_BOUNDED_JSON_POLICY,
@@ -9,13 +10,9 @@ import {
   CORE_SORT_INPUT_SCHEMA,
   CORE_SORT_OUTPUT_SCHEMA,
 } from './sort.schemas.js';
-const CORE_SORT_DEFINITION = Object.freeze({
+export const CORE_SORT_DEFINITION = Object.freeze({
   key: 'core.sort',
-  version: 1,
-});
-export const CORE_SORT_EXECUTOR = Object.freeze({
-  key: 'core.sort',
-  version: 1,
+  version: CORE_INLINE_DEFINITION_VERSION,
 });
 const semantics = Object.freeze([
   ...COLLECTION_SEMANTICS,
@@ -24,6 +21,7 @@ const semantics = Object.freeze([
 ] as const);
 const CORE_SORT_MANIFEST: NodeManifest = Object.freeze({
   definition: CORE_SORT_DEFINITION,
+  execution: 'inline',
   family: 'transform',
   display: Object.freeze({
     name: 'Sort items',
@@ -46,7 +44,7 @@ const CORE_SORT_MANIFEST: NodeManifest = Object.freeze({
   retryClass: 'safe',
   resourceClass: 'cpu',
   capabilities: Object.freeze([]),
-  executor: CORE_SORT_EXECUTOR,
+  executor: CORE_SORT_DEFINITION,
   executorAbi: 1,
   policyReferences: Object.freeze([
     CORE_BOUNDED_JSON_POLICY,

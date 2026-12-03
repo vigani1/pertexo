@@ -12,7 +12,12 @@ import {
   PageHeaderActions,
   PageHeaderTitle,
 } from '@/components/patterns/page-header';
-import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
 import { AccountEmailSection } from '../email-section';
 import { DisplayNameForm } from './form';
 
@@ -79,10 +84,12 @@ export function AccountProfileSection({
         }}
       >
         {edit === undefined ? null : (
-          <SheetContent variant="form">
+          <SheetContent closeLabel="Dismiss drawer">
             {edit === 'name' ? (
               <>
-                <SheetTitle>Edit your name</SheetTitle>
+                <SheetHeader>
+                  <SheetTitle>Edit your name</SheetTitle>
+                </SheetHeader>
                 <DisplayNameForm
                   apiClient={apiClient}
                   user={user}

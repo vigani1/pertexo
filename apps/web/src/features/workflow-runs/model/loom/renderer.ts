@@ -19,8 +19,6 @@ import { TOKENS } from './palette';
 import type { Palette } from './palette';
 import { toneColor } from './palette';
 
-const KNOT_PULSE_MS = 900;
-
 const MONO_FONT = '500 10px "JetBrains Mono Variable", ui-monospace, monospace';
 
 const LABEL_FONT = '600 14px "Inter Variable", system-ui, sans-serif';
@@ -29,14 +27,16 @@ export class LoomRenderer extends CanvasScene {
   readonly #palette: Palette;
   readonly #inkOpacity: Readonly<{
     thread: number;
-    success: number;
     label: number;
   }>;
-  readonly #landed = new Map<string, number>();
   #model: LoomModel;
-  #converge = false;
+  #nowMs: number;
 
-  public constructor(canvas: HTMLCanvasElement, model: LoomModel) {
+  public constructor(
+    canvas: HTMLCanvasElement,
+    model: LoomModel,
+    nowMs: number,
+  ) {
     super(canvas);
     this.#palette = readTokenColors(TOKENS);
     const styles = getComputedStyle(document.documentElement);
@@ -44,36 +44,25 @@ export class LoomRenderer extends CanvasScene {
       thread:
         Number.parseFloat(styles.getPropertyValue('--loom-thread-opacity')) ||
         0.85,
-      success:
-        Number.parseFloat(styles.getPropertyValue('--loom-success-opacity')) ||
-        0.6,
       label:
         Number.parseFloat(styles.getPropertyValue('--loom-label-opacity')) ||
         0.85,
     };
     this.#model = model;
+    this.#nowMs = nowMs;
   }
 
-  /** Swaps in fresh data; runs that just finished tie a knot once. */
-  public setModel(model: LoomModel, converge = false): void {
-    this.#converge = converge;
-    const previouslyActive = new Set<string>();
-    for (const lane of this.#model.lanes)
-      for (const run of lane.runs)
-        if (run.endMs === null) previouslyActive.add(run.id);
-    const now = performance.now();
-    for (const lane of model.lanes)
-      for (const run of lane.runs)
-        if (run.endMs !== null && previouslyActive.has(run.id))
-          this.#landed.set(run.id, now);
+  /** Shares the same instant as the interactive run targets. */
+  public setModel(model: LoomModel, nowMs: number): void {
     this.#model = model;
+    this.#nowMs = nowMs;
   }
 
   public render(timeSeconds: number): void {
     const context = this.beginFrame();
     const { width, height } = this;
     if (width === 0 || height === 0) return;
-    const nowMs = Date.now();
+    const nowMs = this.#nowMs;
     const layout = loomLayout(this.#model, width, height);
     this.#drawGrid(layout, nowMs);
     const tips: (readonly [number, number])[] = [];
@@ -87,15 +76,15 @@ export class LoomRenderer extends CanvasScene {
           this.#drawLive(span.x0, span.x1, y);
           tips.push([span.x1, y]);
         } else {
-          if (this.#converge) {
+          if (run.tone === 'waiting' && run.endMs === null) {
             drawCoreThread(
               context,
               layout,
-              { x: span.x1, y },
-              { color: toneColor(this.#palette, run.tone), alpha: 0.22 },
+              { x: span.x1 + 4, y },
+              { color: this.#palette.waiting, alpha: 0.42, dash: [2, 4] },
             );
           }
-          this.#drawRun({ run, x0: span.x0, x1: span.x1, y, timeSeconds });
+          this.#drawRun({ run, x0: span.x0, x1: span.x1, y });
         }
       }
     });
@@ -224,32 +213,29 @@ export class LoomRenderer extends CanvasScene {
     x0,
     x1,
     y,
-    timeSeconds,
   }: Readonly<{
     run: LoomRun;
     x0: number;
     x1: number;
     y: number;
-    timeSeconds: number;
   }>): void {
     const context = this.context;
     const color = toneColor(this.#palette, run.tone);
-    const dashed = run.tone === 'waiting' || run.tone === 'queued';
-    const dotted = run.tone === 'attention';
     context.strokeStyle = rgba(
       color,
-      run.tone === 'success'
-        ? this.#inkOpacity.success
-        : this.#inkOpacity.thread,
+      run.endMs === null ? this.#inkOpacity.thread : 1,
     );
-    context.lineWidth = 2;
-    context.setLineDash(lineDash({ dashed, dotted }));
-    context.beginPath();
-    context.moveTo(x0, y);
-    context.lineTo(x1, y);
-    context.stroke();
-    context.setLineDash([]);
-    this.#drawEnd({ run, color, x: x1, y, timeSeconds });
+    const lineEnd = x1 - 6;
+    if (run.tone === 'waiting' && lineEnd - x0 > 4) {
+      context.lineWidth = 2;
+      context.setLineDash([2, 5]);
+      context.beginPath();
+      context.moveTo(x0, y);
+      context.lineTo(lineEnd, y);
+      context.stroke();
+      context.setLineDash([]);
+    }
+    this.#drawEnd({ run, color, x: x1, y });
   }
 
   #drawEnd({
@@ -257,67 +243,71 @@ export class LoomRenderer extends CanvasScene {
     color,
     x,
     y,
-    timeSeconds,
   }: Readonly<{
     run: LoomRun;
     color: Rgb;
     x: number;
     y: number;
-    timeSeconds: number;
   }>): void {
     const context = this.context;
     switch (run.tone) {
-      case 'success': {
+      case 'success':
         context.fillStyle = rgba(color, 1);
         context.beginPath();
         context.arc(x, y, 3.3, 0, Math.PI * 2);
         context.fill();
-        const landed = this.#landed.get(run.id);
-        const age =
-          landed === undefined
-            ? 1
-            : (performance.now() - landed) / KNOT_PULSE_MS;
-        if (age < 1) {
-          context.strokeStyle = rgba(color, 1 - age);
-          context.lineWidth = 1.5;
-          context.beginPath();
-          context.arc(x, y, 3.3 + age * 12, 0, Math.PI * 2);
-          context.stroke();
-        }
         return;
-      }
       case 'failure':
-        // The thread stops at a cross.
+        context.strokeStyle = rgba(color, 1);
         context.lineWidth = 1.6;
         context.beginPath();
-        context.moveTo(x + 1.5, y - 3.5);
-        context.lineTo(x + 8.5, y + 3.5);
-        context.moveTo(x + 8.5, y - 3.5);
-        context.lineTo(x + 1.5, y + 3.5);
+        context.moveTo(x - 3.5, y - 3.5);
+        context.lineTo(x + 3.5, y + 3.5);
+        context.moveTo(x + 3.5, y - 3.5);
+        context.lineTo(x - 3.5, y + 3.5);
         context.stroke();
         return;
       case 'timeout':
         context.lineWidth = 1.8;
         context.beginPath();
-        context.moveTo(x + 2, y - 5);
-        context.lineTo(x + 2, y + 5);
+        context.moveTo(x, y - 5);
+        context.lineTo(x, y + 5);
         context.stroke();
         return;
-      case 'waiting': {
-        const start = timeSeconds * 1.3;
+      case 'waiting':
+        context.lineWidth = 1.5;
         context.beginPath();
-        context.arc(x, y, 5, start, start + Math.PI * 1.6);
+        context.arc(x, y, 4, 0, Math.PI * 2);
         context.stroke();
         return;
-      }
+      case 'queued':
+        context.fillStyle = rgba(color, 1);
+        for (const offset of [-6, -3, 0]) {
+          context.beginPath();
+          context.arc(x + offset, y, 1, 0, Math.PI * 2);
+          context.fill();
+        }
+        return;
       case 'off':
       case 'canceled':
-        context.clearRect(x - 5, y - 3, 3, 6);
+        context.lineWidth = 1.5;
+        context.beginPath();
+        context.moveTo(x - 4, y);
+        context.lineTo(x + 4, y);
+        context.stroke();
         return;
       case 'attention':
+        context.lineWidth = 1.5;
+        context.beginPath();
+        context.moveTo(x, y - 4);
+        context.lineTo(x + 4, y);
+        context.lineTo(x, y + 4);
+        context.lineTo(x - 4, y);
+        context.closePath();
+        context.stroke();
+        return;
       case 'live':
       case 'neutral':
-      case 'queued':
       case 'skipped':
       default:
         return;
@@ -349,19 +339,11 @@ export class LoomRenderer extends CanvasScene {
       glow.addColorStop(0, rgba(palette.ink, 0.95));
       glow.addColorStop(0.25, rgba(palette.tip, 0.8));
       glow.addColorStop(0.6, rgba(palette.live, 0.25));
-      glow.addColorStop(1, rgba(palette.pending, 0));
+      glow.addColorStop(1, rgba(palette.live, 0));
       context.fillStyle = glow;
       context.beginPath();
       context.arc(x, y, 11 * pulse, 0, Math.PI * 2);
       context.fill();
     });
   }
-}
-
-function lineDash({
-  dashed,
-  dotted,
-}: Readonly<{ dashed: boolean; dotted: boolean }>): number[] {
-  if (dashed) return [3, 5];
-  return dotted ? [1, 4] : [];
 }

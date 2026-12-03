@@ -20,7 +20,7 @@ export async function seedWorkflowRows(
     nodes: [],
     edges: [],
   };
-  const workflowFingerprint = `wf:sha256:${'c'.repeat(64)}`;
+  const workflowFingerprint = `wf:sha256:v2:${'c'.repeat(64)}`;
   const activeWebhookFingerprint = `trigger:sha256:${'1'.repeat(64)}`;
   const activeScheduleFingerprint = `trigger:sha256:${'2'.repeat(64)}`;
   const disabledWebhookFingerprint = `trigger:sha256:${'3'.repeat(64)}`;

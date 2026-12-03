@@ -124,27 +124,25 @@ export function WorkflowTestActions({
           Prepare again
         </Button>
       ) : null}
-      <div className="flex flex-wrap justify-end gap-2">
+      <Button
+        variant="outline"
+        disabled={locked && !tests.start.expired}
+        onClick={onClose}
+      >
+        Close
+      </Button>
+      {tests.start.uncertain ? (
         <Button
-          variant="outline"
-          disabled={locked && !tests.start.expired}
-          onClick={onClose}
+          disabled={tests.start.pending || tests.start.expired}
+          onClick={tests.start.retry}
         >
-          Close
+          Retry same test request
         </Button>
-        {tests.start.uncertain ? (
-          <Button
-            disabled={tests.start.pending || tests.start.expired}
-            onClick={tests.start.retry}
-          >
-            Retry same test request
-          </Button>
-        ) : (
-          <Button disabled={testStartBlocked} onClick={onSubmit}>
-            {tests.start.pending ? 'Starting…' : 'Start test'}
-          </Button>
-        )}
-      </div>
+      ) : (
+        <Button disabled={testStartBlocked} onClick={onSubmit}>
+          {tests.start.pending ? 'Starting…' : 'Start test'}
+        </Button>
+      )}
     </>
   );
 }

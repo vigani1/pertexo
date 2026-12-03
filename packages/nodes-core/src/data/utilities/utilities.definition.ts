@@ -34,6 +34,7 @@ import {
 
 export const CORE_TEXT_REGISTRATION = defineUtility({
   key: 'core.text',
+  inline: true,
   assistantDisclosure: {
     config: { visible: ['operation', 'all', 'length', 'ellipsis'], masked: [] },
     inputs: {
@@ -55,6 +56,7 @@ export const CORE_TEXT_REGISTRATION = defineUtility({
 
 export const CORE_NUMBER_REGISTRATION = defineUtility({
   key: 'core.number',
+  inline: true,
   assistantDisclosure: {
     config: {
       visible: [

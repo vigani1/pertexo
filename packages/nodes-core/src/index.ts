@@ -4,10 +4,7 @@ export { CORE_SWITCH_DEFINITION } from './flow/switch/switch.definition.js';
 
 export { CORE_SWITCH_CONFIG_SCHEMA } from './flow/switch/switch.schemas.js';
 
-export {
-  CORE_MERGE_DEFINITION,
-  CORE_MERGE_EXECUTOR,
-} from './flow/merge/merge.definition.js';
+export { CORE_MERGE_DEFINITION } from './flow/merge/merge.definition.js';
 
 export {
   CORE_PARALLEL_DEFINITION,
@@ -21,10 +18,7 @@ export {
   CORE_SCHEDULE_INPUT_SCHEMA,
 } from './triggers/schedule/schedule.schemas.js';
 
-export {
-  CORE_SET_DEFINITION,
-  CORE_SET_EXECUTOR,
-} from './data/set/set.definition.js';
+export { CORE_SET_DEFINITION } from './data/set/set.definition.js';
 
 export {
   type WebhookRequest,

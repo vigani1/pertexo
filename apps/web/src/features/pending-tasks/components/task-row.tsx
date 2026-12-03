@@ -20,12 +20,11 @@ import {
   taskTone,
   timedOutAfter,
 } from '../model/task-presentation';
-import { TaskDetailsLine } from './task-details';
 import { QuickDecision } from './quick-decision';
 
 /**
- * One request in the queue: a ring lit while it waits for you, what it asks
- * and where it came from, its details on a line, and the next step in place.
+ * One request in the queue: its status, what it asks, where it came from
+ * and the next step in place.
  * The whole row opens the request; its actions sit above that link.
  */
 export function TaskRow({
@@ -49,7 +48,6 @@ export function TaskRow({
   const waiting = task.status === 'pending';
   const yours = waiting && task.canRespond;
   const blocked = waiting ? blockedLabel(task.blockedReason) : undefined;
-  const when = waiting ? task.expiresAt : (task.completedAt ?? task.createdAt);
   return (
     <Row
       lift="pointer"
@@ -62,10 +60,7 @@ export function TaskRow({
     >
       <span
         aria-hidden="true"
-        className={cn(
-          'mt-0.5 grid size-5 place-items-center rounded-sm',
-          yours ? 'bg-select-raised' : undefined,
-        )}
+        className="mt-0.5 grid size-5 place-items-center"
       >
         <StatusMark display="mark" tone={tone} />
       </span>
@@ -76,6 +71,7 @@ export function TaskRow({
             params={{ workspaceId: task.workspaceId, taskId: task.id }}
             {...(search === undefined ? {} : { search })}
             aria-current={selected ? 'page' : undefined}
+            data-slot="detail-row-control"
             className={cn(
               "min-w-0 break-words outline-none after:absolute after:inset-0 after:rounded-lg after:content-[''] hover:text-accent-foreground focus-visible:after:ring-2 focus-visible:after:ring-ring/60",
               yours ? 'font-semibold text-foreground' : 'font-medium',
@@ -88,42 +84,69 @@ export function TaskRow({
           </span>
         </div>
         <p className="min-w-0 break-words text-sm text-muted-foreground">
-          {task.kind === 'approval' ? 'Approval' : 'Input'} ·{' '}
-          {task.workflowName}
-          {task.stepName === null ? '' : ` · ${task.stepName}`}
-          {task.iterationPath
-            .map((item) => ` · item ${String(item.ordinal + 1)}`)
-            .join('')}
+          <TaskOrigin task={task} filter={search?.kind} />
         </p>
-        {inDetail ? null : <TaskDetailsLine details={task.details} />}
       </div>
       {/* Below the request on a phone, beside it on wider screens. */}
       <div
         className={cn(
-          'relative z-10 col-start-2 flex flex-col items-start gap-1',
+          'col-start-2 flex flex-col items-start gap-1',
           !inDetail && 'sm:col-start-3 sm:row-start-1 sm:items-end',
         )}
       >
+        <TaskTime task={task} nowMs={nowMs} />
         {inDetail ? null : (
-          <TaskAction
-            scope={scope}
-            task={task}
-            yours={yours}
-            blocked={blocked}
-            search={search}
-          />
+          <div className="relative z-10">
+            <TaskAction
+              scope={scope}
+              task={task}
+              yours={yours}
+              blocked={blocked}
+              search={search}
+            />
+          </div>
         )}
-        <time
-          dateTime={when}
-          title={formatDateTime(when)}
-          className="font-mono text-xs text-subtle-foreground"
-        >
-          {waiting
-            ? `expires ${formatRelativeTime(when, nowMs, 'long')}`
-            : formatElapsedTime(when, nowMs)}
-        </time>
       </div>
     </Row>
+  );
+}
+
+function TaskOrigin({
+  task,
+  filter,
+}: Readonly<{
+  task: PendingTaskSummary;
+  filter: PendingTaskListQuery['kind'] | undefined;
+}>) {
+  return (
+    <>
+      {filter === undefined || filter === 'all' ? (
+        <>
+          {task.kind === 'approval' ? 'Approval' : 'Input'} {'·'}{' '}
+        </>
+      ) : null}
+      {task.workflowName}
+      {task.stepName === null ? null : <span> / {task.stepName}</span>}
+    </>
+  );
+}
+
+function TaskTime({
+  task,
+  nowMs,
+}: Readonly<{ task: PendingTaskSummary; nowMs: number }>) {
+  const waiting = task.status === 'pending';
+  const when = waiting ? task.expiresAt : (task.completedAt ?? task.createdAt);
+  return (
+    <time
+      dateTime={when}
+      title={formatDateTime(when)}
+      className="font-mono text-xs text-subtle-foreground"
+    >
+      {waiting
+        ? `expires ${formatRelativeTime(when, nowMs, 'long')}`
+        : formatElapsedTime(when, nowMs)}
+    </time>
   );
 }
 
@@ -153,7 +176,7 @@ function TaskAction({
       to="/w/$workspaceId/requests/$taskId"
       params={{ workspaceId: task.workspaceId, taskId: task.id }}
       {...(search === undefined ? {} : { search })}
-      className={buttonVariants({ size: 'sm' })}
+      className={buttonVariants({ variant: 'primary', size: 'sm' })}
     >
       Respond
     </Link>

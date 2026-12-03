@@ -1,12 +1,14 @@
 import { Disclosure } from '@/components/ui/disclosure';
 import { CurrentProviderSettings } from './revision-notice';
 import { ReadRecovery } from '@/components/patterns/states/read-recovery';
-import { SheetFooter } from '@/components/ui/sheet';
 import type { ReactNode } from 'react';
 import type { FederationSettings } from '@pertexo/contracts';
 import {
   Sheet,
   SheetContent,
+  SheetBody,
+  SheetFooter,
+  SheetHeader,
   SheetTitle,
   SheetDescription,
 } from '@/components/ui/sheet';
@@ -30,6 +32,7 @@ export function ProviderDialog({
   unavailable,
   onClose,
   children,
+  save,
 }: Readonly<{
   title: string;
   description: string;
@@ -37,6 +40,11 @@ export function ProviderDialog({
   unavailable: boolean;
   onClose: () => void;
   children: ReactNode;
+  save: Readonly<{
+    command: ReturnType<typeof useFederationCommand>;
+    disabled: boolean;
+    formId: string;
+  }>;
 }>) {
   return (
     <Sheet
@@ -46,33 +54,30 @@ export function ProviderDialog({
         if (!open && !locked) onClose();
       }}
     >
-      <SheetContent
-        variant="form"
-        className="flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden"
-      >
-        <SheetTitle>{title}</SheetTitle>
-        <SheetDescription>{description}</SheetDescription>
-        {unavailable ? (
-          <Notice tone="warning">
-            This provider was removed in another tab. Your inputs are kept, but
-            it cannot be saved. Close the form to discard these edits.
-          </Notice>
-        ) : null}
-        {children}
+      <SheetContent closeLabel="Dismiss drawer" closeDisabled={locked}>
+        <SheetHeader>
+          <SheetTitle>{title}</SheetTitle>
+          <SheetDescription>{description}</SheetDescription>
+        </SheetHeader>
+        <SheetBody className="flex flex-col gap-4">
+          {unavailable ? (
+            <Notice tone="warning">
+              This provider was removed in another tab. Your inputs are kept,
+              but it cannot be saved. Close the form to discard these edits.
+            </Notice>
+          ) : null}
+          {children}
+        </SheetBody>
+        <ProviderFooter {...save} onClose={onClose} />
       </SheetContent>
     </Sheet>
   );
 }
-export function ProviderFooter({
+export function ProviderSaveFeedback({
   command,
-  disabled,
-  onClose,
 }: Readonly<{
   command: ReturnType<typeof useFederationCommand>;
-  disabled: boolean;
-  onClose: () => void;
 }>) {
-  const locked = command.pending || command.uncertain;
   return (
     <>
       <CommandFeedback command={command} />
@@ -116,24 +121,42 @@ export function ProviderFooter({
         Changing a required provider needs another tested provider first, or
         required SSO turned off. Provider changes end its existing sessions.
       </p>
-      <SheetFooter className="pt-2">
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={onClose}
-          disabled={command.pending || (command.uncertain && !command.expired)}
-        >
-          {command.expired ? 'Discard and close' : 'Cancel'}
-        </Button>
-        <ProgressButton
-          type="submit"
-          pending={command.pending}
-          pendingLabel="Saving…"
-          disabled={locked || disabled}
-        >
-          Save provider
-        </ProgressButton>
-      </SheetFooter>
     </>
+  );
+}
+
+function ProviderFooter({
+  command,
+  disabled,
+  formId,
+  onClose,
+}: Readonly<{
+  command: ReturnType<typeof useFederationCommand>;
+  disabled: boolean;
+  formId: string;
+  onClose: () => void;
+}>) {
+  const locked = command.pending || command.uncertain;
+  return (
+    <SheetFooter>
+      <Button
+        type="button"
+        variant="ghost"
+        onClick={onClose}
+        disabled={command.pending || (command.uncertain && !command.expired)}
+      >
+        {command.expired ? 'Discard and close' : 'Cancel'}
+      </Button>
+      <ProgressButton
+        type="submit"
+        form={formId}
+        variant="primary"
+        pending={command.pending}
+        pendingLabel="Saving…"
+        disabled={locked || disabled}
+      >
+        Save provider
+      </ProgressButton>
+    </SheetFooter>
   );
 }

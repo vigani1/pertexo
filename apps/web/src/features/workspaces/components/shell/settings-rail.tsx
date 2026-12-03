@@ -60,7 +60,7 @@ function RailGroup({
               to={destination.to}
               params={{ workspaceId: workspace.id }}
               activeOptions={{ exact: destination.exact ?? false }}
-              className="group flex min-h-7.5 items-center gap-2 rounded-sm px-1 text-label whitespace-nowrap text-subtle-foreground outline-none transition-colors hover:text-foreground focus-ring aria-[current=page]:font-medium aria-[current=page]:text-foreground pointer-coarse:min-h-10"
+              className="group flex min-h-7.5 items-center gap-2 rounded-sm px-1 text-label whitespace-nowrap text-subtle-foreground outline-none transition-colors hover:bg-select hover:text-foreground focus-ring aria-[current=page]:bg-action-soft aria-[current=page]:font-medium aria-[current=page]:text-nav-on pointer-coarse:min-h-10"
             >
               <span
                 aria-hidden="true"

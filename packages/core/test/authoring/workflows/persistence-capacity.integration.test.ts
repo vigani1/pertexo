@@ -26,10 +26,12 @@ const authoring = createWorkflowAuthoringStore(
       return { checksum: compiled.checksum, executableJson: compiled.envelope };
     },
     definitionCatalog: {
-      definitions: ['core.manual', 'core.condition', 'core.set'].map((key) => ({
-        key,
-        version: 1,
-      })),
+      definitions: [
+        'core.manual',
+        'core.condition',
+        'core.set',
+        'core.foreach',
+      ].map((key) => ({ key, version: 1 })),
     },
   },
 );
@@ -87,6 +89,85 @@ it('reports the same step scope issue while validating and publishing, before a 
         workspaceId,
         { scopedWorkflowId: created.workflowId, scopedActorId: actorId },
       ),
+      idempotencyKey: randomUUID(),
+      requestHash: 'a'.repeat(64),
+    }),
+  ).rejects.toMatchObject({
+    name: 'InvalidWorkflowGraphError',
+    issues: checked?.validation.issues,
+  });
+});
+
+it('keeps a legacy draft editable and refuses to publish incompatible root and loop step IDs', async () => {
+  const created = await authoring.createWorkflow({
+    actorId,
+    workspaceId,
+    name: 'Unsupported step IDs',
+    emptyGraph: {
+      settings: {},
+      nodes: [
+        {
+          ...draftNode('manual start'),
+          definition: { key: 'core.manual', version: 1 },
+        },
+        {
+          ...draftNode('loop'),
+          definition: { key: 'core.foreach', version: 1 },
+          structured: {
+            kind: 'for_each',
+            maxIterations: 1,
+            maxConcurrency: 1,
+            body: {
+              settings: {},
+              inputPorts: ['item', 'ordinal'],
+              outputPorts: ['result'],
+              nodes: [
+                {
+                  ...draftNode('loop item'),
+                  definition: { key: 'core.set', version: 2 },
+                },
+              ],
+              edges: [],
+            },
+          },
+        },
+      ],
+      edges: [
+        {
+          id: 'start-loop',
+          source: { nodeId: 'manual start', port: 'out' },
+          target: { nodeId: 'loop', port: 'in' },
+        },
+      ],
+    },
+    idempotencyKey: randomUUID(),
+  });
+  const { workflowId } = created;
+  const draftTag = await currentRepresentationTag(authoring, workspaceId, {
+    scopedWorkflowId: workflowId,
+    scopedActorId: actorId,
+  });
+  const checked = await authoring.validateDraft(
+    workspaceId,
+    workflowId,
+    actorId,
+  );
+  expect(checked?.validation.ok).toBe(false);
+  expect(
+    checked?.validation.issues.map(({ code, path }) => ({ code, path })),
+  ).toEqual([
+    { code: 'invalid_graph', path: '$.nodes.manual start.id' },
+    {
+      code: 'invalid_graph',
+      path: '$.nodes.loop.structured.body.nodes.loop item.id',
+    },
+  ]);
+  await expect(
+    authoring.publishWorkflow({
+      actorId,
+      workspaceId,
+      workflowId,
+      representationTag: draftTag,
       idempotencyKey: randomUUID(),
       requestHash: 'a'.repeat(64),
     }),

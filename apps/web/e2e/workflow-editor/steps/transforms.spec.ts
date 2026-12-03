@@ -221,7 +221,7 @@ for (const width of [1280, 375])
         node.id === 'target'
           ? {
               ...node,
-              definition: { key: 'core.date', version: 1 },
+              definition: { key: 'core.date', version: 2 },
               config: { operation: 'to_iso' },
             }
           : node,

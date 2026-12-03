@@ -67,8 +67,51 @@ for (const width of [360, 1440])
     ).toBeVisible();
     await expect(page.getByText('0 rows total')).toBeVisible();
     await expect(page.getByLabel('Value', { exact: true })).toBeHidden();
-    await page.getByRole('button', { name: 'Filter', exact: true }).click();
+    const filterTrigger = page.getByRole('button', {
+      name: 'Filter',
+      exact: true,
+    });
+    const main = page.getByRole('main');
+    const beforeDrawer = await main.evaluate((element) => element.clientWidth);
+    if (width === 1440) {
+      const nav = page.getByRole('navigation', { name: 'Workspace' });
+      const selected = nav.getByRole('link', { name: 'Data tables' });
+      const inactive = nav.getByRole('link', { name: 'Workflows' });
+      await expect(selected).toHaveAttribute('aria-current', 'page');
+      const [selectedColor, inactiveColor] = await Promise.all([
+        selected
+          .locator('svg')
+          .first()
+          .evaluate((icon) => getComputedStyle(icon).color),
+        inactive
+          .locator('svg')
+          .first()
+          .evaluate((icon) => getComputedStyle(icon).color),
+      ]);
+      expect(selectedColor).not.toBe(inactiveColor);
+    }
+    await filterTrigger.click();
     const filter = page.getByRole('dialog', { name: 'Filter rows' });
+    const cancelFilter = filter.getByRole('button', {
+      name: 'Cancel',
+      exact: true,
+    });
+    const applyFilter = filter.getByRole('button', {
+      name: 'Apply filter',
+      exact: true,
+    });
+    await expect(cancelFilter).toBeInViewport();
+    await expect(applyFilter).toBeInViewport();
+    expect(await main.evaluate((element) => element.clientWidth)).toBe(
+      beforeDrawer,
+    );
+    await cancelFilter.focus();
+    await page.keyboard.press('Tab');
+    await expect(applyFilter).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(filter).toBeHidden();
+    await expect(filterTrigger).toBeFocused();
+    await filterTrigger.click();
     await filter.getByLabel('Value', { exact: true }).fill('missing');
     await filter
       .getByRole('button', { name: 'Apply filter', exact: true })
@@ -113,3 +156,65 @@ for (const width of [360, 1440])
       csv.getByRole('button', { name: 'Import rows', exact: true }),
     ).toBeFocused();
   });
+
+test('keeps New data table actions in place on a short mobile screen', async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 390, height: 450 });
+  await installEditorRoutes(page, remoteDraft(), {
+    accessibleWorkspace: { ...workspace, role: 'owner' },
+  });
+  await addCsrfCookie(context);
+  await page.route(`**/v1/workspaces/${workspaceId}/data-tables`, (route) =>
+    route.fulfill({
+      json: {
+        tables: [],
+        quotas: {
+          tableLimit: 20,
+          columnLimit: 20,
+          rowLimit: 10000,
+          byteLimit: 52428800,
+          tableCount: 0,
+          storedBytes: 0,
+        },
+      },
+    }),
+  );
+  await page.goto(`/w/${workspaceId}/data-tables`);
+
+  const opener = page.getByRole('button', { name: 'New table', exact: true });
+  await opener.click();
+  const dialog = page.getByRole('dialog', { name: 'New data table' });
+  const columnNames = dialog.getByRole('textbox', { name: 'Column name' });
+  const addColumn = dialog.getByRole('button', { name: 'Add column' });
+  await columnNames.last().fill('order_id');
+  for (const name of ['customer', 'status', 'region']) {
+    await addColumn.click();
+    await columnNames.last().fill(name);
+  }
+  await dialog.getByRole('textbox', { name: 'Table name' }).fill('Orders');
+
+  const cancel = dialog.getByRole('button', { name: 'Cancel', exact: true });
+  const create = dialog.getByRole('button', {
+    name: 'Create table',
+    exact: true,
+  });
+  const uniqueKey = dialog.getByLabel(/unique key/iu);
+  await expect(uniqueKey).not.toBeInViewport();
+  await expect(cancel).toBeInViewport({ ratio: 1 });
+  await expect(create).toBeInViewport({ ratio: 1 });
+  const cancelBounds = await cancel.boundingBox();
+  const createBounds = await create.boundingBox();
+
+  await uniqueKey.scrollIntoViewIfNeeded();
+  await expect(uniqueKey).toBeInViewport({ ratio: 1 });
+  await expect(cancel).toBeInViewport({ ratio: 1 });
+  await expect(create).toBeInViewport({ ratio: 1 });
+  expect(await cancel.boundingBox()).toEqual(cancelBounds);
+  expect(await create.boundingBox()).toEqual(createBounds);
+
+  await cancel.click();
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
+});

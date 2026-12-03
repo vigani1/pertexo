@@ -168,6 +168,15 @@ describe('stored encryption key verification', () => {
         new AbortController().signal,
       ),
     ).resolves.toEqual({ connectionKeys: 1, webhookKeys: 0 });
+    for (const provider of [config(), kmsConfig]) {
+      await expect(
+        verifyStoredEncryptionKeys(
+          provider,
+          rows([{ ...self, keyReference: 'local:development' }]),
+          new AbortController().signal,
+        ),
+      ).rejects.toMatchObject({ code: 'incompatible_provider' });
+    }
   });
   it('reports an empty inventory without creating a probe', async () => {
     await expect(

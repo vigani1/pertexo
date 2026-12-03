@@ -91,7 +91,7 @@ function projection(): PublishedWorkflow {
     workflowId: WORKFLOW_ID,
     versionNumber: 1,
     checksum:
-      'wf:sha256:1111111111111111111111111111111111111111111111111111111111111111',
+      'wf:sha256:v2:1111111111111111111111111111111111111111111111111111111111111111',
     executableJson: {},
   };
 }

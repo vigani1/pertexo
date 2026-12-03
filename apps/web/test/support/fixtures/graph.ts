@@ -6,7 +6,7 @@ type NodeFixtureOptions = Pick<GraphNode, 'id'> &
 
 export function createWorkflowNodeFixture({
   id,
-  definition = { key: 'core.set', version: 1 },
+  definition = { key: 'core.set', version: 2 },
   ...overrides
 }: NodeFixtureOptions): GraphNode {
   return {

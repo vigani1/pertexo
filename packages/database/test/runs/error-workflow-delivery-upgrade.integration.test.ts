@@ -19,7 +19,7 @@ it('keeps populated error-handler intent identity and makes its failed delivery 
         versionId,
         workspaceId,
         workflowId,
-        `wf:sha256:${'a'.repeat(64)}`,
+        `wf:sha256:v2:${'a'.repeat(64)}`,
         ownerId,
       ],
     );

@@ -33,7 +33,7 @@ function branchedWorkflow(conditions: readonly string[]) {
         {
           ...set,
           id: condition,
-          definition: { key: 'core.condition', version: 1 },
+          definition: { key: 'core.condition', version: 2 },
           inputMappings: {
             condition: { kind: 'literal' as const, value: true },
           },

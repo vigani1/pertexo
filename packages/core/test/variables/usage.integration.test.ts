@@ -27,7 +27,7 @@ const stepUsing = (inputMappings: Record<string, unknown>) => ({
   nodes: [
     {
       id: 'step',
-      definition: { key: 'core.set', version: 1 },
+      definition: { key: 'core.set', version: 2 },
       configVersion: 1,
       config: {},
       position: { x: 0, y: 0 },
@@ -65,7 +65,7 @@ async function addVersion(
       workflowId,
       versionNumber,
       JSON.stringify(graph),
-      `wf:sha256:${String(versionNumber).repeat(64)}`,
+      `wf:sha256:v2:${String(versionNumber).repeat(64)}`,
       userId,
     ],
   );

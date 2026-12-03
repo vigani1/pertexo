@@ -66,6 +66,7 @@ export async function openModelProvider(
       response.once('close', () => {
         controller.abort();
       });
+      // react-doctor-disable-next-line react-doctor/no-fetch-response-used-without-status-check -- This fixture forwards upstream failures with their original HTTP status and body.
       const upstream = await fetch(new URL(request.url, live.origin), {
         method: 'POST',
         headers: { 'content-type': 'application/json' },

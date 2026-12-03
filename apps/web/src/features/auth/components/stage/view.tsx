@@ -94,14 +94,15 @@ function IncomingThreads() {
       preserveAspectRatio="none"
       className={cn(
         DOCKED_CORE_POSITION,
-        'pointer-events-none absolute hidden h-[min(78dvh,50rem)] w-[34%] -translate-x-full -translate-y-1/2 text-action min-[900px]:block',
+        'pointer-events-none absolute hidden h-[min(78dvh,50rem)] w-[40%] -translate-x-[85%] -translate-y-1/2 text-action min-[900px]:block',
       )}
     >
       <defs>
         <linearGradient id={fade}>
           <stop stopColor="currentColor" stopOpacity="0.12" />
           <stop offset="0.48" stopColor="currentColor" stopOpacity="0.42" />
-          <stop offset="0.86" stopColor="currentColor" stopOpacity="0" />
+          <stop offset="0.82" stopColor="currentColor" stopOpacity="0.3" />
+          <stop offset="1" stopColor="currentColor" stopOpacity="0" />
         </linearGradient>
       </defs>
       <g

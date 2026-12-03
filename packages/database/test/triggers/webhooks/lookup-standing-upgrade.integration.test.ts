@@ -48,7 +48,7 @@ async function address(
   await admin.query(
     `insert into app.workflow_versions(id,workspace_id,workflow_id,version_number,graph_json,checksum,executable_json,published_by)
      values($1,$2,$3,1,'{"settings":{},"nodes":[],"edges":[]}'::jsonb,$4,'{}'::jsonb,$5)`,
-    [versionId, workspaceId, workflowId, `wf:sha256:${key('a')}`, owner],
+    [versionId, workspaceId, workflowId, `wf:sha256:v2:${key('a')}`, owner],
   );
   await admin.query(
     `update app.workflows set published_version_id=$2,lifecycle_status=$3 where id=$1`,

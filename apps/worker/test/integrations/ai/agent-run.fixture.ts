@@ -50,10 +50,8 @@ export async function publishAgentRun(
       },
   {
     shape,
-    legacy = false,
   }: Readonly<{
     shape?: Parameters<typeof publishAgent>[3]['shape'];
-    legacy?: boolean;
   }> = {},
 ) {
   const connectionId = randomUUID();
@@ -106,7 +104,7 @@ export async function publishAgentRun(
         ],
         keyColumn: 'key',
       });
-      if ((write === undefined && !legacy) || shape === 'multi-tool')
+      if (write === undefined || shape === 'multi-tool')
         expectedTableId = table.id;
       await tables.importRows({
         ...actor,

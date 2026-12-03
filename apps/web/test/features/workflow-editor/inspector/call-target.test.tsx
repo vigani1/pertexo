@@ -24,7 +24,7 @@ const secondId = '33333333-3333-4333-8333-333333333333';
 const pin = {
   workflowId: childId,
   workflowVersionId: firstId,
-  executableChecksum: `wf:sha256:${'a'.repeat(64)}`,
+  executableChecksum: `wf:sha256:v2:${'a'.repeat(64)}`,
 };
 const declaration = {
   input: { type: 'string' as const },
@@ -106,7 +106,7 @@ async function open(capabilities?: readonly string[], paginated = false) {
           ...first,
           id: secondId,
           versionNumber: 2,
-          checksum: `wf:sha256:${'b'.repeat(64)}`,
+          checksum: `wf:sha256:v2:${'b'.repeat(64)}`,
           graphDigest: 'f'.repeat(64),
           publishedAt: '2026-10-10T01:00:00.000Z',
         };
@@ -146,7 +146,7 @@ describe('exact child version selection', { timeout: 30_000 }, () => {
       expect(state.read()?.nodes[0]?.config.target).toEqual({
         ...pin,
         workflowVersionId: secondId,
-        executableChecksum: `wf:sha256:${'b'.repeat(64)}`,
+        executableChecksum: `wf:sha256:v2:${'b'.repeat(64)}`,
       });
     });
     await state.user.click(

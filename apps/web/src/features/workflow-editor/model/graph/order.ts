@@ -1,6 +1,19 @@
 import { WORKFLOW_FAILURE_PORT } from '@pertexo/workflow-model';
 import type { GraphLevel } from './scopes';
 
+/** Steps linked directly into this step's inputs, in stored order. */
+export function directPredecessors(graph: GraphLevel, nodeId: string) {
+  const ids = new Set(
+    graph.edges.flatMap((edge) =>
+      edge.target.nodeId === nodeId &&
+      edge.source.port !== WORKFLOW_FAILURE_PORT
+        ? [edge.source.nodeId]
+        : [],
+    ),
+  );
+  return graph.nodes.filter((node) => ids.has(node.id));
+}
+
 /**
  * Execution depth of every step on one level: steps without incoming
  * links are 0, every other step is one more than its deepest

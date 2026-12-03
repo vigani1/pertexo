@@ -14,7 +14,7 @@ import { StepTile } from '@/features/catalog/catalog-views.public';
 import type { ValueSource } from '@pertexo/workflow-model';
 import { findDefinition } from '../../../model/graph/adapter';
 import type { GraphLevel, WorkflowNode } from '../../../model/graph/scopes';
-import { directPredecessorOptions } from '../../../model/inspector/input-mappings/draft';
+import { directPredecessors } from '../../../model/graph/order';
 import {
   allFormFilesPath,
   formFilesFor,
@@ -101,9 +101,7 @@ function attachChoices(
   const offer = (step: WorkflowNode, choice: Choice) => {
     steps.set(step, [...(steps.get(step) ?? []), choice]);
   };
-  for (const { nodeId: sourceId } of directPredecessorOptions(graph, nodeId)) {
-    const source = graph.nodes.find((node) => node.id === sourceId);
-    if (source === undefined) continue;
+  for (const source of directPredecessors(graph, nodeId)) {
     const definition = findDefinition(definitions, source);
     const name =
       source.label ??

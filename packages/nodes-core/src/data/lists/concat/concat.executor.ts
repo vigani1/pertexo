@@ -4,11 +4,11 @@ import type {
   NodeExecutionInvocation,
   NodeExecutorRegistration,
 } from '@pertexo/node-sdk/server';
-import { CORE_CONCAT_EXECUTOR } from './concat.definition.js';
+import { CORE_CONCAT_DEFINITION } from './concat.definition.js';
 import type { CoreConcatConfig, CoreConcatInput } from './concat.schemas.js';
 import { concatenateItems } from './semantics.js';
-export const coreConcatExecutor: NodeExecutorRegistration = Object.freeze({
-  executor: CORE_CONCAT_EXECUTOR,
+const coreConcatExecutor: NodeExecutorRegistration = Object.freeze({
+  executor: CORE_CONCAT_DEFINITION,
   execute: (invocation: NodeExecutionInvocation<unknown, unknown>) =>
     Promise.resolve(
       concatenateItems(

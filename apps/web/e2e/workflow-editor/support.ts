@@ -44,7 +44,7 @@ export const workspace = createWorkspaceFixture({
 });
 
 export const definition = {
-  definition: { key: 'core.set', version: 1 },
+  definition: { key: 'core.set', version: 2 },
   family: 'transform',
   configVersion: 1,
   configSchema: {

@@ -25,21 +25,35 @@ export function TagNameActions({
   onDelete: () => void;
 }>) {
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <ProgressButton
-        type="submit"
-        variant="primary"
-        disabled={disabled}
-        pending={
-          command.pending &&
-          (pendingKind === 'create-tag' || pendingKind === 'rename-tag')
-        }
-        pendingLabel="Saving…"
-      >
-        {current === undefined ? 'Add tag' : 'Save name'}
-      </ProgressButton>
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap justify-end gap-2">
+        {current === undefined ? null : (
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={disabled}
+            onClick={() => {
+              onCancel();
+            }}
+          >
+            Cancel
+          </Button>
+        )}
+        <ProgressButton
+          type="submit"
+          variant="primary"
+          disabled={disabled}
+          pending={
+            command.pending &&
+            (pendingKind === 'create-tag' || pendingKind === 'rename-tag')
+          }
+          pendingLabel="Saving…"
+        >
+          {current === undefined ? 'Add tag' : 'Save name'}
+        </ProgressButton>
+      </div>
       {current === undefined ? null : (
-        <>
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <Button
             type="button"
             variant="outline"
@@ -52,18 +66,7 @@ export function TagNameActions({
           </Button>
           <Button
             type="button"
-            variant="ghost"
-            disabled={disabled}
-            onClick={() => {
-              onCancel();
-            }}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="button"
             variant="destructive-ghost"
-            className="ml-auto"
             disabled={disabled}
             onClick={() => {
               onDelete();
@@ -71,7 +74,7 @@ export function TagNameActions({
           >
             Delete tag
           </Button>
-        </>
+        </div>
       )}
     </div>
   );

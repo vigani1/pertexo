@@ -206,7 +206,7 @@ export async function installRoutes(page: Page, workflowName?: string) {
               versionNumber: 1,
               graph: { nodes: [], edges: [], settings: {} },
               checksum:
-                'wf:sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+                'wf:sha256:v2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
               publishedAt: timestamp,
             },
           ],

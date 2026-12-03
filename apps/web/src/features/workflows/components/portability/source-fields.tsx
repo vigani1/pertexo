@@ -2,7 +2,7 @@ import type { WorkflowPortableManifest } from '@pertexo/workflow-model';
 import { FieldGroup, LabelledField } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import type { useFieldValidation } from '@/components/ui/use-field-validation';
-import type { ApiClient } from '@/lib/api/client';
+import type { ComponentProps } from 'react';
 import { workflowNameError } from '../../model/rename';
 import type { CuratedTemplate } from '../../model/templates/curated-setup';
 import { CuratedTemplateChoice } from '../templates/curated-choice';
@@ -13,23 +13,20 @@ import { WorkflowFileDrop } from './file-drop';
 export function WorkflowImportSourceFields({
   locked,
   validation,
-  scope,
   source,
   fields,
 }: Readonly<{
   locked: boolean;
   validation: ReturnType<typeof useFieldValidation<string>>;
-  scope: Readonly<{ apiClient: ApiClient; userId: string }>;
   source: Readonly<{
     template: CuratedTemplate | undefined;
     manifest: WorkflowPortableManifest | undefined;
     optionalSlots: ReadonlySet<string>;
     fileGeneration: number;
     reading: boolean;
-    /** The example the dialog opened on; without one it takes a file. */
-    example: string | undefined;
-    /** The example still to choose for the person, until they've chosen one. */
-    opening: string | undefined;
+    /** Absent when importing a file. */
+    catalog:
+      ComponentProps<typeof CuratedTemplateChoice>['catalog'] | undefined;
     onChooseTemplate: (template: CuratedTemplate) => void;
     onChooseFile: (file: File | undefined) => void;
   }>;
@@ -40,16 +37,13 @@ export function WorkflowImportSourceFields({
     onSetupChange: (index: number, value: string) => void;
   }>;
 }>) {
-  const { apiClient, userId } = scope;
-
   const {
     template,
     manifest,
     optionalSlots,
     fileGeneration,
     reading,
-    example,
-    opening,
+    catalog,
     onChooseTemplate,
     onChooseFile,
   } = source;
@@ -58,7 +52,7 @@ export function WorkflowImportSourceFields({
 
   return (
     <>
-      {example === undefined ? (
+      {catalog === undefined ? (
         <WorkflowFileDrop
           key={fileGeneration}
           inputRef={validation.register('file')}
@@ -71,11 +65,9 @@ export function WorkflowImportSourceFields({
         />
       ) : (
         <CuratedTemplateChoice
-          apiClient={apiClient}
-          userId={userId}
+          catalog={catalog}
           disabled={locked}
           selectedId={template?.templateId}
-          initialId={opening}
           onChoose={onChooseTemplate}
         />
       )}

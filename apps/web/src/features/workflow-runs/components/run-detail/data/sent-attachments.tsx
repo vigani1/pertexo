@@ -2,6 +2,7 @@ import { emailSendNotificationOutputSchema } from '@pertexo/integrations';
 import { FileChip } from '@/features/artifacts/artifacts-views.public';
 import { formatByteLength } from '@/lib/format/bytes';
 import { formatCount } from '@/lib/format/count';
+import { withOccurrenceKeys } from '@/lib/occurrence-keys';
 
 /**
  * The files a Send email step attached, as the same chips the editor shows.
@@ -11,6 +12,13 @@ export function SentAttachments({ value }: Readonly<{ value: unknown }>) {
   const parsed = emailSendNotificationOutputSchema.safeParse(value);
   const attachments = parsed.success ? parsed.data.attachments : undefined;
   if (attachments === undefined) return null;
+  const files = withOccurrenceKeys(attachments, (attachment) =>
+    JSON.stringify([
+      attachment.filename,
+      attachment.mediaType,
+      attachment.byteLength,
+    ]),
+  );
   const total = attachments.reduce(
     (bytes, attachment) => bytes + attachment.byteLength,
     0,
@@ -22,8 +30,8 @@ export function SentAttachments({ value }: Readonly<{ value: unknown }>) {
         {formatByteLength(total)}
       </p>
       <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-2">
-        {attachments.map((attachment, index) => (
-          <li key={`${String(index)}:${attachment.filename}`}>
+        {files.map(({ item: attachment, key }) => (
+          <li key={key}>
             <FileChip
               name={attachment.filename}
               mediaType={attachment.mediaType}

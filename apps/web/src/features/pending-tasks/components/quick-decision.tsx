@@ -23,7 +23,7 @@ export function QuickDecision({
   }
   return (
     <div className="flex flex-col items-start gap-1.5 sm:items-end">
-      <div className="flex gap-2">
+      <div role="group" aria-label="Approval decision" className="flex gap-2">
         <ProgressButton
           type="button"
           variant="outline"
@@ -40,6 +40,7 @@ export function QuickDecision({
         </ProgressButton>
         <ProgressButton
           type="button"
+          variant="primary"
           size="sm"
           pending={command.pending && sent === 'approved'}
           pendingLabel="Approving…"

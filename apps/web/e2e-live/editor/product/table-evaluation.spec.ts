@@ -27,7 +27,7 @@ test('evaluates a published Switch against table rows and inspects its branch sc
     nodes: [
       {
         id: 'route',
-        definition: { key: 'core.switch', version: 1 },
+        definition: { key: 'core.switch', version: 2 },
         label: 'Route case',
         position: { x: 0, y: 0 },
         configVersion: 1,

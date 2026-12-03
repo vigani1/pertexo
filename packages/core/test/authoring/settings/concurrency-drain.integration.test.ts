@@ -222,7 +222,7 @@ async function publishVersion(id: string, versionId: string): Promise<void> {
         versionId,
         workspaceA,
         id,
-        `wf:sha256:${'d'.repeat(64)}`,
+        `wf:sha256:v2:${'d'.repeat(64)}`,
         JSON.stringify({ graph: { nodes: [], edges: [] } }),
         workspaceCreatorId,
       ],

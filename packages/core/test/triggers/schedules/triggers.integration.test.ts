@@ -306,7 +306,7 @@ describe('schedule trigger PostgreSQL slice', () => {
         otherVersionId,
         otherWorkspaceId,
         otherWorkflowId,
-        `wf:sha256:${'b'.repeat(64)}`,
+        `wf:sha256:v2:${'b'.repeat(64)}`,
         actorId,
       ],
       otherWorkspaceId,

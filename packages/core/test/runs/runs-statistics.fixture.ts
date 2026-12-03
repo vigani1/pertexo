@@ -107,7 +107,7 @@ export async function addWorkflows(
         published_by)
      select gen_random_uuid(), $1, created.id, 1,
             '{"nodes":[],"edges":[],"settings":{}}'::jsonb,
-            'wf:sha256:' || repeat('e', 64),
+            'wf:sha256:v2:' || repeat('e', 64),
             '{}'::jsonb, $2
       from created`,
     values: [

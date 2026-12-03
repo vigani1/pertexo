@@ -301,7 +301,7 @@ describe('branching production operations', () => {
     const condition = (id: string) => ({
       ...set,
       id,
-      definition: { key: 'core.condition', version: 1 },
+      definition: { key: 'core.condition', version: 2 },
       inputMappings: { condition: { kind: 'literal' as const, value: true } },
     });
     const executable = buildWorkflowExecutable({

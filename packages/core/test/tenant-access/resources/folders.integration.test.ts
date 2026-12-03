@@ -571,7 +571,7 @@ it('requires target read access for a new Call site even when another site alrea
   const target = {
     workflowId,
     workflowVersionId: randomUUID(),
-    executableChecksum: `wf:sha256:${'a'.repeat(64)}`,
+    executableChecksum: `wf:sha256:v2:${'a'.repeat(64)}`,
   };
   const call = (id: string) => ({
     ...draftNode(id),
@@ -604,7 +604,7 @@ it('requires target read access for a new Call site even when another site alrea
 
 it('keeps delegated private child requirements out of promotion reviews', async () => {
   const versionId = randomUUID(),
-    checksum = `wf:sha256:${'a'.repeat(64)}`;
+    checksum = `wf:sha256:v2:${'a'.repeat(64)}`;
   const child = {
     ...emptyGraph,
     nodes: [

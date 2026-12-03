@@ -37,11 +37,12 @@ export function useLogout(
       });
       await router.invalidate();
     } catch (cause) {
-      pendingRef.current = false;
       const message = logoutErrorMessage(cause);
       setError(message);
-      setPending(false);
       onError?.(message);
+    } finally {
+      pendingRef.current = false;
+      setPending(false);
     }
   }, [apiClient, navigate, onError, queryClient, returnTo, router]);
 

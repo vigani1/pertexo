@@ -52,7 +52,7 @@ it('upgrades populated human tasks without changing their decisions or context',
       [workflow, workspace, user],
     );
     await owner.query(
-      "insert into app.workflow_versions(id,workspace_id,workflow_id,version_number,graph_json,executable_json,checksum,published_by) values($1,$2,$3,1,'{}','{}','wf:sha256:'||repeat('a',64),$4)",
+      "insert into app.workflow_versions(id,workspace_id,workflow_id,version_number,graph_json,executable_json,checksum,published_by) values($1,$2,$3,1,'{}','{}','wf:sha256:v2:'||repeat('a',64),$4)",
       [version, workspace, workflow, user],
     );
     await owner.query(

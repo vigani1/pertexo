@@ -1,14 +1,9 @@
-import { SheetFooter } from '@/components/ui/sheet';
+import { ActionDialog } from '@/components/patterns/actions/dialog';
+import { SheetClose } from '@/components/ui/sheet';
 import { isAdministrativeRole } from '@pertexo/policy';
 import { AudienceMoveReview } from './folders/audience-review';
 import type { AccessibleWorkspace } from '@pertexo/contracts';
 import { Button } from '@/components/ui/button';
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetTitle,
-} from '@/components/ui/sheet';
 import { Notice } from '@/components/patterns/notices/inline-notice';
 import { ProgressButton } from '@/components/ui/progress-button';
 import { WorkflowOrganizationOutcomes } from './outcomes';
@@ -24,75 +19,71 @@ export function WorkflowOrganizationDialog(props: Props) {
     editor;
   const { workspace, onClose } = props;
   return (
-    <Sheet
-      open
-      onOpenChange={(open) => {
-        if (!open && !locked) onClose();
-      }}
+    <ActionDialog
+      surface="drawer"
+      title={`Organize ${pluralWord(
+        selected.length,
+        'workflow',
+        `${String(selected.length)} workflows`,
+      )}`}
+      description="Move these workflows or change their tags."
+      locked={locked}
+      onClose={onClose}
+      footer={
+        <SheetClose
+          render={<Button type="button" variant="ghost" disabled={locked} />}
+        >
+          Close
+        </SheetClose>
+      }
     >
-      <SheetContent variant="form">
-        <SheetTitle>
-          Organize{' '}
-          {pluralWord(
-            selected.length,
-            'workflow',
-            `${String(selected.length)} workflows`,
-          )}
-        </SheetTitle>
-        <SheetDescription>
-          Only these explicitly selected workflows are changed. Folder and tag
-          changes do not publish, run or reorder workflows.
-        </SheetDescription>
-        <div className="mt-5 flex flex-col gap-5">
-          {command.denied ? null : (
-            <ul
-              aria-label="Selected workflows"
-              className="text-sm break-words text-muted-foreground"
-            >
-              {selected.map(({ workflow }) => (
-                <li key={workflow.id}>{workflow.name}</li>
-              ))}
-            </ul>
-          )}
-          {!selectionValid ? (
-            <Notice tone="destructive">
-              Select 1–50 different workflows from the list.
-            </Notice>
-          ) : null}
-          {feedback === undefined ? null : (
-            <Notice role="alert" tone="destructive">
-              {feedback}
-            </Notice>
-          )}
-          {command.denied || !reading ? null : (
-            <Notice>Reading current organization…</Notice>
-          )}
-          {editor.audience.error ? (
-            <Notice tone="warning">{editor.audience.error}</Notice>
-          ) : null}
-          {editor.audience.review ? (
-            <AudienceMoveReview
-              key={editor.audience.review.report.items
-                .map((item) => item.token)
-                .join(':')}
-              report={editor.audience.review.report}
-              administrator={isAdministrativeRole(workspace.role)}
-              pending={command.pending}
-              onConfirm={() => {
-                void editor.audience.confirm();
-              }}
-              onCancel={editor.audience.cancel}
-            />
-          ) : null}
-          <OrganizationEditForm editor={editor} workspace={workspace} />
-          <OrganizationEditResult editor={editor} />
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            {RECOVERY}
-          </p>
-          <OrganizationRecoveryActions editor={editor} onClose={onClose} />
-        </div>
-      </SheetContent>
-    </Sheet>
+      {command.denied ? null : (
+        <ul
+          aria-label="Selected workflows"
+          className="text-sm break-words text-muted-foreground"
+        >
+          {selected.map(({ workflow }) => (
+            <li key={workflow.id}>{workflow.name}</li>
+          ))}
+        </ul>
+      )}
+      {!selectionValid ? (
+        <Notice tone="destructive">
+          Select 1–50 different workflows from the list.
+        </Notice>
+      ) : null}
+      {feedback === undefined ? null : (
+        <Notice role="alert" tone="destructive">
+          {feedback}
+        </Notice>
+      )}
+      {command.denied || !reading ? null : (
+        <Notice>Reading current organization…</Notice>
+      )}
+      {editor.audience.error ? (
+        <Notice tone="warning">{editor.audience.error}</Notice>
+      ) : null}
+      {editor.audience.review ? (
+        <AudienceMoveReview
+          key={editor.audience.review.report.items
+            .map((item) => item.token)
+            .join(':')}
+          report={editor.audience.review.report}
+          administrator={isAdministrativeRole(workspace.role)}
+          pending={command.pending}
+          onConfirm={() => {
+            void editor.audience.confirm();
+          }}
+          onCancel={editor.audience.cancel}
+        />
+      ) : null}
+      <OrganizationEditForm editor={editor} workspace={workspace} />
+      <OrganizationEditResult editor={editor} />
+      <p className="text-xs leading-relaxed text-muted-foreground">
+        {RECOVERY}
+      </p>
+      <OrganizationRecoveryActions editor={editor} />
+    </ActionDialog>
   );
 }
 function OrganizationEditForm({
@@ -165,17 +156,12 @@ function OrganizationEditResult({
 }
 function OrganizationRecoveryActions({
   editor,
-  onClose,
 }: Readonly<{
   editor: ReturnType<typeof useOrganizationEdit>;
-  onClose: () => void;
 }>) {
   const { command, tags, preparing, locked, refresh } = editor;
   return (
-    <SheetFooter>
-      <Button variant="ghost" disabled={locked} onClick={onClose}>
-        Close
-      </Button>
+    <div className="flex flex-wrap items-center gap-2">
       {tags.hasNextPage && !command.denied ? (
         <ProgressButton
           variant="ghost"
@@ -203,6 +189,6 @@ function OrganizationRecoveryActions({
           {'Refresh for a new change'}
         </ProgressButton>
       )}
-    </SheetFooter>
+    </div>
   );
 }

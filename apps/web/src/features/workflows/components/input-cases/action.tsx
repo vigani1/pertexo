@@ -4,8 +4,11 @@ import { lazyPiece } from '@/components/patterns/app-update/lazy';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
+  SheetBody,
   SheetContent,
   SheetDescription,
+  SheetFooter,
+  SheetHeader,
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
@@ -91,7 +94,7 @@ function InputCasesDialog({
         Input cases
       </SheetTrigger>
       <SheetContent
-        variant="form"
+        closeLabel="Dismiss drawer"
         ref={popupRef}
         finalFocus={() => {
           const popup = popupRef.current;
@@ -108,15 +111,16 @@ function InputCasesDialog({
           }
           return finalFocus?.() ?? true;
         }}
-        className="max-h-[calc(100svh-2rem)] overflow-y-auto"
       >
-        <SheetTitle>Input cases</SheetTitle>
-        <SheetDescription>
-          Browse shared run inputs. Nothing here starts or tests a workflow.
-        </SheetDescription>
+        <SheetHeader>
+          <SheetTitle>Input cases</SheetTitle>
+          <SheetDescription>
+            Browse shared run inputs. Nothing here starts or tests a workflow.
+          </SheetDescription>
+        </SheetHeader>
         {/* Let the popup unmount its focused content after the exit transition;
             removing it on close queues focus repair into the next open menu. */}
-        <div className="mt-5 flex flex-col gap-5">
+        <SheetBody className="flex flex-col gap-5">
           <Suspense fallback={<SkeletonLines label="Loading input cases" />}>
             <InputCasesPanel
               key={`${userId}:${workspace.id}:${workflow.id}`}
@@ -151,6 +155,8 @@ function InputCasesDialog({
               </LabelledField>
             </FieldGroup>
           )}
+        </SheetBody>
+        <SheetFooter>
           <Button
             type="button"
             variant="ghost"
@@ -161,7 +167,7 @@ function InputCasesDialog({
           >
             Close input cases
           </Button>
-        </div>
+        </SheetFooter>
       </SheetContent>
     </Sheet>
   );

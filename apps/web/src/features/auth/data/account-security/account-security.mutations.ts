@@ -56,6 +56,7 @@ export function useUnlinkAccountMethod(apiClient: ApiClient, userId: string) {
  * only once the person confirms from both inboxes, which signs them out.
  */
 export function useRequestAccountEmailChange(apiClient: ApiClient) {
+  // react-doctor-disable-next-line react-doctor/query-mutation-missing-invalidation -- A verification request leaves the current email unchanged.
   return useMutation({
     mutationFn: (newEmail: string) =>
       requestAccountEmailChange(apiClient, newEmail),

@@ -22,7 +22,8 @@ import {
   type WorkflowListSearch,
   type WorkflowListSearchUpdate,
 } from '../model/list-view';
-import { useListShortcuts } from '../hooks/use-list-shortcuts';
+import { useNewWorkflowShortcut } from '../hooks/use-new-workflow-shortcut';
+import { useSearchShortcut } from '@/lib/hooks/use-search-shortcut';
 import { useRunWorkflow } from '../data/run-workflow.mutations';
 import { useExampleChooser } from '../hooks/use-example-chooser';
 import { WorkflowOrganizationFilters } from '../components/organization/filters';
@@ -85,7 +86,9 @@ function WorkflowListContent({
   // The example a start-from-example dialog opened on; none imports a file.
   const [example, setExample] = useState<string>();
   const [exampleName, setExampleName] = useState('');
-  const importDraft = useImportDraft(apiClient, user.id, workspace);
+  const importDraft = useImportDraft(apiClient, user.id, workspace, {
+    examplesVisible: importing && canCreate && example !== undefined,
+  });
   const runner = useRunWorkflow({
     apiClient,
     userId: user.id,
@@ -104,7 +107,7 @@ function WorkflowListContent({
       !importDraft.locked &&
       (nextExample !== example || name !== exampleName)
     ) {
-      importDraft.resetSource(name);
+      importDraft.resetSource(name, nextExample);
       setExampleName(name);
       setExample(nextExample);
     }
@@ -117,12 +120,8 @@ function WorkflowListContent({
     onReview: openImport,
   });
 
-  useListShortcuts({
-    onFocusFilter: () => {
-      filterRef.current?.focus();
-    },
-    onCreate: canCreate ? openCreate : undefined,
-  });
+  useSearchShortcut(filterRef);
+  useNewWorkflowShortcut(canCreate ? openCreate : undefined);
 
   return (
     <div className="flex flex-col gap-6">
@@ -150,14 +149,27 @@ function WorkflowListContent({
           )
         }
         filters={
-          <WorkflowOrganizationFilters
-            apiClient={apiClient}
-            userId={user.id}
-            workspace={workspace}
-            search={search}
-            filterRef={filterRef}
-            onSearchChange={onSearchChange}
-          />
+          <>
+            <WorkflowOrganizationFilters
+              apiClient={apiClient}
+              userId={user.id}
+              workspace={workspace}
+              search={search}
+              filterRef={filterRef}
+              onSearchChange={onSearchChange}
+            />
+            <WorkflowFolders
+              apiClient={apiClient}
+              userId={user.id}
+              workspace={workspace}
+              folderId={search.folderId}
+              onOpen={(folderId) => {
+                void onSearchChange((current) =>
+                  updateWorkflowListSearch(current, { folderId }),
+                );
+              }}
+            />
+          </>
         }
         creation={{ canCreate, onboarding, openCreate, examples }}
         actions={{
@@ -169,17 +181,6 @@ function WorkflowListContent({
           },
           onRun: (workflow) => void runner.run(workflow),
           runningId: runner.pendingId,
-        }}
-      />
-      <WorkflowFolders
-        apiClient={apiClient}
-        userId={user.id}
-        workspace={workspace}
-        folderId={search.folderId}
-        onOpen={(folderId) => {
-          void onSearchChange((current) =>
-            updateWorkflowListSearch(current, { folderId }),
-          );
         }}
       />
       <WorkflowListOverlays

@@ -22,7 +22,7 @@ const initial = mappingGraph();
 const target = {
   id: 'next',
   label: 'Next step',
-  definition: { key: 'core.set', version: 1 },
+  definition: { key: 'core.set', version: 2 },
   position: { x: 700, y: 80 },
   configVersion: 1,
   config: {},

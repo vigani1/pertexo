@@ -8,6 +8,7 @@ import {
 import { CORE_CREATE_FILE_EXECUTOR } from './create-file.definition.js';
 import { createFileFromPages } from './pages.js';
 import { encodeFile } from './encode.js';
+import { selectFileSource } from './file-input.js';
 import {
   refuseFileCreation,
   FILE_CREATION_ERROR_CODE,
@@ -24,7 +25,10 @@ export const coreCreateFileExecutor: NodeExecutorRegistration = Object.freeze({
     try {
       const config = invocation.config as CoreCreateFileConfig;
       const input = invocation.input as CoreCreateFileInput;
-      if ('inputMode' in config && config.inputMode === 'pages') {
+      const source = selectFileSource(config, input);
+      if (source.kind === 'invalid')
+        refuseFileCreation(source.code, source.message);
+      if (source.kind === 'pages') {
         const artifacts = invocation.runtime?.artifacts;
         if (artifacts === undefined)
           refuseFileCreation(
@@ -32,23 +36,13 @@ export const coreCreateFileExecutor: NodeExecutorRegistration = Object.freeze({
             'File storage is unavailable. Ask the instance owner to configure it.',
           );
         const reference = await createFileFromPages(
-          config,
-          input,
+          source,
           artifacts,
           invocation.signal,
         );
         return { file: { kind: 'artifact' as const, ...reference } };
       }
-      if (!('data' in input))
-        refuseFileCreation(
-          'data',
-          'Map a value to Data, or choose From pages and map page references.',
-        );
-      const encoded = await encodeFile(
-        invocation.config as CoreCreateFileConfig,
-        input.data,
-        invocation.signal,
-      );
+      const encoded = await encodeFile(config, source.data, invocation.signal);
       bytes = encoded.bytes;
       const artifacts = invocation.runtime?.artifacts;
       if (artifacts === undefined)

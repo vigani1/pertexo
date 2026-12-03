@@ -12,12 +12,10 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { formatDateTime, formatElapsedTime } from '@/lib/format/time';
-import { cn } from '@/lib/class-names';
 
 /**
- * One notice, whatever its kind: a ring lit while unread, the title with its
- * status word and time on one line, one summary line, and on the right what
- * it shows at a glance and its actions. Every kind shares this frame, so the
+ * One notice, whatever its kind: a mark, title and summary on the left, with
+ * any preview, timestamp and actions on the right. Every kind shares this frame, so the
  * list keeps one rhythm and one inset divider between rows.
  */
 export function NoticeFrame({
@@ -49,13 +47,7 @@ export function NoticeFrame({
       data-unread={unread ? true : undefined}
       className="group/row grid-cols-[2rem_minmax(0,1fr)] gap-y-2 px-3 sm:grid-cols-[2rem_minmax(0,1fr)_auto]"
     >
-      <span
-        aria-hidden="true"
-        className={cn(
-          'grid size-8 place-items-center rounded-sm transition-colors',
-          unread ? 'bg-select-raised' : 'opacity-80',
-        )}
-      >
+      <span aria-hidden="true" className="grid size-8 place-items-center">
         <StatusMark display="mark" tone={tone} />
       </span>
       <div className="flex min-w-0 flex-col gap-0.5">
@@ -65,13 +57,6 @@ export function NoticeFrame({
           <span className="shrink-0 text-label font-medium text-muted-foreground">
             {word}
           </span>
-          <time
-            dateTime={occurredAt}
-            title={formatDateTime(occurredAt)}
-            className="shrink-0 font-mono text-xs text-subtle-foreground"
-          >
-            {formatElapsedTime(occurredAt, nowMs)}
-          </time>
         </div>
         {summary === undefined ? null : (
           <div className="line-clamp-2 min-w-0 text-sm text-muted-foreground xl:line-clamp-1">
@@ -83,9 +68,18 @@ export function NoticeFrame({
           phone wraps the actions under the lane rather than past the edge. */}
       <div className="relative z-10 col-start-2 flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 sm:col-start-3 sm:row-start-1 sm:flex-nowrap sm:justify-start">
         {aside}
-        {actions === undefined ? null : (
-          <div className="flex items-center">{actions}</div>
-        )}
+        <div className="flex items-center gap-2 sm:ml-auto">
+          <time
+            dateTime={occurredAt}
+            title={formatDateTime(occurredAt)}
+            className="shrink-0 font-mono text-xs text-subtle-foreground"
+          >
+            {formatElapsedTime(occurredAt, nowMs)}
+          </time>
+          {actions === undefined ? null : (
+            <div className="flex items-center">{actions}</div>
+          )}
+        </div>
       </div>
     </Row>
   );

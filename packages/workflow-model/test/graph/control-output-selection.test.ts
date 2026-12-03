@@ -17,7 +17,7 @@ describe('immutable executable control-output selection', () => {
           nodes: [
             {
               id: 'condition',
-              definition: { key: 'core.condition', version: 1 },
+              definition: { key: 'core.condition', version: 2 },
             },
             { id: 'switch', definition: { key: 'core.switch', version: 2 } },
             {
@@ -26,7 +26,7 @@ describe('immutable executable control-output selection', () => {
             },
             {
               id: 'set',
-              definition: { key: 'core.set', version: 1 },
+              definition: { key: 'core.set', version: 2 },
               config: { selectedPort: 'true' },
             },
             {
@@ -37,7 +37,7 @@ describe('immutable executable control-output selection', () => {
                   nodes: [
                     {
                       id: 'nested-condition',
-                      definition: { key: 'core.condition', version: 1 },
+                      definition: { key: 'core.condition', version: 2 },
                     },
                   ],
                 },
@@ -69,7 +69,7 @@ describe('immutable executable control-output selection', () => {
         graph: {
           nodes: Array.from({ length: 10_001 }, (_, index) => ({
             id: `node-${String(index)}`,
-            definition: { key: 'core.set', version: 1 },
+            definition: { key: 'core.set', version: 2 },
           })),
         },
       }),

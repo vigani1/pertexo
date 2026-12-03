@@ -24,11 +24,15 @@ export const FILE_GROUPS: readonly Readonly<{
   { group: 'data', label: 'Data', short: 'JSON, XML' },
 ];
 
+/** Recognized selected groups in the order used by the form. */
+export function selectedFileGroups(selection: readonly unknown[]) {
+  const selected = new Set(selection);
+  return FILE_GROUPS.filter(({ group }) => selected.has(group));
+}
+
 /** "PDF, Word, text, images · up to 5 MB each · 3 files" */
 export function acceptSummary(field: FileField): string {
-  const kinds = FILE_GROUPS.filter(({ group }) =>
-    field.accept.includes(group),
-  ).map(({ short }) => short);
+  const kinds = selectedFileGroups(field.accept).map(({ short }) => short);
   const size = `up to ${formatByteSize(field.maxBytes)}${pluralWord(field.maxFiles, '', ' each')}`;
   const count =
     field.maxFiles > 1 ? ` · ${formatCount(field.maxFiles, 'file')}` : '';

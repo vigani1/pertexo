@@ -10,7 +10,7 @@ afterAll(() => owner.shutdown());
 const policies = {
   definitions: [
     {
-      definition: { key: 'core.set', version: 1 },
+      definition: { key: 'core.set', version: 2 },
       policyReferences: [{ key: 'jsonata.restricted', version: 1 }],
     },
   ],
@@ -18,7 +18,7 @@ const policies = {
 function node(source: ValueSource) {
   return {
     id: 'step',
-    definition: { key: 'core.set', version: 1 },
+    definition: { key: 'core.set', version: 2 },
     configVersion: 1,
     config: {},
     position: { x: 0, y: 0 },

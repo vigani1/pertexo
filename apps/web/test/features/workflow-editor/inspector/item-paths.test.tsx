@@ -74,7 +74,7 @@ describe('item paths', () => {
 
 const sortDefinition = {
   ...setDefinition,
-  definition: { key: 'core.sort', version: 1 },
+  definition: { key: 'core.sort', version: 2 },
   family: 'transform',
   configSchema: {
     type: 'object',
@@ -91,7 +91,7 @@ function sortGraph(): WorkflowGraphContract {
       {
         id: 'sort',
         label: 'Sort orders',
-        definition: { key: 'core.sort', version: 1 },
+        definition: { key: 'core.sort', version: 2 },
         position: { x: 80, y: 80 },
         configVersion: 1,
         config: { path: '$.id' },

@@ -9,6 +9,7 @@ import {
 import { isRecord } from '@pertexo/workflow-model';
 import { parseJsonPath } from '@pertexo/workflow-model';
 import { stepTitle } from '../../graph/step-title';
+import { directPredecessors } from '../../graph/order';
 import { startingExpression } from './reference';
 import type { GraphLevel, WorkflowNode } from '../../graph/scopes';
 
@@ -331,19 +332,10 @@ export function directPredecessorOptions(
   graph: GraphLevel,
   targetNodeId: string,
 ): readonly PredecessorOption[] {
-  const predecessorIds = new Set(
-    graph.edges.flatMap((edge) =>
-      edge.target.nodeId === targetNodeId &&
-      edge.source.port !== WORKFLOW_FAILURE_PORT
-        ? [edge.source.nodeId]
-        : [],
-    ),
-  );
-  return graph.nodes.flatMap((node) =>
-    predecessorIds.has(node.id)
-      ? [{ nodeId: node.id, label: stepTitle(node) }]
-      : [],
-  );
+  return directPredecessors(graph, targetNodeId).map((node) => ({
+    nodeId: node.id,
+    label: stepTitle(node),
+  }));
 }
 
 export function nodeUsesRunInputDirectly(

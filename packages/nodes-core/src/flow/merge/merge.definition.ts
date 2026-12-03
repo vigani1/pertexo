@@ -1,3 +1,4 @@
+import { CORE_INLINE_DEFINITION_VERSION } from '@pertexo/workflow-model';
 import { generateSchemaDocument, type NodeManifest } from '@pertexo/node-sdk';
 
 import { PARALLEL_BRANCH_PORTS } from '@pertexo/workflow-model';
@@ -13,15 +14,12 @@ const MERGE_LEDGER_SEMANTICS =
 
 export const CORE_MERGE_DEFINITION = Object.freeze({
   key: 'core.merge',
-  version: 1,
-});
-export const CORE_MERGE_EXECUTOR = Object.freeze({
-  key: 'core.merge',
-  version: 1,
+  version: CORE_INLINE_DEFINITION_VERSION,
 });
 
 const CORE_MERGE_MANIFEST: NodeManifest = Object.freeze({
   definition: CORE_MERGE_DEFINITION,
+  execution: 'inline',
   family: 'logic',
   display: Object.freeze({
     name: 'Merge',
@@ -44,7 +42,7 @@ const CORE_MERGE_MANIFEST: NodeManifest = Object.freeze({
   retryClass: 'safe',
   resourceClass: 'cpu',
   capabilities: Object.freeze([]),
-  executor: CORE_MERGE_EXECUTOR,
+  executor: CORE_MERGE_DEFINITION,
   executorAbi: 1,
   policyReferences: Object.freeze([CORE_BOUNDED_JSON_POLICY]),
 });

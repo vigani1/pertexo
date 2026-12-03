@@ -8,13 +8,13 @@ import { WorkflowGraphContractError } from '../../src/graph/validation/graph-val
 export const TEST_DEFINITION_CATALOG = {
   definitions: [
     { key: 'core.other', version: 1 },
-    { key: 'core.set', version: 1 },
+    { key: 'core.set', version: 2 },
     { key: 'core.set', version: 2 },
   ],
 };
 export const node = (id: string) => ({
   id,
-  definition: { key: 'core.set', version: 1 },
+  definition: { key: 'core.set', version: 2 },
   position: { x: 10, y: 20 },
   configVersion: 1,
   config: { payload: { a: 1, b: 2 } },

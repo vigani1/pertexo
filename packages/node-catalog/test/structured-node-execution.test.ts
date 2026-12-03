@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   CORE_MERGE_DEFINITION,
-  CORE_MERGE_EXECUTOR,
   CORE_PARALLEL_DEFINITION,
   CORE_PARALLEL_EXECUTOR,
 } from '@pertexo/nodes-core';
@@ -23,7 +22,7 @@ describe('platform structured node execution', () => {
       registry.execute({
         config: { parallelNodeId: 'parallel', policy: { kind: 'any' } },
         definition: CORE_MERGE_DEFINITION,
-        executor: CORE_MERGE_EXECUTOR,
+        executor: CORE_MERGE_DEFINITION,
         input,
         signal: new AbortController().signal,
       }),

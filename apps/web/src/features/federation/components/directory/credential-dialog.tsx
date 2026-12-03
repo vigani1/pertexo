@@ -1,11 +1,14 @@
 import { RESOURCE_NAME_MAX_LENGTH } from '@pertexo/workflow-model';
 import { formatCount } from '@/lib/format/count';
-import { SheetFooter } from '@/components/ui/sheet';
+import { ReceiptFooter } from '@/components/patterns/actions/receipt-footer';
 import { useId, useRef, useState } from 'react';
 import { directoryCredentialCreateSchema } from '@pertexo/contracts';
 import {
   Sheet,
   SheetContent,
+  SheetBody,
+  SheetFooter,
+  SheetHeader,
   SheetTitle,
   SheetDescription,
 } from '@/components/ui/sheet';
@@ -14,7 +17,6 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { ProgressButton } from '@/components/ui/progress-button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { CopyButton } from '@/components/ui/copy-button';
 import { Notice } from '@/components/patterns/notices/inline-notice';
 import { StatusMark } from '@/components/patterns/status/status-mark';
@@ -88,13 +90,18 @@ export function DirectoryCredentialDialog({
         if (!open && !request.pending && view.kind !== 'secret') onClose();
       }}
     >
-      <SheetContent variant="form">
-        <SheetTitle>{credentialTitle[view.kind]}</SheetTitle>
-        <SheetDescription>
-          {view.kind === 'form'
-            ? 'This credential can provision users and groups across the linked workspaces. Keep it in your identity provider’s secret settings.'
-            : 'Pertexo shows the bearer secret once. It cannot be retrieved later.'}
-        </SheetDescription>
+      <SheetContent
+        closeLabel="Dismiss drawer"
+        closeDisabled={request.pending || view.kind === 'secret'}
+      >
+        <SheetHeader>
+          <SheetTitle>{credentialTitle[view.kind]}</SheetTitle>
+          <SheetDescription>
+            {view.kind === 'form'
+              ? 'This credential can provision users and groups across the linked workspaces. Keep it in your identity provider’s secret settings.'
+              : 'Pertexo shows the bearer secret once. It cannot be retrieved later.'}
+          </SheetDescription>
+        </SheetHeader>
         {view.kind === 'secret' ? (
           <DirectoryCredentialReceipt
             id={id}
@@ -111,32 +118,34 @@ export function DirectoryCredentialDialog({
         {view.kind === 'form' ? (
           <form
             noValidate
-            className="mt-5 space-y-4"
+            className="flex min-h-0 flex-1 flex-col"
             onSubmit={(event) => {
               event.preventDefault();
               void create();
             }}
           >
-            <LabelledField
-              id={`${id}-name`}
-              label="Credential name"
-              error={view.error}
-            >
-              {(control) => (
-                <Input
-                  {...control}
-                  ref={nameInput}
-                  value={name}
-                  maxLength={128}
-                  autoComplete="off"
-                  disabled={request.pending}
-                  onChange={(event) => {
-                    setName(event.target.value);
-                    setView({ kind: 'form' });
-                  }}
-                />
-              )}
-            </LabelledField>
+            <SheetBody>
+              <LabelledField
+                id={`${id}-name`}
+                label="Credential name"
+                error={view.error}
+              >
+                {(control) => (
+                  <Input
+                    {...control}
+                    ref={nameInput}
+                    value={name}
+                    maxLength={128}
+                    autoComplete="off"
+                    disabled={request.pending}
+                    onChange={(event) => {
+                      setName(event.target.value);
+                      setView({ kind: 'form' });
+                    }}
+                  />
+                )}
+              </LabelledField>
+            </SheetBody>
             <SheetFooter>
               <Button
                 type="button"
@@ -173,38 +182,32 @@ function DirectoryCredentialReceipt({
   secret,
   onClose,
 }: Readonly<{ id: string; secret: string; onClose: () => void }>) {
-  const [saved, setSaved] = useState(false);
   return (
-    <div className="mt-5 space-y-5">
-      <StatusMark tone="success">Provisioning credential created</StatusMark>
-      <div className="flex items-center justify-between gap-3">
-        <label htmlFor={`${id}-secret`} className="text-sm font-medium">
-          Provisioning bearer credential
-        </label>
-        <CopyButton value={secret} label="Copy provisioning credential" />
-      </div>
-      <Textarea
-        id={`${id}-secret`}
-        readOnly
-        value={secret}
-        autoComplete="off"
-        spellCheck={false}
-        typography="compact-code"
-        className="break-all"
+    <>
+      <SheetBody className="flex flex-col gap-5">
+        <StatusMark tone="success">Provisioning credential created</StatusMark>
+        <div className="flex items-center justify-between gap-3">
+          <label htmlFor={`${id}-secret`} className="text-sm font-medium">
+            Provisioning bearer credential
+          </label>
+          <CopyButton value={secret} label="Copy provisioning credential" />
+        </div>
+        <Textarea
+          id={`${id}-secret`}
+          readOnly
+          value={secret}
+          autoComplete="off"
+          spellCheck={false}
+          typography="compact-code"
+          className="break-all"
+        />
+      </SheetBody>
+      <ReceiptFooter
+        surface="drawer"
+        acknowledgment="I’ve saved this credential"
+        onDone={onClose}
       />
-      <label className="flex items-center gap-2 text-sm">
-        <Checkbox checked={saved} onCheckedChange={setSaved} />
-        I’ve saved this credential
-      </label>
-      <Button
-        type="button"
-        variant="primary"
-        disabled={!saved}
-        onClick={onClose}
-      >
-        Done
-      </Button>
-    </div>
+    </>
   );
 }
 
@@ -213,21 +216,25 @@ function UnconfirmedCredentialNotice({
   onClose,
 }: Readonly<{ onRefresh: () => void; onClose: () => void }>) {
   return (
-    <div className="mt-5 space-y-4">
-      <Notice tone="warning">
-        Creation could not be confirmed, or its one-time secret is no longer
-        available. Check the list and revoke the credential you cannot use
-        before creating a replacement.
-      </Notice>
-      <Button
-        type="button"
-        onClick={() => {
-          onRefresh();
-          onClose();
-        }}
-      >
-        Close and check credentials
-      </Button>
-    </div>
+    <>
+      <SheetBody>
+        <Notice tone="warning">
+          Creation could not be confirmed, or its one-time secret is no longer
+          available. Check the list and revoke the credential you cannot use
+          before creating a replacement.
+        </Notice>
+      </SheetBody>
+      <SheetFooter>
+        <Button
+          type="button"
+          onClick={() => {
+            onRefresh();
+            onClose();
+          }}
+        >
+          Close and check credentials
+        </Button>
+      </SheetFooter>
+    </>
   );
 }

@@ -1,11 +1,13 @@
 import {
   Sheet,
+  SheetBody,
   SheetContent,
   SheetDescription,
   SheetFooter,
+  SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { XIcon } from 'lucide-react';
 import {
   Dialog,
@@ -42,20 +44,28 @@ export function ActionDialog({
   className?: string;
   children: ReactNode;
 }>) {
+  const [drawerOpen, setDrawerOpen] = useState(true);
   if (surface === 'drawer')
     return (
       <Sheet
-        open
+        open={drawerOpen}
         onOpenChange={(open) => {
-          if (!open && !locked) onClose();
+          if (!open && !locked) setDrawerOpen(false);
+        }}
+        onOpenChangeComplete={(open) => {
+          if (!open && !drawerOpen) onClose();
         }}
       >
-        <SheetContent variant="form" className={cn('gap-5', className)}>
-          <div className="min-w-0">
+        <SheetContent
+          className={className}
+          closeLabel="Dismiss drawer"
+          closeDisabled={locked}
+        >
+          <SheetHeader>
             <SheetTitle>{title}</SheetTitle>
             <SheetDescription>{description}</SheetDescription>
-          </div>
-          {children}
+          </SheetHeader>
+          <SheetBody className="flex flex-col gap-5">{children}</SheetBody>
           <SheetFooter>{footer}</SheetFooter>
         </SheetContent>
       </Sheet>

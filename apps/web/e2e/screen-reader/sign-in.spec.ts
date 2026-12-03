@@ -31,6 +31,9 @@ test('a screen-reader user signs in with the keyboard, hearing each field and ev
   await expect(
     page.getByRole('heading', { name: 'Sign in to continue', level: 1 }),
   ).toBeVisible();
+  // The loading view has the same heading, before the fields exist.
+  const email = page.getByRole('textbox', { name: 'Email', exact: true });
+  await expect(email).toBeVisible();
   await startScreenReader(page);
 
   await page.keyboard.press('Tab');
@@ -42,7 +45,6 @@ test('a screen-reader user signs in with the keyboard, hearing each field and ev
   // Sending empty fields keeps focus on the first one and describes what is
   // missing, so the user hears it where they are.
   await page.keyboard.press('Enter');
-  const email = page.getByRole('textbox', { name: 'Email', exact: true });
   await expect(email).toBeFocused();
   await expect(email).toHaveAttribute('aria-invalid', 'true');
   await expect(email).toHaveAccessibleDescription('Enter your email address.');

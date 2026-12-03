@@ -77,7 +77,7 @@ export function WorkspaceGeneralPage({
       <SettingsGroup title="How it’s known">
         <SettingRow
           title="Name"
-          description="Everyone in the workspace sees it. Edited in place."
+          description="Everyone in the workspace sees it."
         >
           <WorkspaceNameField
             apiClient={apiClient}

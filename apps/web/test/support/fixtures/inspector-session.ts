@@ -46,7 +46,8 @@ export function step(
   return {
     id,
     label,
-    definition: { key, version: 1 },
+    definition: definitions.find(({ definition }) => definition.key === key)
+      ?.definition ?? { key, version: 1 },
     position: { x: 0, y: 80 },
     configVersion: 1,
     config: {},

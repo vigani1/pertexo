@@ -6,7 +6,7 @@ export function graphWithNumericConfig(
     nodes: [
       {
         id: '11111111-1111-4111-8111-111111111111',
-        definition: { key: 'core.set', version: 1 },
+        definition: { key: 'core.set', version: 2 },
         position: { x: 80, y: 80 },
         configVersion: 1,
         config,
@@ -39,7 +39,7 @@ export function graphWithMappingNodes(
       },
       {
         id: 'target',
-        definition: { key: 'core.set', version: 1 },
+        definition: { key: 'core.set', version: 2 },
         position: { x: 340, y: 80 },
         configVersion: 1,
         config: {},

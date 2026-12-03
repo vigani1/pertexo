@@ -1,4 +1,3 @@
-import { readFile } from 'node:fs/promises';
 import { CORE_NODE_CATALOG } from '@pertexo/nodes-core';
 import { createCoreNodeRegistry } from '@pertexo/nodes-core/server';
 import {
@@ -33,16 +32,15 @@ const authoring = createWorkflowAuthoringStore(
       return { checksum: compiled.checksum, executableJson: compiled.envelope };
     },
     definitionCatalog: {
-      definitions: ['core.manual', 'core.set'].map((key) => ({
-        key,
-        version: 1,
-      })),
+      definitions: CORE_NODE_CATALOG.definitions.map(
+        ({ definition }) => definition,
+      ),
     },
   },
 );
 afterAll(() => authoring.close());
 
-it('publishes changed field order, crosses legacy identity once, and preserves notes snapshots', async () => {
+it('publishes changed field order, reuses identical publications, and preserves notes snapshots', async () => {
   const name = { kind: 'literal', value: 'Ada' } as const;
   const qty = { kind: 'literal', value: 2 } as const;
   const graph = {
@@ -55,7 +53,7 @@ it('publishes changed field order, crosses legacy identity once, and preserves n
       },
       {
         ...draftNode('set'),
-        definition: { key: 'core.set', version: 1 },
+        definition: { key: 'core.set', version: 2 },
         config: {},
         inputMappings: { name, qty },
       },
@@ -90,27 +88,10 @@ it('publishes changed field order, crosses legacy identity once, and preserves n
     });
   const first = await publish();
   expect(first.version.checksum).toMatch(/^wf:sha256:v2:[a-f0-9]{64}$/u);
-  const legacy = JSON.parse(
-    await readFile(
-      new URL(
-        '../../fixtures/legacy-workflow-executable.json',
-        import.meta.url,
-      ),
-      'utf8',
-    ),
-  ) as { checksum: string; envelope: unknown };
-  await queryAsOwner(
-    'update app.workflow_versions set checksum=$2, executable_json=$3::json where id=$1',
-    [first.version.id, legacy.checksum, JSON.stringify(legacy.envelope)],
-    workspaceId,
-  );
-  const upgraded = await publish();
-  expect(upgraded.reused).toBe(false);
-  expect(upgraded.version.id).not.toBe(first.version.id);
   const unchanged = await publish();
   expect(unchanged.reused).toBe(true);
-  expect(unchanged.version.id).toBe(upgraded.version.id);
-  const run = async (version: typeof upgraded.version) => {
+  expect(unchanged.version.id).toBe(first.version.id);
+  const run = async (version: typeof first.version) => {
     const rows = await queryAsOwner(
       'select executable_json,checksum from app.workflow_versions where id=$1',
       [version.id],
@@ -149,9 +130,6 @@ it('publishes changed field order, crosses legacy identity once, and preserves n
   expect(JSON.stringify((await run(first.version)).output)).toBe(
     '{"name":"Ada","qty":2}',
   );
-  expect(JSON.stringify((await run(upgraded.version)).output)).toBe(
-    '{"name":"Ada","qty":2}',
-  );
   const save = async (graphJson: unknown) => {
     const draft = await authoring.getDraft(
       workspaceId,
@@ -174,7 +152,7 @@ it('publishes changed field order, crosses legacy identity once, and preserves n
   });
   const reordered = await publish();
   expect(reordered.reused).toBe(false);
-  expect(reordered.version.checksum).not.toBe(upgraded.version.checksum);
+  expect(reordered.version.checksum).not.toBe(first.version.checksum);
   expect(JSON.stringify((await run(reordered.version)).output)).toBe(
     '{"qty":2,"name":"Ada"}',
   );

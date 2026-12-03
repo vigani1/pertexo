@@ -9,7 +9,6 @@ import {
   parseAllowedPrivateNetworks,
 } from '@pertexo/secrets/server';
 import { FIND_ROWS_V2 } from '@pertexo/node-sdk';
-import { AGENT_FIND_ROWS } from '@pertexo/workflow-model';
 
 import { createNodeAttemptExecutionEngine } from '../../../src/attempts/execution/engine.js';
 import { createWorkerNodeRuntimeCapabilities } from '../../../src/attempts/execution/runtime-capabilities.js';
@@ -108,19 +107,6 @@ it('preserves a published Find rows tool through a table rename and inline execu
   }
 });
 
-it('still executes an existing name-bound Find rows pin', async () => {
-  await using provider = await fakeModel(answers);
-  const encryption = new ConnectionEnvelopeEncryption(new ContextKeyProvider());
-  const workflowId = await publishAgentRun(
-    provider.baseUrl,
-    encryption,
-    undefined,
-    { shape: 'linear-sets', legacy: true },
-  );
-  await runFindRows(workflowId, encryption, false, AGENT_FIND_ROWS);
-  expect(provider.calls).toHaveLength(2);
-});
-
 it('reports a deleted Find rows table even when another table takes its name', async () => {
   await using provider = await fakeModel([]);
   const encryption = new ConnectionEnvelopeEncryption(new ContextKeyProvider());
@@ -164,7 +150,7 @@ async function agentTable(workflowId: string) {
     `select t.id, t.name, t.revision
      from app.workflow_drafts d
      cross join lateral json_array_elements(d.graph_json->'nodes') as node
-     join app.workspace_data_tables t on t.name=node->'config'->'tool'->'config'->>'table'
+     join app.workspace_data_tables t on t.name=node->'config'->'tools'->0->'config'->>'table'
      where d.workflow_id=$1 and node->>'id'='agent' and t.workspace_id=d.workspace_id`,
     [workflowId],
   );
@@ -176,7 +162,6 @@ async function runFindRows(
   workflowId: string,
   encryption: ConnectionEnvelopeEncryption,
   inlineSteps: boolean,
-  toolDefinition: typeof FIND_ROWS_V2 | typeof AGENT_FIND_ROWS = FIND_ROWS_V2,
 ) {
   const database = config(fixture.workerUrl);
   const maintenanceDatabase = config(fixture.dispatcherUrl);
@@ -302,7 +287,10 @@ async function runFindRows(
       {
         status: 'succeeded',
         output_ref: {
-          value: { proposal: { name: alias, arguments: { query } } },
+          value: {
+            proposal: { name: alias, arguments: { query } },
+            admission: { kind: 'accepted', input: { query } },
+          },
         },
       },
       {
@@ -323,7 +311,7 @@ async function runFindRows(
     );
     expect(admission?.agent_work).toMatchObject({
       parentInvocationKey: expect.any(String) as unknown,
-      definition: toolDefinition,
+      definition: FIND_ROWS_V2,
       alias,
       work: { kind: 'tool_call', ordinal: 1 },
     });

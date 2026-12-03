@@ -164,7 +164,7 @@ test('authors, reloads and publishes the complete real-pin webhook HTTP recipe t
         workflowId,
         versionNumber: 1,
         graph: structuredClone(remote.graph),
-        checksum: `wf:sha256:${'b'.repeat(64)}`,
+        checksum: `wf:sha256:v2:${'b'.repeat(64)}`,
         publishedAt: user.updatedAt,
       });
       return route.fulfill({

@@ -200,7 +200,7 @@ export function createScheduleTriggerTestEnvironment(
         versionId,
         workspaceId,
         workflowId,
-        `wf:sha256:${'a'.repeat(64)}`,
+        `wf:sha256:v2:${'a'.repeat(64)}`,
         actorId,
       ],
     );

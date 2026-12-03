@@ -1,3 +1,4 @@
+import { CORE_INLINE_DEFINITION_VERSION } from '@pertexo/workflow-model';
 import { generateSchemaDocument, type NodeManifest } from '@pertexo/node-sdk';
 import {
   CORE_BOUNDED_JSON_POLICY,
@@ -9,13 +10,9 @@ import {
   CORE_TAKE_INPUT_SCHEMA,
   CORE_TAKE_OUTPUT_SCHEMA,
 } from './take.schemas.js';
-const CORE_TAKE_DEFINITION = Object.freeze({
+export const CORE_TAKE_DEFINITION = Object.freeze({
   key: 'core.take',
-  version: 1,
-});
-export const CORE_TAKE_EXECUTOR = Object.freeze({
-  key: 'core.take',
-  version: 1,
+  version: CORE_INLINE_DEFINITION_VERSION,
 });
 const semantics = Object.freeze([
   ...COLLECTION_SEMANTICS,
@@ -23,6 +20,7 @@ const semantics = Object.freeze([
 ] as const);
 const CORE_TAKE_MANIFEST: NodeManifest = Object.freeze({
   definition: CORE_TAKE_DEFINITION,
+  execution: 'inline',
   family: 'transform',
   display: Object.freeze({
     name: 'Take first items',
@@ -45,7 +43,7 @@ const CORE_TAKE_MANIFEST: NodeManifest = Object.freeze({
   retryClass: 'safe',
   resourceClass: 'cpu',
   capabilities: Object.freeze([]),
-  executor: CORE_TAKE_EXECUTOR,
+  executor: CORE_TAKE_DEFINITION,
   executorAbi: 1,
   policyReferences: Object.freeze([
     CORE_BOUNDED_JSON_POLICY,
