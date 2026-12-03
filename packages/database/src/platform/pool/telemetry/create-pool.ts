@@ -66,15 +66,12 @@ export function createDatabasePool(
           role,
           diagnostics: options.diagnostics,
         });
-  const backendPids = monitor?.backendPids;
   state.pools.set(pool, role);
   pool.on('connect', (client) => {
     instrumentClient(client, state);
     const processId = (client as PoolClient & { processID?: number }).processID;
-    if (processId !== undefined) {
-      backendPids?.add(processId);
-      client.once('end', () => backendPids?.delete(processId));
-    }
+    if (processId !== undefined && monitor !== undefined)
+      client.once('end', monitor.trackBackend(processId));
   });
   const originalEnd = pool.end.bind(pool);
   let endPromise: Promise<void> | undefined;

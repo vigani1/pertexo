@@ -18,17 +18,16 @@ function startLockWaitMonitor(
   state: MeterState,
   {
     intervalMs,
-    backendPids,
     role,
     diagnostics,
   }: Readonly<{
     intervalMs: number;
-    backendPids: Set<number>;
     role: DatabasePoolRole;
     diagnostics: DatabasePoolDiagnostics | undefined;
   }>,
 ): LockWaitMonitor {
   const monitorPool = new Pool({ ...config, max: 1 });
+  const backendPids = new Set<number>();
   const observations = new Map<
     number,
     { readonly firstObservedAt: number; lastObservedAt: number }
@@ -39,8 +38,15 @@ function startLockWaitMonitor(
   monitorPool.on('error', () => undefined);
   const monitor: LockWaitMonitor = {
     active: 0,
-    backendPids,
     references: 1,
+    trackBackend(pid) {
+      const first = backendPids.size === 0;
+      backendPids.add(pid);
+      if (first) void sample();
+      return () => {
+        backendPids.delete(pid);
+      };
+    },
     async close(): Promise<void> {
       closed = true;
       clearInterval(timer);
@@ -147,13 +153,12 @@ export function acquireLockWaitMonitor(
     role: DatabasePoolRole;
     diagnostics: DatabasePoolDiagnostics | undefined;
   }>,
-): Pick<LockWaitMonitor, 'backendPids' | 'close'> {
+): Pick<LockWaitMonitor, 'trackBackend' | 'close'> {
   const key = monitorKey(config, intervalMs, role);
   let monitor = state.monitors.get(key);
   if (monitor === undefined) {
     monitor = startLockWaitMonitor(config, state, {
       intervalMs,
-      backendPids: new Set(),
       role,
       diagnostics,
     });
@@ -169,7 +174,7 @@ export function acquireLockWaitMonitor(
     await monitor.close();
   };
   return Object.freeze({
-    backendPids: monitor.backendPids,
+    trackBackend: monitor.trackBackend,
     close: (): Promise<void> => {
       releasePromise ??= release();
       return releasePromise;
