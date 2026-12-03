@@ -1,4 +1,3 @@
-import { inlineStepsEnabled } from '../../support/coordinator/inline-setting.js';
 import { createHash, randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { initialCheckpointFactory } from '@pertexo/core/runs';
@@ -11,7 +10,7 @@ import { createPlatformNodeRegistry } from '../../../src/providers/node-registry
 import { NodeExecutorFailure } from '@pertexo/node-sdk/server';
 import { createQueueProducer, JOB_NAME } from '@pertexo/queue/server';
 import { composeExecutableCatalog } from '@pertexo/workflow-engine/server';
-import type { WorkflowGraph, WorkflowNode } from '@pertexo/workflow-model';
+import type { WorkflowGraph } from '@pertexo/workflow-model';
 import { createCoordinatorRuntime } from '../../../dist/runs/coordinator.runtime.js';
 import { WorkerDrainState } from '../../../dist/runtime/shutdown/drain-state.js';
 import { OutboxDispatcher } from '../../../dist/transport/outbox/dispatch/outbox-dispatcher.runtime.js';
@@ -19,21 +18,13 @@ import { coordinatorFixture as fixture } from '../../support/coordinator/consume
 import { insertCompiledWorkflow } from '../../support/coordinator/workflows.js';
 import { runWithCleanup } from '../../support/infrastructure/test-operation.js';
 import { testNodeAttemptRuntime } from '../../support/runtime-factories.js';
+import { node } from '../../support/coordinator/workflows/graph.js';
 
 function graph(
   maximumAttempts: number,
   handled: boolean,
   delayMillis = 1_000,
 ): WorkflowGraph {
-  const node = (id: string, key: string): WorkflowNode => ({
-    id,
-    definition: { key, version: 1 },
-    configVersion: 1,
-    position: { x: 0, y: 0 },
-    config: {},
-    inputMappings: {},
-    connectionRefs: {},
-  });
   const links: readonly (readonly [string, string, string])[] = [
     ['manual', 'action', 'out'],
     ['action', 'stop', 'out'],
@@ -86,7 +77,8 @@ function graph(
       await runWithCleanup(
         async () => {
           const coordinator = await createCoordinatorRuntime({
-            inlineSteps: inlineStepsEnabled,
+            // The attempt worker supplies the failure sequence this test verifies.
+            inlineSteps: false,
             database: config(fixture.workerUrl, 4),
             maintenanceDatabase: config(fixture.dispatcherUrl),
             maximumAdmissions: 10,

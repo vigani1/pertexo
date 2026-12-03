@@ -22,21 +22,17 @@ import { OutboxDispatcher } from '../../../dist/transport/outbox/dispatch/outbox
 import { coordinatorFixture as fixture } from '../../support/coordinator/consumer.js';
 import { insertCompiledWorkflow } from '../../support/coordinator/workflows.js';
 import { testNodeAttemptRuntime } from '../../support/runtime-factories.js';
+import { node as workflowNode } from '../../support/coordinator/workflows/graph.js';
 
 const enabled = fixture.enabled && process.env.F09_LATENCY_SAMPLE === 'true';
 const describeMeasurement = enabled ? describe : describe.skip;
 
 function node(id: string, key: string): WorkflowNode {
-  return {
+  return workflowNode(
     id,
-    definition: { key, version: 1 },
-    position: { x: 0, y: 0 },
-    configVersion: 1,
-    config: {},
-    inputMappings:
-      key === 'core.set' ? { value: { kind: 'literal', value: 1 } } : {},
-    connectionRefs: {},
-  };
+    key,
+    key === 'core.set' ? { value: { kind: 'literal', value: 1 } } : {},
+  );
 }
 
 function linearGraph(): WorkflowGraph {

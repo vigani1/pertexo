@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { workflowNode } from '../../support/workflow-node.js';
 
 import {
   closeWorkflowLifecycleApiFixture,
@@ -18,13 +19,8 @@ const step = (
   x: number,
   extra: Readonly<Record<string, unknown>> = {},
 ) => ({
-  id,
-  definition: { key, version: 1 },
+  ...workflowNode(id, key),
   position: { x, y: 0 },
-  configVersion: 1,
-  config: {},
-  inputMappings: {},
-  connectionRefs: {},
   ...extra,
 });
 

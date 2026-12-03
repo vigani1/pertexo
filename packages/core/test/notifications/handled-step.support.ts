@@ -1,3 +1,4 @@
+import { CORE_SET_DEFINITION } from '@pertexo/nodes-core';
 import type { WorkflowTransitionPlan } from '@pertexo/workflow-engine';
 import {
   advanceWorkflow,
@@ -34,7 +35,10 @@ export const pinnedAlert = {
 function node(id: string, key: string) {
   return {
     id,
-    definition: { key, version: 1 },
+    definition:
+      key === CORE_SET_DEFINITION.key
+        ? CORE_SET_DEFINITION
+        : { key, version: 1 },
     position: { x: 0, y: 0 },
     configVersion: 1,
     config: {},

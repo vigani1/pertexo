@@ -12,6 +12,15 @@ export function browserDefinitions() {
   }).items;
 }
 
+export function browserDefinition(key: string) {
+  const entry = browserDefinitions().find(
+    ({ definition }) => definition.key === key,
+  );
+  if (entry === undefined)
+    throw new Error(`Missing browser catalog entry ${key}`);
+  return entry.definition;
+}
+
 export const describeBrowserStep =
   catalogStepDescriptions(browserDefinitions());
 

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import { CORE_NODE_CATALOG } from '@pertexo/nodes-core';
+import { CORE_NODE_CATALOG, CORE_SET_DEFINITION } from '@pertexo/nodes-core';
 import {
   buildWorkflowExecutable,
   buildWorkflowTestExecutable,
@@ -53,7 +53,10 @@ export async function fixture(
     settings: {},
     nodes: ['core.manual', definition].map((key, index) => ({
       id: index === 0 ? 'start' : 'set',
-      definition: { key, version: 1 },
+      definition:
+        key === CORE_SET_DEFINITION.key
+          ? CORE_SET_DEFINITION
+          : { key, version: 1 },
       position: { x: index * 200, y: 0 },
       configVersion: 1,
       config: index === 0 ? {} : nodeConfig,

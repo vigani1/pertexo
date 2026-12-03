@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect } from 'vitest';
 import type { useBetterAuthRealApi } from '../support/better-auth/real-api.support.js';
+import { workflowNode } from '../support/workflow-node.js';
 
 export async function createPreviewBoundary(
   api: ReturnType<typeof useBetterAuthRealApi>,
@@ -25,13 +26,8 @@ export async function createPreviewBoundary(
   const workflowId = created.json<{ workflow: { id: string } }>().workflow.id;
   const draft = `${root}/workflows/${workflowId}/draft`;
   const node = (id: string, key: string, inputMappings: object = {}) => ({
-    id,
-    definition: { key, version: 1 },
-    configVersion: 1,
-    config: {},
-    position: { x: 0, y: 0 },
+    ...workflowNode(id, key),
     inputMappings,
-    connectionRefs: {},
   });
   async function save(inputMappings: object = {}) {
     const current = await api.send('GET', draft, { browser });
