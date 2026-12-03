@@ -21,10 +21,10 @@ import {
   timedOutAfter,
 } from '../model/task-presentation';
 import { QuickDecision } from './quick-decision';
+import { TaskDetailsLine } from './task-details';
 
 /**
- * One request in the queue: its status, what it asks, where it came from
- * and the next step in place.
+ * One request in the queue: its status, origin, details and next action.
  * The whole row opens the request; its actions sit above that link.
  */
 export function TaskRow({
@@ -86,6 +86,7 @@ export function TaskRow({
         <p className="min-w-0 break-words text-sm text-muted-foreground">
           <TaskOrigin task={task} filter={search?.kind} />
         </p>
+        {inDetail ? null : <TaskDetailsLine details={task.details} />}
       </div>
       {/* Below the request on a phone, beside it on wider screens. */}
       <div
