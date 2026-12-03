@@ -375,7 +375,7 @@ describeIntegration('Workflow Call controls and retained public reads', () => {
     });
     const parent = await publishGraph(parentGraph(child.pin));
     const accepted = await accept(parent);
-    const workers = await runtime(registry);
+    const workers = await runtime(registry, {}, { inlineSteps: false });
     try {
       await settled2(workers, accepted.runId, 'outcome_unknown');
       const saved = await runs2.get({

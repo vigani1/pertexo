@@ -35,7 +35,7 @@ qualified(
   () => {
     beforeAll(fixture.setup, 60_000);
     afterAll(fixture.restoreServicesAndClose);
-    it('executes every pinned transform in two body invocations and retains existing v1 nodes', async () => {
+    it('executes every current transform in two body invocations', async () => {
       const workflowId = randomUUID(),
         workflowVersionId = randomUUID();
       expect(validateWorkflowGraph(graph()).issues).toEqual([]);

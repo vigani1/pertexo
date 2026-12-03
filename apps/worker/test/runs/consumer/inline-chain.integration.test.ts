@@ -175,6 +175,7 @@ async function prepareInlineDelivery(
     database: parseDatabaseConfig({ connectionString: databaseUrl, max: 4 }),
     runtimeCapabilities: {},
     workerIdPrefix: 'inline-coordinator',
+    inlineSteps: fixture.inlineSteps,
     attemptEngine: createNodeAttemptExecutionEngine({
       catalog: composeExecutableCatalog(inlineFixtureCatalog),
     }),

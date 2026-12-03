@@ -309,7 +309,9 @@ describe.runIf(fixture.enabled)(
       });
       const run = await accept(version);
       const resources = callbackResources();
-      const workers = await runtime(registry, resources.capabilities);
+      const workers = await runtime(registry, resources.capabilities, {
+        inlineSteps: false,
+      });
       const diagnostics = new Queue(QUEUE_NAME.workflowCoordinator, {
         connection: fixture.redisConnection(),
       });

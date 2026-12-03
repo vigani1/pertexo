@@ -36,7 +36,8 @@ export async function createRoutingBase() {
   const catalog = composeExecutableCatalog(PLATFORM_NODE_CATALOG);
   const registry = createPlatformNodeRegistry();
   const coordinatorConfig = {
-    inlineSteps: fixture.inlineSteps,
+    // Drive the dispatched attempts controlled by this failure scenario.
+    inlineSteps: false,
     maintenanceDatabase: config(fixture.dispatcherUrl, 2),
     database: config(fixture.workerUrl, 6),
     maximumAdmissions: 10,

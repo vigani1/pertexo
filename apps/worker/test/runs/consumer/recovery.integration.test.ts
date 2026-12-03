@@ -65,7 +65,8 @@ qualified(
           maintenanceDatabase: config(fixture.dispatcherUrl, 2),
           database: config(fixture.workerUrl, 6),
           maximumAdmissions: 10,
-          inlineSteps: fixture.inlineSteps,
+          // The attempt worker supplies the scripted source failure.
+          inlineSteps: false,
           redisUrl: fixture.redisUrl,
         });
         owners.push(() => coordinator.close());

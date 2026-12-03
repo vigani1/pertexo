@@ -82,6 +82,7 @@ export async function createCoordinatorRecoveryHarness(input: {
   readonly database: ReturnType<typeof parseDatabaseConfig>;
   readonly runtimeCapabilities: RecoveryRuntimeCapabilities;
   readonly workerIdPrefix: string;
+  readonly inlineSteps?: boolean;
   readonly coordinatorFactories?: Partial<CoordinatorCompositionFactories>;
   readonly attemptEngine?: TestNodeAttemptServices['engine'];
 }): Promise<CoordinatorRecoveryHarness> {
@@ -103,7 +104,8 @@ export async function createCoordinatorRecoveryHarness(input: {
           }),
           database: input.database,
           maximumAdmissions: 10,
-          inlineSteps: coordinatorFixture.inlineSteps,
+          // These scenarios publish individual outbox deliveries themselves.
+          inlineSteps: input.inlineSteps ?? false,
           redisUrl,
         },
         input.coordinatorFactories,

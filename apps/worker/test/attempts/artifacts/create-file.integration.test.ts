@@ -9,6 +9,7 @@ import {
   createWorkspaceDatabase,
 } from '@pertexo/database/testing';
 import { createHttpRequestExecutorRegistration } from '@pertexo/integrations/server';
+import { PLATFORM_NODE_CATALOG } from '@pertexo/node-catalog';
 
 import { createPlatformNodeRegistry } from '../../../src/providers/node-registry.js';
 import type {
@@ -80,15 +81,23 @@ const integration =
           };
           const registry = createPlatformNodeRegistry();
           const signal = new AbortController().signal;
-          const identity = (key: string) => ({ key, version: 1 });
+          const catalogPin = (key: string) => {
+            const manifest = PLATFORM_NODE_CATALOG.definitions.find(
+              ({ definition }) => definition.key === key,
+            );
+            if (manifest === undefined) throw new Error(`Missing node ${key}`);
+            return {
+              definition: manifest.definition,
+              executor: manifest.executor,
+            };
+          };
           const data = [
             { currency: 'EUR', amount: 12.5, paid: true },
             { currency: 'EUR', amount: 7.5, paid: true },
             { currency: 'USD', amount: 9, paid: false },
           ];
           const created = await registry.execute({
-            definition: identity('core.create_file'),
-            executor: identity('core.create_file'),
+            ...catalogPin('core.create_file'),
             config: {
               format: 'csv',
               delimiter: ',',
@@ -126,8 +135,7 @@ const integration =
             ),
           ).toEqual([{ status: 'available', expiresAt: deadline }]);
           const read = await registry.execute({
-            definition: identity('core.read_file'),
-            executor: identity('core.read_file'),
+            ...catalogPin('core.read_file'),
             config: { format: 'csv', delimiter: ',', convertValues: true },
             input: { file },
             runtime,
@@ -137,8 +145,7 @@ const integration =
           if (read.kind !== 'succeeded')
             throw new Error('Read file did not succeed');
           const filtered = await registry.execute({
-            definition: identity('core.filter'),
-            executor: identity('core.filter'),
+            ...catalogPin('core.filter'),
             config: { path: '$.paid', operator: 'equals' },
             input: { items: read.output, value: true },
             runtime,
@@ -147,8 +154,7 @@ const integration =
           if (filtered.kind !== 'succeeded')
             throw new Error('Filter did not succeed');
           const summary = await registry.execute({
-            definition: identity('core.summarize'),
-            executor: identity('core.summarize'),
+            ...catalogPin('core.summarize'),
             config: {
               valuePath: '$.amount',
               groupBy: '$.currency',
@@ -162,8 +168,7 @@ const integration =
             throw new Error('Summarize did not succeed');
           expect(
             await registry.execute({
-              definition: identity('core.terminate'),
-              executor: identity('core.terminate'),
+              ...catalogPin('core.terminate'),
               config: {},
               input: summary.output,
               runtime,
