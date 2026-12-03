@@ -1,17 +1,7 @@
 import type { WorkflowGraph, WorkflowNode } from '@pertexo/workflow-model';
+import { node as fileNode } from '../../support/coordinator/workflows/graph.js';
 
 export type FileWorkload = 'raw' | 'multipart' | 'csv' | 'json' | 'http';
-export function fileNode(id: string, key: string): WorkflowNode {
-  return {
-    id,
-    definition: { key, version: 1 },
-    position: { x: 0, y: 0 },
-    configVersion: 1,
-    config: {},
-    inputMappings: {},
-    connectionRefs: {},
-  };
-}
 export function fileLink(source: string, target: string) {
   return {
     id: `${source}-${target}`,

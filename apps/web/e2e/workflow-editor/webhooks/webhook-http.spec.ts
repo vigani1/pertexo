@@ -83,9 +83,8 @@ test('authors, reloads and publishes the complete real-pin webhook HTTP recipe t
     'http.request',
   ];
   const catalog = nodeDefinitionListResponseSchema.parse({
-    items: realCatalog.definitions.filter(
-      ({ definition }) =>
-        keys.includes(definition.key) && definition.version === 1,
+    items: realCatalog.definitions.filter(({ definition }) =>
+      keys.includes(definition.key),
     ),
   });
   expect(catalog.items).toHaveLength(5);

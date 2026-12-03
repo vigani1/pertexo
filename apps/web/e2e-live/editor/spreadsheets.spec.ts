@@ -2,6 +2,7 @@ import { crc32, deflateRawSync, inflateRawSync } from 'node:zlib';
 import { expect, type Page } from '@playwright/test';
 import type { WorkflowGraphContract } from '@pertexo/contracts';
 import { csrfHeaders } from '../../test/support/browser/csrf';
+import { browserDefinition } from '../../test/support/fixtures/node-catalog';
 import { test } from '../support/browser-fixture';
 import {
   createEditorWorkspace,
@@ -211,7 +212,7 @@ function step({
   return {
     id,
     label: id,
-    definition: { key, version: 1 },
+    definition: browserDefinition(key),
     configVersion: 1,
     config,
     inputMappings,

@@ -1,4 +1,3 @@
-import { inlineStepsEnabled } from '../../support/coordinator/inline-setting.js';
 import { maintenanceConfig } from '../../../../../infrastructure/testing/worker-databases.mjs';
 import { createHash, randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -15,7 +14,6 @@ import { composeExecutableCatalog } from '@pertexo/workflow-engine/server';
 import {
   workflowErrorInputSchema,
   type WorkflowGraph,
-  type WorkflowNode,
 } from '@pertexo/workflow-model';
 import { createCoordinatorRuntime } from '../../../dist/runs/coordinator.runtime.js';
 import { createMaintenanceRuntime } from '../../../dist/maintenance/maintenance.runtime.js';
@@ -24,17 +22,9 @@ import { OutboxDispatcher } from '../../../dist/transport/outbox/dispatch/outbox
 import { coordinatorFixture as fixture } from '../../support/coordinator/consumer.js';
 import { insertCompiledWorkflow } from '../../support/coordinator/workflows.js';
 import { testNodeAttemptRuntime } from '../../support/runtime-factories.js';
+import { node } from '../../support/coordinator/workflows/graph.js';
 
 function graph(errorTrigger: boolean): WorkflowGraph {
-  const node = (id: string, key: string): WorkflowNode => ({
-    id,
-    definition: { key, version: 1 },
-    config: {},
-    configVersion: 1,
-    position: { x: 0, y: 0 },
-    inputMappings: {},
-    connectionRefs: {},
-  });
   const entry = errorTrigger ? 'error' : 'manual';
   return {
     settings: { maxRunDurationMs: 60_000 },
@@ -117,7 +107,8 @@ describe.runIf(fixture.enabled)(
       const cleanupFailures: unknown[] = [];
       try {
         const coordinator = await createCoordinatorRuntime({
-          inlineSteps: inlineStepsEnabled,
+          // The injected failure is returned by the queued attempt worker.
+          inlineSteps: false,
           database: config(fixture.workerUrl, 6),
           maintenanceDatabase: config(fixture.dispatcherUrl, 2),
           maximumAdmissions: 10,

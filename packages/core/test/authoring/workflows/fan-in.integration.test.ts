@@ -1,4 +1,4 @@
-import { CORE_NODE_CATALOG } from '@pertexo/nodes-core';
+import { CORE_NODE_CATALOG, CORE_SET_DEFINITION } from '@pertexo/nodes-core';
 import {
   buildWorkflowExecutable,
   composeExecutableCatalog,
@@ -15,6 +15,7 @@ import {
   workspaceId,
 } from '../../support/workflow-authoring.js';
 
+const manual = { key: 'core.manual', version: 1 };
 const authoring = createWorkflowAuthoringStore(
   parseDatabaseConfig({ connectionString: apiUrl, max: 2 }),
   {
@@ -26,10 +27,7 @@ const authoring = createWorkflowAuthoringStore(
       return { checksum: compiled.checksum, executableJson: compiled.envelope };
     },
     definitionCatalog: {
-      definitions: ['core.manual', 'core.set'].map((key) => ({
-        key,
-        version: 1,
-      })),
+      definitions: [manual, CORE_SET_DEFINITION],
     },
   },
 );
@@ -38,10 +36,13 @@ afterAll(() => authoring.close());
 it.each([100, 101])(
   'validates and publishes consistently at %i direct predecessors',
   async (count) => {
-    const step = (id: string, key = 'core.set') => ({
+    const step = (
+      id: string,
+      definition: typeof manual = CORE_SET_DEFINITION,
+    ) => ({
       ...draftNode(id),
       config: {},
-      definition: { key, version: 1 },
+      definition,
       inputMappings: {},
     });
     const sources = Array.from({ length: count }, (_, n) =>
@@ -49,7 +50,7 @@ it.each([100, 101])(
     );
     const graph = {
       settings: {},
-      nodes: [step('manual', 'core.manual'), ...sources, step('sink')],
+      nodes: [step('manual', manual), ...sources, step('sink')],
       edges: sources.flatMap((source) => [
         {
           id: `start-${source.id}`,

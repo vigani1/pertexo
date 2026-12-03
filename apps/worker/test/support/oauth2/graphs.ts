@@ -1,3 +1,5 @@
+import { node } from '../coordinator/workflows/graph.js';
+
 export type OAuth2Step = Readonly<{
   connectionId?: string;
   method: 'DELETE' | 'GET' | 'HEAD' | 'PATCH' | 'POST' | 'PUT';
@@ -76,13 +78,8 @@ export function httpStepGraph(step: OAuth2Step) {
 }
 
 const plainNode = (id: string, key: string, x: number) => ({
-  id,
-  definition: { key, version: 1 },
+  ...node(id, key),
   position: { x, y: 0 },
-  configVersion: 1,
-  config: {},
-  inputMappings: {},
-  connectionRefs: {},
 });
 
 /** The same step with an error path: `call` fails over to `handler`, then `handled`. */

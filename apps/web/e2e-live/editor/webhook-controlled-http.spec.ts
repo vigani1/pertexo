@@ -69,9 +69,7 @@ test('signed acceptance replay produces two immutable runs and one actual contro
     'http.request',
   ])
     expect(
-      catalog.items.find(
-        (item) => item.definition.key === key && item.definition.version === 1,
-      ),
+      catalog.items.find((item) => item.definition.key === key),
     ).toBeDefined();
   const manual: Request[] = [];
   page.on('request', (outgoing) => {

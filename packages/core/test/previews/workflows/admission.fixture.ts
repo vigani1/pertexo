@@ -4,7 +4,7 @@ import {
   parseDatabaseConfig,
 } from '@pertexo/database/platform';
 
-import { CORE_NODE_CATALOG } from '@pertexo/nodes-core';
+import { CORE_NODE_CATALOG, CORE_SET_DEFINITION } from '@pertexo/nodes-core';
 import {
   buildWorkflowExecutable,
   buildWorkflowTestExecutable,
@@ -51,7 +51,10 @@ export async function fixture() {
   const workflowId = randomUUID();
   const node = (id: string, key: string) => ({
     id,
-    definition: { key, version: 1 },
+    definition:
+      key === CORE_SET_DEFINITION.key
+        ? CORE_SET_DEFINITION
+        : { key, version: 1 },
     configVersion: 1,
     config: {},
     position: { x: 0, y: 0 },

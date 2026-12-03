@@ -1,7 +1,12 @@
+import { CORE_SET_DEFINITION } from '@pertexo/nodes-core';
+
 export function rejectedLoopGraph(items: readonly string[]) {
   const node = (id: string, key: string) => ({
     id,
-    definition: { key, version: 1 },
+    definition:
+      key === CORE_SET_DEFINITION.key
+        ? CORE_SET_DEFINITION
+        : { key, version: 1 },
     position: { x: 0, y: 0 },
     configVersion: 1,
     config: {},

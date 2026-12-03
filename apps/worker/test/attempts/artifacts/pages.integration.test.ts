@@ -11,6 +11,7 @@ import {
 } from '@pertexo/database/testing';
 import { createPagedFileSource } from './pages-source.fixture.js';
 import { createHttpRequestExecutorRegistration } from '@pertexo/integrations/server';
+import { PLATFORM_NODE_CATALOG } from '@pertexo/node-catalog';
 
 import { createPlatformNodeRegistry } from '../../../src/providers/node-registry.js';
 import { filePageBundleSchema, FILE_PAGE_LIMITS } from '@pertexo/node-sdk';
@@ -97,15 +98,21 @@ const enabled =
             beforeDispatch,
           };
           const registry = createPlatformNodeRegistry();
-          const execute = (key: string, config: unknown, input: unknown) =>
-            registry.execute({
-              definition: { key, version: 1 },
-              executor: { key, version: 1 },
+          const execute = (key: string, config: unknown, input: unknown) => {
+            const manifest = PLATFORM_NODE_CATALOG.definitions.find(
+              ({ definition }) => definition.key === key,
+            );
+            if (manifest === undefined)
+              throw new Error(`Missing catalog entry ${key}`);
+            return registry.execute({
+              definition: manifest.definition,
+              executor: manifest.executor,
               config,
               input,
               runtime,
               signal,
             });
+          };
           const rows = Array.from({ length: 5000 }, (_, id) => ({
             id,
             currency: 'EUR',

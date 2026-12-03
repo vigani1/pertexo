@@ -204,11 +204,15 @@ for (const scenario of [
     context,
   }) => {
     await addCsrfCookie(context);
+    const definition = definitions.find(
+      (item) => item.definition.key === scenario.key,
+    )?.definition;
+    if (definition === undefined) throw new Error(`Missing ${scenario.key}`);
     const remote = remoteDraft({
       nodes: [
         {
           id: 'format',
-          definition: { key: scenario.key, version: 1 },
+          definition,
           configVersion: 1,
           config: scenario.config,
           inputMappings: {},

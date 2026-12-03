@@ -1,5 +1,6 @@
 import { temporaryTestPath } from '../../../test/support/temporary-test-path';
 import { csrfHeaders } from '../../../test/support/browser/csrf';
+import { browserDefinition } from '../../../test/support/fixtures/node-catalog';
 import { mkdir } from 'node:fs/promises';
 import { expect, type Page } from '@playwright/test';
 import type { WorkflowGraphContract } from '@pertexo/contracts';
@@ -91,7 +92,7 @@ test('uploads CSV in the editor, reads default-converted values and runs Filter 
     return {
       id,
       label: id,
-      definition: { key, version: 1 },
+      definition: browserDefinition(key),
       configVersion: 1,
       config,
       inputMappings,
