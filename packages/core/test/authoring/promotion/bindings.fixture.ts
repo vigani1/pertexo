@@ -21,7 +21,6 @@ import {
 
 const keys = [
   'test.placeholder',
-  'core.table_find',
   'core.table_upsert',
   'core.manual',
   'core.call',
@@ -69,7 +68,7 @@ export const node = (
   configuration: WorkflowNode['config'] = {},
 ): WorkflowNode => ({
   id,
-  definition: { key, version: 1 },
+  definition: key === FIND_ROWS_V2.key ? FIND_ROWS_V2 : { key, version: 1 },
   configVersion: 1,
   config: configuration,
   position: { x: 0, y: 0 },
