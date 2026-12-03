@@ -9,6 +9,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
+import type { JsonValue, WorkflowNode } from '@pertexo/workflow-model';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import {
@@ -228,8 +229,8 @@ ${STEAL}
       browser: Browser;
       workspaceId: string;
       name: string;
-      config: unknown;
-      body: unknown;
+      config: WorkflowNode['config'];
+      body: JsonValue;
     }>) {
       const publishing = publishWorkflow(
         stack,
