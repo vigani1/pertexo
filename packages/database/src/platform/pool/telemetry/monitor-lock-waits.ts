@@ -39,7 +39,7 @@ function startLockWaitMonitor(
   const monitor: LockWaitMonitor = {
     active: 0,
     references: 1,
-    trackBackend(pid) {
+    trackBackend: (pid) => {
       const first = backendPids.size === 0;
       backendPids.add(pid);
       if (first) void sample();

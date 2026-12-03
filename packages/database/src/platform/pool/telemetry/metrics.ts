@@ -47,7 +47,7 @@ export interface MeterState {
 export interface LockWaitMonitor {
   active: number;
   references: number;
-  trackBackend(pid: number): () => void;
+  readonly trackBackend: (pid: number) => () => void;
   close(): Promise<void>;
 }
 
