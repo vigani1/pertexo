@@ -15,6 +15,11 @@ import {
   workspaceId,
 } from '../../support/workflow-authoring.js';
 
+const definitionCatalog = {
+  definitions: CORE_NODE_CATALOG.definitions.map(
+    ({ definition }) => definition,
+  ),
+};
 const authoring = createWorkflowAuthoringStore(
   parseDatabaseConfig({ connectionString: apiUrl, max: 2 }),
   {
@@ -25,28 +30,28 @@ const authoring = createWorkflowAuthoringStore(
       });
       return { checksum: compiled.checksum, executableJson: compiled.envelope };
     },
-    definitionCatalog: {
-      definitions: [
-        'core.manual',
-        'core.condition',
-        'core.set',
-        'core.foreach',
-      ].map((key) => ({ key, version: 1 })),
-    },
+    definitionCatalog,
   },
 );
 afterAll(() => authoring.close());
 
 it('reports the same step scope issue while validating and publishing, before a run can be admitted', async () => {
-  const step = (id: string, key: string) => ({
-    ...draftNode(id),
-    config: {},
-    definition: { key, version: 1 },
-    inputMappings:
-      key === 'core.condition'
-        ? { condition: { kind: 'literal', value: true } }
-        : {},
-  });
+  const step = (id: string, key: string) => {
+    const definition = definitionCatalog.definitions.find(
+      (item) => item.key === key,
+    );
+    if (definition === undefined)
+      throw new Error(`Missing catalog entry ${key}`);
+    return {
+      ...draftNode(id),
+      config: {},
+      definition,
+      inputMappings:
+        key === 'core.condition'
+          ? { condition: { kind: 'literal', value: true } }
+          : {},
+    };
+  };
   const nodes = [
     step('manual', 'core.manual'),
     ...Array.from({ length: 7 }, () => step(randomUUID(), 'core.condition')),

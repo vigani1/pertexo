@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { CORE_NODE_CATALOG } from '@pertexo/nodes-core';
+import { CORE_NODE_CATALOG, CORE_SET_DEFINITION } from '@pertexo/nodes-core';
 import {
   advanceWorkflow,
   buildWorkflowExecutable,
@@ -20,9 +20,9 @@ import {
 } from './run-store.fixture.js';
 
 it('accepts large simultaneous For Each completions under the same bound as stored outputs', async () => {
-  const node = (id: string, key: string) => ({
+  const node = (id: string, definition: { key: string; version: number }) => ({
     id,
-    definition: { key, version: 1 },
+    definition,
     position: { x: 0, y: 0 },
     configVersion: 1,
     config: {},
@@ -30,7 +30,7 @@ it('accepts large simultaneous For Each completions under the same bound as stor
     inputMappings: {},
   });
   const loops = Array.from({ length: 6 }, (_, n) => ({
-    ...node(`loop-${String(n)}`, 'core.foreach'),
+    ...node(`loop-${String(n)}`, { key: 'core.foreach', version: 1 }),
     inputMappings: { items: { kind: 'run_input', path: '$.items' } },
     structured: {
       kind: 'for_each',
@@ -38,7 +38,7 @@ it('accepts large simultaneous For Each completions under the same bound as stor
       maxConcurrency: 1,
       body: {
         settings: {},
-        nodes: [node(`body-${String(n)}`, 'core.set')],
+        nodes: [node(`body-${String(n)}`, CORE_SET_DEFINITION)],
         edges: [],
         inputPorts: ['item', 'ordinal'],
         outputPorts: ['result'],
@@ -47,7 +47,7 @@ it('accepts large simultaneous For Each completions under the same bound as stor
   }));
   const graph = {
     settings: {},
-    nodes: [node('manual', 'core.manual'), ...loops],
+    nodes: [node('manual', { key: 'core.manual', version: 1 }), ...loops],
     edges: loops.map((loop) => ({
       id: `edge-${loop.id}`,
       source: { nodeId: 'manual', port: 'out' },
