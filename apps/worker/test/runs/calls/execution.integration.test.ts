@@ -146,15 +146,14 @@ describeIntegration('Workflow Call execution through real transport', () => {
       await workers.until(async () => {
         expect(
           await fixture.workerQuery(
-            `select count(*)::int loans from app.workflow_calls where workspace_id=$1 and slot_lent`,
+            `select counts.active_runs+counts.reserved_active_slots occupied,
+                    (select count(*)::int from app.workflow_calls
+                      where workspace_id=$1 and slot_lent) loans
+               from app.workflow_run_slot_counts($1,null,null) counts`,
             [fixture.workspaceId],
           ),
-        ).toEqual([{ loans: 2 }]);
+        ).toEqual([{ loans: 2, occupied: 1 }]);
       });
-      const slots = await fixture.workerQuery(
-        `select active_runs+reserved_active_slots occupied from app.workflow_run_slot_counts($1,null,null)`,
-        [fixture.workspaceId],
-      );
       provider.respond();
       await workers.restart();
       await workers.until(async () => {
@@ -170,7 +169,6 @@ describeIntegration('Workflow Call execution through real transport', () => {
           },
         ]);
       });
-      expect(slots).toEqual([{ occupied: 1 }]);
       expect(
         await fixture.workerQuery(
           `select count(*)::int loans from app.workflow_calls where workspace_id=$1 and slot_lent`,

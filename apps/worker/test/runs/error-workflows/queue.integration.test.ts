@@ -54,18 +54,22 @@ describe.runIf(fixture.enabled)(
           [fixture.workspaceId, source.workflowId, target.workflowId],
         );
         const registry = createPlatformNodeRegistry();
-        const workers = await runtime({
-          ...registry,
-          execute: (request) => {
-            if (request.runtime?.nodeId === 'source')
-              throw new NodeExecutorFailure({
-                kind: 'failed',
-                errorKind: 'authentication',
-                possiblyDispatched: false,
-              });
-            return registry.execute(request);
+        const workers = await runtime(
+          {
+            ...registry,
+            execute: (request) => {
+              if (request.runtime?.nodeId === 'source')
+                throw new NodeExecutorFailure({
+                  kind: 'failed',
+                  errorKind: 'authentication',
+                  possiblyDispatched: false,
+                });
+              return registry.execute(request);
+            },
           },
-        });
+          {},
+          { inlineSteps: false },
+        );
         const database = parseDatabaseConfig({
           connectionString: fixture.databaseUrl(fixture.workerUrl),
           max: 3,

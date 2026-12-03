@@ -12,6 +12,7 @@ import {
 import { databaseSchema } from '@pertexo/database/testing';
 
 import { createCheckpoint } from '@pertexo/workflow-engine/server';
+import { CORE_SET_DEFINITION } from '@pertexo/nodes-core';
 
 import {
   workspaceId,
@@ -34,23 +35,23 @@ export function acceptanceInput(
   acceptanceSequence += 1;
   return {
     actorUserId,
-    definitionKey: 'core.set',
-    definitionVersion: 1,
+    definitionKey: CORE_SET_DEFINITION.key,
+    definitionVersion: CORE_SET_DEFINITION.version,
     draftFingerprint: 'b'.repeat(64),
     draftRevision: 3,
     dryRun: 'not_supported',
     executableNode: {
       config: {},
       configVersion: 1,
-      definition: { key: 'core.set', version: 2 },
+      definition: CORE_SET_DEFINITION,
       id: 'node-1',
       inputMappings: {
         hello: { kind: 'run_input', path: '$.hello' },
       },
       connectionRefs: {},
     },
-    executorKey: 'core.set',
-    executorVersion: 1,
+    executorKey: CORE_SET_DEFINITION.key,
+    executorVersion: CORE_SET_DEFINITION.version,
     executionDeadlineAt: new Date(Date.now() + 5 * 60 * 1_000),
     expiresAt: new Date(Date.now() + 60 * 60 * 1_000),
     input: { kind: 'manual' as const, value: { hello: 'transport' } },

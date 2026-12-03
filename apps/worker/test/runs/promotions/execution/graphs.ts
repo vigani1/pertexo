@@ -42,19 +42,14 @@ export function createPromotionChildGraph(
     nodes: [
       node('manual', 'core.manual'),
       {
-        ...node('find', 'core.table_find'),
-        config: tableConfig,
+        ...node('find-by-id', FIND_ROWS_V2.key),
+        config: { ...tableConfig, tableId: sourceTableId },
         inputMappings: {
           query: {
             kind: 'literal',
             value: { filters: [], limit: 1, offset: 0 },
           },
         },
-      },
-      {
-        ...node('find-by-id', FIND_ROWS_V2.key),
-        definition: FIND_ROWS_V2,
-        config: { ...tableConfig, tableId: sourceTableId },
       },
       {
         ...node('http', 'http.request'),
@@ -95,8 +90,7 @@ export function createPromotionChildGraph(
     ],
     edges: [
       edge('manual', 'http'),
-      edge('http', 'find'),
-      edge('find', 'find-by-id'),
+      edge('http', 'find-by-id'),
       edge('find-by-id', 'set'),
       edge('set', 'finish'),
     ],
@@ -109,9 +103,6 @@ export function expectPromotedTableBindings(
   graph: WorkflowGraph | undefined,
   targetTableId: string,
 ) {
-  expect(graph?.nodes.find((step) => step.id === 'find')?.config).toEqual(
-    tableConfig,
-  );
   expect(graph?.nodes.find((step) => step.id === 'find-by-id')?.config).toEqual(
     {
       ...tableConfig,

@@ -79,12 +79,10 @@ describeIntegration('Parallel and Merge Redis-loss recovery', () => {
       await recovery.continueAfter(4);
       await recovery.executeNext('right');
       await recovery.continueAfter(5);
-      if (!coordinatorFixture.inlineSteps) {
-        await recovery.executeNext('merge');
-        await recovery.continueAfter(6);
-      }
+      await recovery.executeNext('merge');
+      await recovery.continueAfter(6);
       await recovery.executeNext('terminate');
-      await recovery.continueAfter(coordinatorFixture.inlineSteps ? 6 : 7);
+      await recovery.continueAfter(7);
 
       expect(
         await workerQuery<{
@@ -103,8 +101,8 @@ describeIntegration('Parallel and Merge Redis-loss recovery', () => {
         ),
       ).toEqual([
         expect.objectContaining({
-          delivered: !coordinatorFixture.inlineSteps,
-          fence_token: coordinatorFixture.inlineSteps ? '0' : '1',
+          delivered: true,
+          fence_token: '1',
           output_ref: {
             kind: 'inline',
             value: {

@@ -1,4 +1,4 @@
-import { inlineStepsEnabled } from '../support/coordinator/inline-setting.js';
+import { CORE_INLINE_DEFINITION_VERSION } from '@pertexo/workflow-model';
 import {
   describeIntegration,
   validateConfigInput,
@@ -51,11 +51,14 @@ describeIntegration('core.validate persisted preview execution', () => {
     const traceparent = validTraceparent;
     const delivery = await acceptDelivery(traceparent, {
       definitionKey: 'core.validate',
-      definitionVersion: 1,
+      definitionVersion: CORE_INLINE_DEFINITION_VERSION,
       executableNode: {
         config: validateConfigInput,
         configVersion: 1,
-        definition: { key: 'core.validate', version: 2 },
+        definition: {
+          key: 'core.validate',
+          version: CORE_INLINE_DEFINITION_VERSION,
+        },
         id: 'validate-node',
         inputMappings: {
           profile: { kind: 'run_input', path: '$.profile' },
@@ -64,7 +67,7 @@ describeIntegration('core.validate persisted preview execution', () => {
         connectionRefs: {},
       },
       executorKey: 'core.validate',
-      executorVersion: 1,
+      executorVersion: CORE_INLINE_DEFINITION_VERSION,
       input: { kind: 'manual', value: runInput },
       nodeId: 'validate-node',
       scope: 'validate-preview',
@@ -146,11 +149,14 @@ describeIntegration('core.validate persisted preview execution', () => {
         });
         const matchingDelivery = await acceptDelivery(validTraceparent, {
           definitionKey: 'core.validate',
-          definitionVersion: 1,
+          definitionVersion: CORE_INLINE_DEFINITION_VERSION,
           executableNode: {
             config: validateConfigInput,
             configVersion: 1,
-            definition: { key: 'core.validate', version: 2 },
+            definition: {
+              key: 'core.validate',
+              version: CORE_INLINE_DEFINITION_VERSION,
+            },
             id: 'validate-node',
             inputMappings: {
               profile: { kind: 'run_input', path: '$.profile' },
@@ -159,7 +165,7 @@ describeIntegration('core.validate persisted preview execution', () => {
             connectionRefs: {},
           },
           executorKey: 'core.validate',
-          executorVersion: 1,
+          executorVersion: CORE_INLINE_DEFINITION_VERSION,
           input: { kind: 'manual', value: matchingInput },
           nodeId: 'validate-node',
           scope: 'validate-preview-matching',
@@ -209,7 +215,8 @@ describeIntegration('core.validate persisted workflow execution', () => {
       max: 4,
     });
     const coordinator = await createCoordinatorRuntime({
-      inlineSteps: inlineStepsEnabled,
+      // This case publishes the Validate attempt itself and reads its receipt.
+      inlineSteps: false,
       maintenanceDatabase: parseDatabaseConfig({
         connectionString: databaseUrl(dispatcherUrl),
         max: 2,

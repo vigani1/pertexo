@@ -11,7 +11,6 @@ import { createQueueProducer, JOB_NAME } from '@pertexo/queue/server';
 import { composeExecutableCatalog } from '@pertexo/workflow-engine/server';
 import type {
   WorkflowGraph,
-  WorkflowNode,
   WorkflowCallPin,
   CallableDeclaration,
 } from '@pertexo/workflow-model';
@@ -23,18 +22,11 @@ import { OutboxDispatcher } from '../../../src/transport/outbox/dispatch/outbox-
 import { coordinatorFixture } from '../../support/coordinator/consumer.js';
 import { insertCompiledWorkflow } from '../../support/coordinator/workflows.js';
 import { acceptManualFixtureRun } from '../../support/attempts/manual-start.js';
+import { node } from '../../support/coordinator/workflows/graph.js';
 import { testNodeAttemptRuntime } from '../../support/runtime-factories.js';
 
+export { node };
 export const fixture = coordinatorFixture;
-export const node = (id: string, key: string): WorkflowNode => ({
-  id,
-  definition: { key, version: 1 },
-  position: { x: 0, y: 0 },
-  configVersion: 1,
-  config: {},
-  inputMappings: {},
-  connectionRefs: {},
-});
 export const edge = (source: string, target: string, port = 'out') => ({
   id: `${source}-${target}`,
   source: { nodeId: source, port },
@@ -156,6 +148,7 @@ export async function accept(
 export async function runtime(
   registry = createPlatformNodeRegistry(),
   capabilities: NodeExecutionCapabilityFactories = {},
+  { inlineSteps = inlineStepsEnabled }: { inlineSteps?: boolean } = {},
 ) {
   const database = parseDatabaseConfig({
     connectionString: fixture.databaseUrl(fixture.workerUrl),
@@ -181,7 +174,7 @@ export async function runtime(
   }
   async function startWorkers() {
     coordinator = await createCoordinatorRuntime({
-      inlineSteps: inlineStepsEnabled,
+      inlineSteps,
       database,
       maintenanceDatabase,
       maximumAdmissions: 10,
