@@ -80,7 +80,9 @@ export function createLifecycleRuntimes(
     return runtime;
   };
 
-  const createDispatcher = (leaseOwner: string): OutboxDispatcher => {
+  const createDispatcher = async (
+    leaseOwner: string,
+  ): Promise<OutboxDispatcher> => {
     const dispatcherDatabase = registerCloseable(
       'outbox dispatcher database',
       createOutboxDispatcherDatabase(dispatcherConfig),
@@ -104,6 +106,8 @@ export function createLifecycleRuntimes(
     transferResource(dispatcherDatabase);
     transferResource(producer);
     registerCloseable('outbox dispatcher', dispatcher);
+    // The lifecycle tests dispatch a single cycle immediately after startup.
+    await dispatcher.checkReadiness();
     return dispatcher;
   };
 
