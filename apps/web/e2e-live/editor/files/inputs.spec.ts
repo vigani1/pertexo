@@ -1,4 +1,5 @@
 import {
+  focusStep,
   openStepPalette,
   openWorkflowMenu,
 } from '../../../e2e/workflow-editor/actions';
@@ -273,6 +274,8 @@ for (const manual of [false, true])
         )
         .toMatchObject({ kind: 'literal', value: { sha256 } });
     }
+    await focusStep(page, httpId);
+    await page.keyboard.press('Enter');
     const responseId = await add(
       page,
       workflowPath,
