@@ -7,8 +7,11 @@ import { WORKFLOW_FAILURE_PORT } from '@pertexo/workflow-model';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
+  SheetBody,
   SheetContent,
   SheetDescription,
+  SheetFooter,
+  SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
 import { StatusMark } from '@/components/patterns/status/status-mark';
@@ -138,16 +141,16 @@ function HandlerChoices({
     [graph, source.id, definitions],
   );
   return (
-    <SheetContent variant="form" className="max-h-[85svh] overflow-y-auto">
-      <div className="flex flex-col gap-2">
+    <SheetContent closeLabel="Dismiss drawer">
+      <SheetHeader>
         <SheetTitle>Follow a failure link</SheetTitle>
         <SheetDescription>
           Choose an available handler for {stepTitle(source)}, or add a step.
           Handlers are separate sequential paths and can end in Stop run. They
           cannot join the normal path.
         </SheetDescription>
-      </div>
-      <div className="flex flex-col gap-2">
+      </SheetHeader>
+      <SheetBody className="flex flex-col gap-2">
         {targets.map((target) => (
           <Button
             type="button"
@@ -175,23 +178,25 @@ function HandlerChoices({
             {target.label}
           </Button>
         ))}
-      </div>
-      {targets.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          No existing step can be this handler. Add an action or a final Stop
-          run. Failure paths support Conditions and final Stop run steps. Loops,
-          joins, Wait and Call workflow are not supported.
-        </p>
-      ) : null}
-      <Button
-        type="button"
-        disabled={!editable}
-        onClick={(event) => {
-          onAdd(event.currentTarget);
-        }}
-      >
-        Add handler step…
-      </Button>
+        {targets.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            No existing step can be this handler. Add an action or a final Stop
+            run. Failure paths support Conditions and final Stop run steps.
+            Loops, joins, Wait and Call workflow are not supported.
+          </p>
+        ) : null}
+      </SheetBody>
+      <SheetFooter>
+        <Button
+          type="button"
+          disabled={!editable}
+          onClick={(event) => {
+            onAdd(event.currentTarget);
+          }}
+        >
+          Add handler step…
+        </Button>
+      </SheetFooter>
     </SheetContent>
   );
 }

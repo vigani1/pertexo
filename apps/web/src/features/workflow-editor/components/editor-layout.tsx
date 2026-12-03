@@ -1,5 +1,5 @@
 import { LayersIcon, PlusIcon, SlidersHorizontalIcon } from 'lucide-react';
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties, ReactNode, Ref } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/class-names';
 import { CANVAS_COVER_ATTRIBUTE } from '../model/canvas/framing';
@@ -7,6 +7,16 @@ import type { MobilePanel } from '../hooks/use-inspector-navigation';
 
 // The canvas frames steps in the area these lenses leave uncovered.
 const covers = { [CANVAS_COVER_ATTRIBUTE]: '' };
+
+type EditorPanels = Readonly<{
+  inspectorOpen: boolean;
+  assistantOpen: boolean;
+  addStepCollapsed: boolean;
+  onOpenAddStep: () => void;
+  editable: boolean;
+  mobilePanel: MobilePanel;
+  onMobilePanelChange: (panel: MobilePanel) => void;
+}>;
 
 /**
  * Places the editor's layers: the canvas fills the space above test history. The command
@@ -26,6 +36,8 @@ export function EditorLayout({
   bottomLens,
   history,
   panels,
+  inspectorRef,
+  onEscape,
 }: Readonly<{
   header: Readonly<{
     bar: ReactNode;
@@ -39,29 +51,39 @@ export function EditorLayout({
   overlay: ReactNode;
   bottomLens: ReactNode;
   history: ReactNode;
-  panels: Readonly<{
-    inspectorOpen: boolean;
-    assistantOpen: boolean;
-    addStepCollapsed: boolean;
-    onOpenAddStep: () => void;
-    editable: boolean;
-    mobilePanel: MobilePanel;
-    onMobilePanelChange: (panel: MobilePanel) => void;
-  }>;
+  onEscape: (target: Element) => boolean;
+  inspectorRef: Ref<HTMLElement>;
+  panels: EditorPanels;
 }>) {
   const {
     inspectorOpen,
     assistantOpen,
     addStepCollapsed,
-    onOpenAddStep,
     editable,
     mobilePanel,
     onMobilePanelChange,
   } = panels;
   return (
-    <div className="flex h-[calc(100svh-5rem)] min-h-0 md:h-svh flex-col overflow-hidden max-sm:[&_button]:min-h-11 max-sm:[&_button]:min-w-11 max-sm:[&_summary]:min-h-11 max-sm:[&_a]:min-h-11">
+    <section
+      data-editor-workspace
+      aria-label="Workflow editor"
+      className="flex h-[calc(100svh-5rem)] min-h-0 flex-col overflow-hidden md:h-svh max-sm:[&_button]:min-h-11 max-sm:[&_button]:min-w-11 max-sm:[&_summary]:min-h-11 max-sm:[&_a]:min-h-11"
+      onKeyDown={(event) => {
+        if (
+          event.key === 'Escape' &&
+          !event.defaultPrevented &&
+          event.target instanceof Element &&
+          event.currentTarget.contains(event.target) &&
+          event.target.closest(
+            '[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"]',
+          ) === null &&
+          onEscape(event.target)
+        )
+          event.preventDefault();
+      }}
+    >
       <div
-        className="relative flex-1 min-h-0 overflow-hidden rounded-2xl bg-background"
+        className="relative min-h-0 flex-1 overflow-hidden bg-background"
         style={
           {
             '--editor-left-inset': addStepInset({ editable, addStepCollapsed }),
@@ -98,12 +120,14 @@ export function EditorLayout({
               </aside>
             ) : null}
             <aside
+              ref={inspectorRef}
               id="editor-panel-inspector"
               aria-label="Step panel"
+              tabIndex={-1}
               data-open={inspectorOpen}
               {...covers}
               className={cn(
-                'lens pointer-events-auto absolute inset-x-0 top-[20%] bottom-16 z-40 flex-col rounded-xl md:top-0 md:left-auto md:w-96',
+                'lens pointer-events-auto absolute inset-x-0 top-0 bottom-16 z-40 flex-col overflow-hidden rounded-xl md:left-auto md:w-96',
                 mobilePanel === 'inspector' && !assistantOpen
                   ? 'flex'
                   : 'hidden',
@@ -124,42 +148,54 @@ export function EditorLayout({
             )}
           </div>
         </div>
-        <nav
-          aria-label="Editor panels"
-          className="lens absolute right-3 bottom-3 z-40 flex gap-1 rounded-lg p-1 lg:hidden"
-        >
-          {editable ? (
-            <PanelButton
-              panel="add"
-              current={mobilePanel}
-              label="Add step"
-              icon={<PlusIcon data-icon="inline-start" />}
-              onChange={(panel) => {
-                if (panel === 'add') onOpenAddStep();
-                else onMobilePanelChange(panel);
-              }}
-            />
-          ) : null}
-          <PanelButton
-            panel="none"
-            current={mobilePanel}
-            label="Canvas"
-            icon={<LayersIcon data-icon="inline-start" />}
-            onChange={onMobilePanelChange}
-          />
-          <PanelButton
-            panel="inspector"
-            current={mobilePanel}
-            label="Step"
-            icon={<SlidersHorizontalIcon data-icon="inline-start" />}
-            // A selected step has something to show here: a dot says so.
-            cue={inspectorOpen && mobilePanel !== 'inspector'}
-            onChange={onMobilePanelChange}
-          />
-        </nav>
+        <MobilePanelNavigation {...panels} />
       </div>
       <div className="shrink-0 bg-background">{history}</div>
-    </div>
+    </section>
+  );
+}
+
+function MobilePanelNavigation({
+  editable,
+  assistantOpen,
+  inspectorOpen,
+  mobilePanel,
+  onOpenAddStep,
+  onMobilePanelChange,
+}: EditorPanels) {
+  return (
+    <nav
+      aria-label="Editor panels"
+      className="lens absolute right-3 bottom-3 z-40 flex gap-1 rounded-lg p-1 lg:hidden"
+    >
+      {editable ? (
+        <PanelButton
+          panel="add"
+          current={mobilePanel}
+          label="Add step"
+          icon={<PlusIcon data-icon="inline-start" />}
+          onChange={(panel) => {
+            if (panel === 'add') onOpenAddStep();
+            else onMobilePanelChange(panel);
+          }}
+        />
+      ) : null}
+      <PanelButton
+        panel="none"
+        current={mobilePanel}
+        label="Canvas"
+        icon={<LayersIcon data-icon="inline-start" />}
+        onChange={onMobilePanelChange}
+      />
+      <PanelButton
+        panel="inspector"
+        current={assistantOpen ? 'none' : mobilePanel}
+        label="Step"
+        icon={<SlidersHorizontalIcon data-icon="inline-start" />}
+        cue={inspectorOpen && mobilePanel !== 'inspector'}
+        onChange={onMobilePanelChange}
+      />
+    </nav>
   );
 }
 

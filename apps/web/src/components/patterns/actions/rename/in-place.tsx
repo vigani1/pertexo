@@ -71,6 +71,7 @@ export function RenameInPlace({
             id={`${id}-name`}
             ref={rename.validation.register('name')}
             autoComplete="off"
+            // react-doctor-disable-next-line react-doctor/no-autofocus -- The Rename trigger opens this field and restores focus on close.
             autoFocus
             maxLength={128}
             value={rename.draft}

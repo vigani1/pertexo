@@ -6,20 +6,11 @@ import {
 import type { WorkflowExecutable } from './workflow-executable.js';
 import { digest } from './executable-digest.js';
 
-function executableProjection(envelope: WorkflowExecutable) {
-  return {
-    graph: envelope.graph,
-    runtimePolicies: envelope.runtimePolicies,
-  };
-}
-
-// Legacy checksums remain verification-only. New identities include authored
-// mapping/JSON value order; existing rows keep their original algorithm and value.
 export function computeWorkflowExecutableChecksum(
   envelope: WorkflowExecutable,
-): `wf:sha256:${string}` {
+): `wf:sha256:v2:${string}` {
   return `wf:sha256:v2:${digest('pertexo.workflow-executable.v2', {
-    ...executableProjection(envelope),
+    runtimePolicies: envelope.runtimePolicies,
     graph: orderedGraph(envelope.graph),
   })}`;
 }
@@ -27,12 +18,10 @@ export function computeWorkflowExecutableChecksum(
 export function verifiedWorkflowExecutableChecksum(
   envelope: WorkflowExecutable,
   checksum: unknown,
-): `wf:sha256:${string}` | undefined {
+): `wf:sha256:v2:${string}` | undefined {
   const parsed = workflowExecutableChecksumSchema.safeParse(checksum);
   if (!parsed.success) return undefined;
-  const expected = parsed.data.startsWith('wf:sha256:v2:')
-    ? computeWorkflowExecutableChecksum(envelope)
-    : (`wf:sha256:${digest('pertexo.workflow-executable', executableProjection(envelope))}` as const);
+  const expected = computeWorkflowExecutableChecksum(envelope);
   return expected === parsed.data ? expected : undefined;
 }
 

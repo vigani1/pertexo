@@ -75,7 +75,7 @@ export function version(): WorkflowVersionRecord {
     versionNumber: 1,
     graphJson: graph,
     checksum:
-      'wf:sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+      'wf:sha256:v2:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
     publishedBy: actorId,
     publishedAt: new Date('2026-08-20T12:00:00.000Z'),
   };

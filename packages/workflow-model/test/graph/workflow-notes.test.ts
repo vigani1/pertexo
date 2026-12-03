@@ -59,7 +59,7 @@ describe('canvas note boundary', () => {
         nodes: [
           {
             id: 'large',
-            definition: { key: 'core.set', version: 1 },
+            definition: { key: 'core.set', version: 2 },
             position: { x: 0, y: 0 },
             configVersion: 1,
             config: { value: 'x'.repeat(1048576) },
@@ -73,7 +73,7 @@ describe('canvas note boundary', () => {
   it('keeps note metadata separate from pin identities and absent/empty documentation equivalent', () => {
     const step = {
       id: 'set',
-      definition: { key: 'core.set', version: 1 },
+      definition: { key: 'core.set', version: 2 },
       position: { x: 0, y: 0 },
       configVersion: 1,
       config: {},

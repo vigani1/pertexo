@@ -4,8 +4,8 @@ import { createCoreNodeRegistry } from '../src/server.js';
 const registry = createCoreNodeRegistry();
 const run = (operation: string, value: unknown) =>
   registry.execute({
-    definition: { key: 'core.date', version: 1 },
-    executor: { key: 'core.date', version: 1 },
+    definition: { key: 'core.date', version: 2 },
+    executor: { key: 'core.date', version: 2 },
     config: { operation },
     input: { value },
     signal: new AbortController().signal,
@@ -91,7 +91,7 @@ describe('explicit date conversion', () => {
     { timeout: 40_000 },
     () => {
       const source = new URL('../src/server.ts', import.meta.url).href;
-      const script = `import { createCoreNodeRegistry } from ${JSON.stringify(source)}; const result = await createCoreNodeRegistry().execute({definition:{key:'core.date',version:1},executor:{key:'core.date',version:1},config:{operation:'to_epoch_millis'},input:{value:'2026-03-29T02:30:00+01:00'},signal:new AbortController().signal}); process.stdout.write(JSON.stringify(result));`;
+      const script = `import { createCoreNodeRegistry } from ${JSON.stringify(source)}; const result = await createCoreNodeRegistry().execute({definition:{key:'core.date',version:2},executor:{key:'core.date',version:2},config:{operation:'to_epoch_millis'},input:{value:'2026-03-29T02:30:00+01:00'},signal:new AbortController().signal}); process.stdout.write(JSON.stringify(result));`;
       const results = ['UTC', 'America/New_York', 'Europe/Belgrade'].map(
         (TZ) => {
           const child = spawnSync(

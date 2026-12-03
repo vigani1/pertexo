@@ -1,5 +1,6 @@
 import { forgetDeniedSnapshots } from '@/lib/api/read-denial';
 import {
+  matchQuery,
   useMutation,
   useQueryClient,
   type QueryClient,
@@ -77,16 +78,20 @@ async function storeConnection(
   connection: ConnectionResponse,
   isCurrent: () => boolean,
 ) {
-  await queryClient.cancelQueries({
-    queryKey: connectionKeys.scope(scope.userId, scope.workspaceId),
-  });
-  if (!isCurrent()) return;
-  queryClient.setQueryData(
-    connectionKeys.detail(scope.userId, scope.workspaceId, connection.id),
-    connection,
+  const queryKey = connectionKeys.scope(scope.userId, scope.workspaceId);
+  const detailKey = connectionKeys.detail(
+    scope.userId,
+    scope.workspaceId,
+    connection.id,
   );
+  await queryClient.cancelQueries({ queryKey });
+  if (!isCurrent()) return;
+  queryClient.setQueryData(detailKey, connection);
   await queryClient.invalidateQueries({
-    queryKey: connectionKeys.scope(scope.userId, scope.workspaceId),
+    queryKey,
+    // The mutation already returned the full detail. Refresh the dependent reads.
+    predicate: (query) =>
+      !matchQuery({ queryKey: detailKey, exact: true }, query),
   });
 }
 
@@ -146,6 +151,7 @@ function useSecretConnectionMutation<Command>(
       secretMutationKey(scope.userId, scope.workspaceId, operation, ownerId),
     [operation, ownerId, scope.userId, scope.workspaceId],
   );
+  // react-doctor-disable-next-line react-doctor/query-mutation-missing-invalidation -- The scoped owner stores the returned connection and refreshes its dependents.
   const mutation = useMutation({
     mutationKey,
     mutationFn: execute,
@@ -206,6 +212,7 @@ export function useTestConnectionMutation(scope: ConnectionMutationScope) {
 
 export function useRevokeConnectionMutation(scope: ConnectionMutationScope) {
   const resultScope = useConnectionResultScope(scope);
+  // react-doctor-disable-next-line react-doctor/query-mutation-missing-invalidation -- The scoped owner stores the revocation response and refreshes its dependents.
   return useMutation({
     mutationFn: (connectionId: string) =>
       revokeConnection(scope.apiClient, scope.workspaceId, connectionId),

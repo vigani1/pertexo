@@ -113,7 +113,7 @@ export function RunDetailTabs({
         <TabsTrigger value="graph">Diagram</TabsTrigger>
         <TabsTrigger value="events">
           Events
-          <span className="font-mono text-caption text-subtle-foreground">
+          <span className="font-mono text-caption leading-none text-subtle-foreground tabular-nums">
             {String(events.length + truncatedCount)}
           </span>
         </TabsTrigger>

@@ -12,7 +12,7 @@ it('keeps an orphan Switch output visible for repair and refuses new links from 
     nodes: [
       {
         id: 'switch',
-        definition: { key: 'core.switch', version: 1 },
+        definition: { key: 'core.switch', version: 2 },
         configVersion: 1,
         position: { x: 0, y: 0 },
         config: { cases: [{ id: 'case-01', equals: 'ready' }] },
@@ -21,7 +21,7 @@ it('keeps an orphan Switch output visible for repair and refuses new links from 
       },
       {
         id: 'target',
-        definition: { key: 'core.set', version: 1 },
+        definition: { key: 'core.set', version: 2 },
         configVersion: 1,
         position: { x: 300, y: 0 },
         config: {},
@@ -30,7 +30,7 @@ it('keeps an orphan Switch output visible for repair and refuses new links from 
       },
       {
         id: 'old-target',
-        definition: { key: 'core.set', version: 1 },
+        definition: { key: 'core.set', version: 2 },
         configVersion: 1,
         position: { x: 300, y: 200 },
         config: {},

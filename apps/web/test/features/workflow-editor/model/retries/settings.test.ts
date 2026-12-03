@@ -12,7 +12,7 @@ import { updateWorkflowNode } from '@/features/workflow-editor/model/graph/workf
 
 const action: WorkflowGraphContract['nodes'][number] = {
   id: 'step',
-  definition: { key: 'core.set', version: 1 },
+  definition: { key: 'core.set', version: 2 },
   configVersion: 1,
   position: { x: 0, y: 0 },
   config: { preserved: true },

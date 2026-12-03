@@ -110,7 +110,7 @@ describe.skipIf(!enabled)('real Usage browser, API and PostgreSQL', () => {
       (id,workspace_id,workflow_id,version_number,graph_json,checksum,
        executable_json,published_by)
       values($1,$2,$3,1,'{"nodes":[],"edges":[],"settings":{}}',
-       'wf:sha256:'||repeat('e',64),'{}',$4)`,
+       'wf:sha256:v2:'||repeat('e',64),'{}',$4)`,
         [versionId, workspaceId, workflowId, person],
       );
       for (const [status, age] of [

@@ -3,7 +3,11 @@ import { FORM_FILE_LIMITS, type FormFileGroup } from '@pertexo/workflow-model';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/class-names';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { FILE_GROUPS, type FileField } from '../../model/form-files';
+import {
+  FILE_GROUPS,
+  selectedFileGroups,
+  type FileField,
+} from '../../model/form-files';
 import { FileGroupGlyph } from './glyph';
 import { formatCount } from '@/lib/format/count';
 import { formatByteSize } from '@pertexo/node-sdk';
@@ -40,9 +44,7 @@ export function FileFieldSetup({
           aria-labelledby={`${prefix}-accept`}
           value={[...field.accept]}
           onValueChange={(value: unknown[]) => {
-            const accept = FILE_GROUPS.map(({ group }) => group).filter(
-              (group) => value.includes(group),
-            );
+            const accept = selectedFileGroups(value).map(({ group }) => group);
             // At least one kind stays chosen; a field that takes nothing is no question.
             if (accept.length > 0) onChange({ accept });
           }}

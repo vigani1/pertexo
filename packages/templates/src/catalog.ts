@@ -40,9 +40,9 @@ function freezeJson<T>(value: T): T {
 const templates: CuratedWorkflowTemplate[] = [
   {
     templateId: 'webhook-validation-routing',
-    templateVersion: 2,
+    templateVersion: 3,
     baseManifestDigest:
-      '61c486c65452bfa093ae9cf2c6464848c42415f0298ab23100a885e4226a9115',
+      '1f8e127217c9b42070e5b237be34a3736ff1d85e05702bfc75c9316c5ae6af8d',
     title: 'Validate and route a webhook',
     description:
       'Check that each incoming request is the kind you expect, then accept it or turn it away.',
@@ -57,9 +57,9 @@ const templates: CuratedWorkflowTemplate[] = [
   },
   {
     templateId: 'schedule-bounded-batch',
-    templateVersion: 2,
+    templateVersion: 3,
     baseManifestDigest:
-      '025cc93c5a99a3601e7099a3b12cb438d6e4dedb383d5bcfcad0d17050bd3683',
+      '073a96bfd76bcfab9c8eb82d3b174bfd3cf7a6e29d7ca3e66d63e5d4ab3120c9',
     title: 'Work through a small batch on a schedule',
     description:
       'Every hour, go through a short list one item at a time. Copy the pattern for your own lists.',
@@ -74,9 +74,9 @@ const templates: CuratedWorkflowTemplate[] = [
   },
   {
     templateId: 'controlled-http-notification',
-    templateVersion: 2,
+    templateVersion: 3,
     baseManifestDigest:
-      'd1c649a2706e36de15f4101a775a531188eb66f318bf2e047e96648e24ea8b95',
+      '3f86748662595c2e6a9d08f33deb51ca9dc94a83ccc7c9244f8e6d71af7c24f2',
     title: 'Check an endpoint and notify Slack',
     description:
       'Call an HTTPS address you choose and post to a Slack channel when it answers 200.',
@@ -104,9 +104,9 @@ const templates: CuratedWorkflowTemplate[] = [
   },
   {
     templateId: FIRST_RUN_TEMPLATE_ID,
-    templateVersion: 1,
+    templateVersion: 2,
     baseManifestDigest:
-      '9ead1e6a9b12bb99c9e1dc9c56649ef91565feb8d6c9ec7ca97885fe3c5566a1',
+      '0ae20aa5554335d6d853263bc05532732eea1b53b8a090f865df784f3bdf59d7',
     title: 'Say hello: your first run',
     description:
       'Click Run and watch three steps finish. Nothing to connect or set up first.',

@@ -31,9 +31,7 @@ export function rebindPromotionTable(
 ): WorkflowNode {
   return workflowDataTableBindings(sourceNode).reduce(
     (bound, binding) =>
-      binding.location === 'tool' && !binding.find
-        ? bound
-        : rebindTable(bound, binding, { sourceTables, targetTables }, report),
+      rebindTable(bound, binding, { sourceTables, targetTables }, report),
     node,
   );
 }

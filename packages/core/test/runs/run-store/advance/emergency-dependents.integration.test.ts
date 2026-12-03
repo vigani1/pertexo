@@ -55,7 +55,7 @@ it('closes persisted tasks and prepared callbacks and durably requests child can
     ],
   );
   await query(
-    "insert into app.workflow_calls(id,workspace_id,parent_run_id,invocation_key,target_workflow_id,target_version_id,target_checksum,input_ref,input_checksum,status,child_run_id,live_child_run_id) values($1,$2,$3,'call',$4,$5,'wf:sha256:'||repeat('a',64),'{\"kind\":\"inline\",\"value\":{}}',repeat('b',64),'accepted',$6,$6)",
+    "insert into app.workflow_calls(id,workspace_id,parent_run_id,invocation_key,target_workflow_id,target_version_id,target_checksum,input_ref,input_checksum,status,child_run_id,live_child_run_id) values($1,$2,$3,'call',$4,$5,'wf:sha256:v2:'||repeat('a',64),'{\"kind\":\"inline\",\"value\":{}}',repeat('b',64),'accepted',$6,$6)",
     [callId, workspaceA, f.runId, workflowA, versionA, childRunId],
   );
   await asAdmin((client) =>

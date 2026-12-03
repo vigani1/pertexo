@@ -13,13 +13,8 @@ import { Input } from '@/components/ui/input';
 import { FieldLabel as Label } from '@/components/ui/field';
 import { Switch } from '@/components/ui/switch';
 import { Notice } from '@/components/patterns/notices/inline-notice';
-import {
-  Sheet,
-  SheetFooter,
-  SheetContent,
-  SheetTitle,
-  SheetDescription,
-} from '@/components/ui/sheet';
+import { SheetClose } from '@/components/ui/sheet';
+import { ActionDialog } from '@/components/patterns/actions/dialog';
 import { useTableCommand } from '../data/tables.mutations';
 import type { TableScope } from '../data/tables.api';
 import { TableChoice } from './choice';
@@ -41,6 +36,7 @@ export function CreateDataTable({
   onCreated: (id: string) => void;
 }>) {
   const nameId = useId();
+  const formId = useId();
   const [name, setName] = useState('');
   const [columns, setColumns] = useState<Column[]>(() => [newColumn()]);
   const [keyColumn, setKeyColumn] = useState('');
@@ -66,104 +62,103 @@ export function CreateDataTable({
     setError(undefined);
   }
   return (
-    <Sheet
-      open
-      onOpenChange={(open) => {
-        if (!open && !locked) onClose();
-      }}
+    <ActionDialog
+      surface="drawer"
+      title="New data table"
+      description="Small shared datasets for your workflows. Column types stay fixed after creation."
+      locked={locked}
+      onClose={onClose}
+      footer={
+        <>
+          <SheetClose
+            render={<Button type="button" variant="ghost" disabled={locked} />}
+          >
+            Cancel
+          </SheetClose>
+          <Button
+            type="submit"
+            form={formId}
+            variant="primary"
+            disabled={locked}
+          >
+            {command.pending ? 'Creating…' : 'Create table'}
+          </Button>
+        </>
+      }
     >
-      <SheetContent variant="form">
-        <SheetTitle>New data table</SheetTitle>
-        <SheetDescription>
-          Small shared datasets for your workflows. Column types stay fixed
-          after creation.
-        </SheetDescription>
-        <form
-          className="mt-5 flex flex-col gap-4"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const parsed = dataTableCreateSchema.safeParse({
-              name,
-              columns: columns.map(({ id: _id, ...column }) => column),
-              keyColumn: keyColumn === '' ? null : keyColumn,
-            });
-            if (!parsed.success) {
-              setError(
-                parsed.error.issues[0]?.message ?? 'Check the table schema.',
-              );
-              return;
-            }
-            void command.send(parsed.data);
-          }}
-        >
-          <fieldset disabled={locked} className="contents">
-            <div className="grid gap-2">
-              <Label htmlFor={nameId}>Table name</Label>
-              <Input
-                id={nameId}
-                value={name}
-                onChange={(event) => {
-                  setName(event.target.value);
-                }}
-                placeholder="Customer orders"
-                required
-                maxLength={64}
-              />
-              <p className="text-xs text-muted-foreground">
-                Letters, numbers, spaces, hyphens and underscores.
-              </p>
-            </div>
-            <div className="flex flex-col gap-4">
-              {columns.map((column) => (
-                <NewTableColumn
-                  key={column.id}
-                  column={column}
-                  removable={columns.length > 1}
-                  onChange={(patch) => {
-                    change(column.id, patch);
-                  }}
-                  onRemove={() => {
-                    setColumns((current) =>
-                      current.filter((item) => item.id !== column.id),
-                    );
-                  }}
-                />
-              ))}
-            </div>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={columns.length >= columnLimit}
-              onClick={() => {
-                setColumns((current) => [...current, newColumn()]);
+      <form
+        id={formId}
+        className="flex flex-col gap-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const parsed = dataTableCreateSchema.safeParse({
+            name,
+            columns: columns.map(({ id: _id, ...column }) => column),
+            keyColumn: keyColumn === '' ? null : keyColumn,
+          });
+          if (!parsed.success) {
+            setError(
+              parsed.error.issues[0]?.message ?? 'Check the table schema.',
+            );
+            return;
+          }
+          void command.send(parsed.data);
+        }}
+      >
+        <fieldset disabled={locked} className="contents">
+          <div className="grid gap-2">
+            <Label htmlFor={nameId}>Table name</Label>
+            <Input
+              id={nameId}
+              value={name}
+              onChange={(event) => {
+                setName(event.target.value);
               }}
-            >
-              Add column
-            </Button>
-            <NewTableKey
-              columns={columns}
-              value={keyColumn}
-              onChange={setKeyColumn}
+              placeholder="Customer orders"
+              required
+              maxLength={64}
             />
-          </fieldset>
-          {error === undefined ? null : <Notice tone="warning">{error}</Notice>}
-          <TableCommandFeedback command={command} />
-          <SheetFooter>
-            <Button
-              type="button"
-              variant="ghost"
-              disabled={locked}
-              onClick={onClose}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" variant="primary" disabled={locked}>
-              {command.pending ? 'Creating…' : 'Create table'}
-            </Button>
-          </SheetFooter>
-        </form>
-      </SheetContent>
-    </Sheet>
+            <p className="text-xs text-muted-foreground">
+              Letters, numbers, spaces, hyphens and underscores.
+            </p>
+          </div>
+          <div className="flex flex-col gap-4">
+            {columns.map((column) => (
+              <NewTableColumn
+                key={column.id}
+                column={column}
+                removable={columns.length > 1}
+                onChange={(patch) => {
+                  change(column.id, patch);
+                }}
+                onRemove={() => {
+                  setColumns((current) =>
+                    current.filter((item) => item.id !== column.id),
+                  );
+                }}
+              />
+            ))}
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={columns.length >= columnLimit}
+            onClick={() => {
+              setColumns((current) => [...current, newColumn()]);
+            }}
+          >
+            Add column
+          </Button>
+          <NewTableKey
+            columns={columns}
+            value={keyColumn}
+            onChange={setKeyColumn}
+          />
+        </fieldset>
+        {error === undefined ? null : <Notice tone="warning">{error}</Notice>}
+        <TableCommandFeedback command={command} />
+      </form>
+    </ActionDialog>
   );
 }
 

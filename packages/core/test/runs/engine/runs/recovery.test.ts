@@ -165,7 +165,7 @@ describe('verified storage-to-recovery boundary', () => {
         ...metadata,
         workflow: {
           ...metadata.workflow,
-          checksum: `wf:sha256:${'a'.repeat(64)}`,
+          checksum: `wf:sha256:v2:${'a'.repeat(64)}`,
         },
       }),
     ).toEqual({ kind: 'refused', reason: 'version_unavailable' });

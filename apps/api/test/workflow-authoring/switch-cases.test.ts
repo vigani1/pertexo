@@ -8,7 +8,7 @@ const switchNode = (
   extra: Partial<Node> = {},
 ): Node => ({
   id: 'route',
-  definition: { key: 'core.switch', version: 1 },
+  definition: { key: 'core.switch', version: 2 },
   position: { x: 0, y: 0 },
   configVersion: 1,
   config: { cases },

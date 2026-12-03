@@ -98,19 +98,22 @@ describe('self-managed connection encryption', () => {
     ).toEqual(Buffer.alloc(32, 4));
   });
 
-  it('opens fixed bytes written by the old development provider with its recorded version', async () => {
+  it('refuses the retired provider reference even when its key version is available', async () => {
     const runtime = createConnectionEnvelopeEncryption(
       config(secondKey, '2', [{ version: 'local:development', key }]),
     );
+    await expect(runtime.encryption.open(legacy, context)).rejects.toThrow(
+      'Connection secret encryption failed',
+    );
     expect(
-      Buffer.from(await runtime.encryption.open(legacy, context)).toString(),
+      Buffer.from(
+        await runtime.encryption.open(
+          { ...legacy, kmsKeyReference: 'self-managed' },
+          context,
+        ),
+      ).toString(),
     ).toBe('legacy-fixture');
-    await expect(
-      createConnectionEnvelopeEncryption(config(key)).encryption.open(
-        legacy,
-        context,
-      ),
-    ).rejects.toThrow();
+    runtime.close();
   });
 
   it('refuses wrong key bytes, changed wraps and cancelled operations', async () => {
@@ -140,26 +143,17 @@ describe('self-managed connection encryption', () => {
     ).rejects.toThrow();
   });
 
-  it('normalizes legacy development input into the single provider', () => {
-    expect(
-      parseConnectionEncryptionConfig(
-        { CONNECTION_ENCRYPTION_MODE: 'local', CONNECTION_LOCAL_KEY: key },
-        { deployed: false },
-      ),
-    ).toEqual(config(key, 'local:development'));
-    expect(() =>
-      parseConnectionEncryptionConfig(
-        { CONNECTION_ENCRYPTION_MODE: 'local', CONNECTION_LOCAL_KEY: key },
-        { deployed: true },
-      ),
-    ).toThrow('forbidden when deployed');
-    expect(() =>
-      parseConnectionEncryptionConfig(
-        { CONNECTION_LOCAL_KEY: key },
-        { deployed: false },
-      ),
-    ).toThrow('requires local encryption mode');
-  });
+  it.each([false, true])(
+    'refuses retired local mode (deployed: %s)',
+    (deployed) => {
+      expect(() =>
+        parseConnectionEncryptionConfig(
+          { CONNECTION_ENCRYPTION_MODE: 'local', CONNECTION_LOCAL_KEY: key },
+          { deployed },
+        ),
+      ).toThrow('Connection encryption configuration is invalid');
+    },
+  );
 
   it('accepts private deployed keys after deployment verification is available', () => {
     expect(
@@ -270,15 +264,5 @@ describe('self-managed connection encryption', () => {
         { deployed: false },
       ),
     ).toThrow('require self-managed');
-    expect(() =>
-      parseConnectionEncryptionConfig(
-        {
-          CONNECTION_ENCRYPTION_MODE: 'local',
-          CONNECTION_LOCAL_KEY: key,
-          CONNECTION_SELF_MANAGED_KEY: key,
-        },
-        { deployed: false },
-      ),
-    ).toThrow('cannot be mixed');
   });
 });

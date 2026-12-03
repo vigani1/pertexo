@@ -13,7 +13,7 @@ const second = '00000000-0000-4000-8000-00000000000b';
 const target = {
   workflowId: first,
   workflowVersionId: second,
-  executableChecksum: `wf:sha256:${'a'.repeat(64)}`,
+  executableChecksum: `wf:sha256:v2:${'a'.repeat(64)}`,
 };
 const graph = (nodes: WorkflowGraph['nodes']): WorkflowGraph => ({
   nodes,

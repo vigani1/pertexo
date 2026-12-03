@@ -1,5 +1,5 @@
 export { RunLoom } from './components/loom/view';
-export { LiveRunCounts, RunCount } from './components/run-count';
+export { RunCountSnapshot, RunCount } from './components/run-count';
 // A step's record across its workflow's recent runs (ADR 051): the editor's
 // Runs tab and the workflow's Runs tab.
 export { StepHealthList } from './components/step-history/health-list';

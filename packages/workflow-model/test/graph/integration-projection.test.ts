@@ -15,7 +15,7 @@ describe('workflow integration usage projection', () => {
     definitions: [
       {
         key: 'core.set',
-        version: 1,
+        version: 2,
         integration: {
           providerKey: 'http',
           operationKey: 'request',
@@ -108,7 +108,7 @@ describe('workflow integration usage projection', () => {
 
   it('does not let projection metadata change compatibility identity', () => {
     const withoutMetadata = {
-      definitions: [{ key: 'core.set', version: 1 }],
+      definitions: [{ key: 'core.set', version: 2 }],
     };
     const graph = { ...EMPTY_WORKFLOW_GRAPH, nodes: [node('usage')] };
     expect(workflowCompatibilityReport(graph, catalog).fingerprint).toBe(
@@ -130,7 +130,7 @@ describe('workflow draft representation tag', () => {
       compatibilityFingerprint: fingerprint,
     } as const;
     expect(workflowDraftRepresentationTag(input)).toBe(
-      '"draft.kXWuFnYb2U3wZ8REJuajiu5znEpT229xvo1daf6a7Nc"',
+      '"draft.KZvxErS3smWyj_mPj3zfXibIQswnu4nUj5cEB_4Vx_U"',
     );
     expect(
       workflowDraftRepresentationTag({

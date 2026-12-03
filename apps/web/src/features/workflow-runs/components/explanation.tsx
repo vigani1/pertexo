@@ -8,9 +8,11 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
+  SheetBody,
   SheetClose,
   SheetContent,
   SheetFooter,
+  SheetHeader,
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
@@ -69,32 +71,37 @@ export function RunExplanation({
       >
         Explain failed run
       </SheetTrigger>
-      <SheetContent variant="form">
-        <SheetTitle>
-          {explained ? 'Run explanation' : 'Explain failed run'}
-        </SheetTitle>
-        <ExplanationBody
-          report={report}
-          destination={destination}
-          onSelect={(id) => {
-            setOpen(false);
-            onSelectStep(id);
-          }}
-        />
-        {pending ? (
-          <p role="status" className="mt-4 text-sm text-muted-foreground">
-            {explanation.isPending
-              ? 'Waiting for the model…'
-              : 'Checking the assistant settings…'}
-          </p>
-        ) : null}
-        <ExplanationFeedback error={error} outcome={failure} />
-        <SheetFooter className="mt-5">
-          <SheetClose render={<Button variant="outline" />}>
+      <SheetContent closeLabel="Dismiss drawer">
+        <SheetHeader>
+          <SheetTitle>
+            {explained ? 'Run explanation' : 'Explain failed run'}
+          </SheetTitle>
+        </SheetHeader>
+        <SheetBody>
+          <ExplanationBody
+            report={report}
+            destination={destination}
+            onSelect={(id) => {
+              setOpen(false);
+              onSelectStep(id);
+            }}
+          />
+          {pending ? (
+            <p role="status" className="mt-4 text-sm text-muted-foreground">
+              {explanation.isPending
+                ? 'Waiting for the model…'
+                : 'Checking the assistant settings…'}
+            </p>
+          ) : null}
+          <ExplanationFeedback error={error} outcome={failure} />
+        </SheetBody>
+        <SheetFooter>
+          <SheetClose render={<Button variant="ghost" />}>
             {explained ? 'Close' : 'Cancel'}
           </SheetClose>
           {canSend ? (
             <Button
+              variant="primary"
               disabled={pending}
               onClick={() => {
                 void explanation

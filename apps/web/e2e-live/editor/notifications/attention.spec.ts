@@ -126,7 +126,7 @@ test('personal schedules survive exact retry, real failures reach Inbox and SMTP
       {
         ...createWorkflowNodeFixture({
           id: 'summary',
-          definition: { key: 'core.summarize', version: 1 },
+          definition: { key: 'core.summarize', version: 2 },
           position: { x: 260, y: 0 },
         }),
         config: { valuePath: '$', missing: 'error' },

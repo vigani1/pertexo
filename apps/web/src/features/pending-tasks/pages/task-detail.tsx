@@ -51,7 +51,7 @@ export function TaskDetailPage({
     >
       {({ task }) => {
         return (
-          <article className="flex max-w-3xl min-w-0 flex-col gap-4 md:gap-6">
+          <article className="flex max-w-3xl min-w-0 flex-col gap-6">
             <PageHeader>
               <div className="flex min-w-0 flex-col gap-2">
                 <p className="text-sm text-muted-foreground">
@@ -62,7 +62,7 @@ export function TaskDetailPage({
                       workspaceId: task.workspaceId,
                       runId: task.runId,
                     }}
-                    className="font-medium text-foreground underline-offset-4 hover:underline"
+                    className="inline-link"
                   >
                     {task.workflowName}
                   </Link>{' '}
@@ -106,9 +106,7 @@ export function TaskDetailPage({
                   {task.completedByName ?? 'Workspace member'}{' '}
                   {task.output.decision} this request
                 </RuleHeading>
-                <p className="font-mono text-meta text-subtle-foreground">
-                  {formatDateTime(task.output.decidedAt)}
-                </p>
+                <DecisionTime at={task.output.decidedAt} />
                 {task.output.comment === null ? null : (
                   <p className="whitespace-pre-wrap break-words">
                     {task.output.comment}
@@ -176,6 +174,14 @@ export function TaskDetailPage({
         );
       }}
     </QueryView>
+  );
+}
+
+function DecisionTime({ at }: Readonly<{ at: string }>) {
+  return (
+    <time dateTime={at} className="font-mono text-meta text-subtle-foreground">
+      {formatDateTime(at)}
+    </time>
   );
 }
 

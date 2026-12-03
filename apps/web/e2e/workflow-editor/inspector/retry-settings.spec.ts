@@ -15,7 +15,7 @@ function draft() {
       {
         id: 'action',
         label: 'Prepare data',
-        definition: { key: 'core.set', version: 1 },
+        definition: { key: 'core.set', version: 2 },
         position: { x: 80, y: 80 },
         configVersion: 1,
         config: { value: 'preserved' },

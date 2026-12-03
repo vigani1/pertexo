@@ -92,24 +92,34 @@ describe('parseWorkerConfig', () => {
     ).toThrow('Invalid worker configuration');
   });
 
-  it('enables the shared local provider only outside deployed environments', () => {
-    const local = {
+  it('accepts the self-managed development key locally and refuses it when deployed', () => {
+    const environment = {
       ...requiredEnvironment,
-      PUBLIC_WEB_ORIGIN: 'https://app.example.test',
-      CONNECTION_ENCRYPTION_MODE: 'local',
-      CONNECTION_LOCAL_KEY: Buffer.alloc(32).toString('base64'),
+      ...callbackEnvironment,
+      CONNECTION_ENCRYPTION_MODE: 'self-managed',
+      CONNECTION_SELF_MANAGED_KEY: Buffer.from(
+        Array.from({ length: 32 }, (_, index) => index),
+      ).toString('base64'),
+      CONNECTION_SELF_MANAGED_KEY_VERSION: '1',
     };
-    expect(parseWorkerConfig(local).connectionEncryption).toMatchObject({
+    expect(parseWorkerConfig(environment).connectionEncryption).toMatchObject({
       mode: 'self-managed',
     });
     for (const NODE_ENV of ['staging', 'production']) {
       expect(() =>
         parseWorkerConfig({
-          ...local,
+          ...environment,
           NODE_ENV,
-          OTEL_EXPORTER_OTLP_ENDPOINT: 'https://telemetry.example.test',
+          OTEL_EXPORTER_OTLP_ENDPOINT: 'https://telemetry.example.test/v1',
         }),
-      ).toThrow('Invalid worker configuration');
+      ).toThrow(
+        expect.objectContaining({
+          cause: expect.objectContaining({
+            message:
+              'Public development master keys are forbidden when deployed',
+          }) as unknown,
+        }),
+      );
     }
   });
 
@@ -728,10 +738,17 @@ it.each([
     expect(() =>
       parseWorkerConfig({
         ...requiredEnvironment,
-        CONNECTION_ENCRYPTION_MODE: 'local',
-        CONNECTION_LOCAL_KEY: Buffer.alloc(32).toString('base64'),
+        CONNECTION_ENCRYPTION_MODE: 'self-managed',
+        CONNECTION_SELF_MANAGED_KEY: Buffer.alloc(32).toString('base64'),
+        CONNECTION_SELF_MANAGED_KEY_VERSION: '1',
         PUBLIC_WEB_ORIGIN,
       }),
-    ).toThrow('Invalid worker configuration');
+    ).toThrow(
+      expect.objectContaining({
+        cause: expect.objectContaining({
+          setting: 'PUBLIC_WEB_ORIGIN',
+        }) as unknown,
+      }),
+    );
   },
 );

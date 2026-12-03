@@ -346,7 +346,7 @@ describe('assistant draft masking', () => {
       [],
       projected.nodes.map((node) => ({
         ...node,
-        definition: { key: 'core.set', version: 1 },
+        definition: { key: 'core.set', version: 2 },
       })),
       projected.nodes.map((node) => ({ ...node, config: {} })),
     ]) {

@@ -11,7 +11,10 @@ import {
   CORE_CREATE_FILE_CONFIG_SCHEMA,
   CORE_CREATE_FILE_INPUT_SCHEMA,
   CORE_CREATE_FILE_OUTPUT_SCHEMA,
+  type CoreCreateFileConfig,
+  type CoreCreateFileInput,
 } from './create-file.schemas.js';
+import { inspectInlineFile, selectFileSource } from './file-input.js';
 const CORE_CREATE_FILE_DEFINITION = Object.freeze({
   key: 'core.create_file',
   version: 1,
@@ -61,5 +64,16 @@ export const CORE_CREATE_FILE_REGISTRATION = Object.freeze({
   } as const,
   configSchema: CORE_CREATE_FILE_CONFIG_SCHEMA,
   inputSchema: CORE_CREATE_FILE_INPUT_SCHEMA,
+  inputIssuesForConfig: (config: unknown, input: unknown) => {
+    const parsedConfig = config as CoreCreateFileConfig;
+    const source = selectFileSource(parsedConfig, input as CoreCreateFileInput);
+    const checked =
+      source.kind === 'data'
+        ? inspectInlineFile(parsedConfig, source.data)
+        : source;
+    return checked.kind === 'invalid'
+      ? [{ path: [checked.field], message: checked.message }]
+      : [];
+  },
   outputSchema: CORE_CREATE_FILE_OUTPUT_SCHEMA,
 });

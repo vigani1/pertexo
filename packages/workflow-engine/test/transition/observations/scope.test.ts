@@ -264,7 +264,7 @@ describe('node operation risk branches', () => {
           config: {},
           configVersion: 1,
           connectionRefs: {},
-          definition: { key: 'core.set', version: 1 },
+          definition: { key: 'core.set', version: 2 },
           id: 'preview',
           inputMappings: {},
           unexpected: true,

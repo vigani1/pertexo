@@ -1,3 +1,8 @@
+import type { ExecutorIdentity } from '@pertexo/node-sdk';
+import {
+  CORE_NUMBER_REGISTRATION,
+  CORE_TEXT_REGISTRATION,
+} from './utilities.definition.js';
 import { inlineNumber } from './number/number-kernel.js';
 import { inlineText } from './text/text-kernel.js';
 import {
@@ -24,11 +29,11 @@ import type { HtmlConfig } from './html/html.schemas.js';
 
 type Invocation = NodeExecutionInvocation<unknown, unknown>;
 function utilityExecutor(
-  key: string,
+  executor: ExecutorIdentity,
   execute: (invocation: Invocation) => unknown,
 ): NodeExecutorRegistration {
   return Object.freeze({
-    executor: Object.freeze({ key, version: 1 }),
+    executor: Object.freeze(executor),
     execute: async (invocation: Invocation) => {
       try {
         invocation.signal.throwIfAborted();
@@ -55,32 +60,36 @@ function utilityExecutor(
     },
   });
 }
-const textExecutor = utilityExecutor('core.text', (i) =>
-  transformText(i.config as TextConfig, i.input as TextInput, i.signal),
+const textExecutor = utilityExecutor(
+  CORE_TEXT_REGISTRATION.manifest.executor,
+  (i) => transformText(i.config as TextConfig, i.input as TextInput, i.signal),
 );
-const numberExecutor = utilityExecutor('core.number', (i) =>
-  formatNumber(i.config as NumberConfig, (i.input as { value: number }).value),
+const numberExecutor = utilityExecutor(
+  CORE_NUMBER_REGISTRATION.manifest.executor,
+  (i) =>
+    formatNumber(
+      i.config as NumberConfig,
+      (i.input as { value: number }).value,
+    ),
 );
 export const UTILITY_EXECUTORS = Object.freeze([
-  textExecutor,
   inlineCoreExecutor(textExecutor, { executeInline: inlineText }),
-  numberExecutor,
   inlineCoreExecutor(numberExecutor, { executeInline: inlineNumber }),
-  utilityExecutor('core.crypto', (i) =>
+  utilityExecutor({ key: 'core.crypto', version: 1 }, (i) =>
     transformCrypto(
       i.config as CryptoConfig,
       (i.input as { value?: string }).value,
     ),
   ),
-  utilityExecutor('core.hmac', signHmac),
-  utilityExecutor('core.xml', (i) =>
+  utilityExecutor({ key: 'core.hmac', version: 1 }, signHmac),
+  utilityExecutor({ key: 'core.xml', version: 1 }, (i) =>
     transformXml(
       i.config as XmlConfig,
       (i.input as { value: unknown }).value,
       i.signal,
     ),
   ),
-  utilityExecutor('core.html', (i) =>
+  utilityExecutor({ key: 'core.html', version: 1 }, (i) =>
     extractHtml(
       i.config as HtmlConfig,
       (i.input as { value: string }).value,

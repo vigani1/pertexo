@@ -37,7 +37,8 @@ function SegmentEnd({ segment }: Readonly<{ segment: RunTimelineSegment }>) {
     <StatusMark
       display="mark"
       tone={segment.tone}
-      className="absolute top-1/2 right-0 translate-x-2 -translate-y-1/2"
+      endpoint
+      className="absolute top-1/2 right-0 translate-x-1/2 -translate-y-1/2"
     />
   );
 }
@@ -97,13 +98,19 @@ export function RunTimelineTrack({
                   }
             }
           >
-            <span className={cn('block w-full', segmentClass(segment))} />
-            {/* While it waits, the coil sits at its live end: now. */}
+            <span
+              className={cn(
+                'block',
+                segmentClass(segment),
+                segment.kind === 'wait' && 'mr-1',
+              )}
+            />
+            {/* While it waits, the ring sits at its live end: now. */}
             {segment.kind === 'wait' && segment.endMs === null ? (
               <StatusMark
                 display="mark"
                 tone="waiting"
-                appearance="track"
+                endpoint
                 className="absolute top-1/2 right-0 translate-x-1/2 -translate-y-1/2"
               />
             ) : null}

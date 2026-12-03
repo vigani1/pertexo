@@ -5,6 +5,7 @@ import {
   Sheet,
   SheetContent,
   SheetDescription,
+  SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
 import { useNotifications } from '@/components/ui/use-notifications';
@@ -56,14 +57,15 @@ export function WorkflowRenameDialog({
         onClose();
       }}
     >
-      <SheetContent variant="form">
-        <SheetTitle>Rename workflow</SheetTitle>
-        <SheetDescription>
-          The new name shows wherever this workflow appears, including its past
-          runs. Versions, triggers and runs stay as they are.
-        </SheetDescription>
+      <SheetContent closeLabel="Dismiss drawer">
+        <SheetHeader>
+          <SheetTitle>Rename workflow</SheetTitle>
+          <SheetDescription>
+            The new name shows wherever this workflow appears, including its
+            past runs. Versions, triggers and runs stay as they are.
+          </SheetDescription>
+        </SheetHeader>
         <RenameForm
-          className="mt-5 max-w-none"
           command={command}
           onSave={command.start}
           onClose={onClose}

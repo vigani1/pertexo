@@ -1,7 +1,6 @@
 import {
   propertyDefaults,
   AGENT_FIND_ROWS,
-  AGENT_STEP_V3,
   AGENT_SEND_SLACK_MESSAGE,
   AGENT_SLACK_CONNECTION_SLOT,
   AGENT_LIMITS,
@@ -52,12 +51,10 @@ export function AgentSetup({
   schema,
   config,
   form,
-  agentVersion,
 }: Readonly<{
   schema: unknown;
   config: NodeConfig;
   form: NodeFormApi;
-  agentVersion: 1 | 2 | 3;
 }>) {
   const deadline =
     typeof config.timeoutMillis === 'number'
@@ -73,16 +70,7 @@ export function AgentSetup({
         form={form}
         jsonOnlySettings={false}
       />
-      {agentVersion === AGENT_STEP_V3.version ? (
-        <AgentToolList schema={schema} config={config} form={form} />
-      ) : (
-        <AgentToolSetup
-          schema={schema}
-          config={config}
-          form={form}
-          agentVersion={agentVersion}
-        />
-      )}
+      <AgentToolList schema={schema} config={config} form={form} />
       <p className="text-sm text-muted-foreground">
         The mapped task and input, tool schemas and bounded tool results enter
         the model request.
@@ -151,10 +139,7 @@ function AgentToolList({
         </RuleHeading>
         <ul className="flex flex-wrap gap-2" aria-label="Agent tools">
           {listed.map((tool, indexInList) => {
-            const choice = configuredAgentTool(
-              { tool },
-              agentTools(AGENT_STEP_V3.version),
-            );
+            const choice = configuredAgentTool({ tool });
             const label =
               typeof tool.alias === 'string' && tool.alias !== ''
                 ? tool.alias
@@ -213,7 +198,6 @@ function AgentToolList({
         schema={schema}
         config={{ ...config, tool: listed[index] ?? {} }}
         form={toolFormAt(form, index)}
-        agentVersion={AGENT_STEP_V3.version}
       />
     </>
   );
@@ -223,16 +207,13 @@ function AgentToolSetup({
   schema,
   config,
   form,
-  agentVersion,
 }: Readonly<{
   schema: unknown;
   config: NodeConfig;
   form: NodeFormApi;
-  agentVersion: 1 | 2 | 3;
 }>) {
   const { callScope, definitions } = useInspectorSession();
-  const tools = agentTools(agentVersion);
-  const selected = configuredAgentTool(config, tools);
+  const selected = configuredAgentTool(config);
   const slack = selected.definition.key === AGENT_SEND_SLACK_MESSAGE.key;
   const callable = selected.definition.key === WORKFLOW_CALL.key;
   const tool = isRecord(config.tool) ? (config.tool as NodeConfig) : {};
@@ -248,13 +229,13 @@ function AgentToolSetup({
         <FieldLabel htmlFor={toolId}>Agent tool</FieldLabel>
         <ChoiceSelect
           value={selected.definition.key}
-          choices={tools.map(({ definition, label }) => ({
+          choices={agentTools.map(({ definition, label }) => ({
             value: definition.key,
             label,
           }))}
           disabled={!form.editable}
           onChange={(value) => {
-            const next = tools.find(
+            const next = agentTools.find(
               ({ definition }) => definition.key === value,
             );
             if (next === undefined || next === selected) return;
@@ -369,7 +350,7 @@ function agentToolSchemas(schema: unknown): readonly unknown[] {
   const properties = isRecord(schema) ? schema.properties : undefined;
   if (!isRecord(properties)) return [];
   const many = properties.tools;
-  const tool = isRecord(many) ? many.items : properties.tool;
+  const tool = isRecord(many) ? many.items : undefined;
   return isRecord(tool) && Array.isArray(tool.anyOf)
     ? (tool.anyOf as unknown[])
     : [];

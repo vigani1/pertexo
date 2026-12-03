@@ -1,5 +1,6 @@
 import { AGENT_LIMITS } from '@pertexo/workflow-model';
 import { describe, expect, it } from 'vitest';
+import { readAgentModelReceipt } from '../../src/control-nodes/agent-model-receipt.js';
 import type { AgentContinuation } from '../../src/control-nodes/agent-continuation.js';
 import { resumeAgent } from '../../src/control-nodes/resume-agent.js';
 import {
@@ -47,6 +48,37 @@ const receipt = {
 } as const;
 
 describe('Agent receipts', () => {
+  it('refuses a stored tool proposal without input admission', () => {
+    const invocationKey = agent.parentInvocationKey;
+    const stored = { attemptId: modelOutput.attemptId, invocationKey };
+    expect(() =>
+      readAgentModelReceipt(
+        [{ ...stored, value: { proposal: receipt.call } }],
+        invocationKey,
+        modelOutput,
+      ),
+    ).toThrow(expect.objectContaining({ code: 'observation_invalid' }));
+    expect(
+      readAgentModelReceipt(
+        [
+          {
+            ...stored,
+            value: {
+              proposal: receipt.call,
+              admission: { kind: 'accepted', input: receipt.call.arguments },
+            },
+          },
+        ],
+        invocationKey,
+        modelOutput,
+      ),
+    ).toMatchObject({
+      kind: 'proposal',
+      call: receipt.call,
+      admission: { kind: 'accepted', input: receipt.call.arguments },
+    });
+  });
+
   it('refuses a model proposal that names a tool outside the pinned setup', () => {
     expect(
       settleAgentModelTurn(

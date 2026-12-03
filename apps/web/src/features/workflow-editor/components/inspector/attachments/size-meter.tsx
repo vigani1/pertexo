@@ -25,17 +25,17 @@ export function AttachmentSizeMeter({ size }: Readonly<{ size: Size }>) {
   const text = describe(size);
   return (
     <div className="flex flex-col gap-1.5">
-      <div
-        role="meter"
+      <meter
         aria-label="Attachment size"
-        aria-valuemin={0}
-        aria-valuemax={EMAIL_SEND_NOTIFICATION_LIMITS.maxAttachmentEncodedBytes}
-        aria-valuenow={Math.round(
+        min={0}
+        max={EMAIL_SEND_NOTIFICATION_LIMITS.maxAttachmentEncodedBytes}
+        value={Math.round(
           fill * EMAIL_SEND_NOTIFICATION_LIMITS.maxAttachmentEncodedBytes,
         )}
         aria-valuetext={text}
-        className="h-2 w-full px-[3px]"
-      >
+        className="sr-only"
+      />
+      <div aria-hidden="true" className="h-2 w-full px-[3px]">
         <div className="relative size-full">
           <span
             aria-hidden="true"

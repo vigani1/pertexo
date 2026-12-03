@@ -210,9 +210,7 @@ function tableBindingPath(
   location: ReturnType<typeof workflowDataTableBindings>[number]['location'],
 ): string {
   if (location === 'step') return path;
-  return typeof location === 'number'
-    ? `${path}.config.tools[${String(location)}]`
-    : `${path}.config.tool`;
+  return `${path}.config.tools[${String(location)}]`;
 }
 
 async function reviewTableReferences(

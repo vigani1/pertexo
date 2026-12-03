@@ -1,6 +1,6 @@
 import {
   AGENT_TOOL_LIMITS,
-  AGENT_STEP_V3,
+  agentTurnOutputSchema,
   validateCallableValue,
   inspectJsonValue,
   type JsonValue,
@@ -40,36 +40,18 @@ export function resolveAgentAttemptInput(
         'attempt_invalid',
         'Agent tool invocation disagrees with its proposal',
       );
-    if (admission?.kind === 'refused')
-      operationError('attempt_invalid', 'Agent tool proposal was refused');
-    if (admission?.kind === 'accepted')
-      return { value: admission.input, admitted: true };
-    if (
-      Object.keys(call.arguments).some(
-        (field) => !pinned.policy.inputFields.includes(field),
-      )
-    )
-      operationError(
-        'attempt_invalid',
-        'Agent tool arguments exceed the selected tool policy',
-      );
-    return { value: toolInput(pinned, call.arguments) };
+    return { value: admission.input, admitted: true };
   }
-  const first = tools[0];
-  if (first === undefined || !isJsonRecord(mapped))
+  if (tools.length === 0 || !isJsonRecord(mapped))
     operationError('attempt_invalid', 'Agent tool input schema is missing');
   return {
     value: {
       ...mapped,
-      ...(first.agentDefinition.version === AGENT_STEP_V3.version
-        ? {
-            tools: tools.map((tool) => ({
-              name: tool.alias,
-              description: tool.description,
-              inputSchema: proposalSchema(tool),
-            })),
-          }
-        : { toolSchema: proposalSchema(first) }),
+      tools: tools.map((tool) => ({
+        name: tool.alias,
+        description: tool.description,
+        inputSchema: proposalSchema(tool),
+      })),
       history: history.map(({ proposal: saved, result }) => {
         const { proposal: call } = acceptedProposal(saved);
         const tool = executableAgentTool(
@@ -106,10 +88,9 @@ function acceptedProposal(value: unknown) {
   const parsed = parseStoredAgentTurn(value);
   if (parsed === undefined || !('proposal' in parsed))
     operationError('attempt_invalid', 'Agent tool proposal receipt is invalid');
-  return {
-    proposal: parsed.proposal,
-    admission: parsed.admission,
-  };
+  if (parsed.admission.kind === 'refused')
+    operationError('attempt_invalid', 'Agent tool proposal was refused');
+  return { proposal: parsed.proposal, admission: parsed.admission };
 }
 
 function disclosedResult(
@@ -154,7 +135,7 @@ export type AdmitAgentToolInput = (
 export function withAgentProposalAdmission(
   input: Pick<NodeAttemptInputSource, 'agent' | 'executable' | 'nodeId'>,
   output: JsonValue,
-  admit: AdmitAgentToolInput,
+  admit: AdmitAgentToolInput | undefined,
 ): JsonValue {
   if (
     input.agent?.identity.work.kind !== 'model_turn' ||
@@ -162,7 +143,12 @@ export function withAgentProposalAdmission(
     output.proposal === undefined
   )
     return output;
-  const { proposal } = acceptedProposal(output);
+  const parsed = agentTurnOutputSchema.safeParse(output).data;
+  if (parsed === undefined || !('proposal' in parsed))
+    operationError('attempt_invalid', 'Agent tool proposal is invalid');
+  if (admit === undefined)
+    operationError('attempt_invalid', 'Agent tool input admission is missing');
+  const { proposal } = parsed;
   const tool = executableAgentTool(
     input.executable,
     input.nodeId,

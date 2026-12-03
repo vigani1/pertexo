@@ -39,7 +39,7 @@ export async function createTokenWorkspace(
     nodes: [
       {
         id: randomUUID(),
-        definition: { key: 'core.set', version: 1 },
+        definition: { key: 'core.set', version: 2 },
         configVersion: 1,
         config: {},
         inputMappings: { value: { kind: 'run_input', path: '$.value' } },

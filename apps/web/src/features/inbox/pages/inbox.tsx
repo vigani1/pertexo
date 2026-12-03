@@ -15,6 +15,7 @@ import {
 } from '@tanstack/react-query';
 import { CheckCheckIcon, InboxIcon } from 'lucide-react';
 import { LoadMore } from '@/components/patterns/lists/load-more';
+import { RowList } from '@/components/patterns/lists/row';
 import {
   PageHeader,
   PageHeaderActions,
@@ -334,7 +335,7 @@ function InboxThreadResults({
         }
       >
         {(data) => (
-          <ul aria-label="Notices" className="flex flex-col">
+          <RowList aria-label="Notices" className="mx-0">
             {data.pages
               .flatMap((page) => page.items)
               .map((thread) => (
@@ -356,7 +357,7 @@ function InboxThreadResults({
                   }}
                 />
               ))}
-          </ul>
+          </RowList>
         )}
       </QueryView>
       <LoadMore

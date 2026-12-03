@@ -245,7 +245,7 @@ const knownCodes: Readonly<Record<string, StepErrorCopy>> = {
     sentence:
       'One of this step’s inputs couldn’t be worked out, so the step didn’t run.',
     advice:
-      'Check its inputs in Build (an expression that fails, or a path that isn’t in the data), publish, then replay the run.',
+      'Check Data in for the value this step received. If the run input was wrong, correct it in Replay. If a mapping was wrong, fix it in Build and publish before replaying.',
   },
   'execution.loop_results_too_large': {
     sentence:

@@ -6,7 +6,7 @@ export function drawCoreThread(
   context: CanvasRenderingContext2D,
   layout: LoomLayout,
   from: Readonly<{ x: number; y: number }>,
-  ink: Readonly<{ color: Rgb; alpha: number }>,
+  ink: Readonly<{ color: Rgb; alpha: number; dash?: number[] }>,
 ) {
   const { x, y } = from;
   const { color, alpha } = ink;
@@ -34,10 +34,12 @@ export function drawCoreThread(
   fade.addColorStop(1, rgba(color, 0));
   context.strokeStyle = fade;
   context.lineWidth = 1;
+  context.setLineDash(ink.dash ?? []);
   context.beginPath();
   context.moveTo(x, y);
   context.bezierCurveTo(x + bend, y, targetX - bend, core.y, targetX, core.y);
   context.stroke();
+  context.setLineDash([]);
   return curve;
 }
 

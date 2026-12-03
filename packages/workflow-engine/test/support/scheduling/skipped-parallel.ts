@@ -37,7 +37,7 @@ export function pairedSchedulerGraph(extraPredecessor = false): SchedulerState {
         : []),
       {
         id: 'merge',
-        definition: { key: 'core.merge', version: 1 },
+        definition: { key: 'core.merge', version: 2 },
         control: {
           kind: 'merge',
           config: {

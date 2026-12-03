@@ -125,7 +125,11 @@ export function RunFacts({
           {pluralWord(run.recovery.reusedCount, 'step')} reused
         </MetaFact>
       )}
-      <StatusGuide sections={RUN_PAGE_GUIDE} className="-my-1 -ml-2" />
+      <StatusGuide
+        sections={RUN_PAGE_GUIDE}
+        variant="outline"
+        className="-my-1"
+      />
     </PageHeaderMeta>
   );
 }

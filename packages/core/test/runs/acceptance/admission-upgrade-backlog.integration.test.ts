@@ -203,7 +203,7 @@ async function seedWorkspace(admin: Pool) {
         workflow.versionId,
         workspaceId,
         workflow.workflowId,
-        `wf:sha256:${String(index).repeat(64)}`,
+        `wf:sha256:v2:${String(index).repeat(64)}`,
         ownerId,
       ],
     );

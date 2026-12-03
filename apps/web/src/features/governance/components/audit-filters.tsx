@@ -32,10 +32,9 @@ function without(
   filters: AuditFilter,
   ...keys: readonly (keyof AuditFilter)[]
 ): AuditFilter {
+  const cleared = new Set<string>(keys);
   return Object.fromEntries(
-    Object.entries(filters).filter(
-      ([key]) => !keys.includes(key as keyof AuditFilter),
-    ),
+    Object.entries(filters).filter(([key]) => !cleared.has(key)),
   );
 }
 

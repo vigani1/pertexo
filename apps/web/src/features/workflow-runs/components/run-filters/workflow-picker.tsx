@@ -1,6 +1,8 @@
 import type { WorkflowSummary } from '@pertexo/contracts';
 import { SearchIcon } from 'lucide-react';
-import { useState, type SyntheticEvent } from 'react';
+import { useRef, useState, type SyntheticEvent } from 'react';
+import { SearchShortcutHint } from '@/components/ui/kbd';
+import { useSearchShortcut } from '@/lib/hooks/use-search-shortcut';
 import {
   Autocomplete,
   AutocompleteContent,
@@ -19,7 +21,7 @@ function startsWith(workflow: WorkflowSummary, query: string): boolean {
 /**
  * Typeahead over workflow names. Picking a suggestion filters by that exact
  * workflow; pressing Enter on free text filters by names starting with it.
- * Remount (key) it when the URL filter changes so the text follows the URL.
+ * URL changes update the field without replacing the focused input.
  */
 export function WorkflowPicker({
   workflows,
@@ -33,6 +35,13 @@ export function WorkflowPicker({
   onNamePrefix: (prefix: string | undefined) => void;
 }>) {
   const [text, setText] = useState(initialText);
+  const [lastApplied, setLastApplied] = useState(initialText);
+  if (lastApplied !== initialText) {
+    setLastApplied(initialText);
+    setText(initialText);
+  }
+  const inputRef = useRef<HTMLInputElement>(null);
+  useSearchShortcut(inputRef);
 
   function submit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -64,11 +73,14 @@ export function WorkflowPicker({
         limit={8}
       >
         <AutocompleteInput
+          ref={inputRef}
           id="run-workflow-filter"
+          aria-keyshortcuts="/"
           placeholder="Workflow name…"
           autoComplete="off"
-          className="pl-8"
+          className="peer pl-8 sm:placeholder-shown:pr-10"
         />
+        <SearchShortcutHint>/</SearchShortcutHint>
         <AutocompleteContent>
           <AutocompleteEmpty>
             No workflow starts with that. Press Enter to search anyway.

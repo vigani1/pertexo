@@ -9,7 +9,8 @@ import {
 } from '@pertexo/contracts';
 
 /** The tab that opened consent hears from the tab it opened on this channel. */
-export const OAUTH2_CHANNEL = 'pertexo.connections.oauth2';
+/** Public browser channel for notifying the opener of a completed consent flow. */
+export const CONSENT_RESULT_CHANNEL = 'pertexo.connections.oauth2';
 
 const LANDING_TEXT: Readonly<Record<OAuth2CallbackLanding['result'], string>> =
   {

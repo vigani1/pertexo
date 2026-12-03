@@ -26,7 +26,7 @@ const callDefinition = {
 const pin = {
   workflowId: childId,
   workflowVersionId: firstId,
-  executableChecksum: `wf:sha256:${'a'.repeat(64)}`,
+  executableChecksum: `wf:sha256:v2:${'a'.repeat(64)}`,
 };
 const firstVersion = {
   id: firstId,
@@ -49,7 +49,7 @@ const secondVersion = {
   ...firstVersion,
   id: secondId,
   versionNumber: 2,
-  checksum: `wf:sha256:${'b'.repeat(64)}`,
+  checksum: `wf:sha256:v2:${'b'.repeat(64)}`,
 };
 
 test('browses Call versions on demand while retaining an old exact pin', async ({

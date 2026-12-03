@@ -37,7 +37,7 @@ for (const width of [1280, 375]) {
                 workflowId,
                 versionNumber: 1,
                 graph,
-                checksum: `wf:sha256:${'a'.repeat(64)}`,
+                checksum: `wf:sha256:v2:${'a'.repeat(64)}`,
                 publishedAt: '2026-09-14T10:00:00.000Z',
                 publishedBy: {
                   id: '00000000-0000-4000-8000-00000000a001',

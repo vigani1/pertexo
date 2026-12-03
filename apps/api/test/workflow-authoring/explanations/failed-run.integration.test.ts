@@ -341,7 +341,7 @@ describe.runIf(betterAuthIntegrationEnabled)('failed run explanation', () => {
       );
       await db.query(
         `insert into app.workflow_versions (id,workspace_id,workflow_id,version_number,graph_json,checksum,executable_json,published_by)
-       values($1,$2,$3,1,$4,'wf:sha256:'||repeat('e',64),'{}',$5)`,
+       values($1,$2,$3,1,$4,'wf:sha256:v2:'||repeat('e',64),'{}',$5)`,
         [
           version,
           workspace,

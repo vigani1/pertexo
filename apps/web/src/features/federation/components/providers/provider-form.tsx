@@ -18,7 +18,7 @@ import { useFieldValues } from '@/components/ui/use-field-validation';
 import { useFederationCommand } from '../../data/federation-command.mutations';
 import {
   ProviderDialog,
-  ProviderFooter,
+  ProviderSaveFeedback,
   type ProviderEditorProps,
 } from './provider-editor';
 import { SamlProviderForm } from './saml-form';
@@ -80,10 +80,12 @@ function OidcProviderForm({
       locked={locked}
       unavailable={unavailable}
       onClose={onClose}
+      save={{ command, disabled: stale || unavailable, formId: id }}
     >
       <form
+        id={id}
         noValidate
-        className="mt-5 min-h-0 flex-1 space-y-4 overflow-y-auto pr-1"
+        className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault();
           const values = fields.validate();
@@ -195,11 +197,7 @@ function OidcProviderForm({
             }}
           />
         ) : null}
-        <ProviderFooter
-          command={command}
-          disabled={stale || unavailable}
-          onClose={onClose}
-        />
+        <ProviderSaveFeedback command={command} />
       </form>
     </ProviderDialog>
   );

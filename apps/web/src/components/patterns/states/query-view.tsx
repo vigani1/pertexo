@@ -87,34 +87,16 @@ export function QueryView<Data>({
   }
   // An authoritative "you can't see this" hides data loaded earlier.
   const data = shownData(query);
-  if (data === undefined) {
-    if (query.isPending)
-      return (
-        loading ?? (
-          <SkeletonLines
-            label={`Loading ${resource.toLowerCase()}`}
-            lines={2}
-          />
-        )
-      );
-    if (!query.isError) return null;
-    if (error !== undefined)
-      return error({
-        error: query.error,
-        retrying: query.isFetching,
-        retry,
-      });
+  if (data === undefined)
     return (
-      <Notice tone="destructive">
-        <ReadRecovery
-          error={query.error}
-          resource={resource}
-          retrying={query.isFetching}
-          retry={retry}
-        />
-      </Notice>
+      <FirstRead
+        query={query}
+        resource={resource}
+        loading={loading}
+        renderError={error}
+        retry={retry}
+      />
     );
-  }
   const showEmpty = empty !== undefined && (isEmpty?.(data) ?? false);
   const content = showEmpty ? empty : children?.(data);
   const refreshFailed = query.isError && !query.isFetchNextPageError;
@@ -132,6 +114,39 @@ export function QueryView<Data>({
       ) : null}
       {content}
     </>
+  );
+}
+
+function FirstRead({
+  query,
+  resource,
+  loading,
+  renderError,
+  retry,
+}: Readonly<{
+  query: ReadQuery<unknown>;
+  resource: string;
+  loading: ReactNode;
+  renderError:
+    | ((
+        failed: Omit<ReadFailureRecovery, 'resource'> & { error: unknown },
+      ) => ReactNode)
+    | undefined;
+  retry: () => void;
+}>) {
+  if (query.isPending)
+    return (
+      loading ?? (
+        <SkeletonLines label={`Loading ${resource.toLowerCase()}`} lines={2} />
+      )
+    );
+  if (!query.isError) return null;
+  const failure = { error: query.error, retrying: query.isFetching, retry };
+  if (renderError !== undefined) return renderError(failure);
+  return (
+    <Notice tone="destructive">
+      <ReadRecovery resource={resource} {...failure} />
+    </Notice>
   );
 }
 

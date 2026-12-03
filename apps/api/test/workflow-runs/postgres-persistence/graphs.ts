@@ -131,7 +131,7 @@ export function parallelExecutable() {
           ordinaryNode('right'),
           {
             ...ordinaryNode('merge'),
-            definition: { key: 'core.merge', version: 1 },
+            definition: { key: 'core.merge', version: 2 },
             configVersion: 1,
             config: {
               parallelNodeId: 'parallel',

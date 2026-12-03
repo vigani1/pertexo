@@ -5,7 +5,7 @@ import {
   resolvePlatformNodeDefinition,
 } from '@pertexo/node-catalog';
 
-const original = resolvePlatformNodeDefinition({ key: 'core.set', version: 1 });
+const original = resolvePlatformNodeDefinition({ key: 'core.set', version: 2 });
 export const inlineDefinition = { key: 'core.set', version: 3 };
 const manifest = {
   ...original.manifest,

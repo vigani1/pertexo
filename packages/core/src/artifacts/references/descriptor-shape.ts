@@ -5,7 +5,7 @@ const descriptorKeys = nodeArtifactReferenceSchema.unwrap().keyof();
 const descriptorFields = descriptorKeys.options;
 const artifactIdField = descriptorKeys.extract(['artifactId']).enum.artifactId;
 
-// A necessary condition also covers legacy execution values with only kind and ID.
+// Stored execution pointers carry the artifact ID. Embedded file descriptors carry metadata too.
 export const ARTIFACT_REFERENCE_PRESENCE_JSON_PATH = `lax $.** ? (@.kind.type() == "string" && @.kind == ${JSON.stringify(descriptorKind)} && exists(@.${artifactIdField}))`;
 
 // Admission and raw-owner discovery distinguish file descriptors from business JSON.

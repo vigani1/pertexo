@@ -131,7 +131,7 @@ export async function seedStructuredForEachWorkflow(
     Object.assign(first, {
       definition: {
         key: input.kind === 'condition' ? 'core.condition' : 'core.switch',
-        version: 1,
+        version: 2,
       },
       config:
         input.kind === 'condition'

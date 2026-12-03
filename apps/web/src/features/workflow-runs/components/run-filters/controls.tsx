@@ -16,6 +16,7 @@ import {
 } from '../../model/list/recent-days';
 import { presetRangeSearch } from '../../model/list/run-search';
 import type { ReactNode } from 'react';
+import { cn } from '@/lib/class-names';
 import { Button } from '@/components/ui/button';
 import {
   Select,
@@ -120,9 +121,14 @@ export function RunFilters({
   return (
     <div className="flex flex-col gap-4">
       {renderHeader === undefined ? dateControls : renderHeader(dateControls)}
-      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
-        <BusinessValueFilter search={search} onSearchChange={onSearchChange} />
+      <div
+        className={cn(
+          'grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center',
+          workflowFilter !== undefined && 'sm:[&>[role=search]]:mr-auto',
+        )}
+      >
         {workflowFilter}
+        <BusinessValueFilter search={search} onSearchChange={onSearchChange} />
         <Select
           items={statusItems}
           value={search.status ?? null}

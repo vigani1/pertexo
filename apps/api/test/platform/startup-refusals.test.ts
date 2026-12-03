@@ -107,10 +107,11 @@ const refusals = [
     name: 'invalid local connection key',
     environment: {
       ...standalone,
-      CONNECTION_ENCRYPTION_MODE: 'local',
-      CONNECTION_LOCAL_KEY: 'private-invalid-connection-key',
+      CONNECTION_ENCRYPTION_MODE: 'self-managed',
+      CONNECTION_SELF_MANAGED_KEY: 'private-invalid-connection-key',
+      CONNECTION_SELF_MANAGED_KEY_VERSION: '1',
     },
-    settings: ['CONNECTION_ENCRYPTION_MODE', 'CONNECTION_LOCAL_KEY'],
+    settings: ['CONNECTION_ENCRYPTION_MODE', 'CONNECTION_SELF_MANAGED_KEY'],
     remedy:
       'select one connection encryption mode and configure its matching keys or KMS settings',
   },

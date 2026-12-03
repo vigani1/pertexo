@@ -77,7 +77,7 @@ describe('task output ports', () => {
   it('says nothing about other steps', () => {
     expect(
       pendingTaskOutputPorts({
-        definition: { key: 'core.switch', version: 1 },
+        definition: { key: 'core.switch', version: 2 },
       }),
     ).toBeUndefined();
   });

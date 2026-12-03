@@ -47,7 +47,7 @@ export const CONTROLLED_HTTP_NOTIFICATION_MANIFEST: WorkflowPortableManifest = {
         id: 'notify-on-200',
         definition: {
           key: 'core.condition',
-          version: 1,
+          version: 2,
         },
         position: {
           x: 600,
@@ -196,7 +196,7 @@ export const CONTROLLED_HTTP_NOTIFICATION_MANIFEST: WorkflowPortableManifest = {
     definitions: [
       {
         key: 'core.condition',
-        version: 1,
+        version: 2,
         configVersion: 1,
       },
       {

@@ -48,7 +48,7 @@ export function forEachGraph() {
               {
                 ...base.nodes[1],
                 id: 'body-first',
-                definition: { key: 'core.set', version: 1 },
+                definition: { key: 'core.set', version: 2 },
                 inputMappings: {
                   value: {
                     kind: 'structured_input' as const,
@@ -60,7 +60,7 @@ export function forEachGraph() {
               {
                 ...base.nodes[1],
                 id: 'body-sink',
-                definition: { key: 'core.set', version: 1 },
+                definition: { key: 'core.set', version: 2 },
                 inputMappings: {
                   value: {
                     kind: 'node_output' as const,
@@ -111,7 +111,7 @@ export function branchGraph(kind: 'condition' | 'switch') {
   const branchNode = (id: string) => ({
     ...base.nodes[1],
     id,
-    definition: { key: 'core.set', version: 1 },
+    definition: { key: 'core.set', version: 2 },
     inputMappings: { value: { kind: 'literal' as const, value: id } },
   });
   return {
@@ -120,7 +120,7 @@ export function branchGraph(kind: 'condition' | 'switch') {
       base.nodes[0],
       {
         ...branchNode(kind),
-        definition: { key: `core.${kind}`, version: 1 },
+        definition: { key: `core.${kind}`, version: 2 },
         config:
           kind === 'condition'
             ? {}
@@ -164,7 +164,7 @@ export function parallelMergeGraph() {
   const setNode = (id: string) => ({
     ...base.nodes[1],
     id,
-    definition: { key: 'core.set', version: 1 },
+    definition: { key: 'core.set', version: 2 },
     inputMappings: {
       value: { kind: 'literal' as const, value: id },
     },
@@ -186,7 +186,7 @@ export function parallelMergeGraph() {
       setNode('right'),
       {
         ...setNode('merge'),
-        definition: { key: 'core.merge', version: 1 },
+        definition: { key: 'core.merge', version: 2 },
         config: {
           parallelNodeId: 'parallel',
           policy: { kind: 'all' as const },
@@ -227,7 +227,7 @@ export function nestedBranchGraph() {
   const setNode = (id: string) => ({
     ...base.nodes[1],
     id,
-    definition: { key: 'core.set', version: 1 },
+    definition: { key: 'core.set', version: 2 },
     inputMappings: {
       value: { kind: 'literal' as const, value: id },
     },
@@ -238,14 +238,14 @@ export function nestedBranchGraph() {
       base.nodes[0],
       {
         ...setNode('condition'),
-        definition: { key: 'core.condition', version: 1 },
+        definition: { key: 'core.condition', version: 2 },
         inputMappings: {
           condition: { kind: 'literal' as const, value: true },
         },
       },
       {
         ...setNode('switch'),
-        definition: { key: 'core.switch', version: 1 },
+        definition: { key: 'core.switch', version: 2 },
         config: { cases: [{ id: 'case-01', equals: 'selected' }] },
         inputMappings: {
           value: { kind: 'literal' as const, value: 'selected' },

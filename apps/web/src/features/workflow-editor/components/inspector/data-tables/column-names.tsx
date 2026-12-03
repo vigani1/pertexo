@@ -8,10 +8,13 @@ import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/patterns/notices/inline-notice';
 import {
   Sheet,
+  SheetBody,
   SheetContent,
   SheetTitle,
   SheetDescription,
   SheetClose,
+  SheetFooter,
+  SheetHeader,
 } from '@/components/ui/sheet';
 import {
   useEditorStore,
@@ -120,40 +123,44 @@ export function TableColumnNames({
         }}
       >
         {review === undefined ? null : (
-          <SheetContent variant="form" finalFocus={returnFocus}>
-            <SheetTitle>Review column names</SheetTitle>
-            <SheetDescription>
-              Change this draft’s input and output field names to the current
-              table names. Each field stays linked to the same column. Published
-              versions keep their names.
-            </SheetDescription>
-            <ul
-              className="my-4 grid gap-1 text-sm"
-              aria-label="Field name changes"
-            >
-              {review.changes.map((field) => (
-                <li key={field.alias} className="min-w-0 break-words">
-                  <code translate="no">{field.alias}</code> →{' '}
-                  <code translate="no">{field.name}</code>
-                </li>
-              ))}
-            </ul>
-            <Notice tone="warning">
-              Review this step’s values, filters and sorting too. Mappings and
-              input data are not rewritten. Old paths may break or select a
-              different column after names are swapped.
-            </Notice>
-            <h3 className="mt-4 text-sm font-semibold">
-              Later references to review
-            </h3>
-            <ReviewReferences references={review.references} />
-            {open && stale ? (
+          <SheetContent closeLabel="Dismiss drawer" finalFocus={returnFocus}>
+            <SheetHeader>
+              <SheetTitle>Review column names</SheetTitle>
+              <SheetDescription>
+                Change this draft’s input and output field names to the current
+                table names. Each field stays linked to the same column.
+                Published versions keep their names.
+              </SheetDescription>
+            </SheetHeader>
+            <SheetBody>
+              <ul
+                className="mb-4 grid gap-1 text-sm"
+                aria-label="Field name changes"
+              >
+                {review.changes.map((field) => (
+                  <li key={field.alias} className="min-w-0 break-words">
+                    <code translate="no">{field.alias}</code> →{' '}
+                    <code translate="no">{field.name}</code>
+                  </li>
+                ))}
+              </ul>
               <Notice tone="warning">
-                The draft or table changed during this review. Close and review
-                the names again.
+                Review this step’s values, filters and sorting too. Mappings and
+                input data are not rewritten. Old paths may break or select a
+                different column after names are swapped.
               </Notice>
-            ) : null}
-            <div className="mt-6 flex flex-wrap justify-end gap-2">
+              <h3 className="mt-4 text-sm font-semibold">
+                Later references to review
+              </h3>
+              <ReviewReferences references={review.references} />
+              {open && stale ? (
+                <Notice tone="warning">
+                  The draft or table changed during this review. Close and
+                  review the names again.
+                </Notice>
+              ) : null}
+            </SheetBody>
+            <SheetFooter>
               <SheetClose render={<Button variant="outline" />}>
                 Cancel
               </SheetClose>
@@ -166,7 +173,7 @@ export function TableColumnNames({
                   ? 'Use the new names'
                   : 'Use the new name'}
               </Button>
-            </div>
+            </SheetFooter>
           </SheetContent>
         )}
       </Sheet>

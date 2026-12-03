@@ -60,7 +60,7 @@ export const SCHEDULE_BOUNDED_BATCH_MANIFEST: WorkflowPortableManifest = {
                 id: 'batch-body-result',
                 definition: {
                   key: 'core.set',
-                  version: 1,
+                  version: 2,
                 },
                 position: {
                   x: 0,
@@ -156,7 +156,7 @@ export const SCHEDULE_BOUNDED_BATCH_MANIFEST: WorkflowPortableManifest = {
       },
       {
         key: 'core.set',
-        version: 1,
+        version: 2,
         configVersion: 1,
       },
       {

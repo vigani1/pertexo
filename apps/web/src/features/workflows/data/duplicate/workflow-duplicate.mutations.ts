@@ -41,6 +41,10 @@ export function useWorkflowDuplicate({
   onAccessLost: () => void;
 }>) {
   const cache = useQueryClient();
+  const draftKey = [
+    ...workflowKeys.detail(userId, workspaceId, workflowId),
+    'duplicate-draft',
+  ];
   const [sourceDenied, setSourceDenied] = useState(false);
   const deniedRead = useRef(false);
   useEffect(() => {
@@ -69,10 +73,7 @@ export function useWorkflowDuplicate({
   }, [cache, userId, workspaceId, workflowId, onAccessLost]);
 
   const draft = useQuery({
-    queryKey: [
-      ...workflowKeys.detail(userId, workspaceId, workflowId),
-      'duplicate-draft',
-    ],
+    queryKey: draftKey,
     queryFn: ({ signal }) =>
       getWorkflowDuplicateDraft(apiClient, workspaceId, workflowId, signal),
     enabled: allowed && source.kind === 'draft',
@@ -104,11 +105,7 @@ export function useWorkflowDuplicate({
   let kind: DuplicateState['kind'] = 'ready';
   if (!allowed || readDenied) kind = 'denied';
   else if (command.pending) kind = 'sending';
-  else if (source.kind === 'draft') {
-    if (draft.isPending || draft.isFetching) kind = 'loading';
-    else if (draft.isError) kind = 'failed';
-    else if (stale) kind = 'stale';
-  }
+  else if (source.kind === 'draft') kind = duplicateDraftState(draft, stale);
   const error = readDenied
     ? 'Access changed. Close this dialog and check your access to the source.'
     : duplicateError(command, stale, draft.isError ? draft.error : undefined);
@@ -130,10 +127,7 @@ export function useWorkflowDuplicate({
       return; // The command owns the displayed failure.
     }
     if (result === undefined) return;
-    const read = cache.getQueryState([
-      ...workflowKeys.detail(userId, workspaceId, workflowId),
-      'duplicate-draft',
-    ]);
+    const read = cache.getQueryState(draftKey);
     if (!deniedRead.current && !isAccessLost(read?.error))
       onCreated(result.workflowId);
   }
@@ -150,6 +144,19 @@ export function useWorkflowDuplicate({
       void draft.refetch();
     },
   };
+}
+
+function duplicateDraftState(
+  draft: Readonly<{
+    isPending: boolean;
+    isFetching: boolean;
+    isError: boolean;
+  }>,
+  stale: boolean,
+): DuplicateState['kind'] {
+  if (draft.isPending || draft.isFetching) return 'loading';
+  if (draft.isError) return 'failed';
+  return stale ? 'stale' : 'ready';
 }
 
 /** One visible message: the copy's outcome first, then the source read. */

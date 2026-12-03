@@ -4,11 +4,11 @@ import type {
   NodeExecutionInvocation,
   NodeExecutorRegistration,
 } from '@pertexo/node-sdk/server';
-import { CORE_TAKE_EXECUTOR } from './take.definition.js';
+import { CORE_TAKE_DEFINITION } from './take.definition.js';
 import type { CoreTakeConfig, CoreTakeInput } from './take.schemas.js';
 import { takeItems } from './semantics.js';
-export const coreTakeExecutor: NodeExecutorRegistration = Object.freeze({
-  executor: CORE_TAKE_EXECUTOR,
+const coreTakeExecutor: NodeExecutorRegistration = Object.freeze({
+  executor: CORE_TAKE_DEFINITION,
   execute: (invocation: NodeExecutionInvocation<unknown, unknown>) =>
     Promise.resolve(
       takeItems(

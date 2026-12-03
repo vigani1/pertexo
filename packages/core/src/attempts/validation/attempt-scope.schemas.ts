@@ -1,4 +1,4 @@
-import { UUID_PATTERN } from '@pertexo/workflow-model';
+import { STORED_STEP_ID_PATTERN, UUID_PATTERN } from '@pertexo/workflow-model';
 import { z } from 'zod';
 
 // The most branch or iteration parts a stored attempt scope may hold.
@@ -6,7 +6,7 @@ const STORED_SCOPE_PARTS_MAX = 1_000;
 
 export const identitySchema = z.string().regex(UUID_PATTERN);
 
-const nodeIdSchema = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u);
+const nodeIdSchema = z.string().regex(STORED_STEP_ID_PATTERN);
 
 const branchScopePartSchema = z
   .object({

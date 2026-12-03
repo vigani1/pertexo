@@ -15,7 +15,7 @@ function nestedConditions(ids: readonly string[]) {
     ...ids.map((id) => ({
       ...base.nodes[1],
       id,
-      definition: { key: 'core.condition', version: 1 },
+      definition: { key: 'core.condition', version: 2 },
       inputMappings: { condition: { kind: 'literal', value: true } },
     })),
     { ...base.nodes[1], id: 'leaf' },

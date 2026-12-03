@@ -1,5 +1,5 @@
 import { ReadRecovery } from '@/components/patterns/states/read-recovery';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/patterns/notices/inline-notice';
 import type { AccessibleWorkspace, WorkflowFolder } from '@pertexo/contracts';
@@ -7,6 +7,7 @@ import type { ApiClient } from '@/lib/api/client';
 import { useNotifications } from '@/components/ui/use-notifications';
 import { useWorkflowOrganizationCommand } from '../../../data/organization/workflow-organization-command.mutations';
 import { useAudienceMove } from '../../../data/organization/audience-move.mutations';
+import type { WorkflowOrganizationInput } from '../../../model/organization/requests';
 import type { FolderAction } from './shelf';
 import {
   FolderDeleteDialog,
@@ -50,20 +51,13 @@ export function FolderActionDialog({
     workspace,
     requiredRole: 'admin',
   });
-  const audience = useAudienceMove(apiClient, workspace.id, (attempt) =>
-    command.start(attempt),
-  );
   const notifications = useNotifications();
-  const succeeded =
-    command.result !== undefined && !command.pending && !command.denied;
-  // Once per confirmed result: the notifier changes as toasts come and go.
-  const announced = useRef(command.result);
-  useEffect(() => {
-    if (!succeeded || announced.current === command.result) return;
-    announced.current = command.result;
-    notifications.success({ title: DONE[reviewed.kind] });
-    onDone(reviewed);
-  }, [succeeded, notifications, onDone, reviewed, command.result]);
+  const start = (input: WorkflowOrganizationInput) =>
+    command.start(input, () => {
+      notifications.success({ title: DONE[reviewed.kind] });
+      onDone(reviewed);
+    });
+  const audience = useAudienceMove(apiClient, workspace.id, start);
   const { latest, needsReview } = folderRevisionState(
     reviewed,
     folders,
@@ -107,7 +101,7 @@ export function FolderActionDialog({
         ) : null}
       </Notice>
     ) : undefined;
-  const guardedCommand = { ...command, revisionConflict: needsReview };
+  const guardedCommand = { ...command, start, revisionConflict: needsReview };
   const scope = { workspaceId: workspace.id, revisionReview };
   switch (reviewed.kind) {
     case 'create':

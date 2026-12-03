@@ -22,6 +22,7 @@ const loopFields: Readonly<
 };
 
 /** The first file each form question received, for a step that reads one. */
+// react-doctor-disable-next-line react-doctor/only-export-components -- The rows are keyed React elements. Vite accepts this module's component exports.
 export function FirstFormFiles({
   toRead,
   from,

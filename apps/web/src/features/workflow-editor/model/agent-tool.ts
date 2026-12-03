@@ -1,41 +1,36 @@
 import {
   AGENT_INSERT_ROW,
-  AGENT_STEP,
+  AGENT_FIND_ROWS,
   AGENT_SEND_SLACK_MESSAGE,
   AGENT_SLACK_CONNECTION_SLOT,
   isRecord,
   WORKFLOW_CALL,
 } from '@pertexo/workflow-model';
-import { FIND_ROWS_V1, FIND_ROWS_V2 } from '@pertexo/node-sdk';
 import { withConfigValue, type NodeConfig } from './inspector/draft';
 import type { NodeFormApi } from './inspector/node-form';
 
-export function agentTools(agentVersion: 1 | 2 | 3) {
-  return [
-    {
-      definition:
-        agentVersion === AGENT_STEP.version ? FIND_ROWS_V1 : FIND_ROWS_V2,
-      label: 'Find rows',
-    },
-    { definition: AGENT_INSERT_ROW, label: 'Insert row' },
-    { definition: AGENT_SEND_SLACK_MESSAGE, label: 'Send Slack message' },
-    { definition: WORKFLOW_CALL, label: 'Call workflow' },
-  ] as const;
-}
+export const agentTools = [
+  {
+    definition: AGENT_FIND_ROWS,
+    label: 'Find rows',
+  },
+  { definition: AGENT_INSERT_ROW, label: 'Insert row' },
+  { definition: AGENT_SEND_SLACK_MESSAGE, label: 'Send Slack message' },
+  { definition: WORKFLOW_CALL, label: 'Call workflow' },
+] as const;
 
-export function configuredAgentTool(
-  config: NodeConfig,
-  tools: ReturnType<typeof agentTools>,
-) {
+export function configuredAgentTool(config: NodeConfig) {
   const definition = isRecord(config.tool) ? config.tool.definition : undefined;
   const key = isRecord(definition) ? definition.key : undefined;
-  return tools.find((tool) => tool.definition.key === key) ?? tools[0];
+  return (
+    agentTools.find((tool) => tool.definition.key === key) ?? agentTools[0]
+  );
 }
 
 export function agentDraftTools(config: NodeConfig): readonly NodeConfig[] {
-  if (Array.isArray(config.tools))
-    return config.tools.filter(isRecord) as readonly NodeConfig[];
-  return isRecord(config.tool) ? [config.tool] : [];
+  return Array.isArray(config.tools)
+    ? (config.tools.filter(isRecord) as readonly NodeConfig[])
+    : [];
 }
 
 export function hasSlackAgentTool(tools: readonly NodeConfig[]): boolean {

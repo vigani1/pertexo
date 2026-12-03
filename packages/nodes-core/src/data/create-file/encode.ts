@@ -5,82 +5,26 @@ import {
   formatByteSize,
 } from '@pertexo/node-sdk';
 import type { JsonValue } from '@pertexo/node-sdk/server';
-import { COLLECTION_MAX_ITEMS } from '../lists/collection.schemas.js';
-import {
-  FILE_COLUMN_NAME_CHARACTERS,
-  fileColumnNameSchema,
-  type CoreCreateFileConfig,
-} from './create-file.schemas.js';
+import type { CoreCreateFileConfig } from './create-file.schemas.js';
+import { inspectInlineFile } from './file-input.js';
 import { refuseFileCreation } from './create-file.errors.js';
 import { writeWorkbook, XLSX_MEDIA_TYPE } from './xlsx/workbook.js';
 
-type Row = Readonly<Record<string, JsonValue>>;
-/** How refusals name the row format: `CSV` or `Excel`. */
-export type RowFormat = 'CSV' | 'Excel';
-
-function tableRows(data: JsonValue, format: RowFormat): readonly Row[] {
-  if (!Array.isArray(data))
-    refuseFileCreation(
-      'data',
-      `${format} needs a list of objects. Map the list to Data.`,
-    );
-  if (data.length > COLLECTION_MAX_ITEMS)
-    refuseFileCreation(
-      'size',
-      `${format} supports up to ${String(COLLECTION_MAX_ITEMS)} rows. Split the data into smaller files.`,
-    );
-  return data.map((row: JsonValue, index: number) => {
-    if (row === null || typeof row !== 'object' || Array.isArray(row))
-      refuseFileCreation(
-        'data',
-        `${format} row ${String(index + 1)} needs an object with named fields.`,
-      );
-    return row as Row;
-  });
-}
-function tableColumns(
-  rows: readonly Row[],
-  chosen: readonly string[],
-  format: RowFormat,
-): readonly string[] {
-  if (chosen.length > 0) return chosen;
-  const columns = new Set<string>();
-  for (const row of rows)
-    for (const name of Object.keys(row)) {
-      if (columns.has(name)) continue;
-      if (!fileColumnNameSchema.safeParse(name).success)
-        refuseFileCreation(
-          'columns',
-          `${format} field names must be nonblank and at most ${String(FILE_COLUMN_NAME_CHARACTERS)} characters. Choose columns explicitly or rename the fields.`,
-        );
-      columns.add(name);
-      if (columns.size > COLLECTION_MAX_ITEMS)
-        refuseFileCreation(
-          'size',
-          `Choose up to ${String(COLLECTION_MAX_ITEMS)} ${format} columns, in output order.`,
-        );
-    }
-  if (columns.size === 0)
-    refuseFileCreation(
-      'columns',
-      `Choose ${format} columns when the rows have no fields.`,
-    );
-  return [...columns];
-}
 export async function encodeFile(
   config: CoreCreateFileConfig,
   data: JsonValue,
   signal: AbortSignal,
 ): Promise<Readonly<{ bytes: Uint8Array; mediaType: string }>> {
-  if (config.format === 'xlsx') {
-    const rows = tableRows(data, 'Excel');
+  const file = inspectInlineFile(config, data);
+  if (file.kind === 'invalid') refuseFileCreation(file.code, file.message);
+  if (file.kind === 'xlsx') {
     return {
       bytes: await collectWorkbook(
         writeWorkbook(
           {
-            sheetName: config.sheetName,
-            columns: tableColumns(rows, config.columns, 'Excel'),
-            rows,
+            sheetName: file.sheetName,
+            columns: file.columns,
+            rows: file.rows,
           },
           signal,
         ),
@@ -101,32 +45,24 @@ export async function encodeFile(
     chunks.push(Buffer.from(text, 'utf8'));
   };
   try {
-    if (config.format === 'json') append(JSON.stringify(data));
-    else if (config.format === 'text') {
-      if (typeof data !== 'string')
-        refuseFileCreation(
-          'data',
-          'Text files need text. Map a string to Data, or choose JSON.',
-        );
-      append(data);
-    } else {
-      const rows = tableRows(data, 'CSV');
-      const columns = tableColumns(rows, config.columns, 'CSV');
-      append(columns.map(escapeCsvValue).join(config.delimiter) + '\r\n');
-      for (const row of rows)
+    if (file.kind === 'json') append(JSON.stringify(file.data));
+    else if (file.kind === 'text') append(file.text);
+    else {
+      append(file.columns.map(escapeCsvValue).join(file.delimiter) + '\r\n');
+      for (const row of file.rows)
         append(
-          columns
+          file.columns
             .map((name) =>
               escapeCsvValue(
                 Object.hasOwn(row, name) ? (row[name] ?? null) : null,
               ),
             )
-            .join(config.delimiter) + '\r\n',
+            .join(file.delimiter) + '\r\n',
         );
     }
     return {
       bytes: Buffer.concat(chunks, byteLength),
-      mediaType: FILE_MEDIA_TYPES[config.format],
+      mediaType: FILE_MEDIA_TYPES[file.kind],
     };
   } finally {
     for (const chunk of chunks) chunk.fill(0);

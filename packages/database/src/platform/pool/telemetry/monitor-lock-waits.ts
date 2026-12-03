@@ -54,18 +54,13 @@ function startLockWaitMonitor(
     sampling = true;
     samplePromise = (async (): Promise<void> => {
       try {
-        const query = new QueryBuilder()
-          .select({ pid: sql<number>`pid`.as('pid') })
-          .from(sql`pg_catalog.pg_stat_activity`)
-          .where(
-            sql`datname = current_database() and backend_type = 'client backend' and pid = any(${sql.param([...backendPids])}::integer[]) and wait_event_type = 'Lock'`,
-          );
-        const statement = query.toSQL();
-        const result = await monitorPool.query<
-          (typeof query)['_']['result'][number]
-        >(statement.sql, statement.params);
+        // An unused pool has no lock waits and needs no monitoring connection.
+        const active = new Set(
+          backendPids.size === 0
+            ? []
+            : await readLockWaitPids(monitorPool, [...backendPids]),
+        );
         const sampledAt = performance.now();
-        const active = new Set(result.rows.map((row) => row.pid));
         monitor.active = active.size;
         for (const pid of active) {
           const observation = observations.get(pid);
@@ -102,9 +97,26 @@ function startLockWaitMonitor(
     void sample();
   }, intervalMs);
   timer.unref();
-  void sample();
 
   return monitor;
+}
+
+async function readLockWaitPids(
+  monitorPool: Pool,
+  backendPids: readonly number[],
+): Promise<number[]> {
+  const statement = new QueryBuilder()
+    .select({ pid: sql<number>`pid`.as('pid') })
+    .from(sql`pg_catalog.pg_stat_activity`)
+    .where(
+      sql`datname = current_database() and backend_type = 'client backend' and pid = any(${sql.param(backendPids)}::integer[]) and wait_event_type = 'Lock'`,
+    )
+    .toSQL();
+  const result = await monitorPool.query<{ pid: number }>(
+    statement.sql,
+    statement.params,
+  );
+  return result.rows.map((row) => row.pid);
 }
 
 function monitorKey(

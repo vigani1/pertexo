@@ -1,8 +1,6 @@
 import { AgentSetup } from '../builders/agent-setup';
 import {
   AGENT_STEP,
-  AGENT_STEP_V2,
-  AGENT_STEP_V3,
   CLASSIFY_STEP,
   readSchemaUnion,
 } from '@pertexo/workflow-model';
@@ -126,21 +124,7 @@ export function SetupControls({
   if (node.definition.key === 'core.webhook')
     return <WebhookTriggerSetup node={node} graph={graph} form={form} />;
   if (formKey === AGENT_STEP.key)
-    return (
-      <AgentSetup
-        schema={configSchema}
-        config={config}
-        form={form}
-        agentVersion={
-          [
-            AGENT_STEP.version,
-            AGENT_STEP_V2.version,
-            AGENT_STEP_V3.version,
-          ].find((version) => version === node.definition.version) ??
-          AGENT_STEP.version
-        }
-      />
-    );
+    return <AgentSetup schema={configSchema} config={config} form={form} />;
   const SimpleSetup = SIMPLE_SETUP_RENDERERS[formKey];
   if (SimpleSetup !== undefined)
     return (

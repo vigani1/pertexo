@@ -229,3 +229,13 @@ it('keeps unsubscribe confirmation inert until an explicit button press and send
   );
   expect(requests[0]?.headers.get('X-Pertexo-Unsubscribe-Key')).toBe(token);
 });
+
+it('offers sign-in when an unsubscribe link has no capability', async () => {
+  await renderLoadedApp('/notifications/unsubscribe');
+
+  await screen.findByRole('heading', { name: /unsubscribe.*unavailable/iu });
+  expect(screen.getByRole('link', { name: 'Sign in' })).toBeInTheDocument();
+  expect(
+    screen.queryByRole('button', { name: 'Turn off personal email' }),
+  ).not.toBeInTheDocument();
+});

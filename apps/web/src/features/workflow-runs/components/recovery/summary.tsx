@@ -85,7 +85,7 @@ export function RecoverySummary({
       ) : (
         <div className="grid gap-4 lg:grid-cols-3 lg:gap-7">
           {stepFacts}
-          <RecoveryFact title="Safe to do now" tone="attention">
+          <RecoveryFact title="Before you run again" tone="attention">
             {guidance}
           </RecoveryFact>
         </div>
@@ -101,7 +101,7 @@ function RecoveryFact({
   children,
 }: Readonly<{ title: string; tone: StatusTone; children: ReactNode }>) {
   return (
-    <div className="grid content-start gap-2 border-t border-border pt-3">
+    <div className="grid content-start gap-2">
       <h3 className="flex items-center gap-2 font-semibold">
         <StatusMark display="mark" tone={tone} />
         {title}

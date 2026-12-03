@@ -44,7 +44,7 @@ export function TimeRangeFilter({
       description={countScope}
       label={dayShownInStrip ? undefined : timeRangeLabel(search)}
       emptyLabel="Pick dates"
-      className="justify-start"
+      className="w-44 justify-start [&>span]:min-w-0 [&>span]:flex-1 [&>span]:text-left"
       presets={[
         {
           label: 'Today',

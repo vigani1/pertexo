@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { ChevronLeftIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/class-names';
@@ -42,29 +42,6 @@ export function ListDetail({
       listPane.current?.focus();
     }
   }, [showing]);
-  useEffect(() => {
-    const pane = listPane.current;
-    if (pane === null) return;
-    const moveRowFocus = (event: KeyboardEvent) => {
-      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
-      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
-        return;
-      if (!(event.target instanceof HTMLElement)) return;
-      const controls = Array.from(
-        pane.querySelectorAll<HTMLElement>(
-          '[data-slot="detail-row-control"]:not(:disabled):not([aria-disabled="true"])',
-        ),
-      );
-      const index = controls.indexOf(event.target);
-      if (index === -1) return;
-      event.preventDefault();
-      controls[index + (event.key === 'ArrowDown' ? 1 : -1)]?.focus();
-    };
-    pane.addEventListener('keydown', moveRowFocus);
-    return () => {
-      pane.removeEventListener('keydown', moveRowFocus);
-    };
-  }, []);
   return (
     <div
       className={cn(
@@ -77,7 +54,24 @@ export function ListDetail({
     >
       <div
         ref={listPane}
+        role="group"
         tabIndex={-1}
+        onKeyDown={(event) => {
+          if (event.defaultPrevented) return;
+          if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+          if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
+            return;
+          if (!(event.target instanceof HTMLElement)) return;
+          const controls = Array.from(
+            event.currentTarget.querySelectorAll<HTMLElement>(
+              '[data-slot="detail-row-control"]:not(:disabled):not([aria-disabled="true"])',
+            ),
+          );
+          const index = controls.indexOf(event.target);
+          if (index === -1) return;
+          event.preventDefault();
+          controls[index + (event.key === 'ArrowDown' ? 1 : -1)]?.focus();
+        }}
         onClickCapture={(event) => {
           if (event.target instanceof Element)
             selectedControl.current =

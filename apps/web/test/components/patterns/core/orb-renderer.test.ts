@@ -3,31 +3,29 @@ import type { CoreOrbState } from '@/components/patterns/core/orb-model';
 import { OrbRenderer } from '@/components/patterns/core/orb-renderer';
 
 const colours = {
-  '--core-live': '#0000ff',
-  '--core-glint': '#ff0000',
-  '--core-accent': '#00ff00',
-  '--core-waiting': '#ff00ff',
-  '--core-failed': '#ffff00',
-  '--destructive': '#00ffff',
-  '--core-succeeded': '#ffffff',
-  '--success': '#000000',
+  '--core-live': '#0066ff',
+  '--core-glint': '#99ffff',
+  '--core-accent': '#cc99ff',
+  '--core-waiting': '#6633cc',
+  '--core-failed': '#cc3333',
+  '--core-failed-glint': '#ff9999',
+  '--core-succeeded': '#999999',
 };
 
-const blue = [0, 0, 1];
-const red = [1, 0, 0];
-const green = [0, 1, 0];
-const magenta = [1, 0, 1];
-const yellow = [1, 1, 0];
-const cyan = [0, 1, 1];
-const white = [1, 1, 1];
-const black = [0, 0, 0];
+const blue = [0, 0.4, 1];
+const coolGlint = [0.6, 1, 1];
+const lavender = [0.8, 0.6, 1];
+const violet = [0.4, 0.2, 0.8];
+const red = [0.8, 0.2, 0.2];
+const lightRed = [1, 0.6, 0.6];
+const neutral = [0.6, 0.6, 0.6];
 
 const looks = [
-  ['live', [1, 1, 0, 1], [...blue, ...red, ...green]],
-  ['idle', [0.6, 0.4, 0, 1], [...blue, ...red, ...green]],
-  ['waiting', [0.45, 0.55, 0, 1.3], [...magenta, ...green, ...magenta]],
-  ['failed', [0.35, 0.7, 1, 1.35], [...yellow, ...yellow, ...cyan]],
-  ['succeeded', [0.5, 0.45, 0, 1.25], [...white, ...black, ...blue]],
+  ['live', [1, 1, 0, 1], [...blue, ...coolGlint, ...lavender]],
+  ['idle', [0.6, 0.4, 0, 1.32], [...blue, ...coolGlint, ...lavender]],
+  ['waiting', [0.45, 0.55, 0, 1.3], [...violet, ...coolGlint, ...lavender]],
+  ['failed', [0.35, 0.7, 1, 1.55], [...red, ...lightRed, ...lavender]],
+  ['succeeded', [0.5, 0.45, 0, 1.25], [...neutral, ...coolGlint, ...blue]],
 ] as const;
 
 afterEach(() => {

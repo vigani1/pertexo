@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { NodeExecutionAbortedError } from '@pertexo/node-sdk/server';
-import {
-  CORE_VALIDATE_DEFINITION,
-  CORE_VALIDATE_EXECUTOR,
-} from '../../../src/data/validate/validate.definition.js';
+import { CORE_VALIDATE_DEFINITION } from '../../../src/data/validate/validate.definition.js';
 import {
   CORE_VALIDATE_ISSUE_MESSAGES,
   CORE_VALIDATE_OUTPUT_SCHEMA,
@@ -14,14 +11,14 @@ import { registry, config } from '../../support/validate.js';
 describe('core.validate registry execution', () => {
   it('preserves cancellation and configuration errors at the executor ABI boundary and through the registry', async () => {
     const executor = CORE_NODE_EXECUTOR_REGISTRATIONS.find(
-      ({ executor }) => executor.key === CORE_VALIDATE_EXECUTOR.key,
+      ({ executor }) => executor.key === CORE_VALIDATE_DEFINITION.key,
     );
     if (executor === undefined)
       throw new Error('Validate executor is not registered');
     await expect(
       registry.execute({
         definition: CORE_VALIDATE_DEFINITION,
-        executor: CORE_VALIDATE_EXECUTOR,
+        executor: CORE_VALIDATE_DEFINITION,
         config: { rules: [] },
         input: {},
         connectionRefs: {},
@@ -42,7 +39,7 @@ describe('core.validate registry execution', () => {
       registry.execute({
         config: config([{ id: 'value', path: '$.value' }]),
         definition: CORE_VALIDATE_DEFINITION,
-        executor: CORE_VALIDATE_EXECUTOR,
+        executor: CORE_VALIDATE_DEFINITION,
         input: { value: true },
         signal: controller.signal,
       }),
@@ -59,7 +56,7 @@ describe('core.validate registry execution', () => {
       registry.execute({
         config: parsed,
         definition: CORE_VALIDATE_DEFINITION,
-        executor: CORE_VALIDATE_EXECUTOR,
+        executor: CORE_VALIDATE_DEFINITION,
         input,
         signal: new AbortController().signal,
       }),

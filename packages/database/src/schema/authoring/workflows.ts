@@ -248,7 +248,7 @@ export const workflowVersions = appSchema.table(
   (table): PgTableExtraConfigValue[] => [
     check(
       'workflow_versions_checksum_format',
-      sql`((checksum)::text ~ '^wf:sha256:(v2:)?[0-9a-f]{64}$'::text)`,
+      sql`((checksum)::text ~ '^wf:sha256:v2:[0-9a-f]{64}$'::text)`,
     ),
     check(
       'workflow_versions_executable_object',

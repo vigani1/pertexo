@@ -215,7 +215,7 @@ describe('input resolution production operations', () => {
           config: {},
           configVersion: 1,
           connectionRefs: {},
-          definition: { key: 'core.set', version: 1 },
+          definition: { key: 'core.set', version: 2 },
           id: 'preview-node',
           inputMappings: {
             expression: {
@@ -240,7 +240,7 @@ describe('input resolution production operations', () => {
           config: {},
           configVersion: 1,
           connectionRefs: {},
-          definition: { key: 'core.set', version: 1 },
+          definition: { key: 'core.set', version: 2 },
           id: 'preview-node',
           inputMappings: {
             upstream: {
@@ -260,7 +260,7 @@ describe('input resolution production operations', () => {
       config: {},
       configVersion: 1,
       connectionRefs: {},
-      definition: { key: 'core.set', version: 1 },
+      definition: { key: 'core.set', version: 2 },
       id: 'create-file',
       inputMappings: {
         data: { kind: 'node_output', nodeId: 'read-file', path: '$' },
@@ -292,7 +292,7 @@ describe('input resolution production operations', () => {
       config: {},
       configVersion: 1,
       connectionRefs: {},
-      definition: { key: 'core.set', version: 1 },
+      definition: { key: 'core.set', version: 2 },
       id: 'create-file',
       inputMappings: {
         name: { kind: 'literal', value: 'report.csv' },

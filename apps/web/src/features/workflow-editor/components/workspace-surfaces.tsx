@@ -21,6 +21,7 @@ type SurfaceProps = Readonly<{
   checking: boolean;
   showStartPicker: boolean;
   onOpenInspector: () => void;
+  onViewIssues: (nodeId: string, opener: HTMLButtonElement) => void;
   onAddStep: () => void;
   onFit: () => void;
 }>;
@@ -33,6 +34,7 @@ export function WorkspaceSurface({
   checking,
   showStartPicker,
   onOpenInspector,
+  onViewIssues,
   onAddStep,
   onFit,
 }: SurfaceProps) {
@@ -58,11 +60,11 @@ export function WorkspaceSurface({
       samples={samples.isError ? undefined : samples.data?.items}
       containerRef={canvasRef}
       onFit={onFit}
-
       actions={{
         onSelectNodes: selection.selectNodes,
         onInsertIntoLink: adding.insertIntoLink,
         onRemoveEdge: selection.removeEdge,
+        onViewIssues,
         onDropStep: adding.placement.addAt,
         onPortDrop: adding.quickAdd.openAtDrop,
         onAddToBody: adding.addToBody,

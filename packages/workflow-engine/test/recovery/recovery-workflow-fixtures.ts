@@ -129,7 +129,7 @@ export function conditional(port: 'true' | 'false') {
       {
         ...base.nodes[1],
         id: 'condition',
-        definition: { key: 'core.condition', version: 1 },
+        definition: { key: 'core.condition', version: 2 },
         inputMappings: {
           condition: { kind: 'literal', value: port === 'true' },
         },

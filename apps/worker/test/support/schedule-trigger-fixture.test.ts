@@ -78,7 +78,7 @@ describe('Schedule fixture authoring admission ownership', () => {
           {
             ...schedule,
             id: 'set',
-            definition: { key: 'core.set', version: 1 },
+            definition: { key: 'core.set', version: 2 },
             config: {},
             inputMappings: {
               result: {

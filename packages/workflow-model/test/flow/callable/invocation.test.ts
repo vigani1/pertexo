@@ -6,7 +6,7 @@ import {
 const target = {
   workflowId: '00000000-0000-4000-8000-000000000001',
   workflowVersionId: '00000000-0000-4000-8000-000000000002',
-  executableChecksum: `wf:sha256:${'a'.repeat(64)}`,
+  executableChecksum: `wf:sha256:v2:${'a'.repeat(64)}`,
 };
 
 describe('Call immutable target contract', () => {

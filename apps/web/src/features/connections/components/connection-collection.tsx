@@ -43,7 +43,7 @@ export function ConnectionCollection({
   return (
     <section aria-labelledby="your-connections" className="flex flex-col gap-2">
       <RuleHeading id="your-connections" count={visible.length}>
-        {view === 'revoked' ? 'Revoked' : 'All'}
+        {view === 'revoked' ? 'Revoked connections' : 'Current connections'}
       </RuleHeading>
       <div className="flex flex-wrap items-center justify-between gap-3">
         {revokedCount > 0 || view === 'revoked' ? (

@@ -78,7 +78,7 @@ export function RecoveryConfirmation({
         <span className="break-words">
           Start a new run of v{String(preview.versionNumber)} at{' '}
           {preview.nodeLabel ?? 'the step that failed'}. Earlier steps use their
-          saved results. This step and later steps run again with current
+          saved results. This retry uses the original run input and current
           connections.
         </span>
       }

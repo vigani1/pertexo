@@ -83,7 +83,7 @@ export function RunList({
             <ul
               id={`runs-rows-${group.key}`}
               aria-label={`Runs from ${group.heading}`}
-              className="flex flex-col"
+              className="flex flex-col gap-0.5"
             >
               {(preview
                 ? group.runs.slice(0, DAY_PREVIEW_COUNT)

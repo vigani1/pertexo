@@ -147,6 +147,9 @@ describe('failed-step recovery confirmation', () => {
       `/w/${workspaceId}/runs/${sourceRunId}`,
     );
     const dialog = await open();
+    expect(dialog).toHaveAccessibleDescription(
+      /This retry uses the original run input/u,
+    );
     const checkbox = await within(dialog).findByRole('checkbox');
     expect(checkbox).not.toBeChecked();
     const retry = within(dialog).getByRole('button', { name: 'Retry anyway' });

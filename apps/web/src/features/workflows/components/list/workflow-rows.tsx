@@ -1,11 +1,13 @@
 import type { AccessibleWorkspace, WorkflowSummary } from '@pertexo/contracts';
 import type { ReactNode } from 'react';
+import { RowList } from '@/components/patterns/lists/row';
 import { LoadMore } from '@/components/patterns/lists/load-more';
 import { Skeleton, SkeletonThread } from '@/components/ui/skeleton';
 import { cn } from '@/lib/class-names';
 import { PatternGlyphPlaceholder } from '../pattern-glyph';
 import { FAILURE_STRIP_DAYS } from '../../model/run-strip';
-import { WORKFLOW_ROW_COLUMNS, WorkflowRow } from './workflow-row';
+import { WorkflowRow } from './workflow-row';
+import { WORKFLOW_ROW_COLUMNS } from '../../model/list-columns';
 import type { WorkflowRowActions } from './workflow-row-actions';
 
 const SKELETON_WIDTHS = [62, 44, 78, 36, 58, 70] as const;
@@ -61,6 +63,7 @@ export function WorkflowRows({
   workflows,
   actions,
   rowSelection,
+  rowSelected,
   rowTags,
   rowMenu,
 }: Readonly<{
@@ -69,6 +72,7 @@ export function WorkflowRows({
   actions: WorkflowRowActions;
   rowMenu?: (workflowId: string, runnable: boolean) => ReactNode;
   rowSelection?: (workflowId: string) => ReactNode;
+  rowSelected?: (workflowId: string) => boolean;
   rowTags?: (workflowId: string) => ReactNode;
 }>) {
   return (
@@ -85,7 +89,7 @@ export function WorkflowRows({
       >
         <span />
         <span>Workflow</span>
-        <span>Starts on</span>
+        <span>Triggers</span>
         <span>
           {workspace.capabilities.includes('run:read')
             ? `Last ${String(FAILURE_STRIP_DAYS)} days`
@@ -93,7 +97,7 @@ export function WorkflowRows({
         </span>
         <span />
       </div>
-      <ul aria-label="Workflows" className="flex flex-col">
+      <RowList aria-label="Workflows" className="mx-0">
         {workflows.map((workflow) => (
           <WorkflowRow
             key={workflow.id}
@@ -102,10 +106,11 @@ export function WorkflowRows({
             actions={actions}
             {...(rowMenu === undefined ? {} : { rowMenu })}
             selectionControl={rowSelection?.(workflow.id)}
+            selected={rowSelected?.(workflow.id) ?? false}
             tags={rowTags?.(workflow.id)}
           />
         ))}
-      </ul>
+      </RowList>
     </div>
   );
 }
@@ -118,15 +123,13 @@ export function WorkflowListFooter({
   hasNextPage,
   loadingNextPage,
   nextPageError,
-  filtering,
-  loadedCount,
+  publicationFiltered,
   onLoadMore,
 }: Readonly<{
   hasNextPage: boolean;
   loadingNextPage: boolean;
   nextPageError: boolean;
-  filtering: boolean;
-  loadedCount: number;
+  publicationFiltered: boolean;
   onLoadMore: () => void;
 }>) {
   return (
@@ -138,10 +141,9 @@ export function WorkflowListFooter({
         failed={nextPageError}
         onLoadMore={onLoadMore}
       />
-      {filtering && hasNextPage ? (
+      {publicationFiltered && hasNextPage ? (
         <p className="text-xs text-subtle-foreground">
-          The filter covers the {String(loadedCount)} workflows loaded so far.
-          Load more to include the rest.
+          Load more workflows to check the rest for this publication status.
         </p>
       ) : null}
     </div>

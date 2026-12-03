@@ -72,18 +72,25 @@ export function useWorkflowOrganizationCommand({
     onSuccess: setRevisionRead,
   });
   const pending = mutation.isPending || revisionRefresh.isPending;
-  const partialDenied =
-    mutation.data !== undefined &&
-    'items' in mutation.data &&
-    mutation.data.items.some((item) => item.status === 'forbidden');
-  const denied = !allowed(workspace, requiredRole) || partialDenied;
-  async function start(input: WorkflowOrganizationInput) {
+  const denied =
+    !allowed(workspace, requiredRole) ||
+    (mutation.data !== undefined && hasDeniedItems(mutation.data));
+  async function start(
+    input: WorkflowOrganizationInput,
+    onAccepted?: () => void,
+  ) {
     if (pending || denied || !allowed(workspace, requiredRole)) return;
     setForeignScope(input.workspaceId !== workspaceId);
     if (input.workspaceId !== workspaceId) return;
     setRevisionRead(undefined);
     try {
-      await mutation.mutateAsync(input);
+      await mutation.mutateAsync(input, {
+        // The observer calls this after the cache refresh while the initiating
+        // dialog is still mounted.
+        onSuccess: (result) => {
+          if (!hasDeniedItems(result)) onAccepted?.();
+        },
+      });
     } catch (error) {
       if (isRevisionConflict(error))
         setRevisionRead(
@@ -116,6 +123,13 @@ export function useWorkflowOrganizationCommand({
       }
     },
   };
+}
+
+function hasDeniedItems(result: WorkflowOrganizationCommandResult) {
+  return (
+    'items' in result &&
+    result.items.some((item) => item.status === 'forbidden')
+  );
 }
 
 function definitiveMessage(error: unknown) {

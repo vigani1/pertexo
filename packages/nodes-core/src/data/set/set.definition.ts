@@ -1,3 +1,4 @@
+import { CORE_INLINE_DEFINITION_VERSION } from '@pertexo/workflow-model';
 import { generateSchemaDocument, type NodeManifest } from '@pertexo/node-sdk';
 
 import {
@@ -12,12 +13,12 @@ import {
 
 export const CORE_SET_DEFINITION = Object.freeze({
   key: 'core.set',
-  version: 1,
+  version: CORE_INLINE_DEFINITION_VERSION,
 });
-export const CORE_SET_EXECUTOR = Object.freeze({ key: 'core.set', version: 1 });
 
 const CORE_SET_MANIFEST: NodeManifest = Object.freeze({
   definition: CORE_SET_DEFINITION,
+  execution: 'inline',
   family: 'transform',
   display: Object.freeze({
     name: 'Set fields',
@@ -36,7 +37,7 @@ const CORE_SET_MANIFEST: NodeManifest = Object.freeze({
   retryClass: 'safe',
   resourceClass: 'cpu',
   capabilities: Object.freeze([]),
-  executor: CORE_SET_EXECUTOR,
+  executor: CORE_SET_DEFINITION,
   executorAbi: 1,
   policyReferences: Object.freeze([
     CORE_BOUNDED_JSON_POLICY,

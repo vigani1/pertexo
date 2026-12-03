@@ -129,7 +129,7 @@ function version(graph: Graph, checksum: string) {
     workflowId,
     versionNumber: 1,
     graph,
-    checksum: `wf:sha256:${checksum.repeat(64)}`,
+    checksum: `wf:sha256:v2:${checksum.repeat(64)}`,
     publishedAt: '2026-09-14T10:02:00.000Z',
   };
 }

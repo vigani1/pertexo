@@ -1,4 +1,4 @@
-import { Suspense, useState } from 'react';
+import { Suspense, useRef, useState } from 'react';
 import { NodeResizer, type NodeProps } from '@xyflow/react';
 import {
   GripHorizontalIcon,
@@ -31,8 +31,20 @@ const colors = {
 };
 export function CanvasNote({ data }: NodeProps<NoteFlowNode>) {
   const { note, editable } = data;
+  const card = useRef<HTMLElement>(null);
   const [editing, setEditing] = useState(false);
   const actions = useNoteActions();
+
+  function closeEditor() {
+    setEditing(false);
+    requestAnimationFrame(() => card.current?.focus({ preventScroll: true }));
+  }
+
+  function removeNote() {
+    const canvas = card.current?.closest<HTMLElement>('[data-workflow-canvas]');
+    actions.remove(note);
+    canvas?.focus({ preventScroll: true });
+  }
   return (
     <>
       <NodeResizer
@@ -52,6 +64,7 @@ export function CanvasNote({ data }: NodeProps<NoteFlowNode>) {
         lineClassName="!border-primary/50 opacity-0 group-hover/canvas-note:opacity-100 group-focus-within/canvas-note:opacity-100"
       />
       <article
+        ref={card}
         tabIndex={0}
         aria-label="Canvas note"
         id={noteElementId(note.id)}
@@ -74,16 +87,16 @@ export function CanvasNote({ data }: NodeProps<NoteFlowNode>) {
           );
         }}
         className={cn(
-          'group/note flex size-full flex-col overflow-hidden rounded-lg border canvas-note-paint text-card-foreground shadow-raised outline-none focus-ring',
+          'canvas-note-paint focus-ring flex size-full flex-col overflow-hidden rounded-xl border text-card-foreground shadow-raised outline-none',
           colors[note.color],
         )}
       >
-        <header className="canvas-note-handle flex shrink-0 cursor-grab items-center gap-2 border-b border-border bg-raised/50 px-2 py-1.5 active:cursor-grabbing">
+        <header className="canvas-note-handle flex shrink-0 cursor-grab items-center gap-2.5 border-b border-border px-3 py-2 active:cursor-grabbing">
           <StickyNoteIcon
             aria-hidden="true"
             className="size-3.5 canvas-note-ink"
           />
-          <span className="grow text-xs font-semibold text-muted-foreground">
+          <span className="grow text-xs font-semibold text-foreground">
             Note
           </span>
           <GripHorizontalIcon
@@ -108,9 +121,7 @@ export function CanvasNote({ data }: NodeProps<NoteFlowNode>) {
                 variant="ghost"
                 size="icon-xs"
                 aria-label="Delete note"
-                onClick={() => {
-                  actions.remove(note);
-                }}
+                onClick={removeNote}
               >
                 <Trash2Icon />
               </Button>
@@ -118,7 +129,7 @@ export function CanvasNote({ data }: NodeProps<NoteFlowNode>) {
           ) : null}
         </header>
         <div
-          className="nodrag nopan nowheel min-h-0 flex-1 overflow-auto p-3 select-text"
+          className="nodrag nopan nowheel min-h-0 flex-1 overflow-auto px-4 py-3 select-text"
           onDoubleClick={
             editable
               ? () => {
@@ -149,15 +160,11 @@ export function CanvasNote({ data }: NodeProps<NoteFlowNode>) {
           key={note.id}
           mode="edit"
           note={note}
-          onClose={() => {
-            setEditing(false);
-          }}
-          onRemove={() => {
-            actions.remove(note);
-          }}
+          onClose={closeEditor}
+          onRemove={removeNote}
           onApply={(next) => {
             actions.update(next);
-            setEditing(false);
+            closeEditor();
           }}
         />
       ) : null}

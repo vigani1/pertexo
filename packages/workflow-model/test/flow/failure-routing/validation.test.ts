@@ -1,3 +1,4 @@
+import { CORE_INLINE_DEFINITION_VERSION } from '../../../src/flow/control-nodes/control-node-definitions.js';
 import { describe, expect, it } from 'vitest';
 import {
   inspectWorkflowFailureRoutes,
@@ -9,7 +10,17 @@ const node = (
   key = 'core.set',
 ): FailureRoutingGraph['nodes'][number] => ({
   id,
-  definition: { key, version: 1 },
+  definition: {
+    key,
+    version: [
+      'core.condition',
+      'core.switch',
+      'core.merge',
+      'core.set',
+    ].includes(key)
+      ? CORE_INLINE_DEFINITION_VERSION
+      : 1,
+  },
   inputMappings: {},
 });
 const edge = (from: string, to: string, port = 'out') => ({

@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { WorkflowListEmpty } from './empty';
 import type { AccessibleWorkspace } from '@pertexo/contracts';
 import type { ApiClient } from '@/lib/api/client';
-import { SkeletonThread } from '@/components/ui/skeleton';
 import { WorkflowRowsSkeleton } from './workflow-rows';
 import { WorkflowListError } from './states';
 import { canEditOrganization } from '../../model/organization/selection-editing';
@@ -13,17 +12,6 @@ import {
   type WorkflowListSearch,
 } from '../../model/list-view';
 import type { WorkflowRowActions } from './workflow-row-actions';
-/** A refetch of pages already on screen, not the first load or a next page. */
-function refreshingInBackground(
-  query: Readonly<{
-    isFetching: boolean;
-    isPending: boolean;
-    isFetchingNextPage: boolean;
-  }>,
-): boolean {
-  return query.isFetching && !query.isPending && !query.isFetchingNextPage;
-}
-
 type WorkflowListResultsProps = Readonly<{
   scope: Readonly<{
     apiClient: ApiClient;
@@ -57,25 +45,19 @@ export function WorkflowListResults({
   const { apiClient, userId, workspace } = scope;
   const { workflows } = list;
   const { canCreate, onboarding, openCreate, examples } = creation;
-  const { folderId, ...otherFilters } = search;
+  const { create: _create, ...listSearch } = search;
+  const { folderId, ...otherFilters } = listSearch;
   const folderOnly =
     folderId !== undefined && isUnfilteredWorkflowList(otherFilters);
   return (
     <>
+      {filters}
       {onboarding ? (
         <WorkflowListEmpty
           canCreate={canCreate}
           onStartBlank={openCreate}
           onChooseExample={examples.choose}
           startingExample={examples.starting}
-        />
-      ) : null}
-      {filters}
-      {refreshingInBackground(workflows) ? (
-        <SkeletonThread
-          role="status"
-          aria-label="Refreshing workflows"
-          className="-mt-3 w-full"
         />
       ) : null}
       {list.shown === 'loading' ? (
@@ -92,7 +74,7 @@ export function WorkflowListResults({
       ) : null}
       {list.shown === 'results' || (list.shown === 'empty' && !onboarding) ? (
         <WorkflowOrganizedResults
-          key={JSON.stringify(search)}
+          key={JSON.stringify(listSearch)}
           apiClient={apiClient}
           userId={userId}
           workspace={workspace}
@@ -102,6 +84,7 @@ export function WorkflowListResults({
           filtering={
             search.publication !== undefined || search.query !== undefined
           }
+          publicationFiltered={search.publication !== undefined}
           workflows={workflows}
           actions={actions}
         />

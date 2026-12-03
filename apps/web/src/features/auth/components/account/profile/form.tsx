@@ -5,6 +5,7 @@ import {
 import { DISPLAY_NAME_MAX_CHARACTERS } from '@pertexo/workflow-model';
 import { useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { SheetBody, SheetFooter } from '@/components/ui/sheet';
 import { LabelledField } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Notice } from '@/components/patterns/notices/inline-notice';
@@ -81,7 +82,7 @@ export function DisplayNameForm({
   return (
     <form
       noValidate
-      className="flex max-w-md min-w-0 flex-1 flex-col gap-3"
+      className="flex min-h-0 flex-1 flex-col"
       onSubmit={(event) => {
         event.preventDefault();
         submit();
@@ -90,32 +91,33 @@ export function DisplayNameForm({
         if (event.key === 'Escape' && !locked) onClose();
       }}
     >
-      <LabelledField
-        id={`${id}-display-name`}
-        label="Your name"
-        description="Teammates see it in every workspace you belong to."
-        error={validation.error('name')}
-      >
-        {(control) => (
-          <Input
-            {...control}
-            ref={validation.register('name')}
-            autoComplete="name"
-            autoFocus
-            maxLength={DISPLAY_NAME_MAX_CHARACTERS + TRIMMED_SPACE_CHARACTERS}
-            value={name}
-            disabled={locked}
-            onChange={(event) => {
-              const next = event.currentTarget.value;
-              setName(next);
-              validation.change('name', nameProblem(next));
-            }}
-          />
-        )}
-      </LabelledField>
-      <NameOutcome command={command} latest={user.displayName} />
-      {/* Like every rename: Cancel then the filled Save, on the right. */}
-      <div className="flex flex-wrap justify-end gap-2">
+      <SheetBody className="flex flex-col gap-3">
+        <LabelledField
+          id={`${id}-display-name`}
+          label="Your name"
+          description="Teammates see it in every workspace you belong to."
+          error={validation.error('name')}
+        >
+          {(control) => (
+            <Input
+              {...control}
+              ref={validation.register('name')}
+              autoComplete="name"
+              autoFocus
+              maxLength={DISPLAY_NAME_MAX_CHARACTERS + TRIMMED_SPACE_CHARACTERS}
+              value={name}
+              disabled={locked}
+              onChange={(event) => {
+                const next = event.currentTarget.value;
+                setName(next);
+                validation.change('name', nameProblem(next));
+              }}
+            />
+          )}
+        </LabelledField>
+        <NameOutcome command={command} latest={user.displayName} />
+      </SheetBody>
+      <SheetFooter>
         <Button
           type="button"
           variant="ghost"
@@ -135,7 +137,7 @@ export function DisplayNameForm({
         >
           {command.unconfirmed ? 'Try again' : 'Save'}
         </ProgressButton>
-      </div>
+      </SheetFooter>
     </form>
   );
 }

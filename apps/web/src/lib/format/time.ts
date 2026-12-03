@@ -39,6 +39,16 @@ const dayHeadingFormatter = new Intl.DateTimeFormat(FORMAT_LOCALE, {
   day: 'numeric',
   month: 'short',
 });
+const utcDayHeadingFormatter = new Intl.DateTimeFormat(FORMAT_LOCALE, {
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
+});
+const dayWithYearFormatter = new Intl.DateTimeFormat(FORMAT_LOCALE, {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+});
 const relativeFormatters = {
   narrow: new Intl.RelativeTimeFormat(FORMAT_LOCALE, {
     numeric: 'auto',
@@ -106,6 +116,28 @@ export function formatDayMonth(value: string): string {
     .formatToParts(date)
     .find((part) => part.type === 'month')?.value;
   return `${String(date.getDate())} ${month ?? ''}`.trimEnd();
+}
+
+/** A calendar date sent as YYYY-MM-DD, kept on the named day in every zone. */
+export function formatUtcDayMonth(value: string): string {
+  const date = toDate(value);
+  return date === undefined ? MISSING : utcDayHeadingFormatter.format(date);
+}
+
+/** A compact local range, with a year when either endpoint is outside this year. */
+export function formatDayRange(
+  start: Date,
+  end: Date,
+  now = Date.now(),
+): string {
+  const year = new Date(now).getFullYear();
+  const formatter =
+    start.getFullYear() === year && end.getFullYear() === year
+      ? dayHeadingFormatter
+      : dayWithYearFormatter;
+  return start <= end
+    ? formatter.formatRange(start, end)
+    : formatter.format(start);
 }
 
 /** "Today", "Yesterday" or "24 Sep" for grouping lists by day. */
@@ -239,7 +271,8 @@ export function localTimeZone({
   current = false,
 }: Readonly<{ current?: boolean }> = {}): string {
   const formatter = current
-    ? new Intl.DateTimeFormat(FORMAT_LOCALE)
+    ? // react-doctor-disable-next-line react-doctor/js-hoist-intl -- Schedule editing asks for the current system zone. A cached formatter retains its original zone.
+      new Intl.DateTimeFormat(FORMAT_LOCALE)
     : dateTimeFormatter;
   return formatter.resolvedOptions().timeZone;
 }

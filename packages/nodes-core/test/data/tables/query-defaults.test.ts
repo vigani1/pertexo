@@ -18,7 +18,7 @@ describe('data-table steps without a query', () => {
         .map(({ definition, agentTool }) => ({ definition, agentTool })),
     ).toEqual([
       {
-        definition: { key: 'core.table_find', version: 1 },
+        definition: { key: 'core.table_find', version: 2 },
         agentTool: {
           effect: 'read',
           inputFields: ['query'],
@@ -30,14 +30,6 @@ describe('data-table steps without a query', () => {
         agentTool: {
           effect: 'write',
           inputFields: ['values'],
-          result: { kind: 'bounded_output' },
-        },
-      },
-      {
-        definition: { key: 'core.table_find', version: 2 },
-        agentTool: {
-          effect: 'read',
-          inputFields: ['query'],
           result: { kind: 'bounded_output' },
         },
       },

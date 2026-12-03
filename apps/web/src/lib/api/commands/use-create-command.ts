@@ -20,6 +20,7 @@ export function useCreateCommand<Input, Result>({
   const keys = useHeldCommandKey<Input>('refuse');
   // Stays set across a throttled resend: only a settled key clears it.
   const [unconfirmed, setUnconfirmed] = useState(false);
+  // react-doctor-disable-next-line react-doctor/query-mutation-missing-invalidation -- onSettled awaits the caller's cache reconciliation.
   const mutation = useMutation({
     retry: false,
     mutationFn: ({ input, key }: Readonly<{ input: Input; key: string }>) =>

@@ -150,7 +150,7 @@ export async function publishManualTarget(
           nodes: [{ definition: { key: 'core.manual', version: 1 } }],
         },
       }),
-      `wf:sha256:${'b'.repeat(64)}`,
+      `wf:sha256:v2:${'b'.repeat(64)}`,
       userId,
     ],
   );

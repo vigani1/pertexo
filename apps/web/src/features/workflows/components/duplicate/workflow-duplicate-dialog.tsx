@@ -1,4 +1,3 @@
-import { SheetFooter } from '@/components/ui/sheet';
 import { useCallback, useState, type ComponentProps } from 'react';
 import type { AccessibleWorkspace } from '@pertexo/contracts';
 import {
@@ -9,8 +8,11 @@ import {
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
+  SheetBody,
   SheetContent,
   SheetDescription,
+  SheetFooter,
+  SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
 import { FieldGroup, LabelledField } from '@/components/ui/field';
@@ -75,21 +77,23 @@ export function WorkflowDuplicateDialog({
         if (!open && !locked) onClose();
       }}
     >
-      <SheetContent variant="form" finalFocus={finalFocus}>
-        <SheetTitle>Duplicate workflow</SheetTitle>
-        <SheetDescription>
-          {state.kind === 'denied' ? (
-            'Your access to this source changed.'
-          ) : (
-            <>
-              Make an unpublished copy of “{workflow.name}”. It starts as a
-              draft; nothing runs until you publish it.
-            </>
-          )}
-        </SheetDescription>
+      <SheetContent closeLabel="Dismiss drawer" finalFocus={finalFocus}>
+        <SheetHeader>
+          <SheetTitle>Duplicate workflow</SheetTitle>
+          <SheetDescription>
+            {state.kind === 'denied' ? (
+              'Your access to this source changed.'
+            ) : (
+              <>
+                Make an unpublished copy of “{workflow.name}”. It starts as a
+                draft; nothing runs until you publish it.
+              </>
+            )}
+          </SheetDescription>
+        </SheetHeader>
         <form
           noValidate
-          className="mt-5 flex flex-col gap-5"
+          className="flex min-h-0 flex-1 flex-col"
           onSubmit={(event) => {
             event.preventDefault();
             if (!validation.submit({ name: workflowNameError(name) })) return;
@@ -98,45 +102,47 @@ export function WorkflowDuplicateDialog({
             );
           }}
         >
-          <DuplicateSourceReview
-            source={source}
-            versionNumber={versionNumber}
-            state={state}
-          />
-          <FieldGroup>
-            <LabelledField
-              id="duplicate-workflow-name"
-              label="Copy name"
-              error={validation.error('name')}
-            >
-              {(control) => (
-                <Input
-                  {...control}
-                  ref={validation.register('name')}
-                  autoComplete="off"
-                  maxLength={128}
-                  value={name}
-                  disabled={pending || state.kind === 'denied'}
-                  onChange={(event) => {
-                    command.editName();
-                    setName(event.target.value);
-                    validation.change(
-                      'name',
-                      workflowNameError(event.target.value),
-                    );
-                  }}
-                />
-              )}
-            </LabelledField>
-          </FieldGroup>
-          {command.expired ? (
-            <ExpiredAttemptNotice onNewAttempt={command.startNewAttempt} />
-          ) : null}
-          {state.error === undefined ? null : (
-            <Notice tone={state.kind === 'stale' ? 'warning' : 'destructive'}>
-              {state.error}
-            </Notice>
-          )}
+          <SheetBody className="flex flex-col gap-5">
+            <DuplicateSourceReview
+              source={source}
+              versionNumber={versionNumber}
+              state={state}
+            />
+            <FieldGroup>
+              <LabelledField
+                id="duplicate-workflow-name"
+                label="Copy name"
+                error={validation.error('name')}
+              >
+                {(control) => (
+                  <Input
+                    {...control}
+                    ref={validation.register('name')}
+                    autoComplete="off"
+                    maxLength={128}
+                    value={name}
+                    disabled={pending || state.kind === 'denied'}
+                    onChange={(event) => {
+                      command.editName();
+                      setName(event.target.value);
+                      validation.change(
+                        'name',
+                        workflowNameError(event.target.value),
+                      );
+                    }}
+                  />
+                )}
+              </LabelledField>
+            </FieldGroup>
+            {command.expired ? (
+              <ExpiredAttemptNotice onNewAttempt={command.startNewAttempt} />
+            ) : null}
+            {state.error === undefined ? null : (
+              <Notice tone={state.kind === 'stale' ? 'warning' : 'destructive'}>
+                {state.error}
+              </Notice>
+            )}
+          </SheetBody>
           <SheetFooter>
             <Button
               type="button"

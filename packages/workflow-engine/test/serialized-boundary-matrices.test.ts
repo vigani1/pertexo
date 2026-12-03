@@ -24,7 +24,7 @@ function executable() {
       nodes: [
         {
           id: 'set',
-          definition: { key: 'core.set', version: 1 },
+          definition: { key: 'core.set', version: 2 },
           position: { x: 0, y: 0 },
           configVersion: 1,
           config: {},

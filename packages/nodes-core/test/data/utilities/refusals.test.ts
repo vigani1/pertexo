@@ -6,8 +6,14 @@ import { createCoreNodeRegistry } from '../../../src/server.js';
 const registry = createCoreNodeRegistry();
 const run = (key: string, config: unknown, input: unknown) =>
   registry.execute({
-    definition: { key: `core.${key}`, version: 1 },
-    executor: { key: `core.${key}`, version: 1 },
+    definition: {
+      key: `core.${key}`,
+      version: key === 'text' || key === 'number' ? 2 : 1,
+    },
+    executor: {
+      key: `core.${key}`,
+      version: key === 'text' || key === 'number' ? 2 : 1,
+    },
     config,
     input,
     signal: new AbortController().signal,

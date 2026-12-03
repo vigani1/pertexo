@@ -857,29 +857,36 @@ The 20 px mark is decorative alongside a status word. A mark conveying a status
 on its own has an accessible name. Running moves when motion is allowed. The
 other eight terminals stay still.
 
-| State           | Terminal              |
-| --------------- | --------------------- |
-| Running         | Live bead on a thread |
-| Succeeded       | Solid ink knot        |
-| Failed          | Red cross             |
-| Waiting         | Violet ring           |
-| Queued          | Three ink dots        |
-| Needs attention | Amber diamond         |
-| Draft           | Ink ring              |
-| Skipped         | Ink bar               |
-| Off             | Faint thread          |
+| State           | Terminal                              |
+| --------------- | ------------------------------------- |
+| Running         | Live bead on a thread                 |
+| Succeeded       | Solid green knot                      |
+| Failed          | Red cross                             |
+| Waiting         | Dashed violet thread ending in a ring |
+| Queued          | Three ink dots                        |
+| Needs attention | Amber diamond                         |
+| Draft           | Ink ring                              |
+| Skipped         | Ink bar                               |
+| Off             | Faint thread                          |
 
 #### Shared building blocks
 
-Dialog action rows use `DialogFooter` from `components/ui/dialog.tsx`, including
-`DialogFooter`, `ActionDialog` and `SheetFooter`. Put Cancel/Close first, then
-supporting actions, then the primary action; DOM and visual order agree. Use
-`FileDrop` from `components/ui/file-drop.tsx` for native file selection and
-drag-and-drop; features retain their own validation, limits and upload status.
-Phone controls have 44 px hit targets; small checkbox/switch artwork keeps an
-invisible expanded hit area. The Build route preserves the editor’s existing
-compact geometry with `--control-min-size`; its portalled dialogs retain the app
-minimum.
+Drawers use `SheetHeader` for the title and short explanation, `SheetBody` for
+the independently scrolling content and `SheetFooter` for the actions. A
+read-only drawer can omit the footer. The header and footer stay visible on
+short viewports. Use `ActionDialog` for a bounded command. Keep native form
+submission when the submit button sits in the footer. Cancel and Escape return
+focus to the opener when it is still present. A pending command controls whether
+the drawer can close.
+
+Dialog and drawer action rows use `DialogFooter` and `SheetFooter`. Put Cancel
+or Close first, followed by supporting actions and the primary action. Keep DOM
+and visual order aligned. Use `FileDrop` from `components/ui/file-drop.tsx` for
+native file selection and drag-and-drop; features retain their own validation,
+limits and upload status. Phone controls have 44 px hit targets; small
+checkbox/switch artwork keeps an invisible expanded hit area. The Build route
+preserves the editor’s existing compact geometry with `--control-min-size`; its
+portalled dialogs retain the app minimum.
 
 One implementation per concept; features compose these rather than restyling
 their own:

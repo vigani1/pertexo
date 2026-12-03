@@ -6,7 +6,7 @@ import {
   type ValueSource,
 } from '@pertexo/workflow-model';
 import type { GraphLevel, WorkflowNode } from '../../graph/scopes';
-import { directPredecessorOptions } from './draft';
+import { directPredecessors } from '../../graph/order';
 import { fileFieldsOf, type SchemaValueType } from './schema';
 
 type FormAnswerSource = Extract<
@@ -98,10 +98,9 @@ export function formFilesFor(
           },
         ];
   });
-  const requests = directPredecessorOptions(level, nodeId).flatMap(
-    ({ nodeId: sourceId }): FormFiles[] => {
-      const step = level.nodes.find((node) => node.id === sourceId);
-      if (step?.definition.key !== 'core.request_input') return [];
+  const requests = directPredecessors(level, nodeId).flatMap(
+    (step): FormFiles[] => {
+      if (step.definition.key !== 'core.request_input') return [];
       const fields = fileFieldsOfForm(step);
       return fields.length === 0
         ? []

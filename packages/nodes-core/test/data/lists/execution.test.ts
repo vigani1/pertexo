@@ -10,8 +10,8 @@ const run = (
   abortSignal = signal,
 ) =>
   registry.execute({
-    definition: { key: `core.${key}`, version: 1 },
-    executor: { key: `core.${key}`, version: 1 },
+    definition: { key: `core.${key}`, version: 2 },
+    executor: { key: `core.${key}`, version: 2 },
     config,
     input,
     signal: abortSignal,

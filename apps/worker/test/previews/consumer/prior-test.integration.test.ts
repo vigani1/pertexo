@@ -33,7 +33,7 @@ function nextStep(
   return {
     config: {},
     configVersion: 1,
-    definition: { key: 'core.set', version: 1 },
+    definition: { key: 'core.set', version: 2 },
     id: 'node-2',
     inputMappings,
     connectionRefs: {},

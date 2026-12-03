@@ -181,6 +181,7 @@ export function useWorkflowExportSession({
       request.done();
       if (activeRequestRef.current === request) {
         activeRequestRef.current = undefined;
+        // react-doctor-disable-next-line react-doctor/no-loading-flag-reset-outside-finally -- The reset runs in finally only for the request that still owns this export.
         if (request.current()) setPending(false);
       }
     }

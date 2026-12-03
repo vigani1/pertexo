@@ -82,7 +82,7 @@ describe('authoring admission through real compiled workers', () => {
     const noPin = {
       ...policies,
       definitions: [
-        { definition: { key: 'core.set', version: 1 }, policyReferences: [] },
+        { definition: { key: 'core.set', version: 2 }, policyReferences: [] },
       ],
     };
     expect(await owner.validate(graph(), noPin)).toMatchObject({
@@ -98,7 +98,7 @@ describe('authoring admission through real compiled workers', () => {
       ...noPin,
       definitions: [
         {
-          definition: { key: 'core.set', version: 1 },
+          definition: { key: 'core.set', version: 2 },
           policyReferences: [{ key: 'other.policy', version: 1 }],
         },
       ],

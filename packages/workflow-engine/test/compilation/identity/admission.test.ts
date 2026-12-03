@@ -94,7 +94,7 @@ describe('workflow executable identity', () => {
     const mutated = structuredClone(compiled.envelope);
     const set = mutated.graph.nodes.find(({ id }) => id === 'set');
     if (set === undefined) throw new Error('fixture set node missing');
-    Object.assign(set.executor, { version: 2 });
+    Object.assign(set.executor, { version: 1 });
     expect(() =>
       parseWorkflowExecutable({
         envelope: mutated,
@@ -104,7 +104,9 @@ describe('workflow executable identity', () => {
     expect(() =>
       verifyWorkflowExecutable({
         envelope: compiled.envelope,
-        checksum: compiled.checksum.replace(/.$/u, '0'),
+        checksum: compiled.checksum.replace(/.$/u, (last) =>
+          last === '0' ? '1' : '0',
+        ),
         catalog,
       }),
     ).toThrow(expect.objectContaining({ code: 'executable_invalid' }));

@@ -133,7 +133,7 @@ describe('workflow editor mapping sources and fields', () => {
     expect(nodeUsesRunInputDirectly({ key: 'core.form', version: 99 })).toBe(
       false,
     );
-    expect(nodeUsesRunInputDirectly({ key: 'core.set', version: 1 })).toBe(
+    expect(nodeUsesRunInputDirectly({ key: 'core.set', version: 2 })).toBe(
       false,
     );
   });

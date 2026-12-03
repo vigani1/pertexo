@@ -117,7 +117,7 @@ describe('publication', () => {
               workflowId: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
               versionNumber: 3,
               graph: graph([]),
-              checksum: `wf:sha256:${'c'.repeat(64)}`,
+              checksum: `wf:sha256:v2:${'c'.repeat(64)}`,
               publishedAt: '2026-09-15T10:00:00.000Z',
             },
             reused: false,

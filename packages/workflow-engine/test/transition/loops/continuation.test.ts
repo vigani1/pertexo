@@ -17,7 +17,7 @@ describe('structured control continuation', () => {
     const condition = body.nodes.find((node) => node.id === 'body-first');
     if (condition === undefined) throw new Error('condition missing');
     Object.assign(condition, {
-      definition: { key: 'core.condition', version: 1 },
+      definition: { key: 'core.condition', version: 2 },
       inputMappings: { condition: { kind: 'literal', value: true } },
     });
     const bodyEdge = body.edges[0];
@@ -86,7 +86,7 @@ describe('structured control continuation', () => {
       );
       if (condition === undefined) throw new Error('condition missing');
       Object.assign(condition, {
-        definition: { key: 'core.condition', version: 1 },
+        definition: { key: 'core.condition', version: 2 },
         inputMappings: { condition: { kind: 'literal', value: true } },
       });
       const bodyEdge = loop.structured.body.edges[0];
@@ -115,7 +115,7 @@ describe('structured control continuation', () => {
     );
     if (bodyBranch === undefined) throw new Error('body branch missing');
     Object.assign(bodyBranch, {
-      definition: { key: 'core.condition', version: 1 },
+      definition: { key: 'core.condition', version: 2 },
       inputMappings: { condition: { kind: 'literal', value: true } },
     });
     const bodyEdge = loop.structured.body.edges[0];
@@ -126,7 +126,7 @@ describe('structured control continuation', () => {
     const rootBranch: WorkflowNode = {
       ...manual,
       id: 'outer-condition',
-      definition: { key: 'core.condition', version: 1 },
+      definition: { key: 'core.condition', version: 2 },
       inputMappings: { condition: { kind: 'literal' as const, value: true } },
     };
     const scopedGraph: WorkflowGraph = {
@@ -177,7 +177,7 @@ describe('structured control continuation', () => {
       );
       if (branch === undefined) throw new Error('Switch missing');
       Object.assign(branch, {
-        definition: { key: 'core.switch', version: 1 },
+        definition: { key: 'core.switch', version: 2 },
         config: { cases: [{ id: 'case-02', equals: 'selected' }] },
         inputMappings: { value: { kind: 'literal', value: 'selected' } },
       });

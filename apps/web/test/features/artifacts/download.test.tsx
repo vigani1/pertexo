@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createQueryClient } from '@/app/query-client';
 import { ArtifactDownload } from '@/features/artifacts/components/artifact-download';
+import { FilePages } from '@/features/artifacts/components/file-pages';
 import { createApiClient } from '@/lib/api/client';
 import { mockServer } from '../../support/mock-server';
 import { testFetch } from '../../support/render-app';
@@ -48,6 +49,48 @@ afterEach(() => {
 });
 
 describe('artifact download', () => {
+  it('keeps a prepared download with its file when data pages reorder', async () => {
+    vi.spyOn(window, 'open').mockReturnValue(null);
+    mockServer.use(
+      http.get(artifactUrl, () => HttpResponse.json(metadata())),
+      signedLink(),
+    );
+    const client = apiClient();
+    const query = createQueryClient();
+    function pages(ids: readonly string[]) {
+      return (
+        <QueryClientProvider client={query}>
+          <FilePages
+            apiClient={client}
+            workspaceId={workspaceId}
+            value={{
+              pages: ids.map((id) => ({
+                kind: 'artifact',
+                artifactId: id,
+                byteLength: 3_174,
+                mediaType: 'application/json',
+                sha256: 'a'.repeat(64),
+              })),
+              itemCount: ids.length,
+              pageCount: ids.length,
+            }}
+          />
+        </QueryClientProvider>
+      );
+    }
+    const rendered = render(pages([artifactId, secondArtifactId]));
+    await userEvent.click(screen.getByText('Download data pages'));
+    const [first] = screen.getAllByRole('button', { name: 'Download' });
+    if (first === undefined) throw new Error('Expected a downloadable page');
+    await userEvent.click(first);
+    await screen.findByRole('link', { name: 'Open download link' });
+
+    rendered.rerender(pages([secondArtifactId, artifactId]));
+    expect(
+      screen.getByRole('link', { name: 'Open download link' }),
+    ).toHaveAttribute('href', 'https://objects.example.test/signed-artifact');
+  });
+
   it('checks the file is ready, then opens the signed link in one click', async () => {
     const open = vi.spyOn(window, 'open').mockReturnValue(null);
     mockServer.use(

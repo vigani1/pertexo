@@ -1,3 +1,4 @@
+import { EventEmitter } from 'node:events';
 import {
   beforeEachFixture1,
   pg,
@@ -14,6 +15,18 @@ import {
 
 describe('PostgreSQL telemetry pool', () => {
   beforeEach(beforeEachFixture1);
+  it('closes an unused pool without sending any lock-wait queries', async () => {
+    vi.useFakeTimers();
+    const pool = createDatabasePool({}, { lockWaitSampleIntervalMs: 100 });
+    try {
+      await vi.advanceTimersByTimeAsync(100);
+      await pool.end();
+      expect(poolAt(1).queries).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('does not mistake an undefined pool-end rejection for success', async () => {
     pg.FakePool.endFailures.push({ error: undefined });
     const pool = createDatabasePool(
@@ -482,6 +495,7 @@ describe('PostgreSQL telemetry pool', () => {
       },
     );
     poolAt(0).emit('error', new TypeError('secret idle detail'));
+    connectMonitoredBackend(0);
 
     await vi.waitFor(() => {
       expect(record).toHaveBeenCalledWith({
@@ -523,6 +537,7 @@ describe('PostgreSQL telemetry pool', () => {
       );
 
       poolAt(0).emit('error', failure);
+      connectMonitoredBackend(0);
       await vi.waitFor(() => {
         expect(record).toHaveBeenCalledWith({
           errorType,
@@ -561,6 +576,7 @@ describe('PostgreSQL telemetry pool', () => {
     expect(() => {
       poolAt(0).emit('error', new Error('idle failed'));
     }).not.toThrow();
+    connectMonitoredBackend(0);
     await vi.waitFor(() => {
       expect(record).toHaveBeenCalledTimes(2);
     });
@@ -570,7 +586,7 @@ describe('PostgreSQL telemetry pool', () => {
 
   it('samples lock waits on a dedicated uninstrumented pool', async () => {
     const telemetry = fakeMeter();
-    pg.FakePool.queryResults.push({ rows: [{ pid: 17 }] }, { rows: [] });
+    pg.FakePool.queryResults.push({ rows: [{ pid: 17 }] });
     const pool = createDatabasePool(
       {},
       {
@@ -578,13 +594,7 @@ describe('PostgreSQL telemetry pool', () => {
         meter: telemetry.meter,
       },
     );
-    poolAt(0).emit('connect', {
-      on: vi.fn(),
-      once: vi.fn(),
-      processID: 17,
-      query: () => Promise.resolve({ rows: [] }),
-      release: vi.fn(),
-    });
+    const client = connectMonitoredBackend(0);
 
     await vi.waitFor(() => {
       expect(
@@ -599,6 +609,7 @@ describe('PostgreSQL telemetry pool', () => {
     expect(poolAt(1).queries[0]).toContain('pid = any($1::integer[])');
     expect(poolAt(1).queryValues).toContainEqual([[17]]);
 
+    client.emit('end');
     await vi.waitFor(() => {
       expect(
         telemetry.measurements.get(DATABASE_METRIC_NAME.lockWaitDuration),
@@ -608,6 +619,7 @@ describe('PostgreSQL telemetry pool', () => {
       telemetry.measurements.get(DATABASE_METRIC_NAME.lockWaitDuration)?.[0]
         ?.attributes,
     ).toEqual({ outcome: 'completed' });
+    expect(poolAt(1).queries).toHaveLength(1);
 
     await pool.end();
   });
@@ -630,7 +642,10 @@ describe('PostgreSQL telemetry pool', () => {
     await firstClose;
     expect(poolAt(0).endCalls).toBe(1);
     expect(poolAt(1).endCalls).toBe(0);
-    expect(pg.FakePool.instances[1]?.queries.length).toBeGreaterThan(0);
+    connectMonitoredBackend(2);
+    await vi.waitFor(() => {
+      expect(poolAt(1).queryValues).toContainEqual([[17]]);
+    });
     await second.end();
     expect(poolAt(1).endCalls).toBe(1);
     expect(poolAt(2).endCalls).toBe(1);
@@ -697,6 +712,8 @@ describe('PostgreSQL telemetry pool', () => {
         {},
         { lockWaitSampleIntervalMs: 100, meter: fakeMeter().meter },
       );
+      connectMonitoredBackend(0);
+      await vi.advanceTimersByTimeAsync(100);
       expect(poolAt(1).queries).toHaveLength(1);
 
       await vi.advanceTimersByTimeAsync(500);
@@ -737,3 +754,13 @@ describe('PostgreSQL telemetry pool', () => {
     await second.end();
   });
 });
+
+function connectMonitoredBackend(poolIndex: number): EventEmitter {
+  const client = Object.assign(new EventEmitter(), {
+    processID: 17,
+    query: () => Promise.resolve({ rows: [] }),
+    release: vi.fn(),
+  });
+  poolAt(poolIndex).emit('connect', client);
+  return client;
+}

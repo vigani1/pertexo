@@ -4,13 +4,10 @@ import { expect } from 'vitest';
 import type { createWorkflowAuthoringStore } from '@pertexo/core/authoring';
 import { parseDatabaseConfig } from '@pertexo/database/testing';
 import {
-  AGENT_FIND_ROWS,
   AGENT_INSERT_ROW,
   AGENT_SEND_SLACK_MESSAGE,
   AGENT_SLACK_CONNECTION_SLOT,
   AGENT_STEP,
-  AGENT_STEP_V2,
-  AGENT_STEP_V3,
   CORE_INLINE_DEFINITION_VERSION,
   PENDING_TASK_LIMITS,
   WORKFLOW_CALL,
@@ -78,10 +75,7 @@ export async function publishAgent(
   const callable =
     typeof write === 'object' && 'target' in write ? write : undefined;
   const approval = write === 'approval' || callable?.approval === true;
-  const [agentDefinition, findRowsDefinition] =
-    readToolIdentities(expectedTableId);
-  let definition: WorkflowGraph['nodes'][number]['definition'] =
-    findRowsDefinition;
+  let definition: WorkflowGraph['nodes'][number]['definition'] = FIND_ROWS_V2;
   let description = 'Look up one workspace order';
   if (slack !== undefined) {
     definition = AGENT_SEND_SLACK_MESSAGE;
@@ -133,7 +127,7 @@ export async function publishAgent(
             ...settings.config,
           },
         ),
-        definition: settings.definition ?? agentDefinition,
+        definition: AGENT_STEP,
         connectionRefs: {
           model_api_key: connectionId,
           ...(slack === undefined
@@ -185,13 +179,14 @@ function fixtureAgentSettings(
 ) {
   if (shape !== 'multi-tool')
     return {
-      definition: undefined,
-      config: { tool },
+      config: { tools: [tool] },
       expected: {
-        tool: {
-          ...tool,
-          config: expectedPublishedToolConfig(tool.config, expectedTableId),
-        },
+        tools: [
+          {
+            ...tool,
+            config: expectedPublishedToolConfig(tool.config, expectedTableId),
+          },
+        ],
       },
     };
   const read = {
@@ -202,7 +197,6 @@ function fixtureAgentSettings(
   };
   const write = { ...tool, alias: 'insert_order' };
   return {
-    definition: AGENT_STEP_V3,
     config: { tools: [read, write] },
     expected: {
       tools: [
@@ -292,12 +286,6 @@ function loopOverAgent(graph: WorkflowGraph): WorkflowGraph {
       finish,
     ],
   };
-}
-
-function readToolIdentities(tableId: string | undefined) {
-  return tableId === undefined
-    ? ([AGENT_STEP, AGENT_FIND_ROWS] as const)
-    : ([AGENT_STEP_V2, FIND_ROWS_V2] as const);
 }
 
 function expectedPublishedToolConfig(

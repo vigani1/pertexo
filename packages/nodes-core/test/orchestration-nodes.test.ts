@@ -17,7 +17,6 @@ import {
 } from '../src/flow/merge/merge.schemas.js';
 import {
   CORE_MERGE_DEFINITION,
-  CORE_MERGE_EXECUTOR,
   CORE_PARALLEL_DEFINITION,
   CORE_PARALLEL_EXECUTOR,
   CORE_SWITCH_CONFIG_SCHEMA,
@@ -29,10 +28,7 @@ import {
   CORE_PARALLEL_OUTPUT_SCHEMA,
 } from '../src/flow/parallel/parallel.schemas.js';
 import { CORE_PARALLEL_REGISTRATION } from '../src/flow/parallel/parallel.definition.js';
-import {
-  CORE_SWITCH_EXECUTOR,
-  CORE_SWITCH_REGISTRATION,
-} from '../src/flow/switch/switch.definition.js';
+import { CORE_SWITCH_REGISTRATION } from '../src/flow/switch/switch.definition.js';
 import { CORE_WAIT_CONFIG_SCHEMA } from '../src/flow/wait/wait.schemas.js';
 import {
   CORE_WAIT_DEFINITION,
@@ -59,7 +55,7 @@ describe('core orchestration node contracts', () => {
     ).toBe(false);
     expect(CORE_SWITCH_REGISTRATION.manifest).toMatchObject({
       definition: CORE_SWITCH_DEFINITION,
-      executor: CORE_SWITCH_EXECUTOR,
+      executor: CORE_SWITCH_DEFINITION,
       ports: {
         inputs: ['in'],
         outputs: [
@@ -126,7 +122,7 @@ describe('core orchestration node contracts', () => {
     ).toBe(false);
     expect(CORE_MERGE_REGISTRATION.manifest).toMatchObject({
       definition: CORE_MERGE_DEFINITION,
-      executor: CORE_MERGE_EXECUTOR,
+      executor: CORE_MERGE_DEFINITION,
       ports: { outputs: ['out'] },
     });
   });

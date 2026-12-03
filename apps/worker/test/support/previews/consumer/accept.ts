@@ -42,7 +42,7 @@ export function acceptanceInput(
     executableNode: {
       config: {},
       configVersion: 1,
-      definition: { key: 'core.set', version: 1 },
+      definition: { key: 'core.set', version: 2 },
       id: 'node-1',
       inputMappings: {
         hello: { kind: 'run_input', path: '$.hello' },

@@ -6,10 +6,13 @@ import type {
 import type { CuratedTemplate } from '../model/templates/curated-setup';
 
 export type ImportDraftState = Readonly<{
+  /** The requested default, pending until the catalog confirms its pins. */
+  openingExample: string | undefined;
   template: CuratedTemplate | undefined;
   setupValues: string[];
   manifest: WorkflowPortableManifest | undefined;
   name: string;
+  nameIsCustom: boolean;
   bindings: PortableConnectionBinding[];
   preview: WorkflowImportPreviewResponse | undefined;
   error: string | undefined;
@@ -25,12 +28,10 @@ export type ImportSourceEdit =
   | Readonly<{ field: 'bindings'; value: PortableConnectionBinding[] }>;
 
 export type ImportDraftAction =
-  | Readonly<{ type: 'reset'; name?: string }>
-  /** `name` replaces the current one only when the person hasn't typed one. */
+  | Readonly<{ type: 'reset'; name?: string; example?: string | undefined }>
   | Readonly<{
       type: 'template-chosen';
       template: CuratedTemplate;
-      name?: string;
     }>
   /** No file clears the source; a file starts reading it. */
   | Readonly<{ type: 'file-chosen'; reading: boolean }>
@@ -54,12 +55,17 @@ export type ImportDraftAction =
   /** A sent import consumed its preview; a new import is checked again. */
   | Readonly<{ type: 'import-sent' }>;
 
-export function initialImportDraft(name: string): ImportDraftState {
+export function initialImportDraft(
+  name: string,
+  example?: string,
+): ImportDraftState {
   return {
+    openingExample: example,
     template: undefined,
     setupValues: [],
     manifest: undefined,
     name,
+    nameIsCustom: name.trim() !== '',
     bindings: [],
     preview: undefined,
     error: undefined,
@@ -67,6 +73,19 @@ export function initialImportDraft(name: string): ImportDraftState {
     fileGeneration: 0,
     revision: 0,
   };
+}
+
+export function readyImportPreview(
+  draft: ImportDraftState,
+  bindingsComplete: boolean,
+): WorkflowImportPreviewResponse | undefined {
+  const { preview, activity } = draft;
+  return preview?.compatible &&
+    !preview.truncated &&
+    bindingsComplete &&
+    activity !== 'previewing'
+    ? preview
+    : undefined;
 }
 
 /**
@@ -87,16 +106,17 @@ export function importDraftReducer(
     case 'reset':
       // A file control also needs a fresh identity to forget its file.
       return {
-        ...initialImportDraft(action.name ?? ''),
+        ...initialImportDraft(action.name ?? '', action.example),
         fileGeneration: state.fileGeneration + 1,
         revision: state.revision + 1,
       };
     case 'template-chosen':
       return {
         ...unchecked,
+        openingExample: undefined,
         template: action.template,
         manifest: structuredClone(action.template.manifest),
-        name: action.name ?? state.name,
+        name: state.nameIsCustom ? state.name : action.template.title,
         bindings: [],
         // Destination literals are supplied explicitly, never reused from demo data.
         setupValues: action.template.setupTargets.map(() => ''),
@@ -105,6 +125,7 @@ export function importDraftReducer(
     case 'file-chosen':
       return {
         ...unchecked,
+        openingExample: undefined,
         template: undefined,
         setupValues: [],
         manifest: undefined,
@@ -142,7 +163,7 @@ function sourceEdit(
 ): Partial<ImportDraftState> {
   switch (edit.field) {
     case 'name':
-      return { name: edit.value };
+      return { name: edit.value, nameIsCustom: edit.value.trim() !== '' };
     case 'bindings':
       return { bindings: edit.value };
     case 'setup':

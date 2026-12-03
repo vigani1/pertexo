@@ -156,7 +156,7 @@ beforeAll(async () => {
       workspaceId,
       workflowId,
       JSON.stringify({ edges: [], nodes: [], settings: {} }),
-      `wf:sha256:${'2'.repeat(64)}`,
+      `wf:sha256:v2:${'2'.repeat(64)}`,
       JSON.stringify({ nodes: [], edges: [] }),
       actorId,
     ],
@@ -196,7 +196,7 @@ describe('PublishedWorkflowReader', () => {
         workflowVersionId: versionId,
       }),
     ).resolves.toEqual({
-      checksum: `wf:sha256:${'2'.repeat(64)}`,
+      checksum: `wf:sha256:v2:${'2'.repeat(64)}`,
       executableJson: { nodes: [], edges: [] },
       id: versionId,
       versionNumber: 2,
@@ -218,7 +218,7 @@ describe('PublishedWorkflowReader', () => {
       edges: [],
       metadata: { label: 'Équipe 🧵', optional: null },
     };
-    const checksum = `wf:sha256:${'f'.repeat(64)}`;
+    const checksum = `wf:sha256:v2:${'f'.repeat(64)}`;
     await executeAsOwner(
       `insert into app.workflow_versions(id,workspace_id,workflow_id,version_number,graph_json,checksum,executable_json,published_by)
        values($1,$2,$3,3,'{}',$4,$5::json,$6)`,
@@ -276,14 +276,14 @@ describe('PublishedWorkflowReader', () => {
     await expect(
       executeAsOwner(
         `${insertPrefix} ('${randomUUID()}', '${workspaceId}', '${workflowId}', 10,
-          '{}', 'wf:sha256:${'a'.repeat(64)}', null, '${actorId}')`,
+          '{}', 'wf:sha256:v2:${'a'.repeat(64)}', null, '${actorId}')`,
       ),
     ).rejects.toSatisfy(expectPgCode('23502'));
     const cases = [
       `${insertPrefix} ('${randomUUID()}', '${workspaceId}', '${workflowId}', 11,
-        '{}', 'wf:sha256:${'b'.repeat(64)}', '[]', '${actorId}')`,
+        '{}', 'wf:sha256:v2:${'b'.repeat(64)}', '[]', '${actorId}')`,
       `${insertPrefix} ('${randomUUID()}', '${workspaceId}', '${workflowId}', 12,
-        '{}', 'wf:sha256:${'C'.repeat(64)}', '{}', '${actorId}')`,
+        '{}', 'wf:sha256:v2:${'C'.repeat(64)}', '{}', '${actorId}')`,
     ];
     for (const statement of cases) {
       await expect(executeAsOwner(statement)).rejects.toSatisfy(
@@ -298,7 +298,7 @@ describe('PublishedWorkflowReader', () => {
           randomUUID(),
           workspaceId,
           workflowId,
-          `wf:sha256:${'d'.repeat(64)}`,
+          `wf:sha256:v2:${'d'.repeat(64)}`,
           'x'.repeat(1_048_576),
           actorId,
         ],

@@ -82,7 +82,7 @@ for (const width of [1280, 375]) {
                 sourceName: 'Release',
                 sourceVersionId: versionId,
                 sourceVersionNumber: 1,
-                sourceChecksum: `wf:sha256:${'a'.repeat(64)}`,
+                sourceChecksum: `wf:sha256:v2:${'a'.repeat(64)}`,
                 targetWorkflowId: '99999999-9999-4999-8999-999999999999',
                 targetName: 'Release',
                 targetRevision: 2,

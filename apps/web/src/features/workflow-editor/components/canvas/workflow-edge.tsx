@@ -78,24 +78,19 @@ export function WorkflowEdge({
     ) : null;
   return (
     <>
-      <BaseEdge
-        id={id}
-        path={path}
-        {...(markerEnd === undefined ? {} : { markerEnd })}
-        interactionWidth={18}
-        className={edgeClassName(look, hovered)}
-      />
-      {proposed ? null : (
-        <path
-          d={path}
-          fill="none"
-          stroke="transparent"
-          strokeWidth={18}
-          onMouseEnter={show}
-          onMouseLeave={hideSoon}
+      <g
+        onMouseEnter={proposed ? undefined : show}
+        onMouseLeave={proposed ? undefined : hideSoon}
+      >
+        <BaseEdge
+          id={id}
+          path={path}
+          {...(markerEnd === undefined ? {} : { markerEnd })}
+          interactionWidth={18}
+          className={edgeClassName(look, hovered)}
         />
-      )}
-      {execution === 'live' ? <FlowLinkPulse path={path} /> : null}
+        {execution === 'live' ? <FlowLinkPulse path={path} /> : null}
+      </g>
       {status !== null && !showActions ? (
         <EdgeLabelRenderer>
           <span
@@ -154,12 +149,12 @@ function edgeClassName(
     ? '!stroke-foreground/75'
     : '!stroke-graph-link';
   return cn(
-    '!stroke-[1.6] transition-[stroke] duration-(--duration-quick) motion-reduce:transition-none',
+    'transition-[stroke,stroke-width] duration-(--duration-quick) motion-reduce:transition-none',
     execution === undefined ? ordinaryStroke : runLinkStroke[execution],
     failure && '[stroke-dasharray:1_4_7_4]',
     timedOut && '[stroke-dasharray:6_4]',
     proposed && '!stroke-muted-foreground [stroke-dasharray:5_5]',
-    isSelected && '!stroke-[2.4]',
+    emphasized ? '!stroke-[2.4]' : execution === undefined && '!stroke-[1.6]',
     FOCUSED_THREAD,
   );
 }

@@ -19,6 +19,7 @@ import { EditorInspector } from './inspector/editor';
 
 type WorkspaceInspectorProps = Readonly<{
   editable: boolean;
+  onClose: () => void;
   testing: Readonly<{
     tests: WorkflowTests;
     testRef: Ref<NodeTestHandle>;
@@ -32,6 +33,7 @@ type WorkspaceInspectorProps = Readonly<{
 }>;
 export function WorkspaceInspector({
   editable,
+  onClose,
   testing,
   canvas,
 }: WorkspaceInspectorProps) {
@@ -39,8 +41,7 @@ export function WorkspaceInspector({
   const { apiClient, userId, workspace, workflowId } = scope;
   const { actions, ensureSaved } = editing;
   const { testRef, lastTest, onTestPassed } = testing;
-  const { navigation, request } = actions;
-  const { setMobilePanel } = navigation;
+  const { navigation } = actions;
   const {
     adding: { addAfter, addToBody, quickAdd },
     selection: { duplicateSelection, removeEdge },
@@ -96,10 +97,7 @@ export function WorkspaceInspector({
       navigation={{
         tab: navigation.tab,
         onTabChange: navigation.setTab,
-        onClose: () => {
-          setMobilePanel('none');
-          request({ kind: 'select', nodeIds: [] });
-        },
+        onClose,
         onAddStepAfter: addAfter,
         onAddFailureHandler: quickAdd.openFailure,
         onAddToBody: addToBody,

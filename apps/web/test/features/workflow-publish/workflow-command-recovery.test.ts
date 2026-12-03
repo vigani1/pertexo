@@ -61,7 +61,7 @@ describe('workflow publication recovery', () => {
           workflowId,
           versionNumber: 1,
           graph: emptyGraph,
-          checksum: `wf:sha256:${'c'.repeat(64)}`,
+          checksum: `wf:sha256:v2:${'c'.repeat(64)}`,
           publishedAt: '2026-09-15T10:00:00.000Z',
         },
         reused: true,

@@ -42,7 +42,7 @@ describe('schedule publication, health and occurrence persistence', () => {
         dedupeVersionId,
         workspaceId,
         dedupeWorkflowId,
-        `wf:sha256:${'e'.repeat(64)}`,
+        `wf:sha256:v2:${'e'.repeat(64)}`,
         actorId,
       ],
     );
@@ -232,7 +232,7 @@ describe('schedule publication, health and occurrence persistence', () => {
         healthVersionId,
         workspaceId,
         healthWorkflowId,
-        `wf:sha256:${'d'.repeat(64)}`,
+        `wf:sha256:v2:${'d'.repeat(64)}`,
         actorId,
       ],
     );
@@ -399,7 +399,7 @@ describe('schedule publication, health and occurrence persistence', () => {
         nextVersionId,
         workspaceId,
         workflowId,
-        `wf:sha256:${'b'.repeat(64)}`,
+        `wf:sha256:v2:${'b'.repeat(64)}`,
         actorId,
       ],
     );

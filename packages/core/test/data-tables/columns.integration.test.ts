@@ -389,7 +389,7 @@ it('checks singleton/multiple table bindings before published starts, including 
     second = await create();
   const step = (id: string, table: string) => ({
     id,
-    definition: { key: 'core.table_find', version: 1 },
+    definition: { key: 'core.table_find', version: 2 },
     configVersion: 1,
     config: { table, columnBindings: { amount: 'amount' } },
     inputMappings: {},
@@ -433,7 +433,7 @@ it('checks singleton/multiple table bindings before published starts, including 
       workflowId,
       JSON.stringify(graph),
       JSON.stringify({ graph }),
-      `wf:sha256:${'b'.repeat(64)}`,
+      `wf:sha256:v2:${'b'.repeat(64)}`,
       actorId,
     ],
     workspaceId,

@@ -17,7 +17,7 @@ const graph = {
   nodes: [
     {
       id: 'set',
-      definition: { key: 'core.set', version: 1 },
+      definition: { key: 'core.set', version: 2 },
       position: { x: 80, y: 120 },
       configVersion: 1,
       config: { value: 'hello' },
@@ -38,7 +38,7 @@ const version = {
   workflowId,
   versionNumber: 1,
   graph,
-  checksum: `wf:sha256:${'a'.repeat(64)}`,
+  checksum: `wf:sha256:v2:${'a'.repeat(64)}`,
   publishedAt: '2026-09-14T10:00:00.000Z',
 };
 const root = `**/v1/workspaces/${workspaceId}/workflows/${workflowId}`;

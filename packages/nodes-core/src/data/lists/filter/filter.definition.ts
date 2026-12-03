@@ -1,3 +1,4 @@
+import { CORE_INLINE_DEFINITION_VERSION } from '@pertexo/workflow-model';
 import { generateSchemaDocument, type NodeManifest } from '@pertexo/node-sdk';
 import {
   CORE_BOUNDED_JSON_POLICY,
@@ -9,13 +10,9 @@ import {
   CORE_FILTER_INPUT_SCHEMA,
   CORE_FILTER_OUTPUT_SCHEMA,
 } from './filter.schemas.js';
-const CORE_FILTER_DEFINITION = Object.freeze({
+export const CORE_FILTER_DEFINITION = Object.freeze({
   key: 'core.filter',
-  version: 1,
-});
-export const CORE_FILTER_EXECUTOR = Object.freeze({
-  key: 'core.filter',
-  version: 1,
+  version: CORE_INLINE_DEFINITION_VERSION,
 });
 const semantics = Object.freeze([
   ...COLLECTION_SEMANTICS,
@@ -24,6 +21,7 @@ const semantics = Object.freeze([
 ] as const);
 const CORE_FILTER_MANIFEST: NodeManifest = Object.freeze({
   definition: CORE_FILTER_DEFINITION,
+  execution: 'inline',
   family: 'transform',
   display: Object.freeze({
     name: 'Filter items',
@@ -46,7 +44,7 @@ const CORE_FILTER_MANIFEST: NodeManifest = Object.freeze({
   retryClass: 'safe',
   resourceClass: 'cpu',
   capabilities: Object.freeze([]),
-  executor: CORE_FILTER_EXECUTOR,
+  executor: CORE_FILTER_DEFINITION,
   executorAbi: 1,
   policyReferences: Object.freeze([
     CORE_BOUNDED_JSON_POLICY,

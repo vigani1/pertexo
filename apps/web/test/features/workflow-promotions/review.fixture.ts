@@ -18,7 +18,7 @@ export const preview: WorkflowPromotionPreview = {
       sourceName: 'Release',
       sourceVersionId: versionId,
       sourceVersionNumber: 1,
-      sourceChecksum: `wf:sha256:${'a'.repeat(64)}`,
+      sourceChecksum: `wf:sha256:v2:${'a'.repeat(64)}`,
       targetWorkflowId,
       targetName: 'Release',
       targetRevision: 2,

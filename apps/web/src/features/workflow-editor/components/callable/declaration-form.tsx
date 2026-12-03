@@ -9,6 +9,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { FieldGroup } from '@/components/ui/field';
 import { Notice } from '@/components/patterns/notices/inline-notice';
 import { Separator } from '@/components/ui/separator';
+import { SheetBody, SheetFooter } from '@/components/ui/sheet';
 import { useFieldValidation } from '@/components/ui/use-field-validation';
 import { declaredType, editType } from '../../forms/callable/type-draft';
 import { declaredResult, editResult } from '../../forms/callable/result-draft';
@@ -56,7 +57,7 @@ export function DeclarationForm({
   return (
     <form
       noValidate
-      className="flex min-h-0 min-w-0 flex-1 flex-col gap-5"
+      className="flex min-h-0 min-w-0 flex-1 flex-col"
       onSubmit={(event) => {
         event.preventDefault();
         if (!editable) return;
@@ -95,7 +96,7 @@ export function DeclarationForm({
         onApply(parsed.data);
       }}
     >
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6">
+      <SheetBody>
         <fieldset disabled={!editable} className="flex min-w-0 flex-col gap-5">
           <label className="flex items-center gap-2 text-sm font-semibold">
             <Checkbox
@@ -160,9 +161,13 @@ export function DeclarationForm({
             </p>
           )}
         </fieldset>
-      </div>
+      </SheetBody>
       {error === undefined ? null : (
-        <Notice id={`${id}-error`} tone="destructive" className="mx-6 shrink-0">
+        <Notice
+          id={`${id}-error`}
+          tone="destructive"
+          className="mx-5 mb-3 shrink-0"
+        >
           {error}
         </Notice>
       )}
@@ -209,7 +214,7 @@ function ContractActions({
   onClose: () => void;
 }>) {
   return (
-    <div className="flex shrink-0 flex-wrap justify-end gap-2 px-6 pb-6">
+    <SheetFooter>
       <Button type="button" variant="ghost" onClick={onClose}>
         {editable ? 'Cancel' : 'Close'}
       </Button>
@@ -222,7 +227,7 @@ function ContractActions({
           Apply contract
         </Button>
       ) : null}
-    </div>
+    </SheetFooter>
   );
 }
 

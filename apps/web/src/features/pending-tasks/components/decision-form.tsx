@@ -54,7 +54,7 @@ export function DecisionForm({
             <div
               role="group"
               aria-label="Approval decision"
-              className="flex flex-wrap gap-3 max-md:[&>button]:flex-1"
+              className="flex flex-wrap justify-end gap-2 max-md:[&>button]:flex-1"
             >
               <Button
                 type="button"

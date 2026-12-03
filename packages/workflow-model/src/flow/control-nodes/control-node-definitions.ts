@@ -5,8 +5,7 @@ type Definition = Readonly<{ key: string; version: number }>;
 function matches(definition: Definition | undefined, key: string): boolean {
   return (
     definition?.key === key &&
-    (definition.version === 1 ||
-      definition.version === CORE_INLINE_DEFINITION_VERSION)
+    definition.version === CORE_INLINE_DEFINITION_VERSION
   );
 }
 

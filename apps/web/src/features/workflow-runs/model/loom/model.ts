@@ -239,7 +239,7 @@ export function loomLaneY(layout: LoomLayout, laneIndex: number): number {
   return layout.top + (laneIndex + 0.5) * layout.laneHeight;
 }
 
-/** The run's drawn span, clipped to the window and at least a few pixels. */
+/** Running and waiting threads span time; other marks show one instant. */
 export function loomRunSpan(
   layout: LoomLayout,
   model: Pick<LoomModel, 'windowMs'>,
@@ -254,6 +254,8 @@ export function loomRunSpan(
     layout.right,
     loomX(layout, model.windowMs, nowMs, run.endMs ?? nowMs),
   );
+  if (run.endMs !== null) return { x0: x1, x1 };
+  if (run.tone === 'queued') return { x0, x1: x0 };
   return { x0, x1: Math.max(x1, x0 + 3) };
 }
 

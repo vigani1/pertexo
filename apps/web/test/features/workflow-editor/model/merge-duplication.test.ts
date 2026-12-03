@@ -30,7 +30,7 @@ function parallelGroup() {
       step('right', 'Right'),
       {
         ...step('merge', 'Merge'),
-        definition: { key: 'core.merge', version: 1 },
+        definition: { key: 'core.merge', version: 2 },
         configVersion: 1,
         config: { parallelNodeId: 'parallel', policy: { kind: 'all' } },
       },
@@ -144,7 +144,7 @@ describe('duplicating a paired Parallel/Merge group', () => {
       );
       const merge = copied?.nodes.find((node) => node.id === result.nodeIds[3]);
       expect(merge?.config.parallelNodeId).toBe(parallel?.id);
-      expect(merge?.definition.version).toBe(1);
+      expect(merge?.definition.version).toBe(2);
       expect(merge?.config.policy).toEqual({ kind: 'all' });
       if (parallel === undefined || merge === undefined || copied === undefined)
         throw new Error('Copied group is missing');

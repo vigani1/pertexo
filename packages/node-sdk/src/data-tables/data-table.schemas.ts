@@ -9,12 +9,8 @@ export const DATA_TABLE_OPERATIONS = [
   'upsert',
   'delete',
 ] as const;
-export const FIND_ROWS_V1 = Object.freeze({
-  key: 'core.table_find',
-  version: 1,
-});
 export const FIND_ROWS_V2 = Object.freeze({
-  key: FIND_ROWS_V1.key,
+  key: 'core.table_find',
   version: 2,
 });
 
@@ -34,7 +30,8 @@ export function isDataTableDefinition(
     isIdBoundFindRows(definition) ||
     (definition.version === 1 &&
       DATA_TABLE_OPERATIONS.some(
-        (operation) => definition.key === `core.table_${operation}`,
+        (operation) =>
+          operation !== 'find' && definition.key === `core.table_${operation}`,
       ))
   );
 }

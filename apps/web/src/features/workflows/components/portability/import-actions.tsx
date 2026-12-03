@@ -1,5 +1,4 @@
-import { DialogFooter } from '@/components/ui/dialog';
-import type { ReactNode } from 'react';
+import { SheetClose, SheetFooter } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/patterns/notices/inline-notice';
 import { ExpiredAttemptNotice } from '@/components/patterns/states/expired-attempt-notice';
@@ -7,21 +6,17 @@ import { ProgressButton } from '@/components/ui/progress-button';
 import type { useWorkflowImportCommand } from '../../data/portability/mutations';
 export function WorkflowImportActions({
   commandState,
-  onClose,
   onStartAnotherImport,
   onOpenWorkflow,
   onSubmitImport,
   onRetryImport,
-  children,
   access,
 }: Readonly<{
   commandState: ReturnType<typeof useWorkflowImportCommand>['state'];
-  onClose: () => void;
   onStartAnotherImport: () => void;
   onOpenWorkflow: (workflowId: string) => void;
   onSubmitImport: () => void;
   onRetryImport: () => void;
-  children: ReactNode;
   access: Readonly<{
     accessDenied: boolean;
     canImport: boolean;
@@ -32,11 +27,10 @@ export function WorkflowImportActions({
     commandState.kind === 'confirmed' ? commandState.workflowId : undefined;
   const uncertain = commandState.kind === 'uncertain';
   return (
-    <DialogFooter className="mt-5">
-      <Button variant="ghost" onClick={onClose}>
+    <SheetFooter>
+      <SheetClose render={<Button type="button" variant="ghost" />}>
         {uncertain || commandState.kind === 'confirmed' ? 'Close' : 'Cancel'}
-      </Button>
-      {children}
+      </SheetClose>
       {createdId !== undefined && !accessDenied ? (
         <>
           <Button variant="outline" onClick={onStartAnotherImport}>
@@ -62,7 +56,7 @@ export function WorkflowImportActions({
           {uncertain ? 'Retry exact import' : 'Import unpublished draft'}
         </ProgressButton>
       )}
-    </DialogFooter>
+    </SheetFooter>
   );
 }
 

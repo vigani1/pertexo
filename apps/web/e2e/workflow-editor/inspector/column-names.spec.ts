@@ -34,7 +34,7 @@ for (const width of [1280, 375])
         ...base.nodes.filter((node) => node.id !== target.id),
         {
           ...target,
-          definition: { key: 'core.table_find', version: 1 },
+          definition: { key: 'core.table_find', version: 2 },
           config: { table: 'Orders', columnBindings: { amount: 'id_amount' } },
         },
         {
@@ -58,7 +58,7 @@ for (const width of [1280, 375])
       definitions: [
         manualDefinition,
         definition,
-        { ...definition, definition: { key: 'core.table_find', version: 1 } },
+        { ...definition, definition: { key: 'core.table_find', version: 2 } },
       ],
     });
     await page.route(`**/v1/workspaces/${workspaceId}/data-tables`, (route) =>

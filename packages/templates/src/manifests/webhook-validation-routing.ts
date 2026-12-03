@@ -24,7 +24,7 @@ export const WEBHOOK_VALIDATION_ROUTING_MANIFEST: WorkflowPortableManifest = {
         id: 'validate-request',
         definition: {
           key: 'core.validate',
-          version: 1,
+          version: 2,
         },
         position: {
           x: 300,
@@ -54,7 +54,7 @@ export const WEBHOOK_VALIDATION_ROUTING_MANIFEST: WorkflowPortableManifest = {
         id: 'route-validity',
         definition: {
           key: 'core.condition',
-          version: 1,
+          version: 2,
         },
         position: {
           x: 600,
@@ -166,7 +166,7 @@ export const WEBHOOK_VALIDATION_ROUTING_MANIFEST: WorkflowPortableManifest = {
     definitions: [
       {
         key: 'core.condition',
-        version: 1,
+        version: 2,
         configVersion: 1,
       },
       {
@@ -176,7 +176,7 @@ export const WEBHOOK_VALIDATION_ROUTING_MANIFEST: WorkflowPortableManifest = {
       },
       {
         key: 'core.validate',
-        version: 1,
+        version: 2,
         configVersion: 1,
       },
       {

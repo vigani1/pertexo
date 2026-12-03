@@ -37,7 +37,7 @@ export function RecentDays({
         onValueChange={([next]) => {
           onPick(typeof next === 'string' ? next : undefined);
         }}
-        className="grid w-full grid-cols-7 gap-1 sm:gap-2"
+        className="grid w-full grid-cols-7 gap-1.5 sm:gap-3"
       >
         {activity.map(({ day, detail }) => (
           <ToggleGroupItem
@@ -50,7 +50,7 @@ export function RecentDays({
             {peak > 0 ? (
               <span
                 aria-hidden="true"
-                className="flex h-7 items-end gap-0.5 sm:h-11"
+                className="flex h-7 items-end gap-1 sm:h-11 sm:gap-1.5"
               >
                 {detail !== undefined && detail.runs > 0 ? (
                   <span

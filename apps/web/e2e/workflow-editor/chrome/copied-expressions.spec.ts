@@ -22,7 +22,7 @@ for (const width of [375, 1280]) {
       const node = (id: string, label: string, x: number) => ({
         id,
         label,
-        definition: { key: 'core.set', version: 1 },
+        definition: { key: 'core.set', version: 2 },
         configVersion: 1,
         position: { x, y: 80 },
         config: { value: 'preserved' },

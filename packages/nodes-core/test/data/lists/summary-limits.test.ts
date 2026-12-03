@@ -9,8 +9,8 @@ it.each([
   async ({ groups, key }) => {
     await expect(
       createCoreNodeRegistry().execute({
-        definition: { key: 'core.summarize', version: 1 },
-        executor: { key: 'core.summarize', version: 1 },
+        definition: { key: 'core.summarize', version: 2 },
+        executor: { key: 'core.summarize', version: 2 },
         config: { valuePath: '$.n', groupBy: '$.g', missing: 'error' },
         input: {
           items: Array.from({ length: groups }, (_, i) => ({
@@ -33,8 +33,8 @@ it.each([
 it('keeps a smaller admitted grouped summary usable', async () => {
   expect(
     await createCoreNodeRegistry().execute({
-      definition: { key: 'core.summarize', version: 1 },
-      executor: { key: 'core.summarize', version: 1 },
+      definition: { key: 'core.summarize', version: 2 },
+      executor: { key: 'core.summarize', version: 2 },
       config: { valuePath: '$.n', groupBy: '$.g', missing: 'error' },
       input: { items: Array.from({ length: 1400 }, (_, g) => ({ g, n: 1 })) },
       signal: new AbortController().signal,

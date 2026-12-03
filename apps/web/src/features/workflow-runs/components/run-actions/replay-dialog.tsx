@@ -12,6 +12,7 @@ import { ConfirmationDetails } from '@/components/patterns/actions/confirm-dialo
 import { ActionDialog } from '@/components/patterns/actions/dialog';
 import { Button } from '@/components/ui/button';
 import { ProgressButton } from '@/components/ui/progress-button';
+import { SheetClose } from '@/components/ui/sheet';
 import { useNotifications } from '@/components/ui/use-notifications';
 import type { ApiClient } from '@/lib/api/client';
 import { useRunReplay } from '../../data/mutations/use-run-replay';
@@ -281,6 +282,11 @@ export function ReplayRunDialog({
     original.isPending ||
     (original.isError && !replay.unconfirmed);
   const cannotStart = replay.expired || version.pending || inputMissing;
+  const editsLocked =
+    replay.pending ||
+    replay.unconfirmed ||
+    original.isPending ||
+    original.isError;
   if (!open) return null;
   return (
     <ActionDialog
@@ -299,7 +305,6 @@ export function ReplayRunDialog({
           pending={replay.pending}
           retryAvailable={replay.retryAvailable}
           cannotStart={cannotStart}
-          onClose={close}
         />
       }
     >
@@ -315,24 +320,11 @@ export function ReplayRunDialog({
           error={replay.error}
           tone={replay.retryAvailable ? 'warning' : 'destructive'}
         >
-          <ReplayVersionChoice
-            version={version}
-            disabled={
-              replay.pending ||
-              replay.unconfirmed ||
-              original.isPending ||
-              original.isError
-            }
-          />
+          <ReplayVersionChoice version={version} disabled={editsLocked} />
           <ReplayInputPanel
             original={original}
             runInput={runInput}
-            locked={
-              replay.pending ||
-              replay.unconfirmed ||
-              original.isPending ||
-              original.isError
-            }
+            locked={editsLocked}
             formReplay={formReplay}
             workspaceId={workspaceId}
             workflowId={workflowId}
@@ -348,24 +340,20 @@ function ReplayDrawerActions({
   pending,
   retryAvailable,
   cannotStart,
-  onClose,
 }: Readonly<{
   formId: string;
   pending: boolean;
   retryAvailable: boolean;
   cannotStart: boolean;
-  onClose: () => void;
 }>) {
   return (
     <>
-      <Button
-        type="button"
-        variant="ghost"
+      <SheetClose
         disabled={pending}
-        onClick={onClose}
+        render={<Button type="button" variant="ghost" />}
       >
         Cancel
-      </Button>
+      </SheetClose>
       <ProgressButton
         form={formId}
         type="submit"

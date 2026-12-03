@@ -143,7 +143,7 @@ describe('publish summary', () => {
         workflowId: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
         versionNumber: 7,
         graph: live,
-        checksum: `wf:sha256:${'b'.repeat(64)}`,
+        checksum: `wf:sha256:v2:${'b'.repeat(64)}`,
         publishedAt: '2026-09-14T10:02:00.000Z',
       },
       describeBrowserStep,

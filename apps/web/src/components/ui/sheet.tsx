@@ -15,19 +15,15 @@ const sheetContentVariants = cva(
   'lens fixed z-50 flex flex-col text-sm text-popover-foreground outline-none transition-[transform,opacity] duration-(--duration-enter) ease-unspool data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none',
   {
     variants: {
-      variant: {
-        default: '',
-        form: 'overflow-y-auto overscroll-contain p-6 [&_[data-slot=sheet-title]]:pr-9',
-      },
       side: {
         right:
-          'inset-y-3 right-3 w-[min(27.5rem,calc(100vw-1.5rem))] rounded-2xl max-[600px]:inset-0 max-[600px]:w-full max-[600px]:rounded-none data-ending-style:translate-x-8 data-starting-style:translate-x-8',
-        left: 'inset-y-3 left-3 w-[min(21rem,calc(100vw-1.5rem))] rounded-2xl max-[600px]:inset-0 max-[600px]:w-full max-[600px]:rounded-none data-ending-style:-translate-x-8 data-starting-style:-translate-x-8',
+          'inset-y-3 right-3 w-[min(27.5rem,calc(100vw-1.5rem))] rounded-2xl min-[601px]:right-[calc(0.75rem+100%-100dvw)] max-[600px]:inset-0 max-[600px]:w-dvw max-[600px]:rounded-none data-ending-style:translate-x-8 data-starting-style:translate-x-8',
+        left: 'inset-y-3 left-3 w-[min(21rem,calc(100vw-1.5rem))] rounded-2xl max-[600px]:inset-0 max-[600px]:w-dvw max-[600px]:rounded-none data-ending-style:-translate-x-8 data-starting-style:-translate-x-8',
         bottom:
           'inset-x-2 bottom-2 max-h-[85svh] rounded-2xl max-[600px]:inset-x-0 max-[600px]:bottom-0 max-[600px]:rounded-b-none data-ending-style:translate-y-8 data-starting-style:translate-y-8',
       },
     },
-    defaultVariants: { side: 'right', variant: 'default' },
+    defaultVariants: { side: 'right' },
   },
 );
 
@@ -36,11 +32,14 @@ export function SheetContent({
   className,
   children,
   side,
-  variant,
   id,
   initialFocus,
+  closeLabel,
+  closeDisabled,
   ...props
-}: SheetPrimitive.Popup.Props & VariantProps<typeof sheetContentVariants>) {
+}: SheetPrimitive.Popup.Props &
+  VariantProps<typeof sheetContentVariants> &
+  Readonly<{ closeLabel?: string; closeDisabled?: boolean }>) {
   const { popupId, focusFirstUnlessChosen } = usePopupFocus(id);
   return (
     <SheetPrimitive.Portal>
@@ -50,12 +49,13 @@ export function SheetContent({
         data-side={side ?? 'right'}
         id={popupId}
         initialFocus={initialFocus ?? focusFirstUnlessChosen}
-        className={cn(sheetContentVariants({ side, variant }), className)}
+        className={cn(sheetContentVariants({ side }), className)}
         {...props}
       >
         {children}
         <SheetPrimitive.Close
-          aria-label={variant === 'form' ? 'Dismiss drawer' : 'Close'}
+          aria-label={closeLabel ?? 'Close'}
+          disabled={closeDisabled}
           className={cn(
             buttonVariants({ variant: 'ghost', size: 'icon-sm' }),
             'absolute top-4 right-4',
@@ -72,7 +72,10 @@ export function SheetHeader({ className, ...props }: ComponentProps<'div'>) {
   return (
     <div
       data-slot="sheet-header"
-      className={cn('flex flex-col gap-1 px-5 pt-5 pr-14 pb-4', className)}
+      className={cn(
+        'flex shrink-0 flex-col gap-1 px-5 pt-5 pr-14 pb-4',
+        className,
+      )}
       {...props}
     />
   );
@@ -82,7 +85,10 @@ export function SheetBody({ className, ...props }: ComponentProps<'div'>) {
   return (
     <div
       data-slot="sheet-body"
-      className={cn('min-h-0 flex-1 overflow-y-auto px-5 pb-5', className)}
+      className={cn(
+        'min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-5',
+        className,
+      )}
       {...props}
     />
   );

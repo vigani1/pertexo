@@ -1,17 +1,12 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type {
   DataTableDefinition,
   DataTableSchemaEdit,
 } from '@pertexo/contracts';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/patterns/notices/inline-notice';
-import {
-  Sheet,
-  SheetFooter,
-  SheetContent,
-  SheetTitle,
-  SheetDescription,
-} from '@/components/ui/sheet';
+import { SheetClose } from '@/components/ui/sheet';
+import { ActionDialog } from '@/components/patterns/actions/dialog';
 import { useTableCommand } from '../../data/tables.mutations';
 import type { TableScope } from '../../data/tables.api';
 import { TableCommandFeedback } from '../command-feedback';
@@ -32,6 +27,7 @@ export function EditTableColumns({
   table: DataTableDefinition;
   onClose: () => void;
 }>) {
+  const formId = useId();
   const [base] = useState(table);
   const [intent, setIntent] = useState<ColumnEditIntent>({ kind: 'add' });
   const [fields, setFields] = useState<ColumnEditFields>(() => ({
@@ -75,57 +71,52 @@ export function EditTableColumns({
   const idleSubmitLabel =
     intent.kind === 'remove' ? 'Confirm delete column' : 'Save column changes';
   return (
-    <Sheet
-      open
-      onOpenChange={(open) => {
-        if (!open && !locked) onClose();
-      }}
-    >
-      <SheetContent variant="form">
-        <SheetTitle>Edit columns</SheetTitle>
-        <SheetDescription>
-          {base.name} · Renaming preserves workflow bindings. Deleting removes
-          stored cells and makes bound workflow steps require review.
-        </SheetDescription>
-        <div className="mt-5 grid gap-5">
-          <ColumnChoices base={base} locked={locked} onChoose={choose} />
-          <form
-            className="grid gap-4"
-            onSubmit={(event) => {
-              event.preventDefault();
-              submit();
-            }}
+    <ActionDialog
+      surface="drawer"
+      title="Edit columns"
+      description={`${base.name} · Renaming preserves workflow bindings. Deleting removes stored cells and makes bound workflow steps require review.`}
+      locked={locked}
+      onClose={onClose}
+      footer={
+        <>
+          <SheetClose
+            render={<Button type="button" variant="ghost" disabled={locked} />}
           >
-            <ColumnFields
-              table={base}
-              intent={intent}
-              fields={fields}
-              locked={locked}
-              onChange={(patch) => {
-                setFields((current) => ({ ...current, ...patch }));
-              }}
-            />
-            {error === undefined ? null : (
-              <Notice tone="warning">{error}</Notice>
-            )}
-            <TableCommandFeedback command={command} />
-            <SheetFooter>
-              <Button
-                type="button"
-                variant="ghost"
-                disabled={locked}
-                onClick={onClose}
-              >
-                Cancel
-              </Button>
-              <Button type="submit" variant="primary" disabled={locked}>
-                {command.pending ? 'Saving…' : idleSubmitLabel}
-              </Button>
-            </SheetFooter>
-          </form>
-        </div>
-      </SheetContent>
-    </Sheet>
+            Cancel
+          </SheetClose>
+          <Button
+            type="submit"
+            form={formId}
+            variant="primary"
+            disabled={locked}
+          >
+            {command.pending ? 'Saving…' : idleSubmitLabel}
+          </Button>
+        </>
+      }
+    >
+      <ColumnChoices base={base} locked={locked} onChoose={choose} />
+      <form
+        id={formId}
+        className="grid gap-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          submit();
+        }}
+      >
+        <ColumnFields
+          table={base}
+          intent={intent}
+          fields={fields}
+          locked={locked}
+          onChange={(patch) => {
+            setFields((current) => ({ ...current, ...patch }));
+          }}
+        />
+        {error === undefined ? null : <Notice tone="warning">{error}</Notice>}
+        <TableCommandFeedback command={command} />
+      </form>
+    </ActionDialog>
   );
 }
 
@@ -140,7 +131,6 @@ function ColumnChoices({
 }>) {
   return (
     <>
-      {' '}
       <ul className="divide-y divide-border">
         {base.columns.map((column) => (
           <li

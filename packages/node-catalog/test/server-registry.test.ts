@@ -16,7 +16,7 @@ import type {
   ProviderHttpResponse,
 } from '@pertexo/integrations/server';
 import type { NodeExecutionRuntime } from '@pertexo/node-sdk/server';
-import { CORE_SET_DEFINITION, CORE_SET_EXECUTOR } from '@pertexo/nodes-core';
+import { CORE_SET_DEFINITION } from '@pertexo/nodes-core';
 
 import { platformRegistry } from '../src/catalog.js';
 import { createPlatformNodeRegistry } from './platform-registry.fixture.js';
@@ -42,7 +42,7 @@ describe('platform server registry composition', () => {
     expect(
       registry.dispatchMode({
         definition: CORE_SET_DEFINITION,
-        executor: CORE_SET_EXECUTOR,
+        executor: CORE_SET_DEFINITION,
       }),
     ).toBe('before_execute');
     expect(
@@ -54,7 +54,7 @@ describe('platform server registry composition', () => {
     await expect(
       registry.execute({
         definition: CORE_SET_DEFINITION,
-        executor: CORE_SET_EXECUTOR,
+        executor: CORE_SET_DEFINITION,
         config: {},
         input: { value: true },
         signal: new AbortController().signal,

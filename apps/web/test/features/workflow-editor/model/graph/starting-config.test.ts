@@ -133,8 +133,6 @@ describe('a new step’s setup', () => {
   }
 
   it.each([
-    ['ai.agent', 1, {}],
-    ['ai.agent', 2, {}],
     ['ai.agent', 3, {}],
     ['ai.classify', 1, { timeoutMillis: 30_000, maxOutputTokens: 1_024 }],
     ['ai.guardrails', 1, { checks: [{ kind: 'pii' }] }],

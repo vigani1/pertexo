@@ -166,7 +166,7 @@ export function ForEachNodeCard({
           </ul>
         )}
       </div>
-      <IssueBadge count={data.issueCount} />
+      <IssueBadge id={id} count={data.issueCount} title={title} />
     </article>
   );
 }

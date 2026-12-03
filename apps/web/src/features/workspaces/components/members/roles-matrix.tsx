@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import { CheckIcon, MinusIcon } from 'lucide-react';
 import { SettingRow } from '@/components/patterns/settings/row';
 import { cn } from '@/lib/class-names';
 import {
@@ -10,8 +11,7 @@ import {
 import { ROLE_NAMES } from '../../model/role-words';
 
 /**
- * What each role can do, drawn as a woven grid: every ability is a thread
- * across the roles, tied with a lit bead where the role holds it.
+ * What each role can do, with the current role highlighted.
  */
 export function RolesMatrix({
   yourRole,
@@ -23,6 +23,7 @@ export function RolesMatrix({
       description={`You’re ${withArticle(yourRole)}. Your column is highlighted.`}
     >
       <table className="w-full max-w-3xl border-collapse text-xs">
+        <caption className="sr-only">Workspace role permissions</caption>
         <thead>
           <tr>
             <th scope="col" className="sr-only">
@@ -68,26 +69,22 @@ export function RolesMatrix({
                 </th>
                 {WORKSPACE_ROLES.map((role) => {
                   const allowed = row.roles.includes(role);
-                  const permittedClass =
-                    role === yourRole ? 'bg-action' : 'bg-action/45';
+                  const Mark = allowed ? CheckIcon : MinusIcon;
                   return (
                     <td
                       key={role}
                       className={cn(
-                        'relative h-8 text-center',
-                        "before:absolute before:inset-x-0 before:top-1/2 before:h-px before:bg-surface-ink/6 before:content-['']",
-                        role === yourRole && 'bg-primary/5',
+                        'h-9 text-center',
+                        role === yourRole && 'bg-action-soft',
                       )}
                     >
-                      <span
+                      <Mark
                         aria-hidden="true"
                         className={cn(
-                          'relative inline-block size-2.5 rounded-full',
-                          // Your column's beads are lit; the others are
-                          // softer, so the grid isn't the brightest thing here.
+                          'inline-block size-4',
                           allowed
-                            ? permittedClass
-                            : 'border border-surface-ink/18 bg-card',
+                            ? 'text-foreground'
+                            : 'text-subtle-foreground',
                         )}
                       />
                       <span className="sr-only">{allowed ? 'Yes' : 'No'}</span>

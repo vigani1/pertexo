@@ -1,3 +1,4 @@
+import { CORE_INLINE_DEFINITION_VERSION } from '@pertexo/workflow-model';
 import { generateSchemaDocument, type NodeManifest } from '@pertexo/node-sdk';
 
 import {
@@ -12,15 +13,12 @@ import {
 
 export const CORE_CONDITION_DEFINITION = Object.freeze({
   key: 'core.condition',
-  version: 1,
-});
-export const CORE_CONDITION_EXECUTOR = Object.freeze({
-  key: 'core.condition',
-  version: 1,
+  version: CORE_INLINE_DEFINITION_VERSION,
 });
 
 const CORE_CONDITION_MANIFEST: NodeManifest = Object.freeze({
   definition: CORE_CONDITION_DEFINITION,
+  execution: 'inline',
   family: 'logic',
   display: Object.freeze({
     name: 'Condition',
@@ -39,7 +37,7 @@ const CORE_CONDITION_MANIFEST: NodeManifest = Object.freeze({
   retryClass: 'safe',
   resourceClass: 'cpu',
   capabilities: Object.freeze([]),
-  executor: CORE_CONDITION_EXECUTOR,
+  executor: CORE_CONDITION_DEFINITION,
   executorAbi: 1,
   policyReferences: Object.freeze([
     CORE_BOUNDED_JSON_POLICY,

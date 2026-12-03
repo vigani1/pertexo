@@ -25,7 +25,7 @@ beforeAll(async () => {
     parseDatabaseConfig({ connectionString: apiUrl, max: 6 }),
   );
   await queryAsOwner(
-    `insert into app.workflow_versions(id,workspace_id,workflow_id,version_number,graph_json,checksum,executable_json,published_by) values ($1,$2,$3,1,'{"nodes":[],"edges":[],"settings":{}}','wf:sha256:'||repeat('e',64),'{}',$4)`,
+    `insert into app.workflow_versions(id,workspace_id,workflow_id,version_number,graph_json,checksum,executable_json,published_by) values ($1,$2,$3,1,'{"nodes":[],"edges":[],"settings":{}}','wf:sha256:v2:'||repeat('e',64),'{}',$4)`,
     [versionId, workspaceId, workflowId, actorId],
     workspaceId,
   );

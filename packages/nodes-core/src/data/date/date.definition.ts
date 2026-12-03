@@ -1,3 +1,4 @@
+import { CORE_INLINE_DEFINITION_VERSION } from '@pertexo/workflow-model';
 import { generateSchemaDocument, type NodeManifest } from '@pertexo/node-sdk';
 import {
   CORE_BOUNDED_JSON_POLICY,
@@ -8,13 +9,9 @@ import {
   CORE_DATE_INPUT_SCHEMA,
   CORE_DATE_OUTPUT_SCHEMA,
 } from './date.schemas.js';
-const CORE_DATE_DEFINITION = Object.freeze({
+export const CORE_DATE_DEFINITION = Object.freeze({
   key: 'core.date',
-  version: 1,
-});
-export const CORE_DATE_EXECUTOR = Object.freeze({
-  key: 'core.date',
-  version: 1,
+  version: CORE_INLINE_DEFINITION_VERSION,
 });
 const semantics = Object.freeze([
   'Convert only integer epoch milliseconds, plain YYYY-MM-DD dates read as midnight UTC, or valid four-digit-year calendar timestamps with an explicit numeric offset or Z and at most 3 fractional digits.',
@@ -25,6 +22,7 @@ const semantics = Object.freeze([
 ] as const);
 const CORE_DATE_MANIFEST: NodeManifest = Object.freeze({
   definition: CORE_DATE_DEFINITION,
+  execution: 'inline',
   family: 'transform',
   display: Object.freeze({
     name: 'Convert date',
@@ -47,7 +45,7 @@ const CORE_DATE_MANIFEST: NodeManifest = Object.freeze({
   retryClass: 'safe',
   resourceClass: 'cpu',
   capabilities: Object.freeze([]),
-  executor: CORE_DATE_EXECUTOR,
+  executor: CORE_DATE_DEFINITION,
   executorAbi: 1,
   policyReferences: Object.freeze([
     CORE_BOUNDED_JSON_POLICY,

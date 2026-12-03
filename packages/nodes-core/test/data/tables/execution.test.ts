@@ -4,6 +4,43 @@ import { createCoreNodeRegistry } from '../../../src/server.js';
 import type { NodeExecutionRuntime } from '@pertexo/node-sdk/server';
 import { DataTableError } from '@pertexo/node-sdk';
 const scope = executionRuntime({ sideEffectClass: 'idempotent_with_key' });
+const tableId = '83333333-3333-4333-8333-333333333333';
+
+it('reads the bound Find rows table and rejects an invalid mapped query', async () => {
+  const binding = { tableId };
+  const output = { rows: [], affected: 0, hasMore: false };
+  const execute = vi
+    .fn<NonNullable<NodeExecutionRuntime['dataTables']>['execute']>()
+    .mockResolvedValue(output);
+  const definition = { key: 'core.table_find', version: 2 };
+  const registry = createCoreNodeRegistry();
+  const signal = new AbortController().signal;
+  const query = {
+    filters: [{ column: 'status', operator: 'equals', value: 'ready' }],
+    limit: 1,
+    offset: 0,
+  };
+  const request = {
+    definition,
+    executor: definition,
+    config: { table: 'Orders', ...binding },
+    input: { query },
+    signal,
+    runtime: executionRuntime({ dataTables: { execute } }),
+  };
+  await expect(registry.execute(request)).resolves.toEqual({
+    kind: 'succeeded',
+    output,
+  });
+  expect(execute).toHaveBeenCalledExactlyOnceWith({
+    signal,
+    command: { operation: 'find', table: 'Orders', query, ...binding },
+  });
+  await expect(
+    registry.execute({ ...request, input: { query: 'invalid' } }),
+  ).rejects.toMatchObject({ code: 'invalid_input' });
+  expect(execute).toHaveBeenCalledOnce();
+});
 it('passes mapped row values and filters to the scoped capability without embedding identities in portable config', async () => {
   const execute = vi
     .fn<NonNullable<NodeExecutionRuntime['dataTables']>['execute']>()

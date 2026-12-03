@@ -9,6 +9,8 @@ import {
   SheetClose,
   SheetContent,
   SheetDescription,
+  SheetHeader,
+  SheetBody,
   SheetTitle,
 } from '@/components/ui/sheet';
 import {
@@ -82,15 +84,15 @@ function InlineValue({
       </div>
       <JsonTree value={value} label={title} className="max-h-72" />
       <Sheet open={expanded} onOpenChange={setExpanded}>
-        <SheetContent variant="form">
-          <SheetTitle>{title}</SheetTitle>
-          <SheetDescription>{summary}</SheetDescription>
-          <JsonTree
-            value={value}
-            label={title}
-            className="mt-4 max-h-[60svh]"
-          />
-          <SheetFooter className="mt-4">
+        <SheetContent closeLabel="Dismiss drawer">
+          <SheetHeader>
+            <SheetTitle>{title}</SheetTitle>
+            <SheetDescription>{summary}</SheetDescription>
+          </SheetHeader>
+          <SheetBody>
+            <JsonTree value={value} label={title} />
+          </SheetBody>
+          <SheetFooter>
             <SheetClose render={<Button type="button" variant="ghost" />}>
               Close
             </SheetClose>

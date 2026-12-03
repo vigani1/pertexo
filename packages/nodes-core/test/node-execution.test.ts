@@ -4,17 +4,13 @@ import {
   CORE_CALL_DEFINITION,
   CORE_CALL_EXECUTOR,
 } from '../src/flow/call/call.definition.js';
-import {
-  CORE_CONDITION_DEFINITION,
-  CORE_CONDITION_EXECUTOR,
-} from '../src/flow/condition/condition.definition.js';
+import { CORE_CONDITION_DEFINITION } from '../src/flow/condition/condition.definition.js';
 import {
   CORE_FOR_EACH_DEFINITION,
   CORE_FOR_EACH_EXECUTOR,
 } from '../src/flow/for-each/for-each.definition.js';
 import {
   CORE_MERGE_DEFINITION,
-  CORE_MERGE_EXECUTOR,
   CORE_PARALLEL_DEFINITION,
   CORE_PARALLEL_EXECUTOR,
   CORE_SWITCH_DEFINITION,
@@ -23,7 +19,6 @@ import {
   CORE_SCHEDULE_DEFINITION,
   CORE_SCHEDULE_EXECUTOR,
 } from '../src/triggers/schedule/schedule.definition.js';
-import { CORE_SWITCH_EXECUTOR } from '../src/flow/switch/switch.definition.js';
 import {
   CORE_WAIT_DEFINITION,
   CORE_WAIT_EXECUTOR,
@@ -47,7 +42,7 @@ describe('core node public execution contracts', () => {
         target: {
           workflowId: '11111111-1111-4111-8111-111111111111',
           workflowVersionId: '22222222-2222-4222-8222-222222222222',
-          executableChecksum: `wf:sha256:${'a'.repeat(64)}`,
+          executableChecksum: `wf:sha256:v2:${'a'.repeat(64)}`,
         },
       },
       input: { input: { value: 42 } },
@@ -56,7 +51,7 @@ describe('core node public execution contracts', () => {
     {
       name: 'Condition true selection',
       definition: CORE_CONDITION_DEFINITION,
-      executor: CORE_CONDITION_EXECUTOR,
+      executor: CORE_CONDITION_DEFINITION,
       config: {},
       input: { condition: true },
       expected: { selectedPort: 'true' },
@@ -64,7 +59,7 @@ describe('core node public execution contracts', () => {
     {
       name: 'Switch first match',
       definition: CORE_SWITCH_DEFINITION,
-      executor: CORE_SWITCH_EXECUTOR,
+      executor: CORE_SWITCH_DEFINITION,
       config: {
         cases: [
           { id: 'case-02', equals: 'match' },
@@ -77,7 +72,7 @@ describe('core node public execution contracts', () => {
     {
       name: 'Switch default',
       definition: CORE_SWITCH_DEFINITION,
-      executor: CORE_SWITCH_EXECUTOR,
+      executor: CORE_SWITCH_DEFINITION,
       config: { cases: [{ id: 'case-01', equals: 'other' }] },
       input: { value: 'unmatched' },
       expected: { selectedPort: 'default' },
@@ -96,7 +91,7 @@ describe('core node public execution contracts', () => {
     {
       name: 'Merge',
       definition: CORE_MERGE_DEFINITION,
-      executor: CORE_MERGE_EXECUTOR,
+      executor: CORE_MERGE_DEFINITION,
       config: { parallelNodeId: 'parallel', policy: { kind: 'all' } },
       input: {
         ledger: {

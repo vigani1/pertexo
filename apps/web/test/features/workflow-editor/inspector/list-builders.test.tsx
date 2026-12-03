@@ -139,7 +139,7 @@ describe('setup lists', () => {
 
 const switchDefinition = {
   ...setDefinition,
-  definition: { key: 'core.switch', version: 1 },
+  definition: { key: 'core.switch', version: 2 },
   family: 'logic',
   configSchema: {
     type: 'object',
@@ -156,7 +156,10 @@ function switchGraph(): WorkflowGraphContract {
   const step = (id: string, label: string, key: string, x: number) => ({
     id,
     label,
-    definition: { key, version: 1 },
+    definition:
+      key === 'core.switch'
+        ? switchDefinition.definition
+        : setDefinition.definition,
     position: { x, y: 80 },
     configVersion: 1,
     config:

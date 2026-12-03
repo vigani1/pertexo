@@ -99,7 +99,7 @@ export function RunOutputsView({
         {ran.length === 0 ? (
           <p className="text-sm text-muted-foreground">No step has run yet.</p>
         ) : (
-          <ul className="flex flex-col">
+          <ul className="flex flex-col gap-0.5">
             {history.items.map((row) => (
               <li key={row.key}>
                 <button

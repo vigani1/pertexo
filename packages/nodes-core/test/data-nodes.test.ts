@@ -4,7 +4,7 @@ import {
   CORE_MANUAL_DEFINITION,
   CORE_MANUAL_EXECUTOR,
 } from '../src/triggers/manual/manual.definition.js';
-import { CORE_SET_DEFINITION, CORE_SET_EXECUTOR } from '../src/index.js';
+import { CORE_SET_DEFINITION } from '../src/index.js';
 import { CORE_SET_INPUT_SCHEMA } from '../src/data/set/set.schemas.js';
 import {
   CORE_TERMINATE_DEFINITION,
@@ -39,7 +39,7 @@ describe('core data node execution', () => {
       registry.execute({
         config: {},
         definition: CORE_SET_DEFINITION,
-        executor: CORE_SET_EXECUTOR,
+        executor: CORE_SET_DEFINITION,
         input: { z: 42, a: 'resolved' },
         signal,
       }),
@@ -55,7 +55,7 @@ describe('core data node execution', () => {
       registry.execute({
         config: {},
         definition: CORE_SET_DEFINITION,
-        executor: CORE_SET_EXECUTOR,
+        executor: CORE_SET_DEFINITION,
         input: [],
         signal,
       }),
@@ -64,7 +64,7 @@ describe('core data node execution', () => {
       registry.execute({
         config: {},
         definition: CORE_SET_DEFINITION,
-        executor: CORE_SET_EXECUTOR,
+        executor: CORE_SET_DEFINITION,
         input: { explicit: null },
         signal,
       }),
@@ -119,7 +119,7 @@ describe('core data node execution', () => {
       registry.execute({
         config: {},
         definition: CORE_SET_DEFINITION,
-        executor: CORE_SET_EXECUTOR,
+        executor: CORE_SET_DEFINITION,
         input: over,
         signal,
       }),
@@ -137,7 +137,7 @@ describe('core data node execution', () => {
       },
       {
         definition: CORE_SET_DEFINITION,
-        executor: CORE_SET_EXECUTOR,
+        executor: CORE_SET_DEFINITION,
         input: { value: 'set' },
         expected: { kind: 'succeeded', output: { value: 'set' } },
       },

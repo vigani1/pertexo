@@ -32,38 +32,55 @@ export function useNow({
 }>): number {
   const [now, setNow] = useState(readNow);
 
-  useEffect(() => {
-    if (!enabled) return;
-    let timer: number | undefined;
-    const stop = () => {
-      if (timer === undefined) return;
-      window.clearInterval(timer);
-      timer = undefined;
-    };
-    const tick = () => {
-      const current = readNow();
-      setNow(current);
-      if (current >= untilMs) stop();
-    };
-    const start = () => {
-      if (timer === undefined && !document.hidden && readNow() < untilMs)
-        timer = window.setInterval(tick, intervalMs);
-    };
-    const followVisibility = () => {
-      if (document.hidden) {
-        stop();
-        return;
-      }
-      tick();
-      start();
-    };
-    start();
-    document.addEventListener('visibilitychange', followVisibility);
-    return () => {
-      stop();
-      document.removeEventListener('visibilitychange', followVisibility);
-    };
-  }, [enabled, intervalMs, untilMs, readNow]);
+  useEffect(
+    () =>
+      enabled
+        ? watchVisibleClock({ intervalMs, untilMs, readNow, onTick: setNow })
+        : undefined,
+    [enabled, intervalMs, untilMs, readNow],
+  );
 
   return now;
+}
+
+function watchVisibleClock({
+  intervalMs,
+  untilMs,
+  readNow,
+  onTick,
+}: Readonly<{
+  intervalMs: number;
+  untilMs: number;
+  readNow: () => number;
+  onTick: (now: number) => void;
+}>) {
+  let timer: number | undefined;
+  const stop = () => {
+    if (timer === undefined) return;
+    window.clearInterval(timer);
+    timer = undefined;
+  };
+  const tick = () => {
+    const current = readNow();
+    onTick(current);
+    if (current >= untilMs) stop();
+  };
+  const start = () => {
+    if (timer === undefined && !document.hidden && readNow() < untilMs)
+      timer = window.setInterval(tick, intervalMs);
+  };
+  const followVisibility = () => {
+    if (document.hidden) {
+      stop();
+      return;
+    }
+    tick();
+    start();
+  };
+  start();
+  document.addEventListener('visibilitychange', followVisibility);
+  return () => {
+    window.clearInterval(timer);
+    document.removeEventListener('visibilitychange', followVisibility);
+  };
 }

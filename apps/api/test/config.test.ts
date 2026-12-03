@@ -61,8 +61,9 @@ describe('parseApiConfig', () => {
     const config = parseApiConfig({
       DATABASE_URL: 'postgresql://pertexo_app:secret@localhost:5432/pertexo',
       REDIS_URL: 'redis://localhost:6379/0',
-      CONNECTION_ENCRYPTION_MODE: 'local',
-      CONNECTION_LOCAL_KEY: Buffer.alloc(32, 4).toString('base64'),
+      CONNECTION_ENCRYPTION_MODE: 'self-managed',
+      CONNECTION_SELF_MANAGED_KEY: Buffer.alloc(32, 4).toString('base64'),
+      CONNECTION_SELF_MANAGED_KEY_VERSION: '1',
     });
     expect(config.webhooks).toEqual(config.connections);
     expect(config.webhooks).toMatchObject({ mode: 'self-managed' });

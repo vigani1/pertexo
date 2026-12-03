@@ -20,7 +20,7 @@ import { connectionCommandError } from '../model/connection-errors';
 import {
   isOAuth2Connection,
   landingMessage,
-  OAUTH2_CHANNEL,
+  CONSENT_RESULT_CHANNEL,
 } from '../model/oauth2-copy';
 
 export type OAuth2ConsentState =
@@ -190,7 +190,7 @@ function useConsentNotifications(
   useEffect(() => {
     if (!listening) return undefined;
     // Closing a channel on rerender drops any completion queued for it.
-    const channel = new BroadcastChannel(OAUTH2_CHANNEL);
+    const channel = new BroadcastChannel(CONSENT_RESULT_CHANNEL);
     channel.onmessage = (event: MessageEvent<unknown>) => {
       const landing = oauth2CallbackLandingSchema.safeParse(event.data);
       if (!landing.success) return;

@@ -5,7 +5,7 @@ import {
   workflowTagKeyInputSchema,
   type WorkflowTag,
 } from '@pertexo/contracts';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 import { HashIcon } from 'lucide-react';
 import {
   ConfirmDialog,
@@ -18,7 +18,6 @@ import { useNotifications } from '@/components/ui/use-notifications';
 import { cn } from '@/lib/class-names';
 import type { WorkflowOrganizationInput } from '../../../model/organization/requests';
 import type { useWorkflowOrganizationCommand } from '../../../data/organization/workflow-organization-command.mutations';
-type StartCommand = (attempt: WorkflowOrganizationInput) => void;
 const TAG_HINT = 'Lowercase letters, numbers and hyphens, like eu-region.';
 const DONE: Partial<Record<WorkflowOrganizationInput['kind'], string>> = {
   'create-tag': 'Tag added',
@@ -39,7 +38,7 @@ type TagManagementProps = Readonly<{
   command: ReturnType<typeof useWorkflowOrganizationCommand>;
   pendingKind: WorkflowOrganizationInput['kind'] | undefined;
   actions: Readonly<{
-    start: StartCommand;
+    start: (attempt: WorkflowOrganizationInput, onAccepted: () => void) => void;
     onCleanup: (tag: WorkflowTag) => void;
     /** Reads the current tags again after a refused change. */
     onReload: () => void;
@@ -78,27 +77,14 @@ export function TagManagement({
     setDeleteTarget(open ? current : undefined);
   };
   const notifications = useNotifications();
-  const message = pendingKind === undefined ? undefined : DONE[pendingKind];
-  const done =
-    message !== undefined &&
-    command.result !== undefined &&
-    !command.pending &&
-    !command.denied;
-  // A confirmed change clears the editor, ready for the next tag.
-  const [settled, setSettled] = useState(command.result);
-  if (command.result !== settled && done) {
-    setSettled(command.result);
-    setSelected(undefined);
-    setName('');
-    setDeleteTarget(undefined);
+  function save(attempt: WorkflowOrganizationInput) {
+    start(attempt, () => {
+      const message = DONE[attempt.kind];
+      if (message !== undefined) notifications.success({ title: message });
+      choose(undefined);
+      setDeleteTarget(undefined);
+    });
   }
-  // Once per confirmed result: the notifier changes as toasts come and go.
-  const announced = useRef(command.result);
-  useEffect(() => {
-    if (!done || announced.current === command.result) return;
-    announced.current = command.result;
-    notifications.success({ title: message });
-  }, [done, message, notifications, command.result]);
   return (
     <section aria-label="Tags" className="flex flex-col gap-4">
       <TagChoices
@@ -108,11 +94,11 @@ export function TagManagement({
         onChoose={choose}
       />
       <form
-        className="flex flex-col gap-3 rounded-lg border border-border bg-card/60 p-4"
+        className="flex flex-col gap-3"
         onSubmit={(event) => {
           event.preventDefault();
           if (disabled || !fields.submit({ name: nameError(name) })) return;
-          start(
+          save(
             current === undefined
               ? {
                   ...scope,
@@ -168,7 +154,7 @@ export function TagManagement({
             changeConfirmation({ open });
           }}
           onDelete={() => {
-            start({
+            save({
               ...scope,
               kind: 'delete-tag',
               tagId: deleteTarget.id,

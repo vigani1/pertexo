@@ -3,7 +3,8 @@ import { useStepDescriptions } from '@/features/catalog/public';
 import type { AccessibleWorkspace, WorkflowSummary } from '@pertexo/contracts';
 import { Link } from '@tanstack/react-router';
 import {
-  CalendarClockIcon,
+  ClockIcon,
+  RefreshCwIcon,
   DatabaseIcon,
   ClipboardListIcon,
   TriangleAlertIcon,
@@ -35,22 +36,15 @@ import {
   type WorkflowRowActions,
 } from './workflow-row-actions';
 import { WorkflowRowMenu } from './workflow-row-menu';
-
-/**
- * Shared by the column header and rows so both stay aligned. A list that
- * offers selection sets `--row-select` to make room for the bead before the
- * thread, so the bead never sits on anything.
- */
-export const WORKFLOW_ROW_COLUMNS =
-  'grid-cols-[calc(3.9rem_+_var(--row-select,0rem))_minmax(0,1fr)_auto] lg:grid-cols-[calc(3.9rem_+_var(--row-select,0rem))_minmax(0,1fr)_8rem_7rem_6rem]';
+import { WORKFLOW_ROW_COLUMNS } from '../../model/list-columns';
 
 const TRIGGERS: Readonly<
   Record<TriggerKind, Readonly<{ label: string; Icon: LucideIcon }>>
 > = {
   'core.webhook': { label: 'Webhook', Icon: WebhookIcon },
-  'database.poll': { label: 'Database Row', Icon: DatabaseIcon },
-  'http.poll': { label: 'HTTP Polling', Icon: CalendarClockIcon },
-  'core.schedule': { label: 'Schedule', Icon: CalendarClockIcon },
+  'database.poll': { label: 'Database polling', Icon: DatabaseIcon },
+  'http.poll': { label: 'HTTP polling', Icon: RefreshCwIcon },
+  'core.schedule': { label: 'Schedule', Icon: ClockIcon },
   'core.manual': { label: 'Manual', Icon: MousePointerClickIcon },
   'core.form': { label: 'Form', Icon: ClipboardListIcon },
   'core.workflow_error': {
@@ -71,12 +65,17 @@ function TriggerIcons({
       </span>
     );
   return (
-    <span className="flex items-center gap-1.5 text-muted-foreground">
+    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground">
       {kinds.map((kind) => {
         const { label, Icon } = TRIGGERS[kind];
         return (
-          <span key={kind} title={label}>
-            <Icon aria-hidden="true" className="size-3.5" />
+          <span
+            key={kind}
+            aria-hidden="true"
+            className="inline-flex items-center gap-1.5 text-xs"
+          >
+            <Icon aria-hidden="true" className="size-3.5 shrink-0" />
+            {label}
           </span>
         );
       })}
@@ -209,6 +208,7 @@ export function WorkflowRow({
   workflow,
   actions,
   selectionControl,
+  selected,
   tags,
   rowMenu,
 }: Readonly<{
@@ -217,6 +217,7 @@ export function WorkflowRow({
   actions: WorkflowRowActions;
   rowMenu?: (workflowId: string, runnable: boolean) => ReactNode;
   selectionControl?: ReactNode;
+  selected: boolean;
   tags?: ReactNode;
 }>) {
   const showRuns = workspace.capabilities.includes('run:read');
@@ -234,6 +235,7 @@ export function WorkflowRow({
   // from `lg` the facts' wrapper dissolves (`contents`) into their columns.
   return (
     <Row
+      selected={selected}
       transition="none"
       onKeyDown={(event) => {
         runShortcut(event, run);

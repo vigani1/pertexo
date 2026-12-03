@@ -32,19 +32,21 @@ test("a duplicated tab is another tab: each warns about the other's unsaved work
   await page.goto(editor);
   await page.getByTestId('rf__node-' + nodeId).waitFor();
 
-  // `context.newPage` can't copy sessionStorage. A tab opened from a page does,
-  // which is what makes this the same as the browser's Duplicate tab.
+  // An opener copies sessionStorage at creation. Release it immediately so
+  // the editor runs in an independent tab with that copied state.
   await page.evaluate(() => {
     sessionStorage.setItem('duplicate-proof', 'copied');
   });
   const [duplicate] = await Promise.all([
     page.context().waitForEvent('page'),
     page.evaluate((url) => {
-      window.open(url);
+      const opened = window.open(url, '_blank');
+      if (opened) opened.opener = null;
     }, editor),
   ]);
   duplicate.setDefaultTimeout(15_000);
   await duplicate.getByTestId('rf__node-' + nodeId).waitFor();
+  expect(await duplicate.evaluate(() => window.opener === null)).toBe(true);
   expect(
     await duplicate.evaluate(() => sessionStorage.getItem('duplicate-proof')),
   ).toBe('copied');

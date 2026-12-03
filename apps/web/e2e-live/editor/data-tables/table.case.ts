@@ -276,6 +276,7 @@ for (const width of [1280, 375])
         columnBindings: { key: 'key', amount: 'amount' },
       });
     const version = await publishSingleStep(page, workflow);
+    // react-doctor-disable-next-line react-doctor/server-sequential-independent-await -- Starting a run depends on publication completing in the same editor.
     const runId = await startSingleStep(page, {});
     await waitForRun(page, workspaceId, runId, 'succeeded');
     await page.goto(`/w/${workspaceId}/data-tables/${table.id}`);

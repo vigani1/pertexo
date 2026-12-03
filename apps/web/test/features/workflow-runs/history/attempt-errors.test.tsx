@@ -95,6 +95,7 @@ it.each(['failed', 'timed_out'] as const)(
     expect(
       within(why).getByText('Add the required Authorization header.'),
     ).toBeVisible();
+    expect(within(why).getByText(/correct it in Replay/u)).toBeVisible();
     expect(within(why).getByText('execution.attempt_invalid')).toBeVisible();
   },
 );

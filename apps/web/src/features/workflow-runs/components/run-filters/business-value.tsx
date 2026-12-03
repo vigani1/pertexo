@@ -37,7 +37,7 @@ export function BusinessValueFilter({
           <Button
             type="button"
             variant="filter"
-            className="col-span-2 w-full justify-start sm:col-span-1 sm:w-auto"
+            className="col-span-2 w-full justify-start sm:col-span-1 sm:w-44"
             // The visible words lead the name, so a voice command that
             // says them finds the button.
             aria-label={
@@ -49,7 +49,7 @@ export function BusinessValueFilter({
         }
       >
         <TagIcon aria-hidden="true" />
-        <span className="max-w-48 truncate">
+        <span className="min-w-0 flex-1 truncate text-left">
           {applied === undefined ? 'Any run value' : `${applied} = …`}
         </span>
         <ChevronDownIcon aria-hidden="true" className="opacity-60" />

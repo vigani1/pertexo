@@ -127,7 +127,7 @@ export async function beforeAllFixture1() {
   authoring = createWorkflowAuthoringStore(apiConfig, {
     definitionCatalog: triggerCatalog,
     executableCompiler: (graph) => ({
-      checksum: `wf:sha256:${createHash('sha256')
+      checksum: `wf:sha256:v2:${createHash('sha256')
         .update(JSON.stringify(graph))
         .digest('hex')}`,
       executableJson: {
@@ -166,7 +166,7 @@ export async function beforeAllFixture1() {
       workspaceId,
       workflowId,
       JSON.stringify({ settings: {}, nodes: [], edges: [] }),
-      `wf:sha256:${'a'.repeat(64)}`,
+      `wf:sha256:v2:${'a'.repeat(64)}`,
       actorId,
     ],
   );

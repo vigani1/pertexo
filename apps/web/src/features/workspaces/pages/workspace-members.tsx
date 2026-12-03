@@ -228,6 +228,9 @@ export function WorkspaceMembersPage({
           onSearchChange({ ...search, invite: true });
         }}
       />
+      <Disclosure summary="Compare roles">
+        <RolesMatrix yourRole={workspace.role} />
+      </Disclosure>
       {canManage ? (
         <Disclosure
           defaultOpen={search.tab === 'invitations'}
@@ -271,9 +274,6 @@ export function WorkspaceMembersPage({
         members={memberItems}
         search={q}
       />
-      <Disclosure summary="Compare roles">
-        <RolesMatrix yourRole={workspace.role} />
-      </Disclosure>
       {canManage && (issuanceAvailable ?? false) ? (
         <InvitePeopleSheet
           open={

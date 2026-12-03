@@ -3,8 +3,10 @@ import type { ComponentProps } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
+  SheetBody,
   SheetContent,
   SheetDescription,
+  SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
 
@@ -27,16 +29,20 @@ export function PortabilityAccessDeniedDialog({
         if (!nextOpen) onClose();
       }}
     >
-      <SheetContent variant="form" finalFocus={finalFocus}>
-        <SheetTitle>
-          {operation === 'import' ? 'Import workflow' : 'Export workflow'}
-        </SheetTitle>
-        <SheetDescription>
-          {operation === 'import'
-            ? 'Access changed. The file, preview and retained command have been cleared.'
-            : 'Access changed. The reviewed source has been cleared.'}
-        </SheetDescription>
-        <SheetFooter className="mt-5">
+      <SheetContent closeLabel="Dismiss drawer" finalFocus={finalFocus}>
+        <SheetHeader>
+          <SheetTitle>
+            {operation === 'import' ? 'Import workflow' : 'Export workflow'}
+          </SheetTitle>
+        </SheetHeader>
+        <SheetBody>
+          <SheetDescription>
+            {operation === 'import'
+              ? 'Access changed. The file, preview and retained command have been cleared.'
+              : 'Access changed. The reviewed source has been cleared.'}
+          </SheetDescription>
+        </SheetBody>
+        <SheetFooter>
           <Button variant="ghost" onClick={onClose}>
             Cancel
           </Button>

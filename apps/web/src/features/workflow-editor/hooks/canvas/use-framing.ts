@@ -261,14 +261,18 @@ function useRevealProposal({
   }, [flow, nodesInitialized, proposalOpen, reveal]);
 }
 
-function readCanvasArea(container: HTMLElement | null): Box | undefined {
+/** The visible canvas in flow viewport coordinates, with its screen origin. */
+export function readCanvasArea(container: HTMLElement | null) {
   if (container === null) return undefined;
   const canvas = container.getBoundingClientRect();
   if (canvas.width === 0 || canvas.height === 0) return undefined;
   const covers = [...document.querySelectorAll(`[${CANVAS_COVER_ATTRIBUTE}]`)]
     .filter((element) => getComputedStyle(element).visibility === 'visible')
     .map((element) => element.getBoundingClientRect());
-  return uncoveredArea(canvas, covers);
+  return {
+    ...uncoveredArea(canvas, covers),
+    screenOrigin: { x: canvas.left, y: canvas.top },
+  };
 }
 
 function useRevealOnResize(

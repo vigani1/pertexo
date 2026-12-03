@@ -58,7 +58,7 @@ function version(
     versionNumber: number,
     graph: graph(nodes),
     graphDigest: String(number).repeat(64),
-    checksum: `wf:sha256:${'9c1e44ab07f2'.repeat(5)}${'a'.repeat(4)}`,
+    checksum: `wf:sha256:v2:${'9c1e44ab07f2'.repeat(5)}${'a'.repeat(4)}`,
     publishedAt,
     publishedBy,
   };

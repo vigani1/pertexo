@@ -65,20 +65,19 @@ const DATA_TABLE_ASSISTANT_INPUTS = {
   delete: ['query'],
 } as const;
 export const DATA_TABLE_DEFINITIONS: readonly NodeDefinitionRegistration[] = [
-  ...DATA_TABLE_OPERATIONS.map((operation) => registerTable(operation, 1)),
-  registerTable('find', FIND_ROWS_V2.version),
+  ...DATA_TABLE_OPERATIONS.map(registerTable),
 ];
 
 function registerTable(
   operation: (typeof DATA_TABLE_OPERATIONS)[number],
-  version: number,
 ): NodeDefinitionRegistration {
-  const definition = Object.freeze({ key: `core.table_${operation}`, version });
+  const definition =
+    operation === 'find'
+      ? FIND_ROWS_V2
+      : Object.freeze({ key: `core.table_${operation}`, version: 1 });
   const inputSchema = DATA_TABLE_INPUT_SCHEMAS[operation];
   const configSchema =
-    version === FIND_ROWS_V2.version
-      ? dataTableFindConfigSchema
-      : dataTableConfigSchema;
+    operation === 'find' ? dataTableFindConfigSchema : dataTableConfigSchema;
   const manifest: NodeManifest = Object.freeze({
     definition,
     family: operation === 'find' ? 'transform' : 'action',
@@ -110,7 +109,7 @@ function registerTable(
         visible: [
           'table',
           'columnBindings',
-          ...(version === FIND_ROWS_V2.version ? ['tableId'] : []),
+          ...(operation === 'find' ? ['tableId'] : []),
         ],
         masked: [],
       },

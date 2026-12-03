@@ -196,7 +196,6 @@ it.each([
           CONNECTION_SELF_MANAGED_KEY: newKey.key,
           CONNECTION_SELF_MANAGED_KEY_VERSION: newKey.version,
           CONNECTION_SELF_MANAGED_PREVIOUS_KEYS: JSON.stringify(previous),
-          CONNECTION_LOCAL_KEY: undefined,
           CONNECTION_KMS_KEY_REFERENCE: undefined,
           CONNECTION_KMS_REGION: undefined,
           CONNECTION_KMS_ENDPOINT: undefined,

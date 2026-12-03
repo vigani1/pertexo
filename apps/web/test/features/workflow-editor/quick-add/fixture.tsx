@@ -7,14 +7,14 @@ import { graphWithMappingNodes } from '../../../support/fixtures/editor-graph';
 import { mappingDefinition } from '../../../support/fixtures/workflow-editor';
 export const conditionDefinition = {
   ...mappingDefinition,
-  definition: { key: 'core.condition', version: 1 },
+  definition: { key: 'core.condition', version: 2 },
   family: 'logic',
   ports: { inputs: ['in'], outputs: ['true', 'false'] },
 } satisfies NodeDefinitionCatalogItem;
 
 export const mergeDefinition = {
   ...mappingDefinition,
-  definition: { key: 'core.merge', version: 1 },
+  definition: { key: 'core.merge', version: 2 },
   family: 'logic',
   ports: { inputs: ['branch-01', 'branch-02'], outputs: ['out'] },
 } satisfies NodeDefinitionCatalogItem;

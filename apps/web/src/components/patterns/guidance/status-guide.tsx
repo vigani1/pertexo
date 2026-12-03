@@ -33,12 +33,14 @@ export function StatusGuide({
   title = 'What these mean',
   sections,
   compact = false,
+  variant = 'quiet',
   className,
 }: Readonly<{
   title?: string;
   sections: readonly GuideSection[];
   /** On a phone, only the question mark, so a toolbar keeps to one row. */
   compact?: boolean;
+  variant?: 'quiet' | 'outline';
   className?: string;
 }>) {
   return (
@@ -47,7 +49,7 @@ export function StatusGuide({
         render={
           <Button
             type="button"
-            variant="quiet"
+            variant={variant}
             size="xs"
             className={className}
           />

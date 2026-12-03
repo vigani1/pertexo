@@ -1,6 +1,6 @@
 import { useRouteContext } from '@tanstack/react-router';
 import { FormPage } from '@/features/forms/pages/published-form';
-import { Notice } from '@/components/patterns/notices/inline-notice';
+import { UnavailablePage } from '@/components/patterns/states/unavailable-page';
 export function PublicFormRoute() {
   const { publicForm } = useRouteContext({ from: '/forms/$publicId' });
   return (
@@ -15,10 +15,11 @@ export function PublicFormRoute() {
           Pertexo
         </p>
         {publicForm === null ? (
-          <Notice tone="warning">
-            This form link is incomplete or invalid. Ask its owner for a current
-            link.
-          </Notice>
+          <UnavailablePage
+            heading="Form"
+            title="This form link is incomplete or invalid."
+            description="Ask its owner for a current link."
+          />
         ) : (
           <FormPage
             key={

@@ -96,11 +96,10 @@ Do not pretend to measure randomness from a supplied key. Correct byte length
 and refusal of known public fixtures are checks; secure generation and custody
 remain part of the installation procedure.
 
-Keep legacy `CONNECTION_ENCRYPTION_MODE=local` plus `CONNECTION_LOCAL_KEY` as a
-development/test-only compatibility input, normalized by the same parser into
-the self-managed provider. Reject it when deployed and reject mixing legacy and
-canonical variables. New examples use the canonical names. This is one provider
-with a bounded input compatibility rule, not a second encryption implementation.
+Use `CONNECTION_ENCRYPTION_MODE=self-managed` with
+`CONNECTION_SELF_MANAGED_KEY` and `CONNECTION_SELF_MANAGED_KEY_VERSION` for
+development and deployment. The configuration parser refuses the retired
+`local` mode and `CONNECTION_LOCAL_KEY`.
 
 No auto-generated master key at API/worker startup: separate processes could
 generate different keys, and the runtime containers are read-only.
@@ -116,11 +115,9 @@ that version selects the current or previous master key. Do not add a second
 version field or another serialized wrapper. Bind wrapping to the existing
 connection/webhook associated data and reject an unexpected provider reference.
 
-Read legacy `local:development` wraps through the same implementation when the
-configured ring contains their actual inner version `local:development`. Do not
-try each key until one succeeds or guess a version. A private legacy key can be
-supplied explicitly for compatibility; the public development key remains
-forbidden when deployed. Test old stored bytes, not just newly generated data.
+The verifier refuses the retired outer `local:development` provider reference.
+`local:development` can still be an inner key-version label in the configured
+ring. Rotation uses each wrap's recorded inner version.
 
 Routine rotation is a coordinated restart:
 
@@ -157,8 +154,8 @@ introduce exports only with real callers in the same PR.
 | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | integrations `security/key-ring.ts` (new)                                    | Shared current/previous key configuration validation and types. Reuse it in the envelope helper and API/worker identity parsers; keep each environment-variable prefix in its owning configuration parser.                      |
 | integrations `security/application-secret-envelope.ts`                       | Existing authenticated application-secret encryption; accept the validated ring without duplicating crypto. Retain validation for direct public callers.                                                                        |
-| integrations `credentials/self-managed-key-provider.ts` (rename)             | Current-key wrapping, exact-version unwrapping and legacy stored-reference support. Implements the existing `EnvelopeKeyProviderCore`; no database imports.                                                                     |
-| integrations `credentials/runtime.ts`                                        | One environment parser and factory for both providers, with legacy-input normalization and deployed policy.                                                                                                                     |
+| integrations `credentials/self-managed-key-provider.ts` (rename)             | Current-key wrapping and exact-version unwrapping. Implements the existing `EnvelopeKeyProviderCore`; no database imports.                                                                     |
+| integrations `credentials/runtime.ts`                                        | One environment parser and factory for both providers, with deployed policy.                                                                                                                     |
 | integrations `credentials/verify-stored-keys.ts` (new)                       | Checks an async stream of typed wrapped-key records against the selected provider. Owns provider compatibility, authenticated self-managed unwrap and safe failures. No SQL, Nest or process environment reads.                 |
 | integrations `webhooks/crypto.ts`, `server.ts`                               | Share the provider for webhook secrets; expose only the server interfaces the callers actually need.                                                                                                                            |
 | database `platform/encryption/keys.repository.ts` (new), `platform/index.ts` | Read-only, bounded stream of retained wrapped-key records using the existing maintenance role and pool runtime. No encryption, JSON-envelope decoding or provider-selection rules in SQL.                                       |
@@ -218,7 +215,7 @@ under a correct version name, corruption and context mismatches without opening
 the integration credential itself. It also detects a retained KMS wrap before
 any writes occur. There is no persistent verifier record or secret fingerprint.
 
-In KMS mode, refuse known self-managed/legacy local references, but preserve the
+In KMS mode, refuse self-managed and retired local references. Preserve the
 existing KMS encryption/decryption path. Do not introduce a KMS call for every
 historical secret on startup, or claim that the metadata check proves KMS
 permissions, key availability or decryptability. Existing KMS tests and owner
@@ -346,7 +343,7 @@ The ADR amendment lands with the complete deployment gate.
 
 - [x] 1. Shared key-ring rules and provider naming. Consolidate current/previous
   key validation, reject duplicates, rename the provider separately, add
-  versioned wrapping and legacy-byte tests, update API/worker consumers. Keep
+  versioned wrapping and stored-envelope tests, update API/worker consumers. Keep
   the deployed self-managed gate closed until the full serving gate exists.
 - [x] 2. Read-only stored-key verification. Add the maintenance repository,
   crypto verifier, worker check before context creation and release preflight
@@ -376,13 +373,13 @@ authorization for this feature; merge by rebase only after existing CI is green.
 | Behavior                                                    | Required evidence                                                                                                                                                                                           |
 | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | New wraps use current version; previous versions still open | Connection and webhook crypto tests, distinct random master keys, restart with the parsed ring.                                                                                                             |
-| Legacy bytes remain readable                                | Fixed old envelope representation and legacy mode/config normalization; no fallback-key trial.                                                                                                              |
+| Retired local format is refused | Fixed old provider-reference envelope and old environment configuration are rejected. The inner key-version label remains valid with the self-managed provider. |
 | Configuration failures                                      | Missing pair, wrong length, invalid JSON/version, more than eight previous keys, duplicate version/key, mixed modes and decoded public fixture in every ring position.                                      |
 | Shared helper consumers                                     | Existing invitation and authentication-mail tests pass after parser consolidation; their variables and stored envelopes remain compatible.                                                                  |
 | Wrong key with correct version                              | Authenticate existing wrapped data keys and fail before polling, queue consumption, readiness or serving.                                                                                                   |
 | Coverage                                                    | Multiple workspaces, several pages, connection-only and webhook-only rows, old/revoked versions, missing historical key, empty database and corrupted later-page wrap.                                      |
 | Database authority and lifetime                             | Real app login cannot gain global reads; maintenance can read both tables; snapshot, timeout, abort and iterator cancellation release resources.                                                            |
-| Provider mismatch                                           | KMS rows block self-managed startup; self-managed/legacy rows block KMS startup; no row mutation or new secrets written.                                                                                    |
+| Provider mismatch                                           | KMS rows block self-managed startup; self-managed rows block KMS startup, and retired local rows block both modes; no row mutation or new secrets written.                                                                                    |
 | Deployment                                                  | KMS defaults still parse; self-managed needs no AWS encryption settings; both runtime env files match; unused fields omitted; verification precedes all serving starts and preserves migration uncertainty. |
 | Lifecycle                                                   | Worker verifier runs before Nest factories; no worker background task on failure; API startup does not depend on worker health and receives no maintenance URL.                                             |
 | Restore                                                     | Correct separately supplied ring works; wrong/missing key preserves restore fence; secret bytes usable after real database/object restoration.                                                              |

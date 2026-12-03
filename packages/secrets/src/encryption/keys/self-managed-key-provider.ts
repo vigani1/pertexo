@@ -11,10 +11,9 @@ import type {
 const MAX_WRAPPED_DATA_KEY_BYTES = 1_024;
 
 const KEY_REFERENCE = 'self-managed';
-const LEGACY_REFERENCE = 'local:development';
 
 export function isSelfManagedKeyReference(reference: string): boolean {
-  return reference === KEY_REFERENCE || reference === LEGACY_REFERENCE;
+  return reference === KEY_REFERENCE;
 }
 
 /** Wraps data keys locally; the deployment gate belongs to startup configuration. */
@@ -69,13 +68,6 @@ export class SelfManagedEnvelopeKeyProvider<
       const sealed: unknown = JSON.parse(
         Buffer.from(encryptedDataKey).toString('utf8'),
       );
-      const invalidLegacyEnvelope =
-        keyReference === LEGACY_REFERENCE &&
-        (typeof sealed !== 'object' ||
-          sealed === null ||
-          !('keyVersion' in sealed) ||
-          sealed.keyVersion !== LEGACY_REFERENCE);
-      if (invalidLegacyEnvelope) throw this.failure();
       // The envelope validates its opaque stored representation at this boundary.
       const encoded = this.envelope.open(
         sealed,

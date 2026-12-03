@@ -6,6 +6,8 @@ import {
   SheetTitle,
   SheetDescription,
   SheetFooter,
+  SheetHeader,
+  SheetBody,
 } from '@/components/ui/sheet';
 import type {
   CommentDraftChange,
@@ -244,15 +246,19 @@ function CommentLeaveDialog({
         if (!open && guard.blocker.status === 'blocked') guard.blocker.reset();
       }}
     >
-      <SheetContent variant="form">
-        <SheetTitle>
-          {guard.unresolved
-            ? 'Resolve the discussion change before leaving'
-            : 'Discard the unfinished discussion?'}
-        </SheetTitle>
-        <SheetDescription>
-          {commentLeaveReason(guard.unresolved, guard.uncertain)}
-        </SheetDescription>
+      <SheetContent closeLabel="Dismiss drawer">
+        <SheetHeader>
+          <SheetTitle>
+            {guard.unresolved
+              ? 'Resolve the discussion change before leaving'
+              : 'Discard the unfinished discussion?'}
+          </SheetTitle>
+        </SheetHeader>
+        <SheetBody>
+          <SheetDescription>
+            {commentLeaveReason(guard.unresolved, guard.uncertain)}
+          </SheetDescription>
+        </SheetBody>
         <SheetFooter>
           <Button
             variant="ghost"

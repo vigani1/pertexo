@@ -38,7 +38,7 @@ function graph(routedPorts = ports, setup = categories) {
       { ...classify, config: { ...classify.config, categories: setup } },
       ...routedPorts.map((port) => ({
         id: `route-${port}`,
-        definition: { key: 'core.set', version: 1 },
+        definition: { key: 'core.set', version: 2 },
         configVersion: 1,
         position: { x: 0, y: 0 },
         config: {},
@@ -250,7 +250,7 @@ it('brings a selected category into its enclosing Parallel merge after recovery'
         {
           ...classify,
           id: 'merge',
-          definition: { key: 'core.merge', version: 1 },
+          definition: { key: 'core.merge', version: 2 },
           config: { parallelNodeId: 'parallel', policy: { kind: 'all' } },
           inputMappings: {},
           connectionRefs: {},

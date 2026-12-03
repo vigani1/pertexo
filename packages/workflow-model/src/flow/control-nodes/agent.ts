@@ -2,7 +2,6 @@ import {
   boundedNodeJsonRecordSchema,
   dataTableConfigSchema,
   dataTableFindConfigSchema,
-  FIND_ROWS_V1,
   FIND_ROWS_V2,
   MODEL_IDENTIFIER_MAX_CHARACTERS,
 } from '@pertexo/node-sdk';
@@ -15,10 +14,8 @@ import {
 import { approvalConfigSchema } from '../pending-tasks/approval.js';
 import { PENDING_TASK_LIMITS } from '../pending-tasks/pending-task-limits.js';
 
-export const AGENT_STEP = Object.freeze({ key: 'ai.agent', version: 1 });
-export const AGENT_STEP_V2 = Object.freeze({ key: AGENT_STEP.key, version: 2 });
-export const AGENT_STEP_V3 = Object.freeze({ key: AGENT_STEP.key, version: 3 });
-export const AGENT_FIND_ROWS = FIND_ROWS_V1;
+export const AGENT_STEP = Object.freeze({ key: 'ai.agent', version: 3 });
+export const AGENT_FIND_ROWS = FIND_ROWS_V2;
 export const AGENT_INSERT_ROW = Object.freeze({
   key: 'core.table_insert',
   version: 1,
@@ -83,13 +80,6 @@ const writePermission = z.discriminatedUnion('kind', [
   }),
 ]);
 
-const legacyFindTool = toolSetup.extend({
-  definition: z.strictObject({
-    key: z.literal(FIND_ROWS_V1.key),
-    version: z.literal(FIND_ROWS_V1.version),
-  }),
-});
-
 const idBoundFindTool = toolSetup.extend({
   definition: z.strictObject({
     key: z.literal(FIND_ROWS_V2.key),
@@ -98,85 +88,60 @@ const idBoundFindTool = toolSetup.extend({
   config: dataTableFindConfigSchema,
 });
 
-function agentConfig(findTool: typeof legacyFindTool | typeof idBoundFindTool) {
-  return z
-    .strictObject({
-      model: z
-        .string()
-        .trim()
-        .min(1)
-        .max(MODEL_IDENTIFIER_MAX_CHARACTERS)
-        .meta({ title: 'Model identifier' }),
+const agentToolConfigSchema = z.union([
+  toolSetup.extend({
+    definition: z.strictObject({
+      key: z.literal(WORKFLOW_CALL.key),
+      version: z.literal(WORKFLOW_CALL.version),
+    }),
+    config: workflowCallConfigSchema.extend({
+      input: callableTypeStructuralSchema.refine(
+        (type) => type.type === 'object',
+      ),
+    }),
+    writePermission,
+  }),
+  idBoundFindTool,
+  toolSetup.extend({
+    definition: z.strictObject({
+      key: z.literal(AGENT_INSERT_ROW.key),
+      version: z.literal(AGENT_INSERT_ROW.version),
+    }),
+    writePermission,
+  }),
+  toolSetup.extend({
+    definition: z.strictObject({
+      key: z.literal(AGENT_SEND_SLACK_MESSAGE.key),
+      version: z.literal(AGENT_SEND_SLACK_MESSAGE.version),
+    }),
+    config: z.strictObject({
+      channelId: z.string().min(1).meta({ title: 'Slack channel ID' }),
       timeoutMillis: z
         .number()
         .int()
         .positive()
-        .max(AGENT_TIMEOUT_MAX_MILLIS)
-        .meta({ title: 'Agent deadline' })
-        .optional(),
-      tool: z.union([
-        toolSetup.extend({
-          definition: z.strictObject({
-            key: z.literal(WORKFLOW_CALL.key),
-            version: z.literal(WORKFLOW_CALL.version),
-          }),
-          config: workflowCallConfigSchema.extend({
-            input: callableTypeStructuralSchema.refine(
-              (type) => type.type === 'object',
-            ),
-          }),
-          writePermission,
-        }),
-        findTool,
-        toolSetup.extend({
-          definition: z.strictObject({
-            key: z.literal(AGENT_INSERT_ROW.key),
-            version: z.literal(AGENT_INSERT_ROW.version),
-          }),
-          writePermission,
-        }),
-        toolSetup.extend({
-          definition: z.strictObject({
-            key: z.literal(AGENT_SEND_SLACK_MESSAGE.key),
-            version: z.literal(AGENT_SEND_SLACK_MESSAGE.version),
-          }),
-          config: z.strictObject({
-            channelId: z.string().min(1).meta({ title: 'Slack channel ID' }),
-            timeoutMillis: z
-              .number()
-              .int()
-              .positive()
-              .meta({ title: 'Slack timeout' }),
-          }),
-          writePermission,
-        }),
-      ]),
-    })
-    .refine(
-      ({ tool, timeoutMillis }) => approvalFitsDeadline(tool, timeoutMillis),
-      {
-        path: ['timeoutMillis'],
-        message: 'The Agent deadline must exceed the tool approval expiry.',
-      },
-    );
-}
-export const agentConfigV1Schema = agentConfig(legacyFindTool);
-export const agentConfigV2Schema = agentConfig(idBoundFindTool);
-export const agentConfigSchema = z.union([
-  agentConfigV1Schema,
-  agentConfigV2Schema,
+        .meta({ title: 'Slack timeout' }),
+    }),
+    writePermission,
+  }),
 ]);
 
-export type AgentConfig = z.output<typeof agentConfigSchema>;
-
-export const agentConfigV3Schema = z
+export const agentConfigSchema = z
   .strictObject({
-    model: agentConfigV2Schema.shape.model,
-    timeoutMillis: agentConfigV2Schema.shape.timeoutMillis,
-    tools: z
-      .array(agentConfigV2Schema.shape.tool)
+    model: z
+      .string()
+      .trim()
       .min(1)
-      .max(AGENT_TOOL_LIMITS.tools),
+      .max(MODEL_IDENTIFIER_MAX_CHARACTERS)
+      .meta({ title: 'Model identifier' }),
+    timeoutMillis: z
+      .number()
+      .int()
+      .positive()
+      .max(AGENT_TIMEOUT_MAX_MILLIS)
+      .meta({ title: 'Agent deadline' })
+      .optional(),
+    tools: z.array(agentToolConfigSchema).min(1).max(AGENT_TOOL_LIMITS.tools),
   })
   .refine(
     ({ tools }) =>
@@ -195,7 +160,8 @@ export const agentConfigV3Schema = z
     },
   );
 
-export type AgentToolConfig = AgentConfig['tool'];
+export type AgentConfig = z.output<typeof agentConfigSchema>;
+export type AgentToolConfig = AgentConfig['tools'][number];
 
 function approvalFitsDeadline(
   tool: Readonly<{
@@ -217,24 +183,9 @@ export function readAgentConfig(
     definition: Readonly<{ key: string; version: number }>;
     config: unknown;
   }>,
-):
-  | Readonly<{
-      model: string;
-      timeoutMillis?: number | undefined;
-      tools: readonly AgentToolConfig[];
-    }>
-  | undefined {
+): AgentConfig | undefined {
   if (!isAgentDefinition(node.definition)) return undefined;
-  if (node.definition.version === AGENT_STEP_V3.version)
-    return agentConfigV3Schema.safeParse(node.config).data;
-  const schema =
-    node.definition.version === AGENT_STEP_V2.version
-      ? agentConfigV2Schema
-      : agentConfigV1Schema;
-  const settings = schema.safeParse(node.config).data;
-  if (settings === undefined) return undefined;
-  const { tool, ...config } = settings;
-  return { ...config, tools: [tool] };
+  return agentConfigSchema.safeParse(node.config).data;
 }
 
 export const agentToolCallSchema = z.strictObject({
@@ -257,9 +208,7 @@ export function isAgentDefinition(
 ): boolean {
   return (
     definition?.key === AGENT_STEP.key &&
-    (definition.version === AGENT_STEP.version ||
-      definition.version === AGENT_STEP_V2.version ||
-      definition.version === AGENT_STEP_V3.version)
+    definition.version === AGENT_STEP.version
   );
 }
 

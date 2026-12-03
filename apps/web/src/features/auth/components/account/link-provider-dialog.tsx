@@ -9,6 +9,8 @@ import { Button } from '@/components/ui/button';
 import {
   Sheet,
   SheetContent,
+  SheetBody,
+  SheetHeader,
   SheetDescription,
   SheetTitle,
 } from '@/components/ui/sheet';
@@ -182,53 +184,60 @@ export function LinkProviderDialog({
         if (!open) close();
       }}
     >
-      <SheetContent variant="form" aria-busy={pending || undefined}>
-        <SheetTitle>Add a sign-in method</SheetTitle>
-        <SheetDescription>
-          {`Confirm it’s you, then we send you to the provider to connect it. Both steps need to finish within ${formatTimeSpan(FRESH_SIGN_IN_WINDOW_MILLIS / 1_000)}.`}
-        </SheetDescription>
+      <SheetContent
+        closeLabel="Dismiss drawer"
+        aria-busy={pending || undefined}
+      >
+        <SheetHeader>
+          <SheetTitle>Add a sign-in method</SheetTitle>
+          <SheetDescription>
+            {`Confirm it’s you, then we send you to the provider to connect it. Both steps need to finish within ${formatTimeSpan(FRESH_SIGN_IN_WINDOW_MILLIS / 1_000)}.`}
+          </SheetDescription>
+        </SheetHeader>
         {target === undefined ? (
-          <div className="mt-6">
+          <SheetBody>
             <SocialProviderGrid
               label="Choose a provider"
               providers={providers}
               disabled={false}
               onSelect={setTarget}
             />
-          </div>
+          </SheetBody>
         ) : (
           <form
             noValidate
-            className="mt-6 flex flex-col gap-4"
+            className="flex min-h-0 flex-1 flex-col"
             onSubmit={(event) => void submit(event)}
           >
-            {sources.length > 1 ? (
-              <SourcePicker
-                sources={sources}
-                source={source}
-                disabled={pending}
-                onChange={(next) => {
-                  setSourceId(next);
-                  fields.reset();
-                  link.clearFailure();
-                }}
-              />
-            ) : null}
-            {confirmsWithPassword ? (
-              <PasswordField
-                id="link-current-password"
-                label="Current password"
-                autoComplete="current-password"
-                disabled={pending}
-                {...fields.field('password')}
-                {...fields.control('password')}
-              />
-            ) : null}
-            <MethodConfirmationHint source={source} />
-            {failure === undefined ? null : (
-              <Notice tone="destructive">{failure}</Notice>
-            )}
-            <SheetFooter className="mt-2">
+            <SheetBody className="flex flex-col gap-4">
+              {sources.length > 1 ? (
+                <SourcePicker
+                  sources={sources}
+                  source={source}
+                  disabled={pending}
+                  onChange={(next) => {
+                    setSourceId(next);
+                    fields.reset();
+                    link.clearFailure();
+                  }}
+                />
+              ) : null}
+              {confirmsWithPassword ? (
+                <PasswordField
+                  id="link-current-password"
+                  label="Current password"
+                  autoComplete="current-password"
+                  disabled={pending}
+                  {...fields.field('password')}
+                  {...fields.control('password')}
+                />
+              ) : null}
+              <MethodConfirmationHint source={source} />
+              {failure === undefined ? null : (
+                <Notice tone="destructive">{failure}</Notice>
+              )}
+            </SheetBody>
+            <SheetFooter>
               <Button type="button" variant="ghost" onClick={close}>
                 Cancel
               </Button>

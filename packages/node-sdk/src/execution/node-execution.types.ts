@@ -233,6 +233,14 @@ export interface NodeDefinitionRegistration {
     config: unknown,
   ) => readonly string[];
   readonly inputSchema: ZodType;
+  /** Pure checks across the parsed config and input, for setup feedback. */
+  readonly inputIssuesForConfig?: (
+    config: unknown,
+    input: unknown,
+  ) => readonly Readonly<{
+    path: readonly (string | number)[];
+    message: string;
+  }>[];
   readonly outputSchema: ZodType;
 }
 

@@ -36,7 +36,7 @@ it('upgrades a populated standalone test without changing its source identity or
       version = randomUUID(),
       run = randomUUID(),
       inputCase = randomUUID(),
-      checksum = `wf:sha256:${'a'.repeat(64)}`;
+      checksum = `wf:sha256:v2:${'a'.repeat(64)}`;
     await admin.query(
       "insert into app.users(id,email,display_name) values($1,$2,'Suite owner')",
       [user, `${user}@example.test`],

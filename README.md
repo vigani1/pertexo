@@ -192,8 +192,9 @@ pnpm db:generate
 
 `pnpm check` runs formatting, build, lint, typecheck, unused-code detection,
 generated-contract drift, the schema check and package-boundary checks.
-`pnpm test` runs the unit tests. `pnpm test:e2e` runs the browser tests against
-the mocked API.
+`pnpm test` runs the unit tests. The Code Runner tests need the same Python
+3.15.1 as CI and the application image, available as `python3.15` on your
+`PATH`. `pnpm test:e2e` runs the browser tests against the mocked API.
 
 ### Integration tests
 

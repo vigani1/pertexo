@@ -78,7 +78,7 @@ it.each(['changed identity', 'refused', 'unavailable'] as const)(
             throw new Error('The executable catalog is unavailable');
           return {
             ...testExecutableCompiler(graph),
-            checksum: `wf:sha256:${'f'.repeat(64)}`,
+            checksum: `wf:sha256:v2:${'f'.repeat(64)}`,
           };
         },
       },

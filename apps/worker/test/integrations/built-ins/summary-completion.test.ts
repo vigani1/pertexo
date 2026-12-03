@@ -6,8 +6,8 @@ import { executorFailureCompletion } from '../../../src/attempts/delivery/execut
 it('retains the built-in summary group limit as an ordinary actionable failure', async () => {
   const error: unknown = await createCoreNodeRegistry()
     .execute({
-      definition: { key: 'core.summarize', version: 1 },
-      executor: { key: 'core.summarize', version: 1 },
+      definition: { key: 'core.summarize', version: 2 },
+      executor: { key: 'core.summarize', version: 2 },
       config: { valuePath: '$.n', groupBy: '$.g', missing: 'error' },
       input: { items: Array.from({ length: 1500 }, (_, g) => ({ g, n: 1 })) },
       signal: new AbortController().signal,

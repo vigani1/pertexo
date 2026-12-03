@@ -24,7 +24,7 @@ export const FIRST_RUN_GREETING_MANIFEST: WorkflowPortableManifest = {
         id: 'greeting',
         definition: {
           key: 'core.set',
-          version: 1,
+          version: 2,
         },
         position: {
           x: 300,
@@ -104,7 +104,7 @@ export const FIRST_RUN_GREETING_MANIFEST: WorkflowPortableManifest = {
       },
       {
         key: 'core.set',
-        version: 1,
+        version: 2,
         configVersion: 1,
       },
       {

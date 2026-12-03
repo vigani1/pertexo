@@ -52,6 +52,7 @@ interface EvaluationRequest {
 
 export async function reviewAndApply(page: Page, options: EvaluationRequest) {
   const before = await readEditorDraft(page, options.path);
+  // react-doctor-disable-next-line react-doctor/server-sequential-independent-await -- The before snapshot must precede the proposal for the no-write assertion.
   const result = await requestProposal(page, options);
   expect(result).toMatchObject({
     kind: 'inspected',

@@ -92,10 +92,8 @@ export async function readPromotionSources(
     connectionIds,
   });
   const tableIdentities = nodes.flatMap((node) =>
-    workflowDataTableBindings(node).flatMap((binding) =>
-      binding.location === 'tool' && !binding.find
-        ? []
-        : [dataTableIdentity(binding.config)],
+    workflowDataTableBindings(node).map(({ config }) =>
+      dataTableIdentity(config),
     ),
   );
   const tables = await readTablesByIdentity(

@@ -72,7 +72,7 @@ test('selects a published error workflow, starts it with safe data, and follows 
       {
         ...createWorkflowNodeFixture({
           id: 'summary',
-          definition: { key: 'core.set', version: 1 },
+          definition: { key: 'core.set', version: 2 },
           position: { x: 250, y: 0 },
         }),
         inputMappings: {
@@ -115,7 +115,7 @@ test('selects a published error workflow, starts it with safe data, and follows 
       {
         ...createWorkflowNodeFixture({
           id: 'summarize',
-          definition: { key: 'core.summarize', version: 1 },
+          definition: { key: 'core.summarize', version: 2 },
           position: { x: 250, y: 0 },
         }),
         config: { valuePath: '$.amount', missing: 'error' },

@@ -1,4 +1,3 @@
-import { CORE_INLINE_DEFINITION_VERSION } from '@pertexo/workflow-model';
 import {
   NodeExecutorFailure,
   type CoreNodeExecutorRegistration,
@@ -12,10 +11,6 @@ export function inlineCoreExecutor(
 ): CoreNodeExecutorRegistration {
   return Object.freeze({
     ...registration,
-    executor: Object.freeze({
-      ...registration.executor,
-      version: CORE_INLINE_DEFINITION_VERSION,
-    }),
     ...binding,
   });
 }

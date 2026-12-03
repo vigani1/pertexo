@@ -113,16 +113,16 @@ Implementation follows the integration module rollout in F57.
    files. Start with `flow/{condition,switch,merge}`, `data/set` and
    `data/lists/{filter,sort}`. Cover bounded list and data transforms
    such as Text, Number and Date once their full configuration and pure
-   dependency closure pass the qualification checks. Keep each legacy
-   pin resolvable. Use the same kernel in the inline and attempt bindings
-   of a new version. First ship support with the setting off. Run the
+   dependency closure pass the qualification checks. Register only the
+   current inline definition for each qualified step. Use the same kernel in
+   its inline and attempt bindings. First ship support with the setting off. Run the
    proof against those versions before changing the default. Confirm
    that disabling the setting with work already queued preserves both
    pending retries and existing attempt deliveries.
 
 The editor's step picker selects the highest catalog version for a new step.
-Imported templates and existing draft nodes keep the versions they carry.
-Publication preserves those pins. The proof republishes fixture drafts after
+Curated templates use the current definitions. Publication requires pins
+available in the catalog. The proof republishes fixture drafts after
 selecting the inline versions so both executions use identical pins. XML and
 HTML use the attempt path because their parser dependencies are outside
 the reviewed import closure.

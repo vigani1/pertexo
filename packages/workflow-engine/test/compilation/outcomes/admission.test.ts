@@ -83,7 +83,7 @@ describe('attempt outcome production operations', () => {
     const expectedProviderKey = providerIdempotencyKey({
       invocationKey: setAttempt.invocationKey,
       namespace: 'pertexo.node-attempt',
-      operationIdentity: 'core.set@1',
+      operationIdentity: 'core.set@2',
       runId: 'run-1',
     });
     expect(setAttempt).toMatchObject({

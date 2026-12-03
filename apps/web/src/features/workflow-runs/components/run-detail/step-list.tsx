@@ -2,7 +2,7 @@ import { StatusMark } from '@/components/patterns/status/status-mark';
 import { cn } from '@/lib/class-names';
 import type { RunTimelineRow } from '../../model/timeline/runs';
 import { stepTag } from '../../model/step-inspection/copy';
-import { RunLoadingWave } from './timeline/loading-wave';
+import { Row } from '@/components/patterns/lists/row';
 
 /**
  * On phones the Thread tab is the run's steps as a list: each step's name,
@@ -22,7 +22,6 @@ export function RunStepList({
   selectedKey: string | undefined;
   onSelectStep: (key: string) => void;
 }>) {
-  const waiting = active && rows.every((row) => row.status === 'not_started');
   if (rows.length === 0)
     return (
       <p className="py-6 text-sm text-muted-foreground">
@@ -33,21 +32,20 @@ export function RunStepList({
     );
   return (
     <section aria-labelledby="run-steps-title" className="relative">
-      {waiting ? <RunLoadingWave /> : null}
       <h2
         id="run-steps-title"
         className="font-sans text-xs font-semibold text-subtle-foreground"
       >
         Steps
       </h2>
-      <ol className="relative mt-2 flex flex-col">
+      <ol className="mt-2 flex flex-col gap-1">
         {rows.map((row) => (
-          <li key={row.key}>
+          <Row key={row.key} frame="bare" selected={row.key === selectedKey}>
             <button
               type="button"
               aria-pressed={row.key === selectedKey}
               aria-label={`${row.label}: ${row.statusLabel}${row.attempts > 1 ? `, ${String(row.attempts)} attempts` : ''}`}
-              className="flex min-h-12 w-full items-center justify-between gap-3 border-t border-surface-ink/6 px-1 py-2 text-left outline-none focus-ring aria-pressed:bg-action-soft"
+              className="flex min-h-12 w-full items-center justify-between gap-3 rounded-[inherit] px-2 py-2 text-left outline-none focus-ring"
               onClick={() => {
                 onSelectStep(row.key);
               }}
@@ -65,7 +63,7 @@ export function RunStepList({
                 {row.attempts > 1 ? `×${String(row.attempts)}` : null}
               </span>
             </button>
-          </li>
+          </Row>
         ))}
       </ol>
     </section>

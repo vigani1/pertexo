@@ -1,3 +1,4 @@
+import { CORE_INLINE_DEFINITION_VERSION } from '@pertexo/workflow-model';
 import { generateSchemaDocument, type NodeManifest } from '@pertexo/node-sdk';
 import {
   CORE_BOUNDED_JSON_POLICY,
@@ -9,13 +10,9 @@ import {
   CORE_UNIQUE_INPUT_SCHEMA,
   CORE_UNIQUE_OUTPUT_SCHEMA,
 } from './unique.schemas.js';
-const CORE_UNIQUE_DEFINITION = Object.freeze({
+export const CORE_UNIQUE_DEFINITION = Object.freeze({
   key: 'core.unique',
-  version: 1,
-});
-export const CORE_UNIQUE_EXECUTOR = Object.freeze({
-  key: 'core.unique',
-  version: 1,
+  version: CORE_INLINE_DEFINITION_VERSION,
 });
 const semantics = Object.freeze([
   ...COLLECTION_SEMANTICS,
@@ -24,6 +21,7 @@ const semantics = Object.freeze([
 ] as const);
 const CORE_UNIQUE_MANIFEST: NodeManifest = Object.freeze({
   definition: CORE_UNIQUE_DEFINITION,
+  execution: 'inline',
   family: 'transform',
   display: Object.freeze({
     name: 'Remove duplicates',
@@ -46,7 +44,7 @@ const CORE_UNIQUE_MANIFEST: NodeManifest = Object.freeze({
   retryClass: 'safe',
   resourceClass: 'cpu',
   capabilities: Object.freeze([]),
-  executor: CORE_UNIQUE_EXECUTOR,
+  executor: CORE_UNIQUE_DEFINITION,
   executorAbi: 1,
   policyReferences: Object.freeze([
     CORE_BOUNDED_JSON_POLICY,

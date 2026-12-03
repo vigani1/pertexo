@@ -41,7 +41,7 @@ describe('core node catalog', () => {
       expectRecursivelyFrozen(manifest);
   });
 
-  it('keeps every queued core definition available', () => {
+  it('declares the steps that require attempt execution', () => {
     expect(
       CORE_NODE_DEFINITION_REGISTRATIONS.filter(
         ({ manifest }) => manifest.execution !== 'inline',
@@ -52,14 +52,11 @@ describe('core node catalog', () => {
     ).toEqual([
       'core.run_values@1',
       'core.create_file@1',
-      'core.table_find@1',
+      'core.table_find@2',
       'core.table_insert@1',
       'core.table_update@1',
       'core.table_upsert@1',
       'core.table_delete@1',
-      'core.table_find@2',
-      'core.text@1',
-      'core.number@1',
       'core.crypto@1',
       'core.hmac@1',
       'core.xml@1',
@@ -71,27 +68,14 @@ describe('core node catalog', () => {
       'core.approval@1',
       'core.workflow_error@1',
       'core.read_file@1',
-      'core.concat@1',
-      'core.take@1',
-      'core.batch@1',
-      'core.filter@1',
-      'core.sort@1',
-      'core.unique@1',
-      'core.summarize@1',
-      'core.date@1',
       'core.call@1',
       'core.schedule@1',
       'core.webhook@1',
       'core.wait@1',
       'core.foreach@1',
-      'core.merge@1',
       'core.parallel@1',
-      'core.switch@1',
-      'core.condition@1',
       'core.manual@1',
-      'core.set@1',
       'core.terminate@1',
-      'core.validate@1',
     ]);
   });
 

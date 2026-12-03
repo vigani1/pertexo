@@ -10,8 +10,14 @@ const run = (
   signal = new AbortController().signal,
 ) =>
   registry.execute({
-    definition: { key: `core.${key}`, version: 1 },
-    executor: { key: `core.${key}`, version: 1 },
+    definition: {
+      key: `core.${key}`,
+      version: key === 'text' || key === 'number' ? 2 : 1,
+    },
+    executor: {
+      key: `core.${key}`,
+      version: key === 'text' || key === 'number' ? 2 : 1,
+    },
     config,
     input,
     signal,

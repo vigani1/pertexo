@@ -4,7 +4,7 @@ import type { Pool } from 'pg';
 import type { DatabaseReadiness } from './database-platform.types.js';
 import { DatabaseNotReadyError } from './readiness.errors.js';
 
-export const EXPECTED_MIGRATION_HEAD = '0016_workflow_owned_input_cases.sql';
+export const EXPECTED_MIGRATION_HEAD = '0017_current_executable_checksums.sql';
 const MINIMUM_POSTGRES_MAJOR = 18;
 
 /**

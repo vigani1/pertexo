@@ -89,7 +89,7 @@ it.each([
         {
           id: 'send-receipt',
           label: 'Route request',
-          definition: { key, version: 1 },
+          definition: { key, version: key === 'core.switch' ? 2 : 1 },
           position: { x: 0, y: 0 },
           configVersion: 1,
           config,

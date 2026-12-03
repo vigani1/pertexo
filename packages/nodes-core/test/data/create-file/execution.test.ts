@@ -155,7 +155,7 @@ describe('Create file through the existing runtime', () => {
       fixture({ format: 'text' }, { message: 'hello' }).execute(),
     ).rejects.toMatchObject({ safeErrorCode: 'file.create_data' });
   });
-  it.each([null, {}, ['wrong'], [1], [null]])(
+  it.each(['orders', null, {}, ['wrong'], [1], [null]])(
     'refuses invalid CSV rows without creating an artifact (%j)',
     async (data) => {
       const state = fixture(csv, data);

@@ -29,6 +29,7 @@ test('table writes require test consent, execute as real previews and are skippe
   if (origin === undefined) throw new Error('Use the owned fixture');
   await registerEditorUser(page, request, origin, 'Table effect owner');
   const workspaceId = await createEditorWorkspace(page, 'Table test effects');
+  // react-doctor-disable-next-line react-doctor/server-sequential-independent-await -- Workspace creation finishes on this page before its CSRF cookie is read.
   const csrf = await readCsrfToken(page, {
     missingMessage: 'Owned CSRF cookie missing',
   });

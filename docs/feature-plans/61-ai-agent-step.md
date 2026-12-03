@@ -92,9 +92,9 @@ entry point, queue, role or worker type.
 
 ## Tests that prove it
 
-New Agent steps use version 3 and can configure several tools with distinct
-aliases. Each proposal uses the selected tool's published setup and approval
-rule. Versions 1 and 2 retain their one-tool configuration.
+Agent uses version 3 and configures one or more tools with distinct aliases.
+Each proposal uses the selected tool's published setup and approval rule.
+The single-tool versions 1 and 2 were retired before launch.
 
 The [live editor screenshot](evidence/f61/agent-multi-tool-setup-dark.png)
 shows the two-tool setup.

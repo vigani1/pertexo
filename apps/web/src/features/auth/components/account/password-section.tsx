@@ -4,6 +4,9 @@ import { Button } from '@/components/ui/button';
 import {
   Sheet,
   SheetContent,
+  SheetBody,
+  SheetFooter,
+  SheetHeader,
   SheetDescription,
   SheetTitle,
   SheetTrigger,
@@ -96,63 +99,72 @@ export function AccountPasswordSection({
           <SheetTrigger render={<Button variant="outline" size="sm" />}>
             {title}
           </SheetTrigger>
-          <SheetContent variant="form">
-            <SheetTitle>{title}</SheetTitle>
-            <SheetDescription>{description}</SheetDescription>
+          <SheetContent closeLabel="Dismiss drawer" closeDisabled={pending}>
+            <SheetHeader>
+              <SheetTitle>{title}</SheetTitle>
+              <SheetDescription>{description}</SheetDescription>
+            </SheetHeader>
             <form
               noValidate
-              className="mt-5 flex max-w-md flex-col gap-4"
+              className="flex min-h-0 flex-1 flex-col"
               onSubmit={(event) => void submit(event)}
             >
-              {hasPassword ? (
+              <SheetBody className="flex flex-col gap-4">
+                {hasPassword ? (
+                  <PasswordField
+                    id="account-current-password"
+                    label="Current password"
+                    autoComplete="current-password"
+                    disabled={pending}
+                    {...fields.field('current')}
+                    {...fields.control('current')}
+                  />
+                ) : null}
                 <PasswordField
-                  id="account-current-password"
-                  label="Current password"
-                  autoComplete="current-password"
+                  id="account-new-password"
+                  label="New password"
+                  autoComplete="new-password"
+                  minimumLength={MINIMUM_LENGTH}
                   disabled={pending}
-                  {...fields.field('current')}
-                  {...fields.control('current')}
+                  {...fields.field('password')}
+                  {...fields.control('password')}
                 />
-              ) : null}
-              <PasswordField
-                id="account-new-password"
-                label="New password"
-                autoComplete="new-password"
-                minimumLength={MINIMUM_LENGTH}
-                disabled={pending}
-                {...fields.field('password')}
-                {...fields.control('password')}
-              />
-              <PasswordField
-                id="account-confirm-password"
-                label="Confirm new password"
-                autoComplete="new-password"
-                disabled={pending}
-                {...fields.field('confirmation')}
-                {...fields.control('confirmation')}
-              />
-              {failure === undefined ? null : (
-                <AccountCommandFailure
-                  error={failure}
-                  action={
-                    hasPassword ? 'changing your password' : 'adding a password'
-                  }
-                  message={
-                    hasPassword && isApiError(failure) && failure.status === 400
-                      ? 'Your current password wasn’t accepted. Check it and try again.'
-                      : undefined
-                  }
+                <PasswordField
+                  id="account-confirm-password"
+                  label="Confirm new password"
+                  autoComplete="new-password"
+                  disabled={pending}
+                  {...fields.field('confirmation')}
+                  {...fields.control('confirmation')}
                 />
-              )}
-              <ProgressButton
-                type="submit"
-                variant="primary"
-                className="w-fit"
-                pending={pending}
-                pendingLabel="Saving…"
-              >
-                {title}
-              </ProgressButton>
+                {failure === undefined ? null : (
+                  <AccountCommandFailure
+                    error={failure}
+                    action={
+                      hasPassword
+                        ? 'changing your password'
+                        : 'adding a password'
+                    }
+                    message={
+                      hasPassword &&
+                      isApiError(failure) &&
+                      failure.status === 400
+                        ? 'Your current password wasn’t accepted. Check it and try again.'
+                        : undefined
+                    }
+                  />
+                )}
+              </SheetBody>
+              <SheetFooter>
+                <ProgressButton
+                  type="submit"
+                  variant="primary"
+                  pending={pending}
+                  pendingLabel="Saving…"
+                >
+                  {title}
+                </ProgressButton>
+              </SheetFooter>
             </form>
           </SheetContent>
         </Sheet>

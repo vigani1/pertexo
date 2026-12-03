@@ -1,5 +1,5 @@
 import { useMediaQuery } from '@/lib/hooks/use-media-query';
-import { cn } from '@/lib/class-names';
+import { StatusMark } from '@/components/patterns/status/status-mark';
 import type { WorkflowRunReadSummary } from '@pertexo/contracts';
 import { useEffect, useMemo, useRef } from 'react';
 import { CORE_IDLE_ENERGY, CoreOrb } from '@/components/patterns/core/orb';
@@ -15,6 +15,7 @@ import { LoomRunList } from './run-list';
 import { LoomThreadLinks } from './thread-links';
 import { LoomRenderer } from '../../model/loom/renderer';
 import { pluralWord } from '@/lib/format/count';
+import { FORMAT_LOCALE } from '@/lib/format/locale';
 
 function coreEnergy(liveCount: number): number {
   // Each live run quickens the Core, up to six.
@@ -36,7 +37,6 @@ export function RunLoom({
   laneTotals,
   currentRunning,
   currentWaiting,
-  converge = false,
 }: Readonly<{
   runs: readonly WorkflowRunReadSummary[];
   windowMs: number;
@@ -46,7 +46,6 @@ export function RunLoom({
   /** Exact runs per workflow in the window, when the statistics read has them. */
   currentRunning?: number | undefined;
   currentWaiting?: number | undefined;
-  converge?: boolean;
   laneTotals?: ReadonlyMap<string, number> | undefined;
 }>) {
   const nowMs = useNow({ intervalMs: CLOCK_TICK.chart, enabled: true });
@@ -69,6 +68,12 @@ export function RunLoom({
   )} over ${windowLabel}.`;
 
   const running = currentRunning ?? model.liveCount;
+  const waiting =
+    currentWaiting ??
+    model.lanes.some((lane) =>
+      lane.runs.some((run) => run.tone === 'waiting' && run.endMs === null),
+    );
+  const restingState = waiting ? 'waiting' : 'idle';
   const coarse = useMediaQuery('(pointer: coarse)');
   const height = loomHeight(model.lanes.length, coarse);
   return (
@@ -77,7 +82,7 @@ export function RunLoom({
         className="@container relative overflow-hidden transition-[height] duration-300 ease-out motion-reduce:transition-none"
         style={{ height }}
       >
-        <LoomCanvas model={model} label={summary} converge={converge} />
+        <LoomCanvas model={model} label={summary} nowMs={nowMs} />
         <LoomThreadLinks
           model={model}
           workspaceId={workspaceId}
@@ -86,7 +91,7 @@ export function RunLoom({
         />
         <div className="pointer-events-none absolute top-[28px] right-0 bottom-[30px] flex w-[56px] items-center justify-center @min-[640px]:top-[18px] @min-[640px]:w-[190px]">
           <CoreOrb
-            state={running > 0 ? 'live' : 'idle'}
+            state={running > 0 ? 'live' : restingState}
             energy={coreEnergy(running)}
             className={
               height >= LOOM_TALL_HEIGHT
@@ -94,18 +99,23 @@ export function RunLoom({
                 : 'size-12 @min-[640px]:size-28'
             }
           />
-          <p
-            className={cn(
-              'absolute inset-x-0 bottom-0 text-center font-mono text-caption font-semibold @max-[639px]:hidden',
-              // Live work is the one thing here that earns colour.
-              running > 0 ? 'text-glint' : 'text-subtle-foreground',
-            )}
-          >
-            {String(running)} running
+          <p className="absolute inset-x-0 bottom-0 flex flex-wrap justify-center gap-x-2 gap-y-0.5 @max-[639px]:hidden">
+            <StatusMark
+              tone="live"
+              typography="metadata"
+              still={running === 0}
+              className="gap-1"
+            >
+              {running.toLocaleString(FORMAT_LOCALE)} running
+            </StatusMark>
             {currentWaiting === undefined ? null : (
-              <span className="ml-2 text-muted-foreground">
-                {currentWaiting} waiting
-              </span>
+              <StatusMark
+                tone="waiting"
+                typography="metadata"
+                className="gap-1"
+              >
+                {currentWaiting.toLocaleString(FORMAT_LOCALE)} waiting
+              </StatusMark>
             )}
           </p>
         </div>
@@ -127,21 +137,21 @@ export function RunLoom({
 function LoomCanvas({
   model,
   label,
-  converge,
-}: Readonly<{ model: LoomModel; label: string; converge: boolean }>) {
+  nowMs,
+}: Readonly<{ model: LoomModel; label: string; nowMs: number }>) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   // Without live runs the threads only drift with the clock, which the
   // model's own 15-second refresh redraws.
   const { renderer: rendererRef, refresh } = useCanvasRenderer({
     canvasRef,
-    createRenderer: (canvas) => new LoomRenderer(canvas, model),
+    createRenderer: (canvas) => new LoomRenderer(canvas, model, nowMs),
     animate: model.liveCount > 0,
   });
 
   useEffect(() => {
-    rendererRef.current?.setModel(model, converge);
+    rendererRef.current?.setModel(model, nowMs);
     refresh();
-  }, [rendererRef, refresh, model, converge]);
+  }, [rendererRef, refresh, model, nowMs]);
 
   return (
     <canvas

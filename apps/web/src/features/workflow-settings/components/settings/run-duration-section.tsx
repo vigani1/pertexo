@@ -279,28 +279,34 @@ export function RunDurationSection({
           )}
         </p>
       )}
-      {choice.problem === undefined ? null : (
-        <Notice
-          tone={choice.problem.retry ? 'warning' : 'destructive'}
-          action={
-            choice.problem.retry && choice.unsaved !== undefined ? (
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={() => {
-                  if (choice.unsaved !== undefined)
-                    void choice.choose(choice.unsaved.duration);
-                }}
-              >
-                Apply again
-              </Button>
-            ) : undefined
-          }
-        >
-          {choice.problem.message}
-        </Notice>
-      )}
+      <DurationChoiceProblem choice={choice} />
     </SettingRow>
+  );
+}
+
+function DurationChoiceProblem({
+  choice,
+}: Readonly<{ choice: ReturnType<typeof useDurationChoice> }>) {
+  const { problem, unsaved, choose } = choice;
+  if (problem === undefined) return null;
+  const retry = problem.retry ? unsaved : undefined;
+  return (
+    <Notice
+      tone={problem.retry ? 'warning' : 'destructive'}
+      action={
+        retry === undefined ? undefined : (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => void choose(retry.duration)}
+          >
+            Apply again
+          </Button>
+        )
+      }
+    >
+      {problem.message}
+    </Notice>
   );
 }

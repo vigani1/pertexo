@@ -89,7 +89,7 @@ describe('AdvanceWorkflow branching', () => {
           nodes: [
             {
               id: 'condition',
-              definition: { key: 'core.set', version: 1 },
+              definition: { key: 'core.set', version: 2 },
               sideEffectClass: 'safe',
             },
           ],

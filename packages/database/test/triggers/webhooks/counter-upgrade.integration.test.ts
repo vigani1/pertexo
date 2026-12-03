@@ -20,7 +20,7 @@ it('preserves a populated ingress window on upgrade and fences atomic increments
         version,
         workspaceId,
         workflowId,
-        `wf:sha256:${'b'.repeat(64)}`,
+        `wf:sha256:v2:${'b'.repeat(64)}`,
         ownerId,
       ],
     );

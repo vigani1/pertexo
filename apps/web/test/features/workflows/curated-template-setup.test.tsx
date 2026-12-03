@@ -269,5 +269,10 @@ describe('Curated template setup in the existing import session', () => {
       screen.queryByText(/remembers which example/u),
     ).not.toBeInTheDocument();
     expect(attempts).toHaveLength(2);
+    await event.click(
+      screen.getByRole('button', { name: `Set up ${first.title}` }),
+    );
+    await screen.findByText(/Compatible with this workspace/u);
+    expect(previews).toHaveLength(3);
   });
 });

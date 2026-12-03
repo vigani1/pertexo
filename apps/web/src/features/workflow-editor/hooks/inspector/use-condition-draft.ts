@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import type { WorkflowNode } from '../../model/graph/scopes';
+import { findStep, type WorkflowNode } from '../../model/graph/scopes';
+import { useEditorStoreApi } from '../../model/state/context';
 import {
   blankConditionRule,
   isBlankCondition,
@@ -36,7 +37,7 @@ function stateFor(stored: StoredCondition, sequence: number): DraftState {
       ? ''
       : (sourceReference(stored) ?? '');
   return {
-    applied: JSON.stringify(stored ?? null),
+    applied: conditionKey(stored),
     draft:
       reading.kind === 'rules'
         ? reading.draft
@@ -48,6 +49,10 @@ function stateFor(stored: StoredCondition, sequence: number): DraftState {
   };
 }
 
+function conditionKey(stored: StoredCondition) {
+  return JSON.stringify(stored ?? null);
+}
+
 /**
  * The rules or expression behind a Condition under live apply. A change is
  * stored as soon as it makes a whole condition; an unfinished rule waits here
@@ -56,7 +61,7 @@ function stateFor(stored: StoredCondition, sequence: number): DraftState {
  */
 export function useConditionDraft(node: WorkflowNode, form: NodeFormApi) {
   const stored: StoredCondition = node.inputMappings[CONDITION_INPUT];
-  const applied = JSON.stringify(stored ?? null);
+  const applied = conditionKey(stored);
   const [state, setState] = useState(() => stateFor(stored, 1));
   let current = state;
   if (state.applied !== applied) {
@@ -65,14 +70,27 @@ export function useConditionDraft(node: WorkflowNode, form: NodeFormApi) {
   }
   const reading = readCondition(stored);
   const writing = writeCondition(current.draft);
-  const hasScratch =
-    current.view === 'rules' &&
-    writing.kind !== 'written' &&
-    !isBlankCondition(current.draft);
+  const editor = useEditorStoreApi();
+  const nodeId = node.id;
   const { reportScratch } = form;
-  useEffect(() => {
-    reportScratch(CONDITION_INPUT, hasScratch);
-  }, [hasScratch, reportScratch]);
+  // Undo, or an edit in Inputs, replaces the stored condition independently of
+  // this form. Release the scratch for the old condition as soon as it changes.
+  useEffect(
+    () =>
+      editor.subscribe((next, previous) => {
+        if (next.selectedNodeId !== nodeId || next.graph === previous.graph)
+          return;
+        const before = findStep(previous.graph, nodeId)?.inputMappings[
+          CONDITION_INPUT
+        ];
+        const after = findStep(next.graph, nodeId)?.inputMappings[
+          CONDITION_INPUT
+        ];
+        if (before !== after && conditionKey(before) !== conditionKey(after))
+          reportScratch(CONDITION_INPUT, false);
+      }),
+    [editor, nodeId, reportScratch],
+  );
 
   function store(next: StoredCondition) {
     form.commit(({ inputMappings }) => {
@@ -96,9 +114,7 @@ export function useConditionDraft(node: WorkflowNode, form: NodeFormApi) {
           }
         : undefined;
     const settled = blank || next !== undefined;
-    const nextApplied = settled
-      ? JSON.stringify(next ?? null)
-      : current.applied;
+    const nextApplied = settled ? conditionKey(next) : current.applied;
     setState({
       ...current,
       draft,
@@ -107,6 +123,7 @@ export function useConditionDraft(node: WorkflowNode, form: NodeFormApi) {
       expression:
         written.kind === 'written' ? written.expression : current.expression,
     });
+    reportScratch(CONDITION_INPUT, current.view === 'rules' && !settled);
     if (settled && nextApplied !== current.applied) store(next);
   }
 
@@ -154,7 +171,7 @@ export function useConditionDraft(node: WorkflowNode, form: NodeFormApi) {
         expression.trim() === ''
           ? undefined
           : { kind: 'expression', language: 'jsonata', expression };
-      const nextApplied = JSON.stringify(next ?? null);
+      const nextApplied = conditionKey(next);
       const opened = readCondition(next);
       setState({
         ...current,
@@ -174,6 +191,12 @@ export function useConditionDraft(node: WorkflowNode, form: NodeFormApi) {
             ? stored.expression
             : current.expression,
       });
+      reportScratch(
+        CONDITION_INPUT,
+        view === 'rules' &&
+          writing.kind !== 'written' &&
+          !isBlankCondition(current.draft),
+      );
     },
   } as const;
 }

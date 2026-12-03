@@ -93,14 +93,11 @@ export async function executeNodeAttempt(
     invocationKey: input.invocationKey,
     nodeId: node.id,
     kind: result.kind,
-    output:
-      input.admitAgentToolInput === undefined
-        ? result.output
-        : withAgentProposalAdmission(
-            input,
-            result.output,
-            input.admitAgentToolInput,
-          ),
+    output: withAgentProposalAdmission(
+      input,
+      result.output,
+      input.admitAgentToolInput,
+    ),
   };
 }
 

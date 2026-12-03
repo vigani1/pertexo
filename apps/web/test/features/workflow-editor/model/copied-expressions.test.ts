@@ -179,7 +179,7 @@ function chainReading(expression: string) {
   const step = (id: string, label: string) => ({
     id,
     label,
-    definition: { key: 'core.set', version: 1 },
+    definition: { key: 'core.set', version: 2 },
     configVersion: 1,
     position: { x: 0, y: 0 },
     config: {},

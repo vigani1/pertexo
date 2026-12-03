@@ -9,6 +9,9 @@ import { Button } from '@/components/ui/button';
 import {
   Sheet,
   SheetContent,
+  SheetBody,
+  SheetFooter,
+  SheetHeader,
   SheetDescription,
   SheetTitle,
 } from '@/components/ui/sheet';
@@ -74,7 +77,10 @@ export function CreateTokenDialog({
         if (!open && !request.pending && view.kind !== 'secret') onClose();
       }}
     >
-      <SheetContent variant="form">
+      <SheetContent
+        closeLabel="Dismiss drawer"
+        closeDisabled={request.pending || view.kind === 'secret'}
+      >
         {view.kind === 'secret' ? (
           <TokenSecretReceipt
             secret={view.secret}
@@ -84,60 +90,68 @@ export function CreateTokenDialog({
         ) : null}
         {view.kind === 'unconfirmed' ? (
           <>
-            <SheetTitle>Check your tokens</SheetTitle>
-            <SheetDescription>
-              Creation could not be confirmed, or its one-time secret is no
-              longer available. The token may exist, but Pertexo cannot show its
-              secret again.
-            </SheetDescription>
-            <Notice tone="warning" className="mt-5">
-              Close this dialog and refresh the list. Revoke the token you
-              cannot use before creating a replacement.
-            </Notice>
-            <Button
-              type="button"
-              className="mt-5"
-              onClick={() => {
-                onRefresh();
-                onClose();
-              }}
-            >
-              Close and check tokens
-            </Button>
+            <SheetHeader>
+              <SheetTitle>Check your tokens</SheetTitle>
+              <SheetDescription>
+                Creation could not be confirmed, or its one-time secret is no
+                longer available. The token may exist, but Pertexo cannot show
+                its secret again.
+              </SheetDescription>
+            </SheetHeader>
+            <SheetBody>
+              <Notice tone="warning">
+                Close this dialog and refresh the list. Revoke the token you
+                cannot use before creating a replacement.
+              </Notice>
+            </SheetBody>
+            <SheetFooter>
+              <Button
+                type="button"
+                onClick={() => {
+                  onRefresh();
+                  onClose();
+                }}
+              >
+                Close and check tokens
+              </Button>
+            </SheetFooter>
           </>
         ) : null}
         {view.kind === 'form' ? (
           <>
-            <SheetTitle>Create API token</SheetTitle>
-            <SheetDescription>
-              {`For your scripts in this workspace. Creation needs a sign-in from the last ${formatTimeSpan(FRESH_SIGN_IN_WINDOW_MILLIS / 1_000)}.`}
-            </SheetDescription>
-            {view.feedback === undefined ? null : (
-              <Notice
-                tone="destructive"
-                className="mt-4"
-                action={
-                  view.feedback.freshSignIn ? (
-                    <Link
-                      to="/logout"
-                      search={returnToSearch(
-                        allowlistedReturnPath(
-                          `/w/${workspaceId}/settings/api-tokens`,
-                        ),
-                      )}
-                      className="inline-link"
-                    >
-                      Sign in again
-                    </Link>
-                  ) : undefined
-                }
-              >
-                {view.feedback.message}
-              </Notice>
-            )}
+            <SheetHeader>
+              <SheetTitle>Create API token</SheetTitle>
+              <SheetDescription>
+                {`For your scripts in this workspace. Creation needs a sign-in from the last ${formatTimeSpan(FRESH_SIGN_IN_WINDOW_MILLIS / 1_000)}.`}
+              </SheetDescription>
+            </SheetHeader>
             <CreateTokenForm
               availableScopes={availableScopes}
               pending={request.pending}
+              feedback={
+                view.feedback === undefined ? null : (
+                  <Notice
+                    tone="destructive"
+                    action={
+                      view.feedback.freshSignIn ? (
+                        <Link
+                          to="/logout"
+                          search={returnToSearch(
+                            allowlistedReturnPath(
+                              `/w/${workspaceId}/settings/api-tokens`,
+                            ),
+                          )}
+                          className="inline-link"
+                        >
+                          Sign in again
+                        </Link>
+                      ) : undefined
+                    }
+                  >
+                    {view.feedback.message}
+                  </Notice>
+                )
+              }
               onCreate={create}
               onClose={onClose}
             />

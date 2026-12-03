@@ -1,10 +1,4 @@
-import {
-  useState,
-  useOptimistic,
-  startTransition,
-  type Ref,
-  type ReactNode,
-} from 'react';
+import { useState, useOptimistic, startTransition, type Ref } from 'react';
 import type { WorkflowFolder, WorkflowTag } from '@pertexo/contracts';
 import { workflowOrganizationNameQuerySchema } from '@pertexo/contracts';
 import { Button } from '@/components/ui/button';
@@ -19,10 +13,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import {
-  clearWorkflowListFilters,
-  type updateWorkflowListSearch,
-} from '../../model/list-view';
+import type { updateWorkflowListSearch } from '../../model/list-view';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import type { WorkflowListSearch } from '../../model/list-view';
 import { workflowFolderOptions } from '../../model/organization/folder-navigation';
 
@@ -51,6 +43,7 @@ export function OrganizationNameFilter({
           {...control}
           ref={filterRef}
           name="query"
+          shortcut="/"
           placeholder="Search workflows…"
           autoComplete="off"
           value={optimisticQuery}
@@ -72,44 +65,24 @@ export function OrganizationNameFilter({
   );
 }
 
-export function WorkflowFilterChoices({
-  search,
-  onChange: change,
-  onFavoritesChange,
-  onManage,
-  children,
+export function WorkflowFavoritesFilter({
+  active,
+  onChange,
 }: Readonly<{
-  search: WorkflowListSearch;
-  onChange: (change: Parameters<typeof updateWorkflowListSearch>[1]) => void;
-  onFavoritesChange: () => void;
-  onManage?: () => void;
-  children: ReactNode;
+  active: boolean;
+  onChange: (active: boolean) => void;
 }>) {
   return (
-    <>
-      <Button
-        type="button"
-        variant="outline"
-        aria-pressed={search.favoritesOnly === 'true'}
-        onClick={onFavoritesChange}
-      >
-        My favorites
-      </Button>
-      {children}
-      <Button
-        variant="ghost"
-        onClick={() => {
-          change(clearWorkflowListFilters);
-        }}
-      >
-        Clear filters
-      </Button>
-      {onManage === undefined ? null : (
-        <Button variant="outline" onClick={onManage}>
-          Manage tags…
-        </Button>
-      )}
-    </>
+    <ToggleGroup
+      aria-label="Favorites"
+      appearance="frameless"
+      value={active ? ['favorites'] : []}
+      onValueChange={([favorite]) => {
+        onChange(favorite === 'favorites');
+      }}
+    >
+      <ToggleGroupItem value="favorites">My favorites</ToggleGroupItem>
+    </ToggleGroup>
   );
 }
 
@@ -210,8 +183,8 @@ export function OrganizationVocabularyReadFailure({
         </Button>
       }
     >
-      {vocabularyFailure({ denied, showing })} Existing filters remain in the
-      URL; missing metadata is not an empty vocabulary.
+      {vocabularyFailure({ denied, showing })} Current filters are still
+      applied.
     </Notice>
   );
 }

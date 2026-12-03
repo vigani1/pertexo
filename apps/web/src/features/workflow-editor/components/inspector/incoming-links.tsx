@@ -60,7 +60,10 @@ export function IncomingLinks({
     graph,
     'inputs',
   );
+  if (targetPorts.length === 0 && incoming.length === 0) return null;
+
   const others = graph.nodes.filter((candidate) => candidate.id !== node.id);
+  const canLink = editable && targetPorts.length > 0 && others.length > 0;
   return (
     <section
       aria-labelledby={`incoming-${node.id}`}
@@ -107,7 +110,7 @@ export function IncomingLinks({
           ))}
         </ul>
       )}
-      {editable && others.length > 0 && !wiring ? (
+      {canLink && !wiring ? (
         <Button
           ref={(element) => {
             if (element === null || !returnFocus.current) return;
@@ -126,7 +129,7 @@ export function IncomingLinks({
           Link a step
         </Button>
       ) : null}
-      {editable && others.length > 0 && wiring ? (
+      {canLink && wiring ? (
         <LinkStepForm
           nodeId={node.id}
           choices={{

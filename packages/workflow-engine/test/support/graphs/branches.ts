@@ -9,7 +9,7 @@ export function conditionGraph(sourcePort: string) {
       {
         ...base.nodes[1],
         id: 'condition',
-        definition: { key: 'core.condition', version: 1 },
+        definition: { key: 'core.condition', version: 2 },
         inputMappings: {
           condition: { kind: 'literal' as const, value: true },
         },
@@ -49,7 +49,7 @@ export function switchGraph(sourcePort: string) {
       {
         ...base.nodes[1],
         id: 'switch',
-        definition: { key: 'core.switch', version: 1 },
+        definition: { key: 'core.switch', version: 2 },
         config: {
           cases: [
             { id: 'case-02', equals: 'selected' },
@@ -158,7 +158,7 @@ export function pairedParallelGraph() {
       {
         ...base.nodes[1],
         id: 'merge',
-        definition: { key: 'core.merge', version: 1 },
+        definition: { key: 'core.merge', version: 2 },
         configVersion: 1,
         config: { parallelNodeId: 'parallel', policy: { kind: 'all' } },
         inputMappings: {},

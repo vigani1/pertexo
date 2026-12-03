@@ -19,6 +19,7 @@ export function useDraftProposal() {
   const store = useEditorStoreApi();
   const path =
     `/v1/workspaces/${encodeURIComponent(workspace.id)}/workflows/${encodeURIComponent(workflowId)}/draft/proposal` as const;
+  // react-doctor-disable-next-line react-doctor/query-mutation-missing-invalidation -- This on-demand disclosure is consumed by the panel.
   const disclosure = useMutation({
     mutationFn: async () => {
       await ensureSaved();
@@ -31,6 +32,7 @@ export function useDraftProposal() {
       });
     },
   });
+  // react-doctor-disable-next-line react-doctor/query-mutation-missing-invalidation -- The result is a preview. The separate apply mutation invalidates the draft.
   const proposal = useMutation({
     mutationFn: async (body: { request: string; confirmation: string }) => {
       await verifyIdentity();

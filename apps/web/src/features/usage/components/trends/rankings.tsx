@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import type { UsageTrendsResponse } from '@pertexo/contracts';
 import { FORMAT_LOCALE } from '@/lib/format/locale';
+import { Row, RowList } from '@/components/patterns/lists/row';
 export function WorkflowRankings({
   items,
   metric,
@@ -19,16 +20,21 @@ export function WorkflowRankings({
         : 'No runs in this period.'}
     </p>
   ) : (
-    <ol className="divide-y divide-border">
+    <RowList
+      aria-label={
+        metric === 'runs' ? 'Runs by workflow' : 'Failures by workflow'
+      }
+    >
       {items.map((item) => (
-        <li
+        <Row
           key={item.workflowId}
-          className="flex items-center justify-between gap-4 py-3 text-sm"
+          className="grid-cols-[minmax(0,1fr)_auto]"
+          lift={canOpen ? 'hover' : 'none'}
         >
           <span className="min-w-0 truncate">
             {canOpen ? (
               <Link
-                className="underline underline-offset-4"
+                className="inline-link"
                 to="/w/$workspaceId/workflows/$workflowId"
                 params={{ workspaceId, workflowId: item.workflowId }}
               >
@@ -42,9 +48,9 @@ export function WorkflowRankings({
             {item[metric].toLocaleString(FORMAT_LOCALE)}{' '}
             {metricNoun(metric, item[metric])}
           </span>
-        </li>
+        </Row>
       ))}
-    </ol>
+    </RowList>
   );
 }
 

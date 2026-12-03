@@ -14,7 +14,7 @@ import type { WorkflowTemplateOriginRequest } from '@pertexo/workflow-model';
 
 /** Compiles a graph into the executable a published version stores. */
 export type WorkflowExecutableCompiler = (graph: WorkflowGraph) => Readonly<{
-  checksum: `wf:sha256:${string}`;
+  checksum: `wf:sha256:v2:${string}`;
   executableJson: unknown;
 }>;
 

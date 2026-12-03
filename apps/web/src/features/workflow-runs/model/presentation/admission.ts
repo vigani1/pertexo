@@ -14,8 +14,9 @@ const reasons: Readonly<Record<BlockerReason, string>> = {
 export function admissionBlockerWords(
   blockers: readonly BlockerReason[],
 ): string {
+  const active = new Set(blockers);
   return (Object.keys(reasons) as BlockerReason[])
-    .filter((reason) => blockers.includes(reason))
+    .filter((reason) => active.has(reason))
     .map((reason) => reasons[reason])
     .join(', ');
 }

@@ -244,7 +244,7 @@ export async function seedRun(
   );
   await admin.query(
     `insert into app.workflow_versions(id,workspace_id,workflow_id,version_number,graph_json,executable_json,checksum,published_by)
-     values($1,$2,$3,1,$4::json,'{}','wf:sha256:'||repeat('a',64),$5)`,
+     values($1,$2,$3,1,$4::json,'{}','wf:sha256:v2:'||repeat('a',64),$5)`,
     [versionId, workspaceId, workflowId, EMPTY_GRAPH, createdBy],
   );
   // Run admission is checked against the workspace scope, past any role's rights.

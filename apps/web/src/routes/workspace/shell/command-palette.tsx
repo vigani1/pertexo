@@ -1,5 +1,6 @@
 import { shownData } from '@/lib/api/error-copy';
 import { paletteSearchState } from './palette-search';
+import { workspaceCommandGroups } from './palette-groups';
 import { useState } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
@@ -7,9 +8,7 @@ import {
   type AccessibleWorkspace,
   workflowRunIdentifierSchema,
 } from '@pertexo/contracts';
-import { HELP_LINKS } from '@/lib/help/guides';
 import {
-  BookOpenIcon,
   LayoutGridIcon,
   PlugIcon,
   PlusIcon,
@@ -22,7 +21,6 @@ import {
 } from 'lucide-react';
 import {
   CommandPalette,
-  type CommandGroup,
   type CommandItem,
 } from '@/components/patterns/command-palette';
 import {
@@ -31,7 +29,9 @@ import {
 } from '@/features/workflows/workflows-queries.public';
 import {
   Sheet,
+  SheetBody,
   SheetContent,
+  SheetHeader,
   SheetTitle,
   SheetDescription,
 } from '@/components/ui/sheet';
@@ -114,28 +114,13 @@ export function WorkspaceCommandPalette({
   });
 
   const actions = workspaceActions({ workspace, navigate });
-  const isInitial = typed === '';
-  const invited = actions.filter((action) => action.id === 'invite-people');
-  const suggestedPlaces = ['team', 'workflows', 'runs'].flatMap((id) =>
-    places.filter((place) => place.id === id),
-  );
-  const groups: CommandGroup[] = isInitial
-    ? [
-        ...(invited.length === 0 ? [] : [{ label: 'Actions', items: invited }]),
-        { label: 'Go to', items: suggestedPlaces },
-        ...(workflowItems.length === 0
-          ? []
-          : [{ label: 'Workflows', items: workflowItems.slice(0, 1) }]),
-      ]
-    : [
-        ...(actions.length === 0 ? [] : [{ label: 'Actions', items: actions }]),
-        { label: 'Go to', items: places },
-        ...(workflowItems.length === 0
-          ? []
-          : [{ label: 'Workflows', items: workflowItems }]),
-        { label: 'Help', items: HELP_ITEMS },
-        { label: 'Account', items: accountItems },
-      ];
+  const groups = workspaceCommandGroups({
+    initial: typed === '',
+    actions,
+    places,
+    workflowItems,
+    accountItems,
+  });
 
   return (
     <>
@@ -172,13 +157,17 @@ export function WorkspaceCommandPalette({
         }}
       />
       <Sheet open={themeOpen} onOpenChange={setThemeOpen}>
-        <SheetContent variant="form">
-          <SheetTitle>Switch theme</SheetTitle>
-          <SheetDescription>
-            Saved for this browser, across workspaces. System follows your
-            device’s appearance.
-          </SheetDescription>
-          <AppearanceChoice />
+        <SheetContent closeLabel="Dismiss drawer">
+          <SheetHeader>
+            <SheetTitle>Switch theme</SheetTitle>
+            <SheetDescription>
+              Saved for this browser, across workspaces. System follows your
+              device’s appearance.
+            </SheetDescription>
+          </SheetHeader>
+          <SheetBody>
+            <AppearanceChoice />
+          </SheetBody>
         </SheetContent>
       </Sheet>
     </>
@@ -297,36 +286,6 @@ function workspaceActions({
 }
 
 /** The public guides, each opening in a new tab. */
-const HELP_ITEMS: readonly CommandItem[] = [
-  {
-    id: 'help-first-workflow',
-    label: 'Guide: your first workflow',
-    keywords: 'help docs getting started tutorial',
-    icon: <BookOpenIcon />,
-    onSelect: () => {
-      window.open(HELP_LINKS.firstWorkflow, '_blank', 'noopener');
-    },
-  },
-  {
-    id: 'help-guides',
-    label: 'All guides',
-    keywords: 'help docs documentation',
-    icon: <BookOpenIcon />,
-    onSelect: () => {
-      window.open(HELP_LINKS.allGuides, '_blank', 'noopener');
-    },
-  },
-  {
-    id: 'help-glossary',
-    label: 'Glossary',
-    keywords: 'help terms words meaning',
-    icon: <BookOpenIcon />,
-    onSelect: () => {
-      window.open(HELP_LINKS.glossary, '_blank', 'noopener');
-    },
-  },
-];
-
 function workspaceAccountItems({
   workspaces,
   workspaceId,
