@@ -5,7 +5,7 @@ services:
     # restart every connection; an init process reaps it instead.
     init: true
     # postgres:18; manifest digest resolved 2026-08-30
-    image: ${POSTGRES_IMAGE:-postgres:18@sha256:4ef4dbc939d61acea57712655ddb4b4ab27419c913f94cca0cd57cb3ea3c2280}
+    image: ${POSTGRES_IMAGE:-postgres:19@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e}
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-pertexo}
@@ -50,7 +50,7 @@ services:
     stop_grace_period: 1m
 
   redis:
-    image: ${REDIS_IMAGE:-redis:8.10.2-alpine@sha256:9f8d2d789b9a1d1e3f283f979aa9cbf393373806472e1ccd460e2f9c869b833b}
+    image: ${REDIS_IMAGE:-redis:8.12.0-alpine@sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483}
     restart: unless-stopped
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD:-pertexo-local-redis}
