@@ -32,11 +32,11 @@
   },
   "dependencies": {
     "@pertexo/policy": "workspace:*",
-    "jsonata": "2.2.2",
+    "jsonata": "2.3.0",
     "zod": "4.6.7",
     "@pertexo/node-sdk": "workspace:*"
   },
   "devDependencies": {
-    "fast-check": "4.10.2"
+    "fast-check": "4.11.0"
   }
 }
