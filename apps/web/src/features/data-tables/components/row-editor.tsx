@@ -23,7 +23,7 @@ import {
   readTableValues,
   tableValueErrors,
 } from '../model/values';
-import { TableChoice } from './choice';
+import { TableChoice } from '@/components/patterns/choice-select';
 import { TableCommandFeedback } from './command-feedback';
 export function TableRowEditor({
   scope,

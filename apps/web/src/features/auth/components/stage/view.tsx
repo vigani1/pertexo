@@ -2,7 +2,7 @@ import { useId, type ReactNode } from 'react';
 import { CoreOrb } from '@/components/patterns/core/orb';
 import { StatusMark } from '@/components/patterns/status/status-mark';
 import { cn } from '@/lib/class-names';
-import { Wordmark } from './wordmark';
+import { Wordmark } from '@/components/patterns/wordmark';
 import { WAIT_MAXIMUM_SECONDS } from '@pertexo/workflow-model';
 import { formatTimeSpan } from '@/lib/format/time';
 

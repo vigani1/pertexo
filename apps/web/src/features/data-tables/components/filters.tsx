@@ -16,7 +16,7 @@ import {
 } from '@/components/ui/sheet';
 import { Input } from '@/components/ui/input';
 import { Notice } from '@/components/patterns/notices/inline-notice';
-import { TableChoice } from './choice';
+import { TableChoice } from '@/components/patterns/choice-select';
 import { tableCellText } from '../model/values';
 const OPERATORS = [
   { value: 'equals', label: 'Equals' },

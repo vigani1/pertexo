@@ -17,7 +17,7 @@ import { SheetClose } from '@/components/ui/sheet';
 import { ActionDialog } from '@/components/patterns/actions/dialog';
 import { useTableCommand } from '../data/tables.mutations';
 import type { TableScope } from '../data/tables.api';
-import { TableChoice } from './choice';
+import { TableChoice } from '@/components/patterns/choice-select';
 import { TableCommandFeedback } from './command-feedback';
 type Column = DataTableNewColumn & { id: string };
 const types = ['text', 'number', 'boolean', 'date', 'json'] as const;
