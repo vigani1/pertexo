@@ -65,7 +65,7 @@ test('reviews and runs independent promoted workflows at desktop and phone width
       .getByRole('button', { name: 'Review promotion', exact: true })
       .click();
     await expect(
-      page.getByText('Creates a new target workflow.', { exact: true }),
+      page.getByText(`New in ${targetName}.`, { exact: true }),
     ).toBeVisible();
     await expect(
       page.getByRole('button', { name: 'Create target drafts', exact: true }),

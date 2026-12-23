@@ -185,7 +185,7 @@ test('owned complete examples retain historical origin through independent edits
         name: 'Import unpublished draft',
         exact: true,
       }),
-    ).toBeDisabled();
+    ).toHaveCount(0);
     const id = await importReviewedDraft(page, dialog);
     importedWorkflowIds.push(id);
     await expect(

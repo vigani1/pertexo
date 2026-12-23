@@ -207,18 +207,14 @@ test('personal schedules survive exact retry, real failures reach Inbox and SMTP
   await choices
     .getByRole('checkbox', { name: 'Follow this workflow', exact: true })
     .check();
-  await choices
-    .getByRole('button', { name: 'Save personal choices', exact: true })
-    .click();
+  await choices.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(
     choices.getByText('Notification choices saved', { exact: true }),
   ).toBeVisible();
   await choices
     .getByRole('checkbox', { name: 'Mute its notices for me', exact: true })
     .check();
-  await choices
-    .getByRole('button', { name: 'Save personal choices', exact: true })
-    .click();
+  await choices.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(
     choices.getByText('Notification choices saved', { exact: true }),
   ).toBeVisible();

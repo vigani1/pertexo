@@ -46,7 +46,8 @@ test('real variables save once after a lost acknowledgement and retain old run v
   const row = page.getByRole('region', { name: 'New variable', exact: true });
   await row.getByLabel('Name', { exact: true }).fill('RATE');
   const rate = page.getByRole('region', { name: 'RATE', exact: true });
-  await rate.getByLabel('Type', { exact: true }).selectOption('number');
+  await rate.getByLabel('Type', { exact: true }).click();
+  await page.getByRole('option', { name: 'Number', exact: true }).click();
   await rate.getByLabel('Value', { exact: true }).fill('10');
   await rate
     .getByLabel('Description (optional)', { exact: true })

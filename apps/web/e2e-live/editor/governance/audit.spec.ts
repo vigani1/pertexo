@@ -47,9 +47,10 @@ for (const width of [1280, 375]) {
       .click();
     await expect(page).toHaveURL(/action=workspace\.governance_changed/u);
     await expect(events.getByRole('listitem')).toHaveCount(1);
-    await events.getByText('Details', { exact: true }).click();
+    // The event stays open while the ledger narrows around it.
     await expect(events.getByText('30', { exact: true })).toBeVisible();
-    const dates = page.getByRole('region', {
+    await page.getByRole('button', { name: /^When: /u }).click();
+    const dates = page.getByRole('dialog', {
       name: 'When it happened',
       exact: true,
     });
@@ -57,6 +58,8 @@ for (const width of [1280, 375]) {
     await today.click();
     await expect(today).toHaveAttribute('aria-pressed', 'true');
     await expect(page).toHaveURL(/[?&]from=/u);
+    await page.keyboard.press('Escape');
+    await expect(dates).toBeHidden();
     await expect(events.getByRole('listitem')).toHaveCount(1);
     const download = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Export these events' }).click();

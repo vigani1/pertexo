@@ -340,6 +340,8 @@ test('real cross-workspace reviewed exports, explicit rebinding, independent edi
   await expect(lost.getByText(/Compatible with this workspace/u)).toBeVisible();
   const denied = await request.post(`${origin}/workflow-portability-deny`);
   expect(denied.ok()).toBe(true);
+  // A passed check offers the import; a changed name asks for a new check.
+  await lost.getByLabel('New workflow name').fill('Clear this renamed intent');
   await lost.getByRole('button', { name: 'Preview import' }).click();
   await expect(lost.getByText(/Access changed/u)).toBeVisible();
   await expect(lost.getByLabel('Workflow JSON file')).toHaveCount(0);

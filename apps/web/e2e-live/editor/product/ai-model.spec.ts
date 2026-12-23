@@ -137,9 +137,10 @@ test('extracts data, measures inference and replays with a fresh model call', as
     await runPage
       .getByRole('button', { name: /^Extract order: Failed/u })
       .click();
-    await expect(detail).toContainText(
-      'The model refused to answer the prompt.',
-    );
+    // The page says why once, above the step's own details.
+    await expect(
+      runPage.getByRole('region', { name: 'Why Extract order failed' }),
+    ).toContainText('The model refused to answer the prompt.');
     await expect(detail).toContainText('Usage is incomplete.');
     await expect(detail.getByText('Unknown', { exact: true })).toBeVisible();
     await modelScreenshots(runPage, info, 'model-error');

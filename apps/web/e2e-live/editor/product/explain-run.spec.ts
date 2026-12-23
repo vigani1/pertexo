@@ -60,7 +60,7 @@ test('confirms the transfer and follows an authorized step from the explanation'
     });
     const disclosure = page.getByRole('dialog', { name: 'Explain failed run' });
     await open.click();
-    await expect(disclosure).toContainText('Ask a workspace administrator');
+    await expect(disclosure).toContainText('Choose an AI connection and model');
     await disclosure
       .getByRole('button', { name: 'Cancel', exact: true })
       .click();

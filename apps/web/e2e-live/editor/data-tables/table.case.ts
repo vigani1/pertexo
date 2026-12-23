@@ -59,7 +59,9 @@ for (const width of [1280, 375])
     });
     await create.getByLabel('Table name', { exact: true }).fill('Orders');
     await create.getByLabel('Column name', { exact: true }).fill('key');
-    await create.getByRole('switch', { name: 'Required', exact: true }).click();
+    await create
+      .getByRole('checkbox', { name: 'Required', exact: true })
+      .click();
     await create
       .getByRole('button', { name: 'Add column', exact: true })
       .click();
@@ -68,7 +70,7 @@ for (const width of [1280, 375])
       .nth(1)
       .fill('amount');
     await create.getByLabel('Column type', { exact: true }).nth(1).click();
-    await page.getByRole('option', { name: 'number', exact: true }).click();
+    await page.getByRole('option', { name: 'Number', exact: true }).click();
     await create.getByLabel('Unique key (optional)', { exact: true }).click();
     await page.getByRole('option', { name: 'key', exact: true }).click();
     await create.getByRole('button', { name: 'Cancel', exact: true }).focus();

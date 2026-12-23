@@ -223,11 +223,10 @@ test('runs, shows a revoked grant, and reconnects without editing the workflow',
   await page.goto(workflowUrl);
   const failedRun = await startSingleStep(page, {});
   await waitForRun(page, workspaceId, failedRun, 'failed');
-  // A step's failure text is in its details on the run page.
-  await page.getByRole('button', { name: /^Call the API: Failed/u }).click();
+  // The run page says why the step failed.
   await expect(
     page
-      .getByRole('complementary', { name: 'Step details' })
+      .getByRole('region', { name: 'Why Call the API failed' })
       .getByText(
         "The service no longer accepts this connection's sign-in. Reconnect it in Connections.",
       ),

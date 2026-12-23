@@ -106,7 +106,8 @@ test('a page whose session ends keeps what was typed for the same person and non
     .getByLabel('Name', { exact: true })
     .fill('RATE');
   const rate = page.getByRole('region', { name: 'RATE', exact: true });
-  await rate.getByLabel('Type', { exact: true }).selectOption('number');
+  await rate.getByLabel('Type', { exact: true }).click();
+  await page.getByRole('option', { name: 'Number', exact: true }).click();
   await rate.getByLabel('Value', { exact: true }).fill('10');
   await page
     .getByRole('button', { name: 'Save variables', exact: true })

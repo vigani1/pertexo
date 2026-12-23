@@ -46,7 +46,7 @@ test('shows delivered run rejection, explicit recovery, stale-evidence fences an
     await (await initialRead).json(),
   );
   expect(initial.health.lastTestedAt).toBeNull();
-  await expect(lens.getByText('Unknown', { exact: true })).toBeVisible();
+  await expect(lens.getByText('Not verified', { exact: true })).toBeVisible();
 
   // These controls drive real published runs through the worker. Only the
   // external Slack HTTP transport is controlled by the owned fixture.
@@ -156,7 +156,7 @@ test('shows delivered run rejection, explicit recovery, stale-evidence fences an
   await expect(
     page.getByText('Replaced the bot token for Incident Slack'),
   ).toBeVisible();
-  await expect(lens.getByText('Unknown', { exact: true })).toBeVisible();
+  await expect(lens.getByText('Not verified', { exact: true })).toBeVisible();
   await runControl('release-stale-after-rotation');
   const rotatedRead = readDetail();
   await page.reload();
@@ -174,7 +174,7 @@ test('shows delivered run rejection, explicit recovery, stale-evidence fences an
       lastHealthTransitionSource: 'rotation',
     },
   });
-  await expect(lens.getByText('Unknown', { exact: true })).toBeVisible();
+  await expect(lens.getByText('Not verified', { exact: true })).toBeVisible();
   await expect(page.getByText(seed.token)).toHaveCount(0);
   await expect(page.getByText(seed.replacementToken)).toHaveCount(0);
   await runControl('deny-membership');

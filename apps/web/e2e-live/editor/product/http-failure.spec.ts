@@ -56,11 +56,12 @@ test('a failed HTTP step shows its status, response and URL, without the secrets
   expect(failed.nodes.find(({ nodeId }) => nodeId === httpId)?.status).toBe(
     'failed',
   );
-  await page.getByRole('button', { name: /^Fetch the order: Failed/u }).click();
-  const details = page.getByRole('complementary', { name: 'Step details' });
-  await expect(details).toContainText('500');
-  await expect(details).toContainText('upstream exploded');
-  await expect(details).toContainText(
+  const reason = page.getByRole('region', {
+    name: 'Why Fetch the order failed',
+  });
+  await expect(reason).toContainText('500');
+  await expect(reason).toContainText('upstream exploded');
+  await expect(reason).toContainText(
     'pertexo-controlled-action.example.test/exploded',
   );
   // The service echoed the connection's credential; it must not come back out.
