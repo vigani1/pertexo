@@ -4,6 +4,7 @@ import type { WorkflowPromotionSettings } from '@pertexo/contracts';
 import { accessibleWorkspacesQueryOptions } from '@/features/workspaces/workspaces-queries.public';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/patterns/notices/inline-notice';
+import { SettingActions } from '@/components/patterns/settings/row';
 import { QueryView } from '@/components/patterns/states/query-view';
 import {
   Select,
@@ -53,7 +54,7 @@ export function PromotionTarget({
   }
   return (
     <form
-      className="flex flex-col gap-3"
+      className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
         if (locked || changed) return;
@@ -84,14 +85,17 @@ export function PromotionTarget({
         onChange={setTarget}
       />
       {snapshot.canConfigure ? (
-        <Button
-          className="self-start"
-          type="submit"
-          variant="outline"
-          disabled={locked || changed || target === (currentTargetId ?? 'none')}
-        >
-          {command.pending ? 'Saving…' : 'Save target'}
-        </Button>
+        <SettingActions>
+          <Button
+            type="submit"
+            variant="outline"
+            disabled={
+              locked || changed || target === (currentTargetId ?? 'none')
+            }
+          >
+            {command.pending ? 'Saving…' : 'Save target'}
+          </Button>
+        </SettingActions>
       ) : (
         <p className="text-sm text-muted-foreground">
           The source workspace owner chooses the target. You need edit access to
@@ -132,7 +136,7 @@ function TargetPicker({
         'Unavailable workspace');
   return (
     <>
-      <label className="grid max-w-md gap-2 text-sm">
+      <label className="grid gap-2 text-sm">
         Promotion target
         <Select
           value={target}
@@ -141,7 +145,7 @@ function TargetPicker({
             if (value !== null) onChange(value);
           }}
         >
-          <SelectTrigger>
+          <SelectTrigger className="w-full">
             <SelectValue>{label}</SelectValue>
           </SelectTrigger>
           <SelectContent>

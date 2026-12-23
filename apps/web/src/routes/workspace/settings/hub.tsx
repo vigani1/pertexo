@@ -11,6 +11,7 @@ export function SettingsHubRoute() {
     <div className="@container">
       <div className="flex flex-col gap-6 @3xl:grid @3xl:grid-cols-[10.5rem_minmax(0,1fr)] @3xl:gap-x-10 @5xl:gap-x-12">
         <SettingsRail workspace={workspace} />
+        {/* Settings end where every other page in the shell ends. */}
         <div className="min-w-0">
           <Outlet />
         </div>

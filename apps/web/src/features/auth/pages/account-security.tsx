@@ -14,7 +14,7 @@ import type { TwoFactorAction } from '../data/two-factor/two-factor.mutations';
 import { SkeletonRows } from '@/components/patterns/states/loading';
 import { Link } from '@tanstack/react-router';
 import { buttonVariants } from '@/components/ui/button-variants';
-import { RuleHeading } from '@/components/patterns/lists/rule-heading';
+import { SettingsGroup } from '@/components/patterns/settings/row';
 import type { ApiClient } from '@/lib/api/client';
 import { accountSecurityQueryOptions } from '../data/account-security/account-security.queries';
 import { AccountFactsSection } from '../components/account/facts-section';
@@ -68,7 +68,7 @@ export function AccountSecurityPage({
 }>) {
   const security = useQuery(accountSecurityQueryOptions(apiClient, user.id));
   return (
-    <div className="flex w-full max-w-190 flex-col gap-8">
+    <div className="flex w-full flex-col gap-8">
       <AccountProfileSection
         apiClient={apiClient}
         user={user}
@@ -128,8 +128,7 @@ function AccountSignInSettings({
           setAction('regenerate');
         }}
       />
-      <section aria-labelledby="account-methods">
-        <RuleHeading id="account-methods">How you sign in</RuleHeading>
+      <SettingsGroup title="How you sign in" className="py-4">
         <AccountPasswordSection
           apiClient={apiClient}
           userId={userId}
@@ -149,7 +148,7 @@ function AccountSignInSettings({
           userId={userId}
           security={snapshot}
         />
-      </section>
+      </SettingsGroup>
     </>
   );
 }

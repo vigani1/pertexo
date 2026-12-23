@@ -47,7 +47,7 @@ export function RecentDays({
             appearance="day"
             className="h-auto min-w-0 flex-col items-center justify-end px-0.5 py-2 sm:items-start sm:px-2.5 max-sm:min-w-0 pointer-coarse:min-w-0"
           >
-            {peak > 0 ? (
+            {quiet ? null : (
               <span
                 aria-hidden="true"
                 className="flex h-7 items-end gap-1 sm:h-11 sm:gap-1.5"
@@ -67,22 +67,26 @@ export function RecentDays({
                   />
                 ) : null}
               </span>
-            ) : null}
+            )}
             <span className="max-sm:hidden">{day.label}</span>
             <span className="sm:hidden">{day.shortLabel}</span>
-            {peak > 0 && detail !== undefined ? (
+            {quiet ? null : (
               <span
                 aria-hidden="true"
                 className="w-full truncate font-mono text-caption tabular-nums sm:text-left"
               >
-                {detail.runs > 0
-                  ? detail.runs.toLocaleString(FORMAT_LOCALE)
-                  : '–'}
+                {dayCount(detail?.runs)}
               </span>
-            ) : null}
+            )}
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
     </div>
   );
+}
+
+/** A day's runs; a blank of the same height while they load. */
+function dayCount(runs: number | undefined): string {
+  if (runs === undefined) return '\u00a0';
+  return runs === 0 ? '–' : runs.toLocaleString(FORMAT_LOCALE);
 }

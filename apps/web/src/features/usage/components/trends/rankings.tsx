@@ -29,12 +29,12 @@ export function WorkflowRankings({
         <Row
           key={item.workflowId}
           className="grid-cols-[minmax(0,1fr)_auto]"
-          lift={canOpen ? 'hover' : 'none'}
+          lift={canOpen ? 'pointer' : 'none'}
         >
           <span className="min-w-0 truncate">
             {canOpen ? (
               <Link
-                className="inline-link"
+                className="font-medium outline-none after:absolute after:inset-0 after:rounded-lg after:content-[''] hover:text-accent-foreground focus-visible:after:ring-2 focus-visible:after:ring-ring/60"
                 to="/w/$workspaceId/workflows/$workflowId"
                 params={{ workspaceId, workflowId: item.workflowId }}
               >
@@ -44,7 +44,7 @@ export function WorkflowRankings({
               'Workflow'
             )}
           </span>
-          <span className="shrink-0 tabular-nums">
+          <span className="shrink-0 font-mono text-xs text-muted-foreground">
             {item[metric].toLocaleString(FORMAT_LOCALE)}{' '}
             {metricNoun(metric, item[metric])}
           </span>

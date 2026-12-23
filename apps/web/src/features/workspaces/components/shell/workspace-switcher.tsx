@@ -10,6 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { cn } from '@/lib/class-names';
 import { isWorkspaceOpenable } from '../../model/workspace-availability';
 import { WorkspaceMark } from './workspace-mark';
 
@@ -23,9 +24,12 @@ const STATUS_LABEL: Partial<Record<AccessibleWorkspace['status'], string>> = {
 export function WorkspaceSwitcher({
   workspace,
   workspaces,
+  markOnPhone = false,
 }: Readonly<{
   workspace: AccessibleWorkspace;
   workspaces: readonly AccessibleWorkspace[];
+  /** On a phone show the mark alone, where the breadcrumb needs the room. */
+  markOnPhone?: boolean;
 }>) {
   return (
     <DropdownMenu>
@@ -38,7 +42,9 @@ export function WorkspaceSwitcher({
         }
       >
         <WorkspaceMark name={workspace.name} />
-        <span className="truncate">{workspace.name}</span>
+        <span className={cn('truncate', markOnPhone && 'max-sm:sr-only')}>
+          {workspace.name}
+        </span>
         <ChevronsUpDownIcon
           aria-hidden="true"
           className="size-3.5 shrink-0 text-subtle-foreground"

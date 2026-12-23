@@ -70,10 +70,10 @@ export function PromotionHistory({ scope }: { scope: PromotionScope }) {
       )}
       copy={{
         title: 'Promotion history',
-        note: 'kept as long as the audit log',
         subject: 'promotions',
         loadMoreLabel: 'Load older promotions',
-        empty: 'No promotions yet. Each one you send or receive appears here.',
+        empty:
+          'No promotions yet. Each one you send or receive appears here and stays as long as the audit log.',
       }}
     />
   );

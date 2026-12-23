@@ -5,7 +5,8 @@ import {
   SelectContent,
   SelectItem,
 } from '@/components/ui/select';
-export function TableChoice({
+/** A select over a few named values, for a labelled field or a toolbar. */
+export function ChoiceSelect({
   id,
   label,
   value,
@@ -25,6 +26,7 @@ export function TableChoice({
 }>) {
   return (
     <Select<string>
+      modal={false}
       value={value}
       items={choices}
       onValueChange={(next) => {

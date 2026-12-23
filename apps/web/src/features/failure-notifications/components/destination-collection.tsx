@@ -4,7 +4,7 @@ import type {
 } from '@pertexo/contracts';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { SettingsGroup } from '@/components/patterns/settings/row';
-import { PlusIcon } from 'lucide-react';
+import { BellIcon, PlusIcon } from 'lucide-react';
 import {
   FailedReadState,
   QueryView,
@@ -14,6 +14,7 @@ import {
   Empty,
   EmptyActions,
   EmptyDescription,
+  EmptyMedia,
   EmptyTitle,
 } from '@/components/patterns/states/empty';
 import { SkeletonRows } from '@/components/patterns/states/loading';
@@ -56,6 +57,9 @@ export function DestinationCollection({
       isEmpty={() => items.length === 0}
       empty={
         <Empty>
+          <EmptyMedia>
+            <BellIcon aria-hidden="true" />
+          </EmptyMedia>
           <EmptyTitle>No alert destinations yet</EmptyTitle>
           <EmptyDescription>
             {canManage

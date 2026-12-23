@@ -20,7 +20,7 @@ export type EventLine = Readonly<{
 
 const eventTones: Readonly<Record<EventType, StatusTone>> = {
   'run.queued': 'queued',
-  'run.started': 'live',
+  'run.started': 'neutral',
   'run.waiting': 'waiting',
   'run.cancel_requested': 'waiting',
   'run.succeeded': 'success',
@@ -29,8 +29,8 @@ const eventTones: Readonly<Record<EventType, StatusTone>> = {
   'run.timed_out': 'timeout',
   'run.outcome_unknown': 'attention',
   'node.ready': 'queued',
-  'node.started': 'live',
-  'node.progress': 'live',
+  'node.started': 'neutral',
+  'node.progress': 'neutral',
   'node.waiting': 'waiting',
   'node.retry_scheduled': 'waiting',
   'node.succeeded': 'success',

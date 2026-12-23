@@ -55,6 +55,7 @@ export function StepError({
 
 function StoryEntry({
   entry,
+  next,
   nowMs,
   workspace,
   errorSummary,
@@ -67,6 +68,7 @@ function StoryEntry({
   errorSummary?: string | undefined;
   definitionKey?: string | undefined;
   entry: StepStoryEntry;
+  next: StepStoryEntry | undefined;
   nowMs: number;
   workspace: AccessibleWorkspace;
 }>) {
@@ -75,7 +77,7 @@ function StoryEntry({
     <li className="grid grid-cols-[1.25rem_minmax(0,1fr)] gap-2.5 border-t border-surface-ink/6 py-2.5 text-label first:border-t-0">
       <StatusMark display="mark" tone={entry.tone} className="mt-0.5" />
       <div className="min-w-0">
-        <p className="font-semibold">{storyEntryTitle(entry)}</p>
+        <p className="font-semibold">{storyEntryTitle(entry, next)}</p>
         <p className="mt-0.5 font-mono text-caption text-subtle-foreground">
           {storyEntryMeta(entry, nowMs)}
         </p>
@@ -153,10 +155,11 @@ export function StepExecutionHistory({
         </p>
       ) : (
         <ol className="flex flex-col">
-          {row.story.map((entry) => (
+          {row.story.map((entry, index) => (
             <StoryEntry
               key={entry.id}
               entry={entry}
+              next={row.story[index + 1]}
               nowMs={nowMs}
               workspace={workspace}
               errorSummary={

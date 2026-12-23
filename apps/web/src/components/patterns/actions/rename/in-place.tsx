@@ -78,10 +78,8 @@ export function RenameInPlace({
             disabled={rename.locked}
             aria-invalid={error === undefined ? undefined : true}
             aria-describedby={error === undefined ? undefined : `${id}-error`}
-            // As wide as the name, so the keys stay beside it as it grows.
-            style={{
-              width: `${String(Math.max(rename.draft.length, 4) + 1)}ch`,
-            }}
+            // Keep the editing footprint stable while the name changes.
+            style={{ width: 'min(100%, 24rem)' }}
             className={cn(
               'block max-w-full min-w-0 bg-transparent p-0 text-foreground caret-action outline-none selection:bg-action/30 disabled:opacity-70',
               textClassName,

@@ -6,7 +6,8 @@ import {
 } from '@tanstack/react-router';
 import { ListDetail } from '@/components/patterns/lists/list-detail';
 import { InboxViews } from '@/features/inbox/inbox-views.public';
-import { TasksPage } from '@/features/pending-tasks/pages/task-list';
+import { TasksHeader } from '@/features/pending-tasks/pages/task-list';
+import { TaskList } from '@/features/pending-tasks/pending-tasks-views.public';
 import { useWorkspaceScope } from '../shell/use-workspace-scope';
 
 export function RequestsRoute() {
@@ -18,6 +19,13 @@ export function RequestsRoute() {
     select: (match) => match.params.taskId,
   });
   const navigate = useNavigate({ from: '/w/$workspaceId/requests' });
+  const changeFilters = (search: typeof filters) => {
+    void navigate({
+      to: '.',
+      search,
+      resetScroll: selectedTaskId !== undefined,
+    });
+  };
   return (
     <ListDetail
       key={`${user.id}:${workspace.id}`}
@@ -27,9 +35,8 @@ export function RequestsRoute() {
       }
       onBack={() => void navigate({ to: '.', search: filters })}
       className="min-[56.25rem]:grid-cols-[minmax(16rem,1fr)_minmax(0,1.65fr)] min-[56.25rem]:gap-8 xl:grid-cols-[minmax(22.5rem,1fr)_minmax(0,1.65fr)] xl:gap-10"
-      list={
-        <TasksPage
-          scope={{ apiClient, userId: user.id, workspaceId: workspace.id }}
+      header={
+        <TasksHeader
           views={
             <InboxViews
               apiClient={apiClient}
@@ -40,7 +47,17 @@ export function RequestsRoute() {
           }
           filters={filters}
           {...(selectedTaskId === undefined ? {} : { selectedTaskId })}
-          onFilters={(search) => void navigate({ to: '.', search })}
+          onFilters={changeFilters}
+        />
+      }
+      list={
+        <TaskList
+          scope={{ apiClient, userId: user.id, workspaceId: workspace.id }}
+          filters={filters}
+          selectedTaskId={selectedTaskId}
+          onShowAllStatuses={() => {
+            changeFilters({ ...filters, status: 'all' });
+          }}
         />
       }
       detail={selectedTaskId === undefined ? undefined : <Outlet />}

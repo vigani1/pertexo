@@ -71,7 +71,7 @@ test('workflow concurrency preserves conflict edits, fresh confirmations and Que
   );
   await page.goto(`${editorUrl}/settings`);
   const section = page.getByRole('region', { name: 'Runs at once' });
-  const input = section.getByRole('textbox', { name: 'Runs at once' });
+  const input = section.getByRole('textbox', { name: 'Limit' });
   await input.fill('1');
   await section.getByRole('button', { name: 'Save concurrency limit' }).click();
   await expect(section.getByText(/Your edits are kept/u)).toBeVisible();
@@ -99,7 +99,8 @@ test('workflow concurrency preserves conflict edits, fresh confirmations and Que
     expectedRevision: 4,
     overflow: 'skip',
   });
-  await input.focus();
+  // Save waits for a change before it takes a turn.
+  await input.fill('2');
   await page.keyboard.press('Tab');
   await expect(
     section.getByRole('combobox', { name: 'When the limit is reached' }),

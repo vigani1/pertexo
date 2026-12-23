@@ -5,6 +5,11 @@ import type {
 import { HELP_LINKS } from '@/lib/help/guides';
 import { BookOpenIcon } from 'lucide-react';
 
+// What an empty search offers: the everyday starts, then recent workflows.
+const FIRST_ACTIONS = ['new-workflow', 'invite-people'];
+const FIRST_PLACES = ['workflows', 'runs', 'inbox'];
+const RECENT_WORKFLOWS_SHOWN = 3;
+
 const HELP_ITEMS: readonly CommandItem[] = [
   {
     id: 'help-first-workflow',
@@ -50,20 +55,20 @@ export function workspaceCommandGroups({
 }>): CommandGroup[] {
   const groups: CommandGroup[] = [];
   const shownActions = initial
-    ? actions.filter((action) => action.id === 'invite-people')
+    ? actions.filter((action) => FIRST_ACTIONS.includes(action.id))
     : actions;
   if (shownActions.length > 0)
     groups.push({ label: 'Actions', items: shownActions });
   const shownPlaces = initial
-    ? ['team', 'workflows', 'runs'].flatMap((id) =>
-        places.filter((place) => place.id === id),
-      )
+    ? places.filter((place) => FIRST_PLACES.includes(place.id))
     : places;
   groups.push({ label: 'Go to', items: shownPlaces });
   if (workflowItems.length > 0)
     groups.push({
       label: 'Workflows',
-      items: initial ? workflowItems.slice(0, 1) : workflowItems,
+      items: initial
+        ? workflowItems.slice(0, RECENT_WORKFLOWS_SHOWN)
+        : workflowItems,
     });
   if (!initial)
     groups.push(

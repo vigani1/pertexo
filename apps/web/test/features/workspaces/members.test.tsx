@@ -85,7 +85,7 @@ describe('team: invitations', () => {
     await actor.click(lens().getByRole('button', { name: 'Send invitation' }));
     expect(
       await screen.findByText(
-        'Invitations are unavailable on this server. Ask the operator to configure invitations.',
+        'Invitations are unavailable on this server. Ask the person running Pertexo to set them up.',
       ),
     ).toBeVisible();
     expect(

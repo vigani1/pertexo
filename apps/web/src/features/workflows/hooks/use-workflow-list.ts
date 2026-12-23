@@ -21,11 +21,7 @@ type ListScope = Readonly<{
   workspace: AccessibleWorkspace;
 }>;
 
-/**
- * The list's pages in the chosen order and which of the list's states is on
- * screen. Changing the sort keeps the current rows until the re-sorted pages
- * land.
- */
+/** The workflow list's pages and display state for the current filters. */
 export function useWorkflowList(
   { apiClient, userId, workspace }: ListScope,
   search: WorkflowListSearch,

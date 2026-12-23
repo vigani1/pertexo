@@ -85,7 +85,7 @@ export function RemoveDataTable({
             </Button>
             <Button
               type="submit"
-              variant="primary"
+              variant="destructive"
               disabled={locked || confirmation !== table.name}
             >
               Delete table

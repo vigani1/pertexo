@@ -1,22 +1,20 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type { DataTableDefinition } from '@pertexo/contracts';
 import { dataTableCsvValue, type DataTableQuery } from '@pertexo/node-sdk';
 import { ListFilterIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DismissibleFilterChip } from '@/components/patterns/lists/filter-chip';
+import { FilterRow } from '@/components/patterns/lists/filter-row';
 import {
-  Sheet,
-  SheetBody,
-  SheetClose,
-  SheetContent,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from '@/components/ui/sheet';
+  Popover,
+  PopoverContent,
+  PopoverTitle,
+  PopoverTrigger,
+} from '@/components/ui/popover';
+import { LabelledField } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Notice } from '@/components/patterns/notices/inline-notice';
-import { TableChoice } from '@/components/patterns/choice-select';
+import { ChoiceSelect } from '@/components/patterns/choice-select';
 import { tableCellText } from '../model/values';
 const OPERATORS = [
   { value: 'equals', label: 'Equals' },
@@ -36,6 +34,7 @@ export function DataTableFilters({
   query: DataTableQuery;
   onChange: (query: DataTableQuery) => void;
 }>) {
+  const id = useId();
   const [open, setOpen] = useState(false);
   const [column, setColumn] = useState(table.columns[0]?.name ?? '');
   const [operator, setOperator] = useState('equals');
@@ -43,8 +42,8 @@ export function DataTableFilters({
   const [error, setError] = useState<string>();
   const active = query.filters[0];
   return (
-    <div className="flex min-w-0 flex-wrap items-center gap-2">
-      <Sheet
+    <FilterRow>
+      <Popover
         open={open}
         onOpenChange={(next) => {
           if (next) {
@@ -58,17 +57,15 @@ export function DataTableFilters({
           setOpen(next);
         }}
       >
-        <SheetTrigger render={<Button variant="filter" size="sm" />}>
+        <PopoverTrigger render={<Button variant="filter" />}>
           <ListFilterIcon aria-hidden="true" data-icon="inline-start" />
           Filter
-        </SheetTrigger>
-        <SheetContent>
-          <SheetHeader>
-            <SheetTitle>Filter rows</SheetTitle>
-          </SheetHeader>
+        </PopoverTrigger>
+        <PopoverContent className="w-80 max-w-[calc(100vw-2rem)]">
+          <PopoverTitle>Filter rows</PopoverTitle>
           <form
             aria-label="Filter rows"
-            className="flex min-h-0 flex-1 flex-col"
+            className="mt-3 flex flex-col gap-4"
             onSubmit={(event) => {
               event.preventDefault();
               const field = table.columns.find((item) => item.name === column);
@@ -100,48 +97,62 @@ export function DataTableFilters({
               }
             }}
           >
-            <SheetBody className="flex flex-col gap-3">
-              <TableChoice
-                label="Column"
-                value={column}
-                className="w-full"
-                choices={table.columns.map((item) => ({
-                  value: item.name,
-                  label: item.name,
-                }))}
-                onChange={setColumn}
-              />
-              <TableChoice
-                label="Match"
-                value={operator}
-                className="w-full"
-                choices={OPERATORS}
-                onChange={setOperator}
-              />
-              <Input
-                aria-label="Value"
-                placeholder="Value"
-                className="w-full"
-                value={value}
-                onChange={(event) => {
-                  setValue(event.target.value);
-                }}
-              />
-              {error === undefined ? null : (
-                <Notice tone="warning">{error}</Notice>
+            <LabelledField id={`${id}-column`} label="Column">
+              {(control) => (
+                <ChoiceSelect
+                  id={control.id}
+                  value={column}
+                  className="w-full"
+                  choices={table.columns.map((item) => ({
+                    value: item.name,
+                    label: item.name,
+                  }))}
+                  onChange={setColumn}
+                />
               )}
-            </SheetBody>
-            <SheetFooter>
-              <SheetClose render={<Button variant="ghost" />}>
+            </LabelledField>
+            <LabelledField id={`${id}-match`} label="Match">
+              {(control) => (
+                <ChoiceSelect
+                  id={control.id}
+                  value={operator}
+                  className="w-full"
+                  choices={OPERATORS}
+                  onChange={setOperator}
+                />
+              )}
+            </LabelledField>
+            <LabelledField id={`${id}-value`} label="Value">
+              {(control) => (
+                <Input
+                  {...control}
+                  value={value}
+                  onChange={(event) => {
+                    setValue(event.target.value);
+                  }}
+                />
+              )}
+            </LabelledField>
+            {error === undefined ? null : (
+              <Notice tone="warning">{error}</Notice>
+            )}
+            <div className="flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => {
+                  setOpen(false);
+                }}
+              >
                 Cancel
-              </SheetClose>
+              </Button>
               <Button type="submit" variant="primary">
                 Apply filter
               </Button>
-            </SheetFooter>
+            </div>
           </form>
-        </SheetContent>
-      </Sheet>
+        </PopoverContent>
+      </Popover>
       {active === undefined ? null : (
         <DismissibleFilterChip
           removeLabel="Clear filter"
@@ -151,7 +162,7 @@ export function DataTableFilters({
           }}
         />
       )}
-    </div>
+    </FilterRow>
   );
 }
 
@@ -166,9 +177,9 @@ export function DataTableSort({
   onChange: (query: DataTableQuery) => void;
 }>) {
   return (
-    <TableChoice
+    <ChoiceSelect
       label="Sort"
-      className="h-8 w-40"
+      className="w-40 max-w-full"
       value={
         query.sort === undefined
           ? ''

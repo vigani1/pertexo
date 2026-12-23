@@ -22,6 +22,9 @@ import {
 import { fixtureRun } from '../../support/fixtures/run';
 import { base, detail, summary, taskId } from './fixtures';
 
+// jsdom lays nothing out, so it has no scrolling to offer.
+Element.prototype.scrollIntoView = () => undefined;
+
 it.each(['approval', 'input_request'] as const)(
   'keeps an unsaved %s response across a failed detail refresh',
   async (kind) => {
@@ -319,7 +322,7 @@ it('shows an approval beside the waiting list with who decides and what each ans
     'this step fails. A failure route takes over if the workflow has one.',
   );
   // The list beside it marks this request as the open one.
-  const list = screen.getByRole('list', { name: 'Requests' });
+  const list = await screen.findByRole('list', { name: 'Requests' });
   expect(
     within(list).getByRole('link', { name: 'Review payment' }),
   ).toHaveAttribute('aria-current', 'page');

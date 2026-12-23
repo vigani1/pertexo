@@ -1,15 +1,11 @@
 import { RuleHeading } from '@/components/patterns/lists/rule-heading';
-import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { SkeletonThread } from '@/components/ui/skeleton';
 import { RunLoom } from '@/features/workflow-runs/workflow-runs-views.public';
-import {
-  loomStatisticsQueryOptions,
-  runLoomQueryOptions,
-} from '@/features/workflow-runs/workflow-runs-queries.public';
 import type { ApiClient } from '@/lib/api/client';
 import { HomeBlockBody } from './home-block';
-import { mergedBlockState } from '../model/home-block-state';
+import { useHomeTimeline } from '../hooks/use-home-timeline';
 import { loomCaption } from '../model/loom-caption';
 
 const windows = {
@@ -40,7 +36,6 @@ const windows = {
 } as const;
 
 type LoomWindow = keyof typeof windows;
-
 function isLoomWindow(value: string | undefined): value is LoomWindow {
   return value !== undefined && Object.hasOwn(windows, value);
 }
@@ -62,31 +57,34 @@ export function HomeLoom({
   current?: Readonly<{ running: number; waiting: number }> | undefined;
 }>) {
   const [windowKey, setWindowKey] = useState<LoomWindow>('1h');
-  const selected = windows[windowKey];
-  const loom = useQuery({
-    ...runLoomQueryOptions(apiClient, userId, workspaceId, selected.ms),
-  });
-  const statistics = useQuery({
-    ...loomStatisticsQueryOptions(apiClient, userId, workspaceId, windowKey),
-  });
+  const { shown, state, holdingRange } = useHomeTimeline(
+    apiClient,
+    userId,
+    workspaceId,
+    {
+      window: windowKey,
+      ms: windows[windowKey].ms,
+    },
+  );
+  const selected = windows[shown?.window ?? windowKey];
+  const shownWorkflows = shown?.statistics.workflows;
   const laneTotals = useMemo(
     () =>
-      statistics.data?.workflows === undefined ||
-      statistics.data.workflows === null
+      shownWorkflows === undefined || shownWorkflows === null
         ? undefined
         : new Map(
-            statistics.data.workflows.items.map(
+            shownWorkflows.items.map(
               (workflow) => [workflow.workflowId, workflow.total] as const,
             ),
           ),
-    [statistics.data],
+    [shownWorkflows],
   );
-  const capped = loom.data?.capped ?? false;
-  const total = statistics.data?.window.total;
+  const capped = shown?.loom.capped ?? false;
+  const total = shown?.statistics.window.total;
   // The list's disclosure already counts the drawn runs; the caption only
   // speaks when the window holds more than the drawing shows.
   const caption =
-    !capped && total !== undefined && total === loom.data?.runs.length
+    !capped && total !== undefined && total === shown?.loom.runs.length
       ? undefined
       : loomCaption({ phrase: selected.phrase, capped, total });
   return (
@@ -114,23 +112,25 @@ export function HomeLoom({
       <p className="text-sm text-muted-foreground">
         One lane per workflow. Live work runs into the Core.
       </p>
-      <HomeBlockBody
-        title="Recent runs"
-        state={mergedBlockState(loom, [statistics])}
-      >
-        <RunLoom
-          runs={loom.data?.runs ?? []}
-          windowMs={selected.ms}
-          windowLabel={selected.phrase}
-          workspaceId={workspaceId}
-          laneTotals={laneTotals}
-          currentRunning={current?.running}
-          currentWaiting={current?.waiting}
-        />
-        {caption === undefined ? null : (
-          <p className="text-xs text-subtle-foreground">{caption}</p>
-        )}
-      </HomeBlockBody>
+      <div className="relative" aria-busy={holdingRange}>
+        {holdingRange ? (
+          <SkeletonThread className="absolute inset-x-0 -top-1" />
+        ) : null}
+        <HomeBlockBody title="Recent runs" state={state}>
+          <RunLoom
+            runs={shown?.loom.runs ?? []}
+            windowMs={selected.ms}
+            windowLabel={selected.phrase}
+            workspaceId={workspaceId}
+            laneTotals={laneTotals}
+            currentRunning={current?.running}
+            currentWaiting={current?.waiting}
+          />
+          {caption === undefined ? null : (
+            <p className="text-xs text-subtle-foreground">{caption}</p>
+          )}
+        </HomeBlockBody>
+      </div>
     </section>
   );
 }

@@ -1,4 +1,7 @@
-import { openStepPalette } from '../../../e2e/workflow-editor/actions';
+import {
+  fillJsonValue,
+  openStepPalette,
+} from '../../../e2e/workflow-editor/actions';
 import {
   workflowDraftResponseSchema,
   type WorkflowDraftResponse,
@@ -52,9 +55,7 @@ export async function authorNestedMappingGraph(page: Page, draftPath: string) {
     page,
     key: 'literalProof',
     source: async (row) => {
-      await row
-        .getByLabel('JSON value', { exact: true })
-        .fill('"from-real-browser"');
+      await fillJsonValue(row, '"from-real-browser"');
     },
   });
   await addBrowserInput({

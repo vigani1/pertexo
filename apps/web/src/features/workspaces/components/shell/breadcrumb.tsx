@@ -8,8 +8,7 @@ import {
 } from '@/components/ui/popover';
 import { cn } from '@/lib/class-names';
 import { pluralWord } from '@/lib/format/count';
-
-type Crumb = Readonly<{ key: string; label: ReactNode }>;
+import { pageNamesItself, type TrailCrumb } from './crumb-trail';
 
 function Separator() {
   return (
@@ -31,13 +30,11 @@ export function ShellBreadcrumb({
   /** The workspace switcher the trail starts from. */
   root: ReactNode;
   /** Steps after the workspace, outermost first; the last is the page. */
-  crumbs: readonly Crumb[];
+  crumbs: readonly TrailCrumb[];
 }>) {
   const middle = crumbs.slice(0, -1);
   const page = crumbs.at(-1);
-  // The Settings rail already marks the active section. Keep its parent link.
-  const sectionTitleRepeated =
-    middle.length === 1 && middle[0]?.key === 'settings';
+  const sectionNamed = pageNamesItself(crumbs);
   // Following a folded crumb leads to a page with another trail; keyed by
   // the trail, the lens starts closed there.
   const trail = crumbs.map((crumb) => crumb.key).join('/');
@@ -48,7 +45,7 @@ export function ShellBreadcrumb({
             capped by a percentage still reserves the whole name, which
             pushed the rest of the trail across the bar. */}
         <li className="max-w-60 min-w-0">{root}</li>
-        {middle.length === 0 ? null : (
+        {middle.length === 0 || sectionNamed ? null : (
           <li className="flex shrink-0 items-center gap-2 sm:hidden">
             <Separator />
             <FoldedCrumbs key={trail} crumbs={middle} />
@@ -68,7 +65,7 @@ export function ShellBreadcrumb({
             aria-current="page"
             className={cn(
               'max-w-[60%] min-w-0 shrink-0 items-center gap-2 sm:max-w-none sm:shrink',
-              middle.length === 0 || sectionTitleRepeated ? 'sr-only' : 'flex',
+              middle.length === 0 || sectionNamed ? 'sr-only' : 'flex',
             )}
           >
             <Separator />
@@ -81,7 +78,7 @@ export function ShellBreadcrumb({
 }
 
 /** "…": the steps between the workspace and the page, one press away. */
-function FoldedCrumbs({ crumbs }: Readonly<{ crumbs: readonly Crumb[] }>) {
+function FoldedCrumbs({ crumbs }: Readonly<{ crumbs: readonly TrailCrumb[] }>) {
   const [open, setOpen] = useState(false);
   const count = crumbs.length;
   return (

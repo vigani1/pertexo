@@ -30,6 +30,10 @@ for (const width of [1280, 360])
     const writes: { body: unknown; key: string | undefined }[] = [];
     let revision = 1,
       days = 365;
+    let releaseFilter = (): void => undefined;
+    const filterHeld = new Promise<void>((resolve) => {
+      releaseFilter = resolve;
+    });
     await page.route(`**${root}/settings`, async (route) => {
       if (route.request().method() === 'GET')
         return route.fulfill({ json: { revision, auditRetentionDays: days } });
@@ -52,8 +56,9 @@ for (const width of [1280, 360])
       days = 30;
       return route.fulfill({ json: { revision, auditRetentionDays: days } });
     });
-    await page.route(`**${root}/audit?*`, (route) => {
+    await page.route(`**${root}/audit?*`, async (route) => {
       const query = new URL(route.request().url()).searchParams;
+      if (query.get('person') === 'Nobody') await filterHeld;
       return route.fulfill({
         json: {
           items:
@@ -99,10 +104,25 @@ for (const width of [1280, 360])
     ).toBeVisible();
     expect(writes).toHaveLength(2);
     expect(writes[1]).toEqual(writes[0]);
-    await page.getByRole('searchbox', { name: 'Person' }).fill('Nobody');
-    await page.getByRole('searchbox', { name: 'Person' }).press('Enter');
+    const person = page.getByRole('searchbox', { name: 'Person' });
+    await person.fill('Nobody');
+    const filteredRead = page.waitForRequest(
+      (request) =>
+        new URL(request.url()).searchParams.get('person') === 'Nobody',
+    );
+    await person.press('Enter');
+    try {
+      await filteredRead;
+      await expect(page.getByText('created the workspace')).toBeVisible();
+      await expect(
+        page.getByText('Updating events…', { exact: true }),
+      ).toBeVisible();
+      await expect(person).toBeFocused();
+    } finally {
+      releaseFilter();
+    }
     await expect(
-      page.getByText('Nothing matches. Widen the dates or clear a filter.', {
+      page.getByText('No events match these filters', {
         exact: true,
       }),
     ).toBeVisible();
@@ -255,6 +275,7 @@ test('applies a rolling Last 24 hours window and clears the previous upper bound
   await page.goto(
     `/w/${workspaceId}/settings/audit?until=2026-11-17T00%3A00%3A00.000Z`,
   );
+  await page.getByRole('button', { name: /^When: /u }).click();
   const rolling = page.getByRole('button', {
     name: 'Last 24 hours',
     exact: true,

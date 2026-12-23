@@ -1,6 +1,8 @@
 import type { AccessibleWorkspace } from '@pertexo/contracts';
+import { screen, within } from '@testing-library/react';
 import { HttpResponse, http } from 'msw/http';
 import {
+  coldStart,
   fixtureIds,
   fixtureRun,
   fixtureStatistics,
@@ -108,3 +110,15 @@ export const readerCapabilities: AccessibleWorkspace['capabilities'] = [
   'workflow:read',
   'run:read',
 ];
+
+/** Search in the workspace navigation, whichever one this screen shows. */
+export async function workspaceSearch() {
+  await screen.findByRole('main', undefined, coldStart);
+  const search = screen
+    .getAllByRole('navigation', { name: 'Workspace' })
+    .map((nav) => within(nav).queryByRole('button', { name: /^Search$/u }))
+    .find((button) => button !== null);
+  if (search === undefined)
+    throw new Error('Expected Search in the workspace navigation');
+  return search;
+}

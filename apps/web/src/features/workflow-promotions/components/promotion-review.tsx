@@ -52,8 +52,8 @@ export function PromotionReview({
             </h3>
             <p className="text-sm text-muted-foreground">
               {workflow.targetWorkflowId === null
-                ? 'Creates a new target workflow.'
-                : `Updates target draft r${String(workflow.targetRevision)}.`}
+                ? `New in ${review.targetWorkspaceName}.`
+                : `Replaces its draft in ${review.targetWorkspaceName} (revision ${String(workflow.targetRevision)}).`}
             </p>
             {workflow.targetWorkflowId !== null &&
             workflow.targetName !== workflow.sourceName ? (
@@ -129,7 +129,7 @@ export function PromotionReview({
                 </StatusMark>
                 <div className="min-w-0 break-words text-sm">
                   <p className="font-medium">
-                    {requirement.kind}: {requirement.name}
+                    {REQUIREMENT_KINDS[requirement.kind]} {requirement.name}
                   </p>
                   <p className="text-muted-foreground">{requirement.detail}</p>
                 </div>
@@ -147,6 +147,18 @@ const CHANGE_LABELS = {
   removed: 'Remove',
   changed: 'Change',
 } as const;
+const REQUIREMENT_KINDS: Readonly<
+  Record<WorkflowPromotionPreview['requirements'][number]['kind'], string>
+> = {
+  connection: 'Connection',
+  variable: 'Variable',
+  table: 'Data table',
+  column: 'Column',
+  call: 'Called workflow',
+  file: 'File',
+  validation: 'Check',
+  name: 'Name',
+};
 const REQUIREMENT_STATUS = {
   ready: { tone: 'success', label: 'Ready' },
   warning: { tone: 'attention', label: 'Review' },

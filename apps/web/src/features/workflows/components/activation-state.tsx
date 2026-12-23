@@ -29,6 +29,9 @@ export function WorkflowActivationState({
     <StatusMark
       tone={state.tone}
       typography="label"
+      // The glyph's box starts left of its dot; this puts the dot itself
+      // under the workflow's name.
+      className="sm:-ml-1.5"
       display={activeTab === 'build' ? 'compact' : 'word'}
     >
       {state.label}

@@ -1,3 +1,4 @@
+import { SkeletonLines } from '@/components/patterns/states/loading';
 import { RefreshCwIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { SettingRow } from '@/components/patterns/settings/row';
@@ -7,7 +8,6 @@ import {
 } from '@/components/patterns/states/query-view';
 import { ProgressIconButton } from '@/components/ui/progress-button';
 import { Notice } from '@/components/patterns/notices/inline-notice';
-import { SkeletonThread } from '@/components/ui/skeleton';
 import { describeReadError } from '@/lib/api/error-copy';
 import { isReadAccessLost } from '@/lib/api/read-denial';
 
@@ -51,9 +51,7 @@ export function UsageSnapshot<Data>({
         query={query}
         resource={title}
         loading={
-          <div role="status" aria-label={`Loading ${title.toLowerCase()}`}>
-            <SkeletonThread order={0} />
-          </div>
+          <SkeletonLines label={`Loading ${title.toLowerCase()}`} lines={2} />
         }
         failure={(error) =>
           isReadAccessLost(error) ? (

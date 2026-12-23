@@ -21,6 +21,7 @@ export function UsageTrendsRoute() {
           to: '/w/$workspaceId/settings/usage/trends',
           params: { workspaceId: scope.workspace.id },
           search: { period },
+          resetScroll: false,
         });
       }}
     />

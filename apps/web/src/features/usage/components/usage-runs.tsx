@@ -3,9 +3,10 @@ import { USAGE_TREND_PERIOD_DAYS } from '@pertexo/workflow-model';
 import { Link } from '@tanstack/react-router';
 import { DayRangePicker } from '@/components/patterns/dates/day-range-picker';
 import type { ReadQuery } from '@/components/patterns/states/query-view';
-import type { LocalDate } from '@/components/ui/date-time-parts';
+import { dateOf, type LocalDate } from '@/components/ui/date-time-parts';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { formatCount } from '@/lib/format/count';
+import { formatDayRange } from '@/lib/format/time';
 import { countFailureOutcomes, RECENT_USAGE_DAYS } from '../model/chart-window';
 import { DailyChart } from './trends/daily-chart';
 import { UsageSnapshot } from './usage-snapshot';
@@ -107,6 +108,14 @@ export function UsageRuns({
   );
 }
 
+function datesLabel({ from, to }: UsageDates): string | undefined {
+  const start = dateOf(from);
+  const end = dateOf(to);
+  return start === undefined || end === undefined
+    ? undefined
+    : formatDayRange(start, end);
+}
+
 function UsageRangeControls({
   period,
   recent,
@@ -136,26 +145,23 @@ function UsageRangeControls({
           {USAGE_TREND_PERIOD_DAYS['90d']} days
         </ToggleGroupItem>
       </ToggleGroup>
-      {
-        <DayRangePicker
-          title="Choose dates"
-          label={
-            dates === undefined ? 'Choose dates' : `${dates.from} – ${dates.to}`
-          }
-          initial={dates ?? bounds}
-          bounds={bounds}
-          presets={[]}
-          onApply={(from, to) => {
-            if (from < bounds.from || to > bounds.to)
-              return 'Choose dates within the selected period.';
-            onDates({ from, to });
-            return undefined;
-          }}
-          onClear={() => {
-            onDates(undefined);
-          }}
-        />
-      }
+      <DayRangePicker
+        title="Choose dates"
+        emptyLabel="Choose dates"
+        label={dates === undefined ? undefined : datesLabel(dates)}
+        initial={dates ?? bounds}
+        bounds={bounds}
+        presets={[]}
+        onApply={(from, to) => {
+          if (from < bounds.from || to > bounds.to)
+            return 'Choose dates within the selected period.';
+          onDates({ from, to });
+          return undefined;
+        }}
+        onClear={() => {
+          onDates(undefined);
+        }}
+      />
     </div>
   );
 }

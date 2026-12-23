@@ -94,9 +94,7 @@ export function StepTriggerRows({
         icon={<StepTile step={describeStep('core.manual')} />}
         name="By hand"
         kind="Manual · anyone who can run this workflow fills its inputs, then starts it"
-        state={
-          <span className="text-meta text-subtle-foreground">Always on</span>
-        }
+        state={<StatusMark tone="success">Always on</StatusMark>}
       />
     </>
   );
@@ -130,7 +128,8 @@ export function TriggerFootnotes({
         >
           pause triggers in Settings
         </Link>
-        .
+        : scheduled times are skipped, and new webhook and form submissions are
+        refused.
       </p>
       {editable ? (
         <p>

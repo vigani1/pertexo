@@ -106,7 +106,7 @@ export function NewWorkflowSheet({
         if (!command.pending) onOpenChange(nextOpen);
       }}
     >
-      <SheetContent className="w-[min(30rem,calc(100vw-1.5rem))]">
+      <SheetContent>
         <form
           noValidate
           className="flex min-h-0 flex-1 flex-col"

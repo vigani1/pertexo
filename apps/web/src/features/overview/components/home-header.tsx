@@ -76,9 +76,8 @@ export function HomeRefresh({
   return (
     <ProgressButton
       type="button"
-      variant="ghost"
-      size="sm"
-      className="w-29 shrink-0"
+      variant="outline"
+      className="w-32"
       pending={refreshing}
       pendingLabel="Refreshing…"
       icon={<RefreshCwIcon data-icon="inline-start" aria-hidden="true" />}
@@ -91,19 +90,22 @@ export function HomeRefresh({
 
 export function HomeHeaderActions({
   workspace,
-}: Readonly<{ workspace: AccessibleWorkspace }>) {
-  if (!workspace.capabilities.includes('workflow:create')) return null;
+  children,
+}: Readonly<{ workspace: AccessibleWorkspace; children?: ReactNode }>) {
   return (
     <PageHeaderActions>
-      <Link
-        to="/w/$workspaceId/workflows"
-        params={{ workspaceId: workspace.id }}
-        search={{ create: true }}
-        className={buttonVariants({ variant: 'primary' })}
-      >
-        <PlusIcon data-icon="inline-start" aria-hidden="true" />
-        New workflow
-      </Link>
+      {children}
+      {workspace.capabilities.includes('workflow:create') ? (
+        <Link
+          to="/w/$workspaceId/workflows"
+          params={{ workspaceId: workspace.id }}
+          search={{ create: true }}
+          className={buttonVariants({ variant: 'primary' })}
+        >
+          <PlusIcon data-icon="inline-start" aria-hidden="true" />
+          New workflow
+        </Link>
+      ) : null}
     </PageHeaderActions>
   );
 }

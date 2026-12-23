@@ -3,6 +3,16 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import type { ApiClient } from '@/lib/api/client';
 import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button-variants';
+import { FullScreen } from '@/components/patterns/states/full-screen';
+import { CoreOrb } from '@/components/patterns/core/orb';
+import {
+  SystemState,
+  SystemStateActions,
+  SystemStateArt,
+  SystemStateDescription,
+  SystemStateTitle,
+} from '@/components/patterns/states/system';
 import { ReadRecovery } from '@/components/patterns/states/read-recovery';
 import { accessibleWorkspacesQueryOptions } from '../data/workspaces.queries';
 
@@ -24,19 +34,19 @@ export function WorkspaceDeletionPage({
     discovery.isSuccess &&
     !discovery.data.some((item) => item.id === workspaceId);
   return (
-    <main
-      id="main"
-      className="grid min-h-svh place-items-center bg-background p-5"
-    >
-      <section className="flex max-w-lg flex-col items-start gap-4">
-        <h1 className="text-xl font-semibold">
+    <FullScreen>
+      <SystemState>
+        <SystemStateArt>
+          <CoreOrb state="idle" className="size-44" />
+        </SystemStateArt>
+        <SystemStateTitle>
           {finished ? 'Deletion finished' : 'This workspace is being deleted'}
-        </h1>
-        <p>
+        </SystemStateTitle>
+        <SystemStateDescription>
           {finished
-            ? 'Deletion finished. This workspace and its data are gone.'
+            ? 'This workspace and its data are gone.'
             : 'Deletion is in progress. This page checks the latest status from the server.'}
-        </p>
+        </SystemStateDescription>
         {discovery.isError ? (
           <ReadRecovery
             error={discovery.error}
@@ -47,21 +57,26 @@ export function WorkspaceDeletionPage({
             }}
           />
         ) : null}
-        {!finished && !discovery.isError ? (
-          <Button
-            variant="outline"
-            disabled={discovery.isFetching}
-            onClick={() => {
-              void discovery.refetch();
-            }}
+        <SystemStateActions>
+          {!finished && !discovery.isError ? (
+            <Button
+              variant="outline"
+              disabled={discovery.isFetching}
+              onClick={() => {
+                void discovery.refetch();
+              }}
+            >
+              Refresh deletion status
+            </Button>
+          ) : null}
+          <Link
+            to="/workspaces"
+            className={buttonVariants({ variant: 'primary' })}
           >
-            Refresh deletion status
-          </Button>
-        ) : null}
-        <Link to="/workspaces" className="underline">
-          Choose a workspace
-        </Link>
-      </section>
-    </main>
+            Choose a workspace
+          </Link>
+        </SystemStateActions>
+      </SystemState>
+    </FullScreen>
   );
 }

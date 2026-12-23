@@ -45,10 +45,7 @@ export function WorkflowTestDialog(props: WorkflowTestDialogProps) {
         if (!model.locked || model.tests.start.expired) model.setOpen(open);
       }}
     >
-      <SheetContent
-        closeLabel="Dismiss drawer"
-        className="max-sm:[&_button]:min-h-11 max-sm:[&_button]:min-w-11"
-      >
+      <SheetContent className="max-sm:[&_button]:min-h-11 max-sm:[&_button]:min-w-11">
         <SheetHeader>
           <SheetTitle>Test workflow</SheetTitle>
           <SheetDescription>

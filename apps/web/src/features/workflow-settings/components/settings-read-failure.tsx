@@ -16,8 +16,8 @@ export function settingsReadFailure(
   if (isApiError(error) && error.problem?.code === 'webhook.not_configured')
     return (
       <Notice tone="warning">
-        Webhooks are unavailable on this server. Ask the operator to configure
-        webhook secret encryption.
+        Webhooks are unavailable on this server. Ask the person running Pertexo
+        to configure webhook secret encryption.
       </Notice>
     );
   if (isAccessLost(error))

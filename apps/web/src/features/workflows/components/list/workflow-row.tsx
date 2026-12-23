@@ -240,7 +240,7 @@ export function WorkflowRow({
       onKeyDown={(event) => {
         runShortcut(event, run);
       }}
-      className={cn('group/row gap-x-3 px-3 py-2', WORKFLOW_ROW_COLUMNS)}
+      className={cn('group/row gap-x-3 py-2', WORKFLOW_ROW_COLUMNS)}
     >
       <div className="flex items-center gap-2">
         {selectionControl == null ? null : (

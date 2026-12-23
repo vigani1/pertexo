@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { describeCoordinatedEvent } from '@/features/trigger-events/public';
+import { ResponseOutcome } from '../components/response-outcome';
 import { ThankYouMessage } from '../components/thank-you';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
@@ -7,13 +8,12 @@ import type {
   FormSchemaResponse,
   FormSubmissionResponse,
 } from '@pertexo/contracts';
-import { FinishedThread } from '@/components/patterns/states/thread-illustrations';
-import { StatusMark } from '@/components/patterns/status/status-mark';
 import { Notice } from '@/components/patterns/notices/inline-notice';
 import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button-variants';
 import { Skeleton } from '@/components/ui/skeleton';
 import { QueryView } from '@/components/patterns/states/query-view';
-import { UnavailablePage } from '@/components/patterns/states/unavailable-page';
+import { MissingState } from '@/components/patterns/states/missing';
 import { isApiError } from '@/lib/api/error';
 import { FormResponse } from '../components/form-response';
 import type { FormScope } from '../data/forms.api';
@@ -25,9 +25,8 @@ function formUnavailable(error: unknown) {
   if (!isApiError(error) || error.problem?.code !== 'form.unavailable')
     return undefined;
   return (
-    <UnavailablePage
-      heading="Form"
-      title="This form is not available."
+    <MissingState
+      title="This form isn’t available"
       description="Its owner may have turned it off or changed the link."
     />
   );
@@ -67,15 +66,15 @@ export function FormPage({
   ) {
     const look = describeCoordinatedEvent(command.data);
     return (
-      <section className="flex flex-col gap-4">
-        <h1>
-          <StatusMark tone={look.tone}>{look.label}</StatusMark>
-        </h1>
-        <p>{look.detail}</p>
-        <Button variant="outline" onClick={command.reset}>
-          Send another response
-        </Button>
-      </section>
+      <ResponseOutcome
+        title={look.label}
+        message={look.detail}
+        actions={
+          <Button variant="outline" onClick={command.reset}>
+            Send another response
+          </Button>
+        }
+      />
     );
   }
   return (
@@ -111,21 +110,29 @@ function SubmissionReceipt({
       window.location.replace(receipt.redirectUrl);
   }, [receipt.redirectUrl]);
   return (
-    <section className="flex flex-col gap-4">
-      <FinishedThread />
-      <h1 className="font-heading text-3xl font-semibold">Response sent</h1>
-      <StatusMark
-        tone="success"
-        className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]"
-      >
-        <ThankYouMessage message={receipt.thankYouMessage} />
-      </StatusMark>
+    <ResponseOutcome
+      title="Response sent"
+      message={<ThankYouMessage message={receipt.thankYouMessage} />}
+      actions={<ReceiptLinks scope={scope} receipt={receipt} />}
+    />
+  );
+}
+/** Where to go next: the owner's page, or a member's own run. */
+function ReceiptLinks({
+  scope,
+  receipt,
+}: Readonly<{
+  scope: FormScope;
+  receipt: Extract<FormSubmissionResponse, { accepted: true }>;
+}>) {
+  return (
+    <>
       {receipt.redirectUrl === undefined ? null : (
         <a
           href={receipt.redirectUrl}
           rel="noreferrer"
           referrerPolicy="no-referrer"
-          className="text-sm underline underline-offset-4"
+          className={buttonVariants({ variant: 'primary' })}
         >
           Continue
         </a>
@@ -137,12 +144,12 @@ function SubmissionReceipt({
             workspaceId: scope.target.workspaceId,
             runId: receipt.runId,
           }}
-          className="text-sm underline underline-offset-4"
+          className={buttonVariants({ variant: 'outline' })}
         >
           Open run
         </Link>
       ) : null}
-    </section>
+    </>
   );
 }
 type SubmissionCommand = ReturnType<typeof useFormSubmission>;
@@ -171,8 +178,9 @@ function PublishedForm({
       <h1
         className={
           isPublic
-            ? 'font-display text-4xl leading-[0.98] text-balance wrap-anywhere lg:text-hero'
-            : 'font-heading text-3xl font-semibold wrap-anywhere'
+            ? // A public form's title is the whole page's voice.
+              'font-display text-4xl leading-[0.98] text-balance wrap-anywhere lg:text-hero'
+            : 'font-display text-4xl leading-tight wrap-anywhere [--display-width:80%] sm:text-display'
         }
       >
         {form.title}
@@ -189,7 +197,7 @@ function PublishedForm({
       className={
         isPublic
           ? 'flex min-w-0 flex-col gap-6'
-          : 'flex max-w-2xl flex-col gap-6'
+          : 'mx-auto flex w-full max-w-2xl flex-col gap-6'
       }
     >
       {isPublic ? null : heading}

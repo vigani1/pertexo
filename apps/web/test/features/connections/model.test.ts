@@ -113,7 +113,7 @@ describe('connection health in words', () => {
   it('maps every status to one word and tone', () => {
     expect(describeConnectionStatus('active')).toEqual({
       tone: 'neutral',
-      label: 'Unknown',
+      label: 'Not verified',
     });
     expect(describeConnectionStatus('reauthorization_required')).toEqual({
       tone: 'attention',

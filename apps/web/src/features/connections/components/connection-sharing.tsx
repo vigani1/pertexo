@@ -1,3 +1,4 @@
+import { SkeletonRows } from '@/components/patterns/states/loading';
 import { ReadRecovery } from '@/components/patterns/states/read-recovery';
 import { SharingRevisionNotice } from '@/components/patterns/sharing/revision-notice';
 import { QueryView } from '@/components/patterns/states/query-view';
@@ -117,7 +118,18 @@ export function ConnectionSharingPanel({
       {editor.command.error === undefined ? null : (
         <Notice tone="warning">{editor.command.error}</Notice>
       )}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <Button
+          type="button"
+          variant="ghost"
+          disabled={editor.closeLocked}
+          onClick={() => {
+            editor.discard();
+            onDone();
+          }}
+        >
+          Cancel
+        </Button>
         {editor.command.uncertain ? (
           <ProgressButton
             type="button"
@@ -145,17 +157,6 @@ export function ConnectionSharingPanel({
             Save
           </ProgressButton>
         )}
-        <Button
-          type="button"
-          variant="ghost"
-          disabled={editor.closeLocked}
-          onClick={() => {
-            editor.discard();
-            onDone();
-          }}
-        >
-          Cancel
-        </Button>
       </div>
     </section>
   );
@@ -167,9 +168,7 @@ function SharingReadState({ editor }: Readonly<{ editor: Editor }>) {
       query={editor.reader}
       resource="Connection sharing"
       loading={
-        <p role="status" className="text-sm text-muted-foreground">
-          Loading who can use it…
-        </p>
+        <SkeletonRows label="Loading who can use it" mark="avatar" rows={2} />
       }
       error={({ error, retrying, retry }) => (
         <Notice

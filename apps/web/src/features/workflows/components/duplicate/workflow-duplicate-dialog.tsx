@@ -77,7 +77,7 @@ export function WorkflowDuplicateDialog({
         if (!open && !locked) onClose();
       }}
     >
-      <SheetContent closeLabel="Dismiss drawer" finalFocus={finalFocus}>
+      <SheetContent finalFocus={finalFocus}>
         <SheetHeader>
           <SheetTitle>Duplicate workflow</SheetTitle>
           <SheetDescription>

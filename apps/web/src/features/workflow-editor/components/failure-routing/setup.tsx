@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import {
   Sheet,
   SheetBody,
+  SheetClose,
   SheetContent,
   SheetDescription,
   SheetFooter,
@@ -141,7 +142,7 @@ function HandlerChoices({
     [graph, source.id, definitions],
   );
   return (
-    <SheetContent closeLabel="Dismiss drawer">
+    <SheetContent>
       <SheetHeader>
         <SheetTitle>Follow a failure link</SheetTitle>
         <SheetDescription>
@@ -187,8 +188,12 @@ function HandlerChoices({
         ) : null}
       </SheetBody>
       <SheetFooter>
+        <SheetClose render={<Button type="button" variant="ghost" />}>
+          Cancel
+        </SheetClose>
         <Button
           type="button"
+          variant="outline"
           disabled={!editable}
           onClick={(event) => {
             onAdd(event.currentTarget);

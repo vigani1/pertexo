@@ -71,7 +71,7 @@ for (const width of [1280, 375])
       exact: true,
     });
     const picker = section.getByRole('combobox', {
-      name: 'When this workflow fails, run …',
+      name: 'When this workflow fails, run',
     });
     await picker.focus();
     await page.keyboard.press('Enter');

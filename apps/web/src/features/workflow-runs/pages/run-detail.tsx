@@ -3,6 +3,7 @@ import { formatCount } from '@/lib/format/count';
 import { useRunDetail } from '../hooks/use-run-detail';
 import { RunFailureNotice } from '../components/run-detail/failure-notice';
 import { FailedStepNotice } from '../components/run-detail/execution-history';
+import { RunExplanation } from '../components/explanation';
 import { runFailureStep } from '../model/presentation/run-failure';
 import { RunBusinessValues } from '../components/run-detail/business-values';
 import { RunVariables } from '../components/run-detail/variables';
@@ -66,6 +67,22 @@ export function RunDetailPage(props: RunDetailPageProps) {
     <RunHeader
       run={run}
       failedSteps={failed ? view.rows : undefined}
+      explanation={
+        run.status === 'failed' ? (
+          <RunExplanation
+            key={runId}
+            apiClient={apiClient}
+            workspace={workspace}
+            runId={runId}
+            onSelectStep={(nodeId) => {
+              const step = view.rows
+                .filter((row) => row.nodeId === nodeId)
+                .at(-1);
+              if (step !== undefined) selectStep(step.key);
+            }}
+          />
+        ) : null
+      }
       sentence={describeRunSentence(
         run,
         view.rows,
@@ -74,6 +91,13 @@ export function RunDetailPage(props: RunDetailPageProps) {
       )}
       nowMs={nowMs}
       versionNumber={version.data?.versionNumber}
+      failure={
+        run.failureReasonCode == null ? (
+          <FailedStepNotice run={run} rows={view.rows} workspace={workspace} />
+        ) : (
+          <RunFailureNotice snapshot={snapshot} />
+        )
+      }
       compact={compact}
       live={{
         liveStatus: events.connectionStatus,
@@ -121,39 +145,7 @@ export function RunDetailPage(props: RunDetailPageProps) {
       {header}
       <div className="grid gap-8 @3xl:grid-cols-[minmax(0,1fr)_19rem] @3xl:gap-7 @5xl:grid-cols-[minmax(0,1fr)_22rem] @5xl:gap-8">
         <div className="flex min-w-0 flex-col gap-5 md:gap-7">
-          {run.hasHumanTasks ? (
-            <PendingTasks
-              scope={{
-                apiClient,
-                userId: user.id,
-                workspaceId: workspace.id,
-              }}
-              runId={runId}
-            />
-          ) : null}
-          <ErrorWorkflowStatus
-            delivery={snapshot.errorWorkflow}
-            workspaceId={workspace.id}
-          />
-          <RunFailureNotice
-            snapshot={snapshot}
-            scope={dataScope}
-            navigation={{ rows: view.rows, selectStep }}
-          />
-          {run.failureReasonCode == null ? (
-            <FailedStepNotice
-              run={run}
-              rows={view.rows}
-              workspace={workspace}
-            />
-          ) : null}
-          {run.status === 'outcome_unknown' ? (
-            <OutcomeUnknownCard
-              stepLabel={
-                view.rows.find((row) => row.status === 'outcome_unknown')?.label
-              }
-            />
-          ) : null}
+          <RunNotices runDetail={detail} />
           {failed && compact ? (
             <Disclosure
               summary={`See all ${formatCount(view.rows.length, 'step')} and the error`}
@@ -178,6 +170,35 @@ export function RunDetailPage(props: RunDetailPageProps) {
         <RunInspection runDetail={detail} />
       </div>
     </div>
+  );
+}
+
+/** What the run waits for, started, or can't vouch for. */
+function RunNotices({
+  runDetail,
+}: Readonly<{ runDetail: ReturnType<typeof useRunDetail> }>) {
+  const { run, view, snapshot, dataScope } = runDetail;
+  const { apiClient, userId, workspace } = dataScope;
+  return (
+    <>
+      {run.hasHumanTasks ? (
+        <PendingTasks
+          scope={{ apiClient, userId, workspaceId: workspace.id }}
+          runId={run.id}
+        />
+      ) : null}
+      <ErrorWorkflowStatus
+        delivery={snapshot.errorWorkflow}
+        workspaceId={workspace.id}
+      />
+      {run.status === 'outcome_unknown' ? (
+        <OutcomeUnknownCard
+          stepLabel={
+            view.rows.find((row) => row.status === 'outcome_unknown')?.label
+          }
+        />
+      ) : null}
+    </>
   );
 }
 
@@ -225,9 +246,9 @@ function RunInspection({
         <RunStepDetails
           {...lensProps}
           explainedCode={
-            selected?.key === failedStep?.key &&
-            failedStep?.safeErrorCode === 'provider.unavailable'
-              ? failedStep.safeErrorCode
+            // The notice above the tabs already says why this step failed.
+            selected?.key === failedStep?.key
+              ? failedStep?.safeErrorCode
               : undefined
           }
         />
@@ -235,7 +256,7 @@ function RunInspection({
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
         {/* On a phone the step rises from the bottom, only as tall as it
             needs; wider screens keep the side sheet. */}
-        <SheetContent side={compact ? 'bottom' : 'right'}>
+        <SheetContent placement={compact ? 'bottom' : 'right'}>
           <SheetHeader>
             <SheetTitle>{selected?.label ?? 'Step'}</SheetTitle>
           </SheetHeader>

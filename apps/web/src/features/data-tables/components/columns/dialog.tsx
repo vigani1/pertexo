@@ -1,8 +1,10 @@
+import { COLUMN_TYPES } from '../../model/column-types';
 import { useId, useState } from 'react';
 import type {
   DataTableDefinition,
   DataTableSchemaEdit,
 } from '@pertexo/contracts';
+import { PencilIcon, PlusIcon, Trash2Icon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/patterns/notices/inline-notice';
 import { SheetClose } from '@/components/ui/sheet';
@@ -29,7 +31,7 @@ export function EditTableColumns({
 }>) {
   const formId = useId();
   const [base] = useState(table);
-  const [intent, setIntent] = useState<ColumnEditIntent>({ kind: 'add' });
+  const [intent, setIntent] = useState<ColumnEditIntent>();
   const [fields, setFields] = useState<ColumnEditFields>(() => ({
     name: '',
     type: 'text',
@@ -59,7 +61,7 @@ export function EditTableColumns({
     command.reset();
   }
   function submit() {
-    if (locked) return;
+    if (locked || intent === undefined) return;
     try {
       void command.send(readColumnEdit(base.revision, intent, fields));
     } catch (cause) {
@@ -68,13 +70,10 @@ export function EditTableColumns({
       );
     }
   }
-  const idleSubmitLabel =
-    intent.kind === 'remove' ? 'Confirm delete column' : 'Save column changes';
   return (
     <ActionDialog
-      surface="drawer"
       title="Edit columns"
-      description={`${base.name} · Renaming preserves workflow bindings. Deleting removes stored cells and makes bound workflow steps require review.`}
+      description={`${base.name} · Workflows keep working when you rename a column. Deleting one removes its values, and steps that use it need a look.`}
       locked={locked}
       onClose={onClose}
       footer={
@@ -82,50 +81,82 @@ export function EditTableColumns({
           <SheetClose
             render={<Button type="button" variant="ghost" disabled={locked} />}
           >
-            Cancel
+            {intent === undefined ? 'Close' : 'Cancel'}
           </SheetClose>
-          <Button
-            type="submit"
-            form={formId}
-            variant="primary"
-            disabled={locked}
-          >
-            {command.pending ? 'Saving…' : idleSubmitLabel}
-          </Button>
+          {intent === undefined ? null : (
+            <Button
+              type="submit"
+              form={formId}
+              variant={intent.kind === 'remove' ? 'destructive' : 'primary'}
+              disabled={locked}
+            >
+              {command.pending ? 'Saving…' : SUBMIT_LABELS[intent.kind]}
+            </Button>
+          )}
         </>
       }
     >
-      <ColumnChoices base={base} locked={locked} onChoose={choose} />
-      <form
-        id={formId}
-        className="grid gap-4"
-        onSubmit={(event) => {
-          event.preventDefault();
-          submit();
-        }}
-      >
-        <ColumnFields
-          table={base}
-          intent={intent}
-          fields={fields}
-          locked={locked}
-          onChange={(patch) => {
-            setFields((current) => ({ ...current, ...patch }));
+      <ColumnChoices
+        base={base}
+        chosen={intent?.kind}
+        locked={locked}
+        onChoose={choose}
+      />
+      {intent === undefined ? null : (
+        <form
+          id={formId}
+          className="grid gap-4 border-t border-border pt-4"
+          onSubmit={(event) => {
+            event.preventDefault();
+            submit();
           }}
-        />
-        {error === undefined ? null : <Notice tone="warning">{error}</Notice>}
-        <TableCommandFeedback command={command} />
-      </form>
+        >
+          {/* Says what Save will do, whichever row or button was chosen. */}
+          <h3 className="text-lead font-semibold wrap-anywhere">
+            {editTitle(base, intent)}
+          </h3>
+          <ColumnFields
+            table={base}
+            intent={intent}
+            fields={fields}
+            locked={locked}
+            onChange={(patch) => {
+              setFields((current) => ({ ...current, ...patch }));
+            }}
+          />
+          {error === undefined ? null : <Notice tone="warning">{error}</Notice>}
+          <TableCommandFeedback command={command} />
+        </form>
+      )}
     </ActionDialog>
   );
 }
 
+const SUBMIT_LABELS: Readonly<Record<ColumnEditIntent['kind'], string>> = {
+  add: 'Add column',
+  rename: 'Rename column',
+  key: 'Change unique key',
+  remove: 'Delete column',
+};
+
+function editTitle(
+  { columns }: DataTableDefinition,
+  intent: ColumnEditIntent,
+): string {
+  if (intent.kind === 'add') return 'New column';
+  if (intent.kind === 'key') return 'Change the unique key';
+  const name = columns.find((column) => column.id === intent.id)?.name ?? '';
+  return intent.kind === 'rename' ? `Rename “${name}”` : `Delete “${name}”`;
+}
+
 function ColumnChoices({
   base,
+  chosen,
   locked,
   onChoose,
 }: Readonly<{
   base: DataTableDefinition;
+  chosen: ColumnEditIntent['kind'] | undefined;
   locked: boolean;
   onChoose: (intent: ColumnEditIntent) => void;
 }>) {
@@ -135,35 +166,44 @@ function ColumnChoices({
         {base.columns.map((column) => (
           <li
             key={column.id}
-            className="flex flex-wrap items-center justify-between gap-2 py-2"
+            className="flex items-center justify-between gap-3 py-2"
           >
-            <span className="min-w-0 break-words text-sm">
-              {column.name} · {column.type}
-              {column.required ? ' · required' : ''}
-              {base.keyColumn === column.name ? ' · unique key' : ''}
+            <span className="min-w-0 text-sm">
+              <span className="block font-medium wrap-anywhere">
+                {column.name}
+              </span>
+              <span className="block text-xs text-muted-foreground">
+                {COLUMN_TYPES[column.type].label}
+                {column.required ? ' · required' : ''}
+                {base.keyColumn === column.name ? ' · unique key' : ''}
+              </span>
             </span>
-            <div className="flex gap-1">
+            <div className="flex shrink-0 gap-1">
               <Button
                 type="button"
                 variant="ghost"
-                size="sm"
+                size="icon-sm"
+                aria-label={`Rename ${column.name}`}
+                title="Rename"
                 disabled={locked}
                 onClick={() => {
                   onChoose({ kind: 'rename', id: column.id });
                 }}
               >
-                Rename {column.name}
+                <PencilIcon aria-hidden="true" />
               </Button>
               <Button
                 type="button"
                 variant="ghost"
-                size="sm"
+                size="icon-sm"
+                aria-label={`Delete ${column.name}`}
+                title="Delete"
                 disabled={locked || base.columns.length === 1}
                 onClick={() => {
                   onChoose({ kind: 'remove', id: column.id });
                 }}
               >
-                Delete {column.name}
+                <Trash2Icon aria-hidden="true" />
               </Button>
             </div>
           </li>
@@ -173,22 +213,25 @@ function ColumnChoices({
         <Button
           type="button"
           variant="outline"
+          aria-expanded={chosen === 'add'}
           disabled={locked}
           onClick={() => {
             onChoose({ kind: 'add' });
           }}
         >
-          Add column
+          <PlusIcon aria-hidden="true" data-icon="inline-start" />
+          New column
         </Button>
         <Button
           type="button"
           variant="outline"
+          aria-expanded={chosen === 'key'}
           disabled={locked}
           onClick={() => {
             onChoose({ kind: 'key' });
           }}
         >
-          Change unique key
+          Unique key
         </Button>
       </div>
     </>

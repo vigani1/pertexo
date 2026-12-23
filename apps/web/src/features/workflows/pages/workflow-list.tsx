@@ -29,6 +29,10 @@ import { useExampleChooser } from '../hooks/use-example-chooser';
 import { WorkflowOrganizationFilters } from '../components/organization/filters';
 import type { LifecycleTarget } from '../components/list/commands/dialogs';
 import { useWorkflowList } from '../hooks/use-workflow-list';
+import { isAdministrativeRole } from '@pertexo/policy';
+import { StatusGuide } from '@/components/patterns/guidance/status-guide';
+import { WORKFLOW_LIST_GUIDE } from '../model/guide';
+import { WorkflowTagsDialog } from '../components/organization/tags/dialog';
 import { WorkflowFolders } from '../components/organization/folders/list';
 
 type WorkflowListContentProps = Readonly<{
@@ -43,24 +47,88 @@ type WorkflowListContentProps = Readonly<{
   onRunStarted: (runId: string) => void;
 }>;
 
-function WorkflowEntryActions({
+/** The header's actions. Labels shorten on a phone, so it keeps to one row. */
+function WorkflowListActions({
+  scope,
+  canCreate,
   onImport,
   onCreate,
-}: Readonly<{ onImport: () => void; onCreate: (() => void) | undefined }>) {
+}: Readonly<{
+  scope: Readonly<{
+    apiClient: ApiClient;
+    userId: string;
+    workspace: AccessibleWorkspace;
+  }>;
+  canCreate: boolean;
+  /** Never handed the click: its first argument names an example. */
+  onImport: () => void;
+  /** Absent while the empty list offers the same action itself. */
+  onCreate: (() => void) | undefined;
+}>) {
+  const [managingTags, setManagingTags] = useState(false);
   return (
-    <div className="flex flex-wrap gap-2">
-      <Button
-        type="button"
+    <>
+      <StatusGuide
+        sections={WORKFLOW_LIST_GUIDE}
         variant="outline"
-        onClick={() => {
-          onImport();
-        }}
-      >
-        Import workflow…
-      </Button>
-      {onCreate === undefined ? null : <NewWorkflowButton onClick={onCreate} />}
-    </div>
+        size="default"
+        compact
+      />
+      {isAdministrativeRole(scope.workspace.role) ? (
+        <Button
+          type="button"
+          variant="outline"
+          aria-label="Manage tags…"
+          onClick={() => {
+            setManagingTags(true);
+          }}
+        >
+          <span className="max-sm:hidden">Manage tags…</span>
+          <span className="sm:hidden">Tags…</span>
+        </Button>
+      ) : null}
+      {canCreate ? (
+        <Button
+          type="button"
+          variant="outline"
+          aria-label="Import workflow…"
+          onClick={() => {
+            onImport();
+          }}
+        >
+          <span className="max-sm:hidden">Import workflow…</span>
+          <span className="sm:hidden">Import…</span>
+        </Button>
+      ) : null}
+      {canCreate && onCreate !== undefined ? (
+        <NewWorkflowButton onClick={onCreate} />
+      ) : null}
+      {managingTags ? (
+        <WorkflowTagsDialog
+          {...scope}
+          onClose={() => {
+            setManagingTags(false);
+          }}
+        />
+      ) : null}
+    </>
   );
+}
+
+/** Which workflow each of a row's dialogs is open for. */
+function useRowDialogs() {
+  const [lifecycle, setLifecycle] = useState<LifecycleTarget>();
+  const [renaming, setRenaming] = useState<WorkflowSummary>();
+  const [duplicating, setDuplicating] = useState<WorkflowSummary>();
+  const [exporting, setExporting] = useState<WorkflowSummary>();
+  function openLifecycle(workflow: WorkflowSummary) {
+    setLifecycle({ workflow, intent: lifecycleIntentFor(workflow) });
+  }
+  return {
+    targets: { lifecycle, renaming, duplicating, exporting },
+    commands: { setLifecycle, setRenaming, setDuplicating, setExporting },
+    openLifecycle,
+  };
 }
 
 function WorkflowListContent({
@@ -78,10 +146,7 @@ function WorkflowListContent({
   const { workflows } = list;
   const onboarding = list.shown === 'empty' && isUnfilteredWorkflowList(search);
   const filterRef = useRef<HTMLInputElement>(null);
-  const [lifecycle, setLifecycle] = useState<LifecycleTarget>();
-  const [renaming, setRenaming] = useState<WorkflowSummary>();
-  const [duplicating, setDuplicating] = useState<WorkflowSummary>();
-  const [exporting, setExporting] = useState<WorkflowSummary>();
+  const rowDialogs = useRowDialogs();
   const [importing, setImporting] = useState(false);
   // The example a start-from-example dialog opened on; none imports a file.
   const [example, setExample] = useState<string>();
@@ -95,6 +160,17 @@ function WorkflowListContent({
     workspaceId: workspace.id,
     onRunStarted,
   });
+
+  function showAll() {
+    void onSearchChange((current) =>
+      updateWorkflowListSearch(current, clearWorkflowListFilters),
+    );
+  }
+
+  function clearFilters() {
+    showAll();
+    filterRef.current?.focus();
+  }
 
   function openCreate() {
     void onSearchChange(updateWorkflowListSearch(search, { create: true }));
@@ -124,44 +200,39 @@ function WorkflowListContent({
   useNewWorkflowShortcut(canCreate ? openCreate : undefined);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="list-page">
       <WorkflowListHeader
         workflows={list.items}
         workspaceName={workspace.name}
+        onClearFilters={
+          isUnfilteredWorkflowList(search) ? undefined : clearFilters
+        }
         loading={workflows.isPending}
         hasMore={workflows.hasNextPage}
         actions={
-          canCreate ? (
-            <WorkflowEntryActions
-              onImport={openImport}
-              onCreate={onboarding ? undefined : openCreate}
-            />
-          ) : undefined
+          <WorkflowListActions
+            scope={scope}
+            canCreate={canCreate}
+            onImport={openImport}
+            onCreate={onboarding ? undefined : openCreate}
+          />
         }
       />
       <WorkflowListResults
         scope={scope}
         list={list}
         search={search}
-        onShowAll={() =>
-          void onSearchChange((current) =>
-            updateWorkflowListSearch(current, clearWorkflowListFilters),
-          )
-        }
+        onShowAll={showAll}
         filters={
           <>
             <WorkflowOrganizationFilters
-              apiClient={apiClient}
-              userId={user.id}
-              workspace={workspace}
+              {...scope}
               search={search}
               filterRef={filterRef}
               onSearchChange={onSearchChange}
             />
             <WorkflowFolders
-              apiClient={apiClient}
-              userId={user.id}
-              workspace={workspace}
+              {...scope}
               folderId={search.folderId}
               onOpen={(folderId) => {
                 void onSearchChange((current) =>
@@ -173,19 +244,17 @@ function WorkflowListContent({
         }
         creation={{ canCreate, onboarding, openCreate, examples }}
         actions={{
-          onRename: setRenaming,
-          onDuplicate: setDuplicating,
-          onExport: setExporting,
-          onLifecycle: (workflow) => {
-            setLifecycle({ workflow, intent: lifecycleIntentFor(workflow) });
-          },
+          onRename: rowDialogs.commands.setRenaming,
+          onDuplicate: rowDialogs.commands.setDuplicating,
+          onExport: rowDialogs.commands.setExporting,
+          onLifecycle: rowDialogs.openLifecycle,
           onRun: (workflow) => void runner.run(workflow),
           runningId: runner.pendingId,
         }}
       />
       <WorkflowListOverlays
         importDraft={importDraft}
-        scope={{ apiClient, userId: user.id, workspace }}
+        scope={scope}
         creation={{
           canCreate,
           search,
@@ -194,21 +263,12 @@ function WorkflowListContent({
           examples,
         }}
         selection={{
-          renaming,
-          lifecycle,
-          duplicating,
-          exporting,
+          ...rowDialogs.targets,
           importing,
           example,
           exampleName,
         }}
-        commands={{
-          setRenaming,
-          setLifecycle,
-          setDuplicating,
-          setExporting,
-          setImporting,
-        }}
+        commands={{ ...rowDialogs.commands, setImporting }}
       />
     </div>
   );

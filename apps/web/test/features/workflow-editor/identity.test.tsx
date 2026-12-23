@@ -9,6 +9,7 @@ import {
   findPaused,
   openRunLens,
   pressSave,
+  publishButton,
 } from '../../support/fixtures/editor-actions';
 import { oneStepGraph } from '../../support/fixtures/editor-graph';
 import {
@@ -293,7 +294,7 @@ describe('workflow editor recovery scope', { timeout: 30_000 }, () => {
       await screen.findByRole('button', { name: 'Retry same run' }),
     ).toBeVisible();
     await event.click(screen.getByRole('button', { name: 'Cancel' }));
-    await event.click(screen.getByRole('button', { name: 'Publish v2' }));
+    await event.click(publishButton());
     await event.click(
       await screen.findByRole('button', { name: 'Publish v2' }),
     );
@@ -314,7 +315,7 @@ describe('workflow editor recovery scope', { timeout: 30_000 }, () => {
       screen.queryByRole('button', { name: 'Retry same run' }),
     ).not.toBeInTheDocument();
     await event.click(screen.getByRole('button', { name: 'Cancel' }));
-    await event.click(screen.getByRole('button', { name: 'Publish v2' }));
+    await event.click(publishButton());
     expect(
       await screen.findByRole('button', { name: 'Publish v2' }),
     ).toBeVisible();

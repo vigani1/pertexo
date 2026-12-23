@@ -9,8 +9,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   addStepButton,
   openStepList,
-  openWorkflowMenu,
   findCanvas,
+  publishButton,
+  issuesButton,
 } from '../../support/fixtures/editor-actions';
 import {
   graphWithMappingNodes,
@@ -62,7 +63,7 @@ describe('workflow editor publishing', { timeout: 30_000 }, () => {
     await renderLoadedApp(editorPath, { strict: true });
     const event = userEvent.setup();
     await findCanvas();
-    await event.click(screen.getByRole('button', { name: 'Publish v1' }));
+    await event.click(publishButton());
     const lens = await screen.findByRole('dialog', { name: /Publish/u });
     await event.click(within(lens).getByRole('button', { name: 'Publish v1' }));
     expect(
@@ -70,8 +71,7 @@ describe('workflow editor publishing', { timeout: 30_000 }, () => {
     ).toBeVisible();
     expect(publishes).toBe(0);
     await event.click(within(lens).getByRole('button', { name: 'Cancel' }));
-    const menu = await openWorkflowMenu(event);
-    await event.click(menu.getByRole('menuitem', { name: /1 issue/u }));
+    await event.click(issuesButton(/1 issue/u));
     expect(
       await screen.findByText(
         /This check describes a different draft; check again/u,
@@ -124,7 +124,7 @@ describe('workflow editor publishing', { timeout: 30_000 }, () => {
     await findCanvas();
     await openStepList(event);
     await event.click(addStepButton(/Set fields/u));
-    await event.click(screen.getByRole('button', { name: 'Publish v1' }));
+    await event.click(publishButton());
     const lens = await screen.findByRole('dialog', { name: /Publish/u });
     expect(within(lens).getByText(/Runs already in progress/u)).toBeVisible();
     await event.click(within(lens).getByRole('button', { name: 'Publish v1' }));
@@ -191,7 +191,7 @@ describe('workflow editor publishing', { timeout: 30_000 }, () => {
     await findCanvas();
     await openStepList(event);
     await event.click(addStepButton(/Set fields/u));
-    await event.click(screen.getByRole('button', { name: 'Publish v1' }));
+    await event.click(publishButton());
     const lens = await screen.findByRole('dialog', { name: /Publish/u });
     await event.click(within(lens).getByRole('button', { name: 'Publish v1' }));
     expect(
@@ -241,7 +241,7 @@ describe('workflow editor publishing', { timeout: 30_000 }, () => {
     await findCanvas();
     await openStepList(event);
     await event.click(addStepButton(/Set fields/u));
-    await event.click(screen.getByRole('button', { name: 'Publish v1' }));
+    await event.click(publishButton());
     const lens = await screen.findByRole('dialog', { name: /Publish/u });
     await event.click(within(lens).getByRole('button', { name: 'Publish v1' }));
     expect(await within(lens).findByText('Fix these first')).toBeVisible();
@@ -253,10 +253,7 @@ describe('workflow editor publishing', { timeout: 30_000 }, () => {
     ).toBeDisabled();
     expect(publishes).toBe(0);
     await event.click(within(lens).getByRole('button', { name: 'Cancel' }));
-    const menu = await openWorkflowMenu(event);
-    expect(
-      await menu.findByRole('menuitem', { name: '2 issues' }),
-    ).toBeVisible();
+    expect(issuesButton('2 issues')).toBeVisible();
   });
   it('summarises the changes against the live version and names the next version', async () => {
     const liveGraph = {
@@ -338,7 +335,7 @@ describe('workflow editor publishing', { timeout: 30_000 }, () => {
     await findCanvas();
     await openStepList(event);
     await event.click(addStepButton(/Set fields/u));
-    await event.click(screen.getByRole('button', { name: 'Publish v1' }));
+    await event.click(publishButton());
     const lens = await screen.findByRole('dialog', { name: /Publish/u });
     await waitFor(
       () => {
@@ -374,7 +371,7 @@ describe('workflow editor publishing', { timeout: 30_000 }, () => {
     fireEvent.change(count, { target: { value: '-' } });
     fireEvent.blur(count);
     expect(screen.getByText('Count must be a number.')).toBeVisible();
-    await event.click(screen.getByRole('button', { name: 'Publish v1' }));
+    await event.click(publishButton());
     const lens = await screen.findByRole('dialog', { name: /Publish/u });
     await event.click(within(lens).getByRole('button', { name: 'Publish v1' }));
     expect(

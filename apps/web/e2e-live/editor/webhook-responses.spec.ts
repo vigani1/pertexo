@@ -1,3 +1,4 @@
+import { fillJsonValue } from '../../e2e/workflow-editor/actions';
 import { openStepPalette } from '../../e2e/workflow-editor/actions';
 import { temporaryTestPath } from '../../test/support/temporary-test-path';
 import './coordination/events.case';
@@ -53,9 +54,9 @@ async function literal(
     .locator('ol > li')
     .last();
   await row.getByLabel('Field', { exact: true }).fill(field);
-  await row
-    .getByLabel(number ? 'Value' : 'JSON value', { exact: true })
-    .fill(JSON.stringify(value));
+  const json = JSON.stringify(value);
+  if (number) await row.getByLabel('Value', { exact: true }).fill(json);
+  else await fillJsonValue(row, json);
   await page.keyboard.press('Tab');
 }
 async function signed(

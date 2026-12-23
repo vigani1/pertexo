@@ -151,6 +151,10 @@ describe('team: members', () => {
     expect(
       screen.queryByRole('tab', { name: /Invitations/u }),
     ).not.toBeInTheDocument();
+    await userEvent.setup().keyboard('{Escape}');
+    await waitFor(() => {
+      expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    });
     await userEvent
       .setup()
       .click(screen.getByRole('button', { name: 'Load more' }));

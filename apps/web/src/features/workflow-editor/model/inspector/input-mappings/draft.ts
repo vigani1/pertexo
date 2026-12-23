@@ -204,7 +204,7 @@ function destinationKeyError(
   key: string,
   counts: ReadonlyMap<string, number>,
 ): string | undefined {
-  if (key.trim() === '') return 'Destination key is required.';
+  if (key.trim() === '') return 'Name this field.';
   if ((counts.get(key) ?? 0) > 1)
     return 'Another input already uses this field.';
   return undefined;

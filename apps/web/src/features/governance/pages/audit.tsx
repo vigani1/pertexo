@@ -1,13 +1,19 @@
-import { useState } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { DownloadIcon } from 'lucide-react';
+import { DownloadIcon, HistoryIcon, SearchXIcon } from 'lucide-react';
 import type { AccessibleWorkspace, AuditFilter } from '@pertexo/contracts';
 import {
   PageHeader,
   PageHeaderActions,
-  PageHeaderMeta,
+  PageHeaderDescription,
   PageHeaderTitle,
 } from '@/components/patterns/page-header';
+import {
+  Empty,
+  EmptyActions,
+  EmptyDescription,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/patterns/states/empty';
 import { RecentLog } from '@/components/patterns/lists/recent-log';
 import { Disclosure } from '@/components/ui/disclosure';
 import { formatCount } from '@/lib/format/count';
@@ -37,7 +43,6 @@ export function AuditPage({
   filters: AuditFilter;
   onFilter: (filters: AuditFilter) => void;
 }>) {
-  const [calendarRevision, resetCalendar] = useState(0);
   const allowed = workspace.capabilities.includes('audit:read');
   const events = useInfiniteQuery({
     ...auditQueryOptions(scope, filters),
@@ -51,7 +56,7 @@ export function AuditPage({
   const downloadError = auditExport.error;
   if (!allowed)
     return (
-      <div className="flex min-w-0 max-w-4xl flex-col gap-8">
+      <div className="list-page">
         <PageHeader>
           <PageHeaderTitle>Audit log</PageHeaderTitle>
         </PageHeader>
@@ -65,27 +70,21 @@ export function AuditPage({
     filters.action === undefined ? undefined : auditActionWords(filters.action);
   const narrowed = Object.keys(filters).length > 0;
   return (
-    <div className="flex min-w-0 max-w-4xl flex-col gap-8">
+    <div className="list-page">
       <PageHeader>
         <div className="min-w-0">
           <PageHeaderTitle>Audit log</PageHeaderTitle>
-          <PageHeaderMeta>
-            <span className="wrap-anywhere">
-              Who changed what in {workspace.name}
-            </span>
-            {settings.data === undefined ? null : (
-              <span>
-                Events are kept for{' '}
-                {formatCount(settings.data.auditRetentionDays, 'day')}.
-              </span>
-            )}
-          </PageHeaderMeta>
+          <PageHeaderDescription className="wrap-anywhere">
+            Who changed what in {workspace.name}.
+            {settings.data === undefined
+              ? null
+              : ` Events are kept for ${formatCount(settings.data.auditRetentionDays, 'day')}.`}
+          </PageHeaderDescription>
         </div>
         <PageHeaderActions>
           <Button
             type="button"
             variant="outline"
-            size="sm"
             title="Up to 100,000 matching events as a file"
             onClick={() => {
               auditExport.start(filters);
@@ -100,9 +99,7 @@ export function AuditPage({
         <Notice tone="warning">{downloadError}</Notice>
       )}
       <AuditFilters
-        key={filters.person ?? ''}
         filters={filters}
-        calendarRevision={calendarRevision}
         {...(actionWords === undefined ? {} : { actionWords })}
         onApply={onFilter}
       />
@@ -128,33 +125,20 @@ export function AuditPage({
           title: 'Events',
           subject: 'audit events',
           loadMoreLabel: 'Load older events',
-          empty: narrowed ? (
-            <>
-              <span>Nothing matches. Widen the dates or clear a filter.</span>{' '}
-              <Button
-                type="button"
-                variant="link"
-                size="sm"
-                onClick={() => {
-                  onFilter({});
-                  resetCalendar((revision) => revision + 1);
-                }}
-              >
-                Clear audit filters
-              </Button>
-            </>
-          ) : (
-            'Nothing has changed yet. Publishing, sign-ins and changes to people, connections and settings appear here.'
+          empty: (
+            <NoAuditEvents
+              onClearFilters={
+                narrowed
+                  ? () => {
+                      onFilter({});
+                    }
+                  : undefined
+              }
+            />
           ),
         }}
       />
-      <AuditDayNavigation
-        filters={filters}
-        onApply={(next) => {
-          onFilter(next);
-          resetCalendar((revision) => revision + 1);
-        }}
-      />
+      <AuditDayNavigation filters={filters} onApply={onFilter} />
       {/* Below the log and only once it has loaded, so the settings never
           appear first and then get pushed down by arriving events. */}
       {events.isPending ? null : (
@@ -163,5 +147,40 @@ export function AuditPage({
         </Disclosure>
       )}
     </div>
+  );
+}
+
+function NoAuditEvents({
+  onClearFilters,
+}: Readonly<{
+  /** Set when filters are what hides the events. */
+  onClearFilters: (() => void) | undefined;
+}>) {
+  if (onClearFilters === undefined)
+    return (
+      <Empty>
+        <EmptyMedia>
+          <HistoryIcon aria-hidden="true" />
+        </EmptyMedia>
+        <EmptyTitle>Nothing has changed yet</EmptyTitle>
+        <EmptyDescription>
+          Publishing, sign-ins and changes to people, connections and settings
+          appear here.
+        </EmptyDescription>
+      </Empty>
+    );
+  return (
+    <Empty>
+      <EmptyMedia>
+        <SearchXIcon aria-hidden="true" />
+      </EmptyMedia>
+      <EmptyTitle>No events match these filters</EmptyTitle>
+      <EmptyDescription>Widen the dates or clear the filters.</EmptyDescription>
+      <EmptyActions>
+        <Button type="button" variant="outline" onClick={onClearFilters}>
+          Clear filters
+        </Button>
+      </EmptyActions>
+    </Empty>
   );
 }

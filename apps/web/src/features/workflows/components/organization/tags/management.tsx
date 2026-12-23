@@ -1,6 +1,10 @@
 import { WORKFLOW_ORGANIZATION_LIMITS } from '@pertexo/contracts';
 import { formatCount } from '@/lib/format/count';
-import { TagNameActions, TagNameField } from './name-fields';
+import {
+  TagManagementActions,
+  TagNameActions,
+  TagNameField,
+} from './name-fields';
 import {
   workflowTagKeyInputSchema,
   type WorkflowTag,
@@ -126,20 +130,28 @@ export function TagManagement({
             setName(value);
             fields.change('name', nameError(value));
           }}
+          actions={
+            <TagNameActions
+              current={current}
+              disabled={disabled}
+              command={command}
+              pendingKind={pendingKind}
+              onCancel={() => {
+                choose(undefined);
+              }}
+            />
+          }
         />
-        <TagNameActions
-          current={current}
-          disabled={disabled}
-          command={command}
-          pendingKind={pendingKind}
-          onCleanup={onCleanup}
-          onCancel={() => {
-            choose(undefined);
-          }}
-          onDelete={() => {
-            changeConfirmation({ open: true });
-          }}
-        />
+        {current === undefined ? null : (
+          <TagManagementActions
+            current={current}
+            disabled={disabled}
+            onCleanup={onCleanup}
+            onDelete={() => {
+              changeConfirmation({ open: true });
+            }}
+          />
+        )}
       </form>
       {deleteTarget === undefined ? (
         <TagCommandProblem command={command} onReload={onReload} />

@@ -15,7 +15,7 @@ export function LiveVersion({
     return null;
   const { tone } = describeWorkflowState(workflow);
   return (
-    <span className={cn('sm:-ml-1.5', statusToneText[tone])}>
+    <span className={cn('shrink-0', statusToneText[tone])}>
       v{versionNumber}
     </span>
   );
@@ -24,9 +24,10 @@ export function LiveVersion({
 export function UnpublishedChangeCount({
   changes,
 }: Readonly<{ changes: number | undefined }>) {
-  if (changes === undefined) return null;
+  // Nothing waiting is what Publish says; only a count is news here.
+  if (changes === undefined || changes === 0) return null;
   return (
-    <span className="shrink-0 whitespace-nowrap">
+    <span className="min-w-0 truncate">
       <span aria-hidden="true" className="sm:hidden">
         {formatCount(changes, 'change')}
       </span>

@@ -86,6 +86,10 @@ it('deletes the displayed row revision and keeps writes locked when the outcome 
     screen.getByRole('row', { name: /^Item 1\b/u }),
   ).getByRole('button', { name: 'Delete' });
   fireEvent.click(remove);
+  // Asking first: nothing is deleted until the person confirms.
+  const confirm = await screen.findByRole('button', { name: 'Delete row' });
+  expect(writes).toHaveLength(0);
+  fireEvent.click(confirm);
   await waitFor(() => {
     expect(writes).toHaveLength(1);
   });

@@ -1,3 +1,4 @@
+import { SkeletonRows } from '@/components/patterns/states/loading';
 import { ReadRecovery } from '@/components/patterns/states/read-recovery';
 import { SharingRevisionNotice } from '@/components/patterns/sharing/revision-notice';
 import { XIcon } from 'lucide-react';
@@ -62,7 +63,6 @@ export function FolderShareDialog({
   );
   return (
     <ActionDialog
-      className="max-w-xl"
       title={`Share ${folder.name}`}
       description="Choose who can see and run the workflows in this folder."
       locked={editor.closeLocked}
@@ -369,9 +369,5 @@ function SharingReadState({ editor }: Readonly<{ editor: Editor }>) {
         {describeReadError(editor.reader.error, 'Folder sharing')}
       </Notice>
     );
-  return (
-    <p role="status" className="text-sm text-muted-foreground">
-      Loading who has access…
-    </p>
-  );
+  return <SkeletonRows label="Loading who has access" mark="avatar" rows={2} />;
 }

@@ -30,7 +30,7 @@ export function CanvasZoomLens({
         (node.selected ?? false) ? 'var(--action)' : 'transparent'
       }
       onFit={onFit}
-      className="lg:!left-[var(--editor-left-inset,0.75rem)]"
+      className="lg:!left-[var(--editor-floor-inset,0.75rem)] lg:max-2xl:[display:var(--editor-map-display,flex)]"
       // From 1024px the canvas toolbar zooms and fits.
       controlsClassName="lg:hidden"
       fitClassName="max-sm:hidden"

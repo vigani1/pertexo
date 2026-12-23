@@ -11,16 +11,16 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { FieldLabel as Label } from '@/components/ui/field';
-import { Switch } from '@/components/ui/switch';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Notice } from '@/components/patterns/notices/inline-notice';
 import { SheetClose } from '@/components/ui/sheet';
 import { ActionDialog } from '@/components/patterns/actions/dialog';
 import { useTableCommand } from '../data/tables.mutations';
 import type { TableScope } from '../data/tables.api';
-import { TableChoice } from '@/components/patterns/choice-select';
+import { ChoiceSelect } from '@/components/patterns/choice-select';
 import { TableCommandFeedback } from './command-feedback';
 type Column = DataTableNewColumn & { id: string };
-const types = ['text', 'number', 'boolean', 'date', 'json'] as const;
+import { COLUMN_TYPE_CHOICES } from '../model/column-types';
 function newColumn(): Column {
   return { id: crypto.randomUUID(), name: '', type: 'text', required: false };
 }
@@ -63,7 +63,6 @@ export function CreateDataTable({
   }
   return (
     <ActionDialog
-      surface="drawer"
       title="New data table"
       description="Small shared datasets for your workflows. Column types stay fixed after creation."
       locked={locked}
@@ -191,13 +190,10 @@ function NewTableColumn({
       <Label className="sr-only" htmlFor={`type-${column.id}`}>
         Column type
       </Label>
-      <TableChoice
+      <ChoiceSelect
         id={`type-${column.id}`}
         value={column.type}
-        choices={types.map((type) => ({
-          value: type,
-          label: type === 'boolean' ? 'True / false' : type,
-        }))}
+        choices={COLUMN_TYPE_CHOICES}
         onChange={(value) => {
           onChange({
             type: value as DataTableNewColumn['type'],
@@ -206,7 +202,7 @@ function NewTableColumn({
       />
       <div className="col-span-2 flex items-center justify-between gap-3">
         <Label className="flex items-center gap-2">
-          <Switch
+          <Checkbox
             checked={column.required}
             onCheckedChange={(required) => {
               onChange({ required });
@@ -240,7 +236,7 @@ function NewTableKey({
   return (
     <div className="grid gap-2">
       <Label htmlFor="table-key">Unique key (optional)</Label>
-      <TableChoice
+      <ChoiceSelect
         id="table-key"
         value={value}
         choices={[

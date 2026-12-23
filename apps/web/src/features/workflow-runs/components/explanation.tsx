@@ -1,10 +1,13 @@
 import { AssistantDisclosure } from '@/components/patterns/actions/assistant-disclosure';
+import { AssistantNotConfigured } from '@/features/connections/connections-views.public';
 import type {
+  AccessibleWorkspace,
   explainFailedRunResultSchema,
   explanationDisclosureSchema,
 } from '@pertexo/contracts';
 import type { z } from 'zod';
 import { useState } from 'react';
+import { SparklesIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -25,19 +28,19 @@ import { ModelUsageDetails } from './model-usage';
 
 export function RunExplanation({
   apiClient,
-  workspaceId,
+  workspace,
   runId,
   onSelectStep,
 }: Readonly<{
   apiClient: ApiClient;
-  workspaceId: string;
+  workspace: AccessibleWorkspace;
   runId: string;
   onSelectStep: (id: string) => void;
 }>) {
   const [open, setOpen] = useState(false);
   const { disclosure, explanation } = useRunExplanation(
     apiClient,
-    workspaceId,
+    workspace.id,
     runId,
   );
   const destination = disclosure.data;
@@ -66,12 +69,11 @@ export function RunExplanation({
         void changeOpen(next);
       }}
     >
-      <SheetTrigger
-        render={<Button variant="outline" size="sm" className="self-start" />}
-      >
+      <SheetTrigger render={<Button type="button" variant="outline" />}>
+        <SparklesIcon data-icon="inline-start" aria-hidden="true" />
         Explain failed run
       </SheetTrigger>
-      <SheetContent closeLabel="Dismiss drawer">
+      <SheetContent>
         <SheetHeader>
           <SheetTitle>
             {explained ? 'Run explanation' : 'Explain failed run'}
@@ -93,7 +95,11 @@ export function RunExplanation({
                 : 'Checking the assistant settings…'}
             </p>
           ) : null}
-          <ExplanationFeedback error={error} outcome={failure} />
+          <ExplanationFeedback
+            error={error}
+            outcome={failure}
+            workspace={workspace}
+          />
         </SheetBody>
         <SheetFooter>
           <SheetClose render={<Button variant="ghost" />}>
@@ -173,9 +179,11 @@ function ExplanationBody({
 function ExplanationFeedback({
   error,
   outcome,
+  workspace,
 }: Readonly<{
   error: Error | null;
   outcome: Result | Destination | undefined;
+  workspace: AccessibleWorkspace;
 }>) {
   if (error !== null)
     return (
@@ -191,7 +199,11 @@ function ExplanationFeedback({
     return null;
   return (
     <p role="status" className="mt-4 text-sm text-muted-foreground">
-      {explanationCopy[outcome.kind]}
+      {outcome.kind === 'not_configured' ? (
+        <AssistantNotConfigured workspace={workspace} />
+      ) : (
+        explanationCopy[outcome.kind]
+      )}
     </p>
   );
 }

@@ -59,9 +59,7 @@ it('offers only required text, number and date columns when changing the key of 
     <EditTableColumns scope={scope} table={table} onClose={vi.fn()} />,
   );
   const dialog = await screen.findByRole('dialog');
-  await event.click(
-    within(dialog).getByRole('button', { name: 'Change unique key' }),
-  );
+  await event.click(within(dialog).getByRole('button', { name: 'Unique key' }));
   expect(await offeredKeys(event)).toEqual([
     'No unique key',
     'reference',
@@ -84,7 +82,7 @@ it('offers a new column as the key only once it is named, required and an eligib
   expect(await offeredKeys(event)).toEqual(['No unique key']);
 
   await event.type(screen.getByLabelText('Column name'), 'order_id');
-  const required = screen.getByRole('switch', { name: 'Required' });
+  const required = screen.getByRole('checkbox', { name: 'Required' });
   if (required.getAttribute('aria-checked') === 'true')
     await event.click(required);
   expect(await offeredKeys(event)).toEqual(['No unique key']);
@@ -93,11 +91,11 @@ it('offers a new column as the key only once it is named, required and an eligib
   expect(await offeredKeys(event)).toEqual(['No unique key', 'order_id']);
 
   for (const [type, eligible] of [
-    ['number', true],
-    ['date', true],
+    ['Number', true],
+    ['Date', true],
     ['True / false', false],
-    ['json', false],
-    ['text', true],
+    ['JSON', false],
+    ['Text', true],
   ] as const) {
     await event.click(screen.getByLabelText('Column type'));
     await event.click(await screen.findByRole('option', { name: type }));

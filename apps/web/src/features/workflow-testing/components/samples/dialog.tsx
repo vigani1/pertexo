@@ -62,7 +62,7 @@ export function PinSampleDialog({
         if (!open && (!locked || command.expired)) onClose();
       }}
     >
-      <SheetContent closeLabel="Dismiss drawer">
+      <SheetContent>
         <SheetHeader>
           <SheetTitle>
             {source === 'view' ? 'Pinned output' : 'Pin sample output'}
@@ -86,7 +86,7 @@ export function PinSampleDialog({
         </SheetBody>
         <SheetFooter>
           <Button
-            variant="outline"
+            variant="ghost"
             disabled={locked && !command.expired}
             onClick={onClose}
           >
@@ -94,6 +94,7 @@ export function PinSampleDialog({
           </Button>
           {command.uncertain ? (
             <Button
+              variant="primary"
               disabled={command.pending || command.expired}
               onClick={command.retry}
             >
@@ -102,6 +103,7 @@ export function PinSampleDialog({
           ) : null}
           {!command.uncertain && source !== 'view' ? (
             <ProgressButton
+              variant="primary"
               pending={command.pending}
               pendingLabel="Pinning…"
               disabled={query.isError || query.data === undefined}

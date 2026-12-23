@@ -185,9 +185,7 @@ describe('authentication and workspace entry', () => {
     const passwordDrawer = within(
       screen.getByRole('dialog', { name: 'Change password' }),
     );
-    await actor.click(
-      passwordDrawer.getByRole('button', { name: 'Dismiss drawer' }),
-    );
+    await actor.click(passwordDrawer.getByRole('button', { name: 'Dismiss' }));
 
     expect(await screen.findByText('Verified')).toBeVisible();
     expect(screen.queryByLabelText('New email')).not.toBeInTheDocument();

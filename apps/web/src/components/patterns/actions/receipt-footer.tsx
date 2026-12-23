@@ -6,16 +6,14 @@ import { SheetFooter } from '@/components/ui/sheet';
 export function ReceiptFooter({
   acknowledgment,
   onDone,
-  surface = 'dialog',
 }: Readonly<{
   acknowledgment: string;
   onDone: () => void;
-  surface?: 'dialog' | 'drawer';
 }>) {
   const [stored, setStored] = useState(false);
 
-  const actions = (
-    <>
+  return (
+    <SheetFooter className="justify-between">
       <label className="flex cursor-pointer items-center gap-2.5 text-sm">
         <Checkbox checked={stored} onCheckedChange={setStored} />
         {acknowledgment}
@@ -28,13 +26,6 @@ export function ReceiptFooter({
       >
         Done
       </Button>
-    </>
-  );
-  return surface === 'drawer' ? (
-    <SheetFooter className="justify-between">{actions}</SheetFooter>
-  ) : (
-    <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-      {actions}
-    </div>
+    </SheetFooter>
   );
 }

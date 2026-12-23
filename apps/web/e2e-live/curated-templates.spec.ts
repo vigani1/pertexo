@@ -54,7 +54,7 @@ async function importReviewedDraft(page: Page, dialog: Locator) {
     .getByRole('button', { name: 'Import unpublished draft', exact: true })
     .click();
   await dialog
-    .getByRole('button', { name: 'Open imported workflow', exact: true })
+    .getByRole('button', { name: 'Open workflow', exact: true })
     .click();
   await expect(page).toHaveURL(/\/workflows\/[^/]+$/u);
   const id = new URL(page.url()).pathname.split('/')[4];

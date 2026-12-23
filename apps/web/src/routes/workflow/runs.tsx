@@ -24,6 +24,7 @@ export function WorkflowRunsRoute() {
             to: '/w/$workspaceId/workflows/$workflowId/runs',
             params: { workspaceId: workspace.id, workflowId },
             search: next,
+            resetScroll: false,
           });
         }}
       />

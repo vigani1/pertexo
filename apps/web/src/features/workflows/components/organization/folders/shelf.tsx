@@ -255,7 +255,7 @@ function SkeinGlyph() {
         strokeWidth="1.4"
         strokeLinecap="round"
       />
-      <circle cx="17.5" cy="7" r="2.4" className="fill-primary" />
+      <circle cx="17.5" cy="7" r="2.4" className="fill-muted-foreground" />
     </svg>
   );
 }

@@ -1,9 +1,9 @@
-import { Skeleton, SkeletonThread } from '@/components/ui/skeleton';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const ROWS = [72, 38, 90, 24, 56, 64] as const;
 
 /**
- * A page loading: a title bar and spooling thread rows. The router shows it
+ * A page loading: a title bar and rows. The router shows it
  * after 150 ms, so its skeletons don't wait again.
  */
 export function PagePending() {
@@ -25,8 +25,8 @@ export function PagePending() {
           >
             <Skeleton shape="round" className="size-3.5" />
             <Skeleton className="h-2.5" />
-            <SkeletonThread
-              order={order}
+            <Skeleton
+              className="h-2.5"
               style={{ width: `${String(width)}%` }}
             />
             <Skeleton className="h-2.5" />

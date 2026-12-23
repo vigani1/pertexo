@@ -187,7 +187,8 @@ function ChoiceNotice({
     return (
       <Notice tone="warning">
         Credentials and email travel without encryption. Use only with a trusted
-        relay. The operator must permit plain SMTP with SMTP_ALLOW_PLAINTEXT.
+        relay. The person running Pertexo must permit plain SMTP with
+        SMTP_ALLOW_PLAINTEXT.
       </Notice>
     );
   if (metadata.notice === 'postgres_plaintext' && value === 'disable')

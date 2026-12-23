@@ -374,12 +374,12 @@ test('the form and landing page fit a phone', async ({ page }) => {
   ).toBe(true);
   await page.goto('/connections/oauth2/finished?result=invalid');
   await expect(
-    page.getByText(
-      'This sign-in link is no longer valid. Start again from Connections.',
-      {
-        exact: true,
-      },
-    ),
+    page.getByRole('heading', { name: 'This sign-in link doesn’t work' }),
+  ).toBeVisible();
+  await expect(
+    page.getByText('It’s no longer valid. Start again from Connections.', {
+      exact: true,
+    }),
   ).toBeVisible();
   expect(
     await page.evaluate(

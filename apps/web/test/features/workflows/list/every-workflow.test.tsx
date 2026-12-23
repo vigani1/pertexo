@@ -12,7 +12,7 @@ import {
 } from './fixtures';
 import { listHandler } from './page/fixture';
 
-it('opens the complete preview and switches directly to draft workflows', async () => {
+it('lists every loaded workflow at once and switches directly to drafts', async () => {
   mockServer.use(
     ...discoveryHandlers(),
     listHandler(() => ({
@@ -31,10 +31,9 @@ it('opens the complete preview and switches directly to draft workflows', async 
   );
   await renderLoadedApp(`/w/${workspaceId}/workflows`);
   const list = await screen.findByRole('list', { name: 'Workflows' });
-  expect(within(list).getAllByRole('listitem')).toHaveLength(5);
-  const actor = userEvent.setup();
-  await actor.click(screen.getByRole('button', { name: 'Show all 7' }));
   expect(within(list).getAllByRole('listitem')).toHaveLength(7);
+  expect(screen.queryByRole('button', { name: /^Show /u })).toBeNull();
+  const actor = userEvent.setup();
   await actor.click(screen.getByRole('button', { name: /^Drafts$/u }));
   expect(
     (await screen.findAllByRole('listitem')).filter(

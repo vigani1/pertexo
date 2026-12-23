@@ -135,7 +135,7 @@ describe('authentication and workspace entry', () => {
     await userEvent.setup().click(entry);
     expect(
       await screen.findByRole('heading', {
-        name: recoverableWorkspace.name,
+        name: 'General',
         level: 1,
       }),
     ).toBeVisible();

@@ -22,6 +22,10 @@ for (const width of [1280, 375])
     let revision = 1;
     let amount = 12;
     let refused = false;
+    let releaseFilter = (): void => undefined;
+    const filterHeld = new Promise<void>((resolve) => {
+      releaseFilter = resolve;
+    });
     const path = `**/v1/workspaces/${workspaceId}/data-tables`;
     await page.route(path, (route) =>
       route.fulfill({
@@ -57,11 +61,20 @@ for (const width of [1280, 375])
         },
       }),
     );
-    await page.route(`${path}/${id}/rows/query`, (route) => {
+    await page.route(`${path}/${id}/rows/query`, async (route) => {
       expect(route.request().headers()['x-csrf-token']).toBeTruthy();
+      const body = route.request().postDataJSON() as { filters?: unknown[] };
+      const filtered = (body.filters?.length ?? 0) > 0;
+      if (filtered) await filterHeld;
       return route.fulfill({
         json: {
-          rows: [{ id: rowId, revision, values: { key: 'alpha', amount } }],
+          rows: [
+            {
+              id: rowId,
+              revision,
+              values: { key: 'alpha', amount: filtered ? 45 : amount },
+            },
+          ],
           affected: 1,
           hasMore: false,
         },
@@ -113,17 +126,44 @@ for (const width of [1280, 375])
     await expect(
       page.getByRole('row').filter({ hasText: 'alpha' }),
     ).toContainText('30');
+    const grid = page.getByRole('table', { name: 'Orders rows' });
+    await expect(grid).toBeVisible();
+    const gridHeight = (await grid.boundingBox())?.height;
     await expect(page.getByLabel('Value', { exact: true })).toBeHidden();
     await page.getByRole('button', { name: 'Filter', exact: true }).click();
     const filter = page.getByRole('dialog', { name: 'Filter rows' });
     await filter.getByLabel('Value', { exact: true }).fill('alpha');
+    const filteredRead = page.waitForRequest(
+      (request) =>
+        request.url().endsWith('/rows/query') &&
+        Boolean(
+          (request.postDataJSON() as { filters?: unknown[] }).filters?.length,
+        ),
+    );
     await filter
       .getByRole('button', { name: 'Apply filter', exact: true })
       .click();
-    await expect(filter).toBeHidden();
+    try {
+      await filteredRead;
+      await expect(filter).toBeHidden();
+      const previous = page.getByRole('row').filter({ hasText: 'alpha' });
+      await expect(previous).toContainText('30');
+      await expect(
+        previous.getByRole('button', { name: 'Edit' }),
+      ).toBeDisabled();
+      await expect(
+        page.getByText('Updating rows…', { exact: true }),
+      ).toBeVisible();
+      expect((await grid.boundingBox())?.height).toBe(gridHeight);
+    } finally {
+      releaseFilter();
+    }
     await expect(
       page.getByRole('row').filter({ hasText: 'alpha' }),
-    ).toBeVisible();
+    ).toContainText('45');
+    await expect(
+      page.getByText('Updating rows…', { exact: true }),
+    ).toBeHidden();
     await expect
       .poll(() =>
         page.evaluate(

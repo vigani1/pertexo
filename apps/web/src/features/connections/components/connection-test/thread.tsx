@@ -1,4 +1,5 @@
 import { CoreOrb, type CoreOrbState } from '@/components/patterns/core/orb';
+import { XIcon } from 'lucide-react';
 import { cn } from '@/lib/class-names';
 import type { TestPhase } from '../../model/connection-health';
 import type { ProviderKey } from '../../model/connection-providers';
@@ -13,8 +14,8 @@ const ORB_STATE: Readonly<Record<TestPhase, CoreOrbState>> = {
 };
 
 // One gentle curve from the Core (left) to the provider tile (right).
-const THREAD = 'M6 30 C 70 30, 90 12, 150 22 S 230 30, 254 30';
-const FRAYED = 'M6 30 C 70 30, 90 12, 150 22';
+const FRAYED = 'M0 22 C70 22 90 16 130 16';
+const THREAD = `${FRAYED} S200 22 260 22`;
 
 function ThreadStroke({ phase }: Readonly<{ phase: TestPhase }>) {
   switch (phase) {
@@ -40,32 +41,15 @@ function ThreadStroke({ phase }: Readonly<{ phase: TestPhase }>) {
         </>
       );
     case 'ok':
-      return (
-        <>
-          <path d={THREAD} className="stroke-success" />
-          <circle
-            cx={254}
-            cy={30}
-            r={5}
-            className="origin-[254px_30px] fill-success stroke-none motion-safe:animate-knot"
-          />
-        </>
-      );
+      return <path d={THREAD} className="stroke-success" />;
     case 'failed':
-      return (
-        <>
-          <path d={FRAYED} className="stroke-destructive" />
-          <g className="origin-[150px_22px] stroke-destructive motion-safe:animate-fray">
-            <path d="M156 16l12 12M168 16l-12 12" />
-          </g>
-        </>
-      );
+      return <path d={FRAYED} className="stroke-destructive" />;
     case 'unsure':
       return (
         <>
           <path d={FRAYED} className="stroke-muted-foreground" />
           <path
-            d="M156 23 C 190 28, 230 30, 254 30"
+            d="M135 16 C180 16 220 22 260 22"
             pathLength={100}
             strokeDasharray="1 6"
             className="stroke-warning motion-safe:animate-blink"
@@ -94,21 +78,30 @@ export function TestThread({
       data-slot="test-thread"
       data-phase={phase}
       className={cn(
-        'relative grid h-28 grid-cols-[3.5rem_minmax(0,1fr)_2.5rem] items-center gap-1 rounded-lg border border-border bg-recess-ink/25 px-4',
+        'relative grid h-28 grid-cols-[3.5rem_minmax(0,1fr)_2.5rem] items-center gap-1 rounded-lg border border-border bg-select/80 px-4 shadow-sm',
         phase === 'running' && 'live-edge',
         className,
       )}
     >
       <CoreOrb state={ORB_STATE[phase]} energy={0.6} className="size-14" />
-      <svg
-        viewBox="0 0 260 44"
-        className="h-11 w-full overflow-visible"
-        fill="none"
-        strokeWidth={2}
-        strokeLinecap="round"
-      >
-        <ThreadStroke phase={phase} />
-      </svg>
+      <div className="relative min-w-0">
+        <svg
+          viewBox="0 0 260 44"
+          preserveAspectRatio="none"
+          className="block h-11 w-full overflow-visible [&_path]:[vector-effect:non-scaling-stroke]"
+          fill="none"
+          strokeWidth={2}
+          strokeLinecap="round"
+        >
+          <ThreadStroke phase={phase} />
+        </svg>
+        {phase === 'ok' ? (
+          <span className="absolute top-1/2 right-0 size-2 translate-x-1/2 -translate-y-1/2 rounded-full bg-success" />
+        ) : null}
+        {phase === 'failed' ? (
+          <XIcon className="absolute top-4 left-1/2 size-4 -translate-x-1/2 -translate-y-1/2 text-destructive" />
+        ) : null}
+      </div>
       <ProviderTile provider={provider} size="lg" />
     </div>
   );

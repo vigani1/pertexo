@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { OAuth2ConnectionResponse } from '@pertexo/contracts';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/patterns/notices/inline-notice';
@@ -15,12 +16,15 @@ export function OAuth2OverviewActions({
   canTest,
   canManage,
   onMode,
+  children,
 }: Readonly<{
   scope: ConnectionMutationScope;
   connection: OAuth2ConnectionResponse;
   canTest: boolean;
   canManage: boolean;
   onMode: (mode: 'test' | 'replace') => void;
+  /** The actions every connection has. */
+  children?: ReactNode;
 }>) {
   const notifications = useNotifications();
   const consent = useOAuth2Consent(scope, connection, () => {
@@ -31,11 +35,15 @@ export function OAuth2OverviewActions({
   return (
     <>
       {notice === undefined ? null : <Notice tone="warning">{notice}</Notice>}
-      <div className="flex flex-wrap gap-2">
+      <div
+        role="group"
+        aria-label="Connection actions"
+        className="flex flex-wrap gap-2"
+      >
         {canTest ? (
           <Button
             type="button"
-            variant={reconnect ? 'outline' : 'default'}
+            variant="outline"
             onClick={() => {
               onMode('test');
             }}
@@ -65,6 +73,7 @@ export function OAuth2OverviewActions({
             </Button>
           </>
         ) : null}
+        {children}
       </div>
       <OAuth2ConsentStatus
         state={consent.state}

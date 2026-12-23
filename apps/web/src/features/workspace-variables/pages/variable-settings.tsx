@@ -6,13 +6,16 @@ import type {
   WorkspaceVariablesResponse,
 } from '@pertexo/contracts';
 import { WORKSPACE_VARIABLE_LIMITS } from '@pertexo/workflow-model';
-import { PageHeader, PageHeaderTitle } from '@/components/patterns/page-header';
-import { SettingRow } from '@/components/patterns/settings/row';
+import {
+  PageHeader,
+  PageHeaderDescription,
+  PageHeaderTitle,
+} from '@/components/patterns/page-header';
+import { COLLAPSED_LIST_COUNT } from '@/components/patterns/lists/show-all';
 import { Button } from '@/components/ui/button';
 import { SearchInput } from '@/components/ui/input';
 import { Notice } from '@/components/patterns/notices/inline-notice';
 import { QueryView } from '@/components/patterns/states/query-view';
-import { StatusMark } from '@/components/patterns/status/status-mark';
 import { variablesQueryOptions } from '../data/variables.queries';
 import type { WorkspaceApiScope } from '@/lib/api/workspace-scope';
 import { VariablesEditor } from '../components/variables-editor';
@@ -26,11 +29,10 @@ function VariableFilter({
   onChange,
 }: Readonly<{ value: string; onChange: (value: string) => void }>) {
   return (
-    <div className="relative max-w-xs">
+    <div className="relative w-full sm:w-64">
       <SearchInput
         aria-label="Filter variables"
         placeholder="Filter by name or value"
-
         value={value}
         onChange={(event) => {
           onChange(event.currentTarget.value);
@@ -107,35 +109,22 @@ export function WorkspaceVariablesPage({
   const editable =
     workspace.status === 'active' &&
     workspace.capabilities.includes('variable:manage');
+  const filterControl = (snapshot: WorkspaceVariablesResponse) =>
+    Object.keys(snapshot.values).length > COLLAPSED_LIST_COUNT ? (
+      <VariableFilter value={filter} onChange={setFilter} />
+    ) : null;
   return (
-    <div className="flex min-w-0 max-w-5xl flex-col gap-6">
+    <div className="flex min-w-0 flex-col gap-6">
       <PageHeader>
-        <div className="flex flex-col gap-3">
+        <div className="min-w-0">
           <PageHeaderTitle>Variables</PageHeaderTitle>
-          {/* How values reach runs, read under the title; the section
-              below draws the page's one divider. */}
-          <div className="flex flex-col gap-1.5 text-sm text-muted-foreground sm:flex-row sm:gap-6">
-            <p className="flex items-center gap-2">
-              <StatusMark display="mark" tone="live" />
-              New runs take the current values.
-            </p>
-            <p className="flex items-center gap-2">
-              <StatusMark display="mark" tone="success" />
-              Existing runs keep their captured set.
-            </p>
-          </div>
-        </div>
-      </PageHeader>
-      <SettingRow
-        layout="section"
-        title="Shared configuration"
-        description="Text, numbers and true/false that every member can read. Secrets belong in Connections."
-      >
-        <div className="flex flex-col gap-1.5 text-sm text-muted-foreground">
-          <p>
-            Use <code translate="no">$vars.NAME</code> in a step’s mappings.
-          </p>
+          <PageHeaderDescription>
+            Values every member and workflow can read, as{' '}
+            <code translate="no">$vars.NAME</code> in a step’s mappings. A run
+            keeps the values it started with. Secrets belong in Connections.
+          </PageHeaderDescription>
           <Disclosure
+            className="mt-2"
             summary="Limits"
             contentClassName="text-xs"
             appearance={{ size: 'xs' }}
@@ -152,29 +141,28 @@ export function WorkspaceVariablesPage({
             </p>
           </Disclosure>
         </div>
-        <QueryView query={query} resource="Workspace variables">
-          {(snapshot) => (
+      </PageHeader>
+      <QueryView query={query} resource="Workspace variables">
+        {(snapshot) =>
+          editable ? (
+            <VariablesEditor
+              scope={scope}
+              snapshot={snapshot}
+              filter={filter}
+              filterControl={filterControl(snapshot)}
+            />
+          ) : (
             <>
-              {Object.keys(snapshot.values).length > 5 ? (
-                <VariableFilter value={filter} onChange={setFilter} />
-              ) : null}
-              {editable ? (
-                <VariablesEditor
-                  scope={scope}
-                  snapshot={snapshot}
-                  filter={filter}
-                />
-              ) : (
-                <ReadOnlyVariables
-                  snapshot={snapshot}
-                  filter={filter}
-                  onInspect={setInspected}
-                />
-              )}
+              {filterControl(snapshot)}
+              <ReadOnlyVariables
+                snapshot={snapshot}
+                filter={filter}
+                onInspect={setInspected}
+              />
             </>
-          )}
-        </QueryView>
-      </SettingRow>
+          )
+        }
+      </QueryView>
       {inspected === undefined ? null : (
         <VariableUsageDialog
           scope={scope}

@@ -24,7 +24,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { StatusMark } from '@/components/patterns/status/status-mark';
-import { formatDayMonth } from '@/lib/format/time';
+import { formatDate } from '@/lib/format/time';
 import {
   ROLE_SUMMARIES,
   type ManagedRole,
@@ -134,7 +134,7 @@ function MemberRow({
 }>) {
   const feedback = control.feedback(member);
   return (
-    <Row className="grid-cols-[auto_minmax(0,1fr)_auto_auto] sm:grid-cols-[auto_minmax(0,12.5rem)_minmax(0,1fr)_auto_8rem_2.5rem]">
+    <Row className="grid-cols-[auto_minmax(0,1fr)_auto_auto] sm:grid-cols-[auto_minmax(0,12.5rem)_minmax(0,1fr)_8.5rem_8rem_2.5rem]">
       <RingMonogram name={member.displayName} />
       <div className="flex min-w-0 flex-col sm:contents">
         <p className="flex min-w-0 items-baseline gap-2">
@@ -161,7 +161,7 @@ function MemberRow({
         </p>
       </div>
       <span className="font-mono text-caption whitespace-nowrap text-subtle-foreground max-sm:hidden">
-        joined {formatDayMonth(member.createdAt)}
+        joined {formatDate(member.createdAt)}
       </span>
       <div>
         {control.canChange(member) ? (

@@ -13,14 +13,10 @@ import {
   type UseInfiniteQueryResult,
   type InfiniteData,
 } from '@tanstack/react-query';
-import { CheckCheckIcon, InboxIcon } from 'lucide-react';
+import { CheckCheckIcon, InboxIcon, SearchXIcon } from 'lucide-react';
 import { LoadMore } from '@/components/patterns/lists/load-more';
 import { RowList } from '@/components/patterns/lists/row';
-import {
-  PageHeader,
-  PageHeaderActions,
-  PageHeaderTitle,
-} from '@/components/patterns/page-header';
+import { ViewsHeader } from '@/components/patterns/views-header';
 import { QueryView } from '@/components/patterns/states/query-view';
 import { UnavailablePage } from '@/components/patterns/states/unavailable-page';
 import {
@@ -33,7 +29,7 @@ import {
 import { Notice } from '@/components/patterns/notices/inline-notice';
 import { Button } from '@/components/ui/button';
 import { ProgressButton } from '@/components/ui/progress-button';
-import { Skeleton, SkeletonThread } from '@/components/ui/skeleton';
+import { Skeleton } from '@/components/ui/skeleton';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import type { ApiClient } from '@/lib/api/client';
 import { isForbidden, isNotFound } from '@/lib/api/error-copy';
@@ -71,41 +67,41 @@ function InboxHeader({
   onMarkAll: () => void;
 }>) {
   return (
-    <PageHeader>
-      <div className="flex flex-col gap-4">
-        {/* The unread count rides on the Notices view, so Notices and
-            Requests share one header and switching never moves the page. */}
-        <PageHeaderTitle>Inbox</PageHeaderTitle>
-        {views}
-      </div>
-      <PageHeaderActions>
-        {kindFilter}
-        <ToggleGroup
-          aria-label="Show"
-          value={[filter]}
-          onValueChange={(values) => {
-            const next: unknown = values[0];
-            if (next === 'all' || next === 'unread') onFilter(next);
-          }}
-        >
-          <ToggleGroupItem value="all">All</ToggleGroupItem>
-          <ToggleGroupItem value="unread">Unread</ToggleGroupItem>
-        </ToggleGroup>
+    // The unread count rides on the Notices view, so every view shares one header.
+    <ViewsHeader
+      title="Inbox"
+      filtersLabel="Notice filters"
+      actions={
         <ProgressButton
           type="button"
           variant="outline"
-          size="sm"
           disabled={!canMarkAll}
           pending={marking}
           pendingLabel="Marking…"
           onClick={onMarkAll}
         >
           <CheckCheckIcon aria-hidden="true" data-icon="inline-start" />
-          {/* An icon on a phone keeps the controls on one row. */}
-          <span className="max-sm:sr-only">Mark all read</span>
+          Mark all read
         </ProgressButton>
-      </PageHeaderActions>
-    </PageHeader>
+      }
+      views={views}
+      filters={
+        <>
+          {kindFilter}
+          <ToggleGroup
+            aria-label="Show"
+            value={[filter]}
+            onValueChange={(values) => {
+              const next: unknown = values[0];
+              if (next === 'all' || next === 'unread') onFilter(next);
+            }}
+          >
+            <ToggleGroupItem value="all">All</ToggleGroupItem>
+            <ToggleGroupItem value="unread">Unread</ToggleGroupItem>
+          </ToggleGroup>
+        </>
+      }
+    />
   );
 }
 
@@ -135,17 +131,13 @@ function InboxEmpty({
   onClearKind?: (() => void) | undefined;
 }>) {
   const message = emptyNotices[filteredByKind ? 'filtered' : filter];
+  const FilterIcon = filter === 'unread' ? CheckCheckIcon : InboxIcon;
+  const Icon = filteredByKind ? SearchXIcon : FilterIcon;
   return (
-    <Empty spacing={filteredByKind ? 'flush' : 'page'}>
-      {filteredByKind ? null : (
-        <EmptyMedia treatment="symbol">
-          {filter === 'unread' ? (
-            <CheckCheckIcon aria-hidden="true" />
-          ) : (
-            <InboxIcon aria-hidden="true" />
-          )}
-        </EmptyMedia>
-      )}
+    <Empty>
+      <EmptyMedia>
+        <Icon aria-hidden="true" />
+      </EmptyMedia>
       <EmptyTitle>{message.title}</EmptyTitle>
       <EmptyDescription>{message.description}</EmptyDescription>
       {filteredByKind && onClearKind !== undefined ? (
@@ -163,19 +155,18 @@ function InboxEmpty({
 function InboxSkeleton() {
   return (
     <ul aria-hidden="true" className="flex flex-col">
-      {[38, 52, 30].map((width, order) => (
+      {[38, 52, 30].map((width) => (
         <li
           key={width}
-          className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-4 px-3 py-4"
+          className="grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-3 py-3"
         >
-          <span className="size-8 rounded-full border border-border" />
+          <span className="mt-0.5 size-5 rounded-full border border-border" />
           <div className="flex flex-col gap-2 pt-1">
             <Skeleton className="h-3" style={{ width: `${String(width)}%` }} />
             <Skeleton
               className="h-2.5"
               style={{ width: `${String(width + 20)}%` }}
             />
-            <SkeletonThread order={order} className="mt-3 w-full" />
           </div>
         </li>
       ))}
@@ -251,14 +242,16 @@ export function InboxPage({
       />
     );
 
-  const cut = markAllReadCut({
-    workspaceStatus: workspace.status,
-    listedRevision: threads.data?.pages[0]?.revision,
-    unreadCount: summary.data?.unreadCount,
-  });
+  const cut = threads.isPlaceholderData
+    ? undefined
+    : markAllReadCut({
+        workspaceStatus: workspace.status,
+        listedRevision: threads.data?.pages[0]?.revision,
+        unreadCount: summary.data?.unreadCount,
+      });
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="list-page">
       <InboxHeader
         filter={filter}
         canMarkAll={cut !== undefined}
@@ -316,6 +309,9 @@ function InboxThreadResults({
   const nowMs = useNow({ intervalMs: CLOCK_TICK.relativeTime });
   return (
     <>
+      <span role="status" className="sr-only">
+        {threads.isPlaceholderData ? 'Updating notices…' : null}
+      </span>
       {markRead.isError || markAllFailed ? (
         <Notice tone="destructive">
           That couldn’t be marked read. Nothing changed; try again.
@@ -335,7 +331,7 @@ function InboxThreadResults({
         }
       >
         {(data) => (
-          <RowList aria-label="Notices" className="mx-0">
+          <RowList aria-label="Notices" inert={threads.isPlaceholderData}>
             {data.pages
               .flatMap((page) => page.items)
               .map((thread) => (

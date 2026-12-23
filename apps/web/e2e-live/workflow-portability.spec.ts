@@ -121,7 +121,7 @@ async function confirmImport(
   await dialog
     .getByRole('button', { name: 'Import unpublished draft' })
     .click();
-  await dialog.getByRole('button', { name: 'Open imported workflow' }).click();
+  await dialog.getByRole('button', { name: 'Open workflow' }).click();
   await expect(page).toHaveURL(/\/workflows\/[^/]+$/u);
   const id = new URL(page.url()).pathname.split('/')[4];
   if (id === undefined) throw new Error('Imported workflow identifier missing');
@@ -225,7 +225,7 @@ test('real cross-workspace reviewed exports, explicit rebinding, independent edi
     .fill('Independent rebound draft');
   await expect(
     slotDialog.getByRole('button', { name: 'Import unpublished draft' }),
-  ).toBeDisabled();
+  ).toHaveCount(0);
   const bounds = await slotDialog.boundingBox();
   expect(bounds?.x).toBeGreaterThanOrEqual(0);
   expect((bounds?.x ?? 0) + (bounds?.width ?? 0)).toBeLessThanOrEqual(390);

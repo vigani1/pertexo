@@ -21,7 +21,7 @@ export function PublicationReviewPage({
 }>) {
   const query = useQuery(publicationReviewOptions(scope, reviewId));
   return (
-    <div className="flex min-w-0 max-w-4xl flex-col gap-6">
+    <div className="flex min-w-0 flex-col gap-6">
       <PageHeader>
         <PageHeaderTitle>Publication review</PageHeaderTitle>
         {query.data === undefined || query.isError ? null : (
@@ -36,7 +36,7 @@ export function PublicationReviewPage({
         loading={<Skeleton className="h-48 w-full" />}
       >
         {({ request, graph, liveGraph }) => (
-          <div className="flex min-w-0 max-w-4xl flex-col gap-6">
+          <div className="flex min-w-0 flex-col gap-6">
             <section className="flex flex-col gap-3 rounded-xl border border-border p-5">
               <h2 className="font-semibold [overflow-wrap:anywhere]">
                 {request.workflowName} · draft revision {request.draftRevision}

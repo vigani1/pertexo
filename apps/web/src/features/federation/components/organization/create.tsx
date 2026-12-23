@@ -2,7 +2,7 @@ import { RESOURCE_NAME_MAX_LENGTH } from '@pertexo/workflow-model';
 import { formatCount } from '@/lib/format/count';
 import { useId } from 'react';
 import { federationOrganizationCreateSchema } from '@pertexo/contracts';
-import { SettingRow } from '@/components/patterns/settings/row';
+import { SettingActions, SettingRow } from '@/components/patterns/settings/row';
 import { LabelledField } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { ProgressButton } from '@/components/ui/progress-button';
@@ -30,13 +30,13 @@ export function CreateOrganization({
   const locked = !editable || command.pending || command.uncertain;
   return (
     <SettingRow
-      layout="section"
+      layout="section-fields"
       title="Identity organization"
       description="Group workspaces under one owner-managed sign-in policy. SSO remains optional until you require it for a verified domain."
     >
       <form
         noValidate
-        className="max-w-xl space-y-4"
+        className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault();
           const values = fields.validate();
@@ -61,14 +61,17 @@ export function CreateOrganization({
             />
           )}
         </LabelledField>
-        <ProgressButton
-          type="submit"
-          pending={command.pending}
-          pendingLabel="Creating…"
-          disabled={locked}
-        >
-          Create organization
-        </ProgressButton>
+        <SettingActions>
+          <ProgressButton
+            type="submit"
+            variant="primary"
+            pending={command.pending}
+            pendingLabel="Creating…"
+            disabled={locked}
+          >
+            Create organization
+          </ProgressButton>
+        </SettingActions>
         <CommandFeedback command={command} />
       </form>
     </SettingRow>

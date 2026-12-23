@@ -15,6 +15,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { pluralWord } from '@/lib/format/count';
 import { FORMAT_LOCALE } from '@/lib/format/locale';
 
 /**
@@ -57,37 +58,55 @@ export function WorkflowListHeader({
   hasMore,
   actions,
   workspaceName,
+  onClearFilters,
 }: Readonly<{
   workflows: readonly WorkflowSummary[];
   loading: boolean;
   hasMore: boolean;
   workspaceName: string;
   actions?: ReactNode;
+  /** Set while filters narrow the list; the count then says so. */
+  onClearFilters: (() => void) | undefined;
 }>) {
   const more = hasMore ? '+' : '';
   const total = workflows.length;
+  const filtered = onClearFilters !== undefined;
+  // "1+" is more than one.
+  const count = hasMore ? total + 1 : total;
+  const nothingToCount = total === 0 && !hasMore && !filtered;
   return (
     <PageHeader>
       <div className="min-w-0">
         <PageHeaderTitle>Workflows</PageHeaderTitle>
-        {!loading && total === 0 && !hasMore ? null : (
-          <PageHeaderMeta>
-            {loading ? (
-              <Skeleton className="h-3 w-56" />
-            ) : (
-              <>
-                <span>
-                  <b className="font-semibold text-foreground">
-                    {total.toLocaleString(FORMAT_LOCALE)}
-                    {more}
-                  </b>{' '}
-                  {total === 1 && more === '' ? 'workflow' : 'workflows'} in{' '}
-                  {workspaceName}
-                </span>
-              </>
-            )}
-          </PageHeaderMeta>
-        )}
+        <PageHeaderMeta className="min-h-4">
+          {loading ? <Skeleton className="h-3 w-56 max-w-full" /> : null}
+          {loading || nothingToCount ? null : (
+            <span className="truncate" title={workspaceName}>
+              <b className="font-semibold text-foreground">
+                {total.toLocaleString(FORMAT_LOCALE)}
+                {more}
+              </b>{' '}
+              {pluralWord(count, 'workflow')} in {workspaceName}
+              {filtered
+                ? ` ${pluralWord(count, 'matches', 'match')} your filters`
+                : null}
+            </span>
+          )}
+          {/* On the line that is always there, so filtering moves nothing. */}
+          {filtered ? (
+            <span className="font-sans">
+              <Button
+                type="button"
+                variant="link"
+                size="sm"
+                className="min-h-0"
+                onClick={onClearFilters}
+              >
+                Clear filters
+              </Button>
+            </span>
+          ) : null}
+        </PageHeaderMeta>
       </div>
       {actions === undefined ? null : (
         <PageHeaderActions>{actions}</PageHeaderActions>

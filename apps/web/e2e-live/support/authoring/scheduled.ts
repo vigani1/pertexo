@@ -1,4 +1,7 @@
-import { openStepPalette } from '../../../e2e/workflow-editor/actions';
+import {
+  fillJsonValue,
+  openStepPalette,
+} from '../../../e2e/workflow-editor/actions';
 import {
   scheduleFireTimesResponseSchema,
   schedulePreviewRequestSchema,
@@ -137,9 +140,7 @@ export async function authorScheduledNestedGraph(
     page,
     key: 'items',
     source: async (row) => {
-      await row
-        .getByLabel('JSON value', { exact: true })
-        .fill('[["north-0","north-1"],["south-0","south-1"]]');
+      await fillJsonValue(row, '[["north-0","north-1"],["south-0","south-1"]]');
     },
   });
   await body(/For each/u);

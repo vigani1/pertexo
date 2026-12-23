@@ -1,3 +1,4 @@
+import { SkeletonLines } from '@/components/patterns/states/loading';
 import type { assistantSettingsSchema } from '@pertexo/contracts';
 import { MODEL_IDENTIFIER_MAX_CHARACTERS } from '@pertexo/node-sdk';
 import { useQuery } from '@tanstack/react-query';
@@ -64,11 +65,7 @@ export function AssistantSettings({ scope }: Readonly<{ scope: Scope }>) {
       </Notice>
     );
   else if (settings.data === undefined || options === undefined)
-    content = (
-      <p role="status" className="text-sm text-muted-foreground">
-        Loading assistant settings…
-      </p>
-    );
+    content = <SkeletonLines label="Loading assistant settings" lines={2} />;
   else
     content = (
       <AssistantSelection
@@ -138,44 +135,42 @@ function AssistantSelection({
         <SettingRow
           title="AI connection"
           description="The connection that sends questions to your provider."
-          action={
-            <Select
-              value={connectionId}
-              disabled={command.isPending}
-              onValueChange={(value) => {
-                setConnectionId(value ?? '');
-              }}
-            >
-              <SelectTrigger aria-label="AI connection">
-                <SelectValue placeholder="Choose a connection" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  {options.map((connection) => (
-                    <SelectItem key={connection.id} value={connection.id}>
-                      {connection.name}
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          }
-        />
+        >
+          <Select
+            value={connectionId}
+            disabled={command.isPending}
+            onValueChange={(value) => {
+              setConnectionId(value ?? '');
+            }}
+          >
+            <SelectTrigger aria-label="AI connection" className="w-full">
+              <SelectValue placeholder="Choose a connection" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                {options.map((connection) => (
+                  <SelectItem key={connection.id} value={connection.id}>
+                    {connection.name}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        </SettingRow>
         <SettingRow
           title="Model identifier"
           description="Use the identifier your provider gives the model."
-          action={
-            <Input
-              aria-label="Model identifier"
-              value={model}
-              disabled={command.isPending}
-              maxLength={MODEL_IDENTIFIER_MAX_CHARACTERS}
-              onChange={(event) => {
-                setModel(event.target.value);
-              }}
-            />
-          }
-        />
+        >
+          <Input
+            aria-label="Model identifier"
+            value={model}
+            disabled={command.isPending}
+            maxLength={MODEL_IDENTIFIER_MAX_CHARACTERS}
+            onChange={(event) => {
+              setModel(event.target.value);
+            }}
+          />
+        </SettingRow>
       </RowList>
       {options.length === 0 ? (
         <p className="text-sm text-muted-foreground">

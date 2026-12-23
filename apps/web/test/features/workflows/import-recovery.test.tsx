@@ -107,13 +107,11 @@ describe('Retrying an import whose outcome is unknown', () => {
     expect(screen.getByLabelText('New workflow name')).toBeDisabled();
     accept = true;
     await event.click(retry);
-    await screen.findByRole('button', { name: 'Open imported workflow' });
+    await screen.findByRole('button', { name: 'Open workflow' });
     expect(attempts).toHaveLength(4);
     expect(attempts[3]).toEqual(attempts[0]);
     expect(attempts[0]?.key).toBeTruthy();
-    await event.click(
-      screen.getByRole('button', { name: 'Open imported workflow' }),
-    );
+    await event.click(screen.getByRole('button', { name: 'Open workflow' }));
     expect(onCreated).toHaveBeenCalledWith(versionId);
     expect(attempts).toHaveLength(4);
   });
@@ -141,7 +139,7 @@ describe('Retrying an import whose outcome is unknown', () => {
         await screen.findByRole('button', { name: 'Retry exact import' }),
       );
       await event.click(
-        await screen.findByRole('button', { name: 'Open imported workflow' }),
+        await screen.findByRole('button', { name: 'Open workflow' }),
       );
 
       expect(onCreated).toHaveBeenCalledExactlyOnceWith(versionId);
@@ -216,8 +214,8 @@ describe('Retrying an import whose outcome is unknown', () => {
         'Frozen recovery draft',
       );
       expect(
-        screen.getByRole('button', { name: 'Import unpublished draft' }),
-      ).toBeDisabled();
+        screen.queryByRole('button', { name: 'Import unpublished draft' }),
+      ).not.toBeInTheDocument();
       await event.click(screen.getByRole('button', { name: 'Preview again' }));
       await waitFor(() => {
         expect(
@@ -228,7 +226,7 @@ describe('Retrying an import whose outcome is unknown', () => {
         screen.getByRole('button', { name: 'Import unpublished draft' }),
       );
       expect(
-        await screen.findByRole('button', { name: 'Open imported workflow' }),
+        await screen.findByRole('button', { name: 'Open workflow' }),
       ).toBeVisible();
       expect(previews).toBe(2);
       expect(attempts[1]?.body).toMatchObject({

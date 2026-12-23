@@ -1,4 +1,8 @@
-import { PageHeaderTitle } from '@/components/patterns/page-header';
+import {
+  PageHeader,
+  PageHeaderDescription,
+  PageHeaderTitle,
+} from '@/components/patterns/page-header';
 import type {
   AccessibleWorkspace,
   UserProfileResponse,
@@ -7,7 +11,6 @@ import { useState, type ReactNode } from 'react';
 import { CopyButton } from '@/components/ui/copy-button';
 import type { ApiClient } from '@/lib/api/client';
 import { formatDate, formatDateTime } from '@/lib/format/time';
-import { Row } from '@/components/patterns/lists/row';
 import { SettingRow, SettingsGroup } from '@/components/patterns/settings/row';
 import { WorkspaceLifecycleControls } from '../components/settings/workspace-danger-zone';
 import { WorkspaceLeave } from '../components/settings/workspace-leave';
@@ -46,59 +49,65 @@ export function WorkspaceGeneralPage({
     draftName === undefined || draftName.trim() === ''
       ? workspace.name
       : draftName.trim();
+  const workspaceUrl = `${window.location.origin}/w/${workspace.id}`;
   return (
-    <div className="flex max-w-190 flex-col gap-11">
-      <header className="flex items-center gap-5">
-        <WorkspaceMark
-          name={markName}
-          size="preview"
-          editing={draftName !== undefined}
-        />
+    <div className="flex flex-col gap-11">
+      <PageHeader>
         <div className="min-w-0">
-          <p className="font-mono text-micro tracking-[0.08em] text-subtle-foreground uppercase">
-            Workspace
-          </p>
-          <PageHeaderTitle className="mt-1 wrap-anywhere">
-            {workspace.name}
-          </PageHeaderTitle>
-          <p className="mt-2 font-mono text-caption wrap-anywhere text-subtle-foreground">
-            {workspace.slug} · {workspace.id.slice(0, 8)}… · created{' '}
+          <PageHeaderTitle>General</PageHeaderTitle>
+          <PageHeaderDescription className="wrap-anywhere">
+            What {workspace.name} is called, who you are in it and how it
+            behaves by default. Created{' '}
             <time
               dateTime={workspace.createdAt}
               title={formatDateTime(workspace.createdAt)}
             >
               {formatDate(workspace.createdAt)}
-            </time>{' '}
-            · you’re {withArticle(workspace.role)}
-          </p>
+            </time>
+            .
+          </PageHeaderDescription>
         </div>
-      </header>
+      </PageHeader>
 
       <SettingsGroup title="How it’s known">
         <SettingRow
           title="Name"
           description="Everyone in the workspace sees it."
-        >
-          <WorkspaceNameField
-            apiClient={apiClient}
-            userId={user.id}
-            workspace={workspace}
-            nameClassName="text-sm font-semibold wrap-anywhere"
-            onDraftChange={setDraftName}
-            onWorkspaceChanged={() => {
-              void onWorkspaceChanged();
-            }}
-          />
-        </SettingRow>
-        <SettingRow
-          title="URL slug"
-          description="The address of every page in this workspace."
           action={
-            <CopyButton
+            <>
+              <WorkspaceMark
+                name={markName}
+                size="list"
+                editing={draftName !== undefined}
+              />
+              <WorkspaceNameField
+                apiClient={apiClient}
+                userId={user.id}
+                workspace={workspace}
+                nameClassName="text-sm font-semibold wrap-anywhere"
+                onDraftChange={setDraftName}
+                onWorkspaceChanged={() => {
+                  void onWorkspaceChanged();
+                }}
+              />
+            </>
+          }
+        />
+        <SettingRow
+          title="Handle"
+          description="Its short, unique name. Renaming the workspace doesn’t change it."
+          action={
+            <CopyableValue
               value={workspace.slug}
-              display={workspace.slug}
-              label="Copy URL slug"
+              label="Copy workspace handle"
             />
+          }
+        />
+        <SettingRow
+          title="Workspace URL"
+          description="The address of this workspace in Pertexo."
+          action={
+            <CopyableValue value={workspaceUrl} label="Copy workspace URL" />
           }
         />
         <SettingRow
@@ -107,7 +116,7 @@ export function WorkspaceGeneralPage({
           action={
             <CopyButton
               value={workspace.id}
-              display={`${workspace.id.slice(0, 8)}…`}
+              display={workspace.id}
               label="Copy workspace ID"
             />
           }
@@ -125,9 +134,7 @@ export function WorkspaceGeneralPage({
       {assistantSettings}
       {automaticPauseSettings === undefined ? null : (
         <SettingsGroup title="Automatic pause">
-          <Row lift="none" className="pt-4 pb-2">
-            {automaticPauseSettings}
-          </Row>
+          {automaticPauseSettings}
         </SettingsGroup>
       )}
       {canManage || workspace.status === 'active' ? (
@@ -150,5 +157,20 @@ export function WorkspaceGeneralPage({
         </SettingsGroup>
       ) : null}
     </div>
+  );
+}
+
+/** Shown whole, wrapping on a phone, with the copy button beside it. */
+function CopyableValue({
+  value,
+  label,
+}: Readonly<{ value: string; label: string }>) {
+  return (
+    <span className="flex min-w-0 items-center gap-1">
+      <span className="min-w-0 font-mono text-xs wrap-anywhere text-muted-foreground">
+        {value}
+      </span>
+      <CopyButton value={value} label={label} className="shrink-0" />
+    </span>
   );
 }

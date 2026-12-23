@@ -114,7 +114,7 @@ describe('connections page', () => {
     await event.click(lens().getByRole('button', { name: 'Done' }));
     expect(await screen.findByText('Connected Operations Slack')).toBeVisible();
     expect(
-      screen.getByRole('button', { name: /Operations Slack, Unknown/u }),
+      screen.getByRole('button', { name: /Operations Slack, Not verified/u }),
     ).toBeVisible();
   });
   it('removes a pending credential command from the mutation cache on unmount', async () => {
@@ -320,7 +320,7 @@ describe('connections page', () => {
     ).toBeVisible();
     expect(screen.queryByText('never tested')).not.toBeInTheDocument();
     await actor.click(
-      screen.getByRole('button', { name: /Billing API, Unknown/u }),
+      screen.getByRole('button', { name: /Billing API, Not verified/u }),
     );
     expect(await lens().findByText('Last tested')).toBeVisible();
     expect(

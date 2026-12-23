@@ -35,7 +35,6 @@ export function ImportTableCsv({
   const locked = command.pending || command.uncertain || reading;
   return (
     <ActionDialog
-      surface="drawer"
       title="Import CSV"
       description={`Up to ${IMPORT_SIZE} and ${formatCount(DATA_TABLE_LIMITS.batchRows, 'row')}. Split larger files. Every row must match ${table.name}. The whole import is saved together.`}
       locked={locked}

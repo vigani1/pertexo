@@ -108,17 +108,25 @@ export function AccountTwoFactorSection({
   );
   return (
     <SettingRow
-      layout="section"
       title="Two-factor sign-in"
-      description="An authenticator code after your password. Your SSO or social provider manages its own verification."
-    >
-      <div className="flex flex-col items-start gap-4">
-        <p className="text-sm">
-          {readState === 'unavailable'
-            ? 'Refresh your sign-in methods above to confirm the status.'
-            : status}
-        </p>
-        <div className="flex flex-wrap gap-2">
+      description={
+        <>
+          <p>
+            An authenticator code after your password. Your SSO or social
+            provider manages its own verification.
+          </p>
+          <p className="mt-1 text-foreground">
+            {readState === 'unavailable'
+              ? 'Refresh your sign-in methods above to confirm the status.'
+              : status}
+          </p>
+          {hasPassword ? null : (
+            <p className="mt-1">Add a password above before setting this up.</p>
+          )}
+        </>
+      }
+      action={
+        <>
           {enabled ? (
             <>
               {recoveryWarning(security, readState) !== undefined ? null : (
@@ -158,13 +166,9 @@ export function AccountTwoFactorSection({
               Turn on two-factor sign-in
             </Button>
           )}
-        </div>
-        {!hasPassword ? (
-          <p className="text-sm text-muted-foreground">
-            Add a password above before setting this up.
-          </p>
-        ) : null}
-      </div>
+        </>
+      }
+    >
       {action === undefined ? null : (
         <TwoFactorSetupDialog
           apiClient={apiClient}

@@ -213,7 +213,7 @@ test('creates an invitation and refreshes the authoritative pending list', async
   ).toBeVisible();
 
   await expect(page.getByRole('list', { name: 'Invitations' })).toBeHidden();
-  await page.getByText('Review', { exact: true }).click();
+  await page.getByRole('button', { name: /^Invitations/u }).click();
   const row = page
     .getByRole('list', { name: 'Invitations' })
     .getByRole('listitem')
@@ -280,7 +280,7 @@ for (const width of [390, 1280]) {
     await page.goto(`/w/${workspaceId}/team?tab=invitations&invite=true`);
     await expect(
       page.getByText(
-        'Invitations are unavailable on this server. Ask the operator to configure invitations.',
+        'Invitations are unavailable on this server. Ask the person running Pertexo to set them up.',
       ),
     ).toBeVisible();
     await expect(

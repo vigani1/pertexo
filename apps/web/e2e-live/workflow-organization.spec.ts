@@ -21,12 +21,10 @@ import { qualifyExtended } from './workflow-organization/qualification';
 import {
   choose,
   cleanupTag,
-  closeFilters,
   command,
   createWorkflow,
   favorite,
   folderAction,
-  openFilters,
   openTags,
   organize,
   ownedRole,
@@ -207,7 +205,6 @@ test('ordinary owner persists shared organization, exact recovery and private di
     page.getByRole('combobox', { name: 'Filter by folder' }),
     'Delivery',
   );
-  await openFilters(page);
   await page.getByRole('button', { name: 'My favorites', exact: true }).click();
   await expect(page).toHaveURL(
     (url) =>
@@ -225,7 +222,6 @@ test('ordinary owner persists shared organization, exact recovery and private di
   expect(filtered.searchParams.get('favoritesOnly')).toBe(
     JSON.stringify('true'),
   );
-  await closeFilters(page);
   await row(page, alphaName)
     .getByRole('link', { name: alphaName, exact: true })
     .click();
@@ -233,11 +229,9 @@ test('ordinary owner persists shared organization, exact recovery and private di
   await page.goBack();
   await expect(page).toHaveURL(filtered.toString());
   await expect(row(page, alphaName)).toBeVisible();
-  await openFilters(page);
   await page
     .getByRole('button', { name: 'Clear filters', exact: true })
     .click();
-  await closeFilters(page);
   await organize(page, alphaName, 'move', 'Unfiled / top level');
   await phase('unfile');
   await choose(
@@ -292,7 +286,7 @@ test('ordinary owner persists shared organization, exact recovery and private di
     bulk.getByRole('combobox', { name: 'Folder', exact: true }),
     'Delivery',
   );
-  await bulk.getByRole('button', { name: 'Move selected workflows' }).click();
+  await bulk.getByRole('button', { name: 'Move workflows' }).click();
   // A plain organization change: the unconfirmed result asks the person to
   // review the current state, and nothing is sent until they do.
   await expect(bulk.getByText(/couldn’t confirm that change/u)).toBeVisible();
@@ -304,7 +298,7 @@ test('ordinary owner persists shared organization, exact recovery and private di
       .parse(firstBody)
       .items.map((item) => item.workflowId),
   ).toEqual([beta, alpha]);
-  await bulk.getByRole('button', { name: 'Refresh for a new change' }).click();
+  await bulk.getByRole('button', { name: 'Check again' }).click();
   await expect(
     bulk.getByRole('combobox', { name: 'Folder', exact: true }),
   ).toBeEnabled();
@@ -320,12 +314,10 @@ test('ordinary owner persists shared organization, exact recovery and private di
     ).toBe(child.id);
   }
   expect(bulkSends).toBe(1);
-  await bulk.getByRole('button', { name: 'Close', exact: true }).click();
-  await openFilters(page);
+  await bulk.getByRole('button', { name: 'Cancel', exact: true }).click();
   await page
     .getByRole('button', { name: 'Clear filters', exact: true })
     .click();
-  await closeFilters(page);
 
   await phase('cleanup');
   await cleanupTag(page, alphaName);

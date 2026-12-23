@@ -151,10 +151,7 @@ export function VersionCompareSheet({
         if (!next) onClose();
       }}
     >
-      <SheetContent
-        initialFocus={closeRef}
-        className="w-[min(36rem,calc(100vw-1.5rem))]"
-      >
+      <SheetContent initialFocus={closeRef} placement="right" width="wide">
         <SheetHeader>
           <SheetTitle>Compare versions</SheetTitle>
           <SheetDescription>

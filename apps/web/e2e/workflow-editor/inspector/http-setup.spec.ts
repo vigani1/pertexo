@@ -256,16 +256,10 @@ for (const theme of ['light', 'dark'] as const)
         )
           publishRequests++;
       });
-      await page
-        .getByRole('button', { name: 'Publish v1', exact: true })
-        .click();
-      const publish = page.getByRole('dialog', {
-        name: 'Publish v1',
-        exact: true,
-      });
-      await publish
-        .getByRole('button', { name: 'Publish v1', exact: true })
-        .click();
+      // No check has named the version yet: the edit is unfinished.
+      await page.getByRole('button', { name: /^Publish/u }).click();
+      const publish = page.getByRole('dialog', { name: /^Publish/u });
+      await publish.getByRole('button', { name: /^Publish/u }).click();
       await expect(
         publish.getByText(
           'Finish or discard the unfinished edit in the step panel first.',

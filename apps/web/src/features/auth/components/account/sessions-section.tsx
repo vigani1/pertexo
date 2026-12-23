@@ -228,7 +228,6 @@ export function AccountSessionsSection({
           <Button
             type="button"
             variant="outline"
-            size="sm"
             disabled={ending.busy}
             onClick={() => {
               ending.ask({ kind: 'others' });

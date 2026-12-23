@@ -22,7 +22,7 @@ const neutral = [0.6, 0.6, 0.6];
 
 const looks = [
   ['live', [1, 1, 0, 1], [...blue, ...coolGlint, ...lavender]],
-  ['idle', [0.6, 0.4, 0, 1.32], [...blue, ...coolGlint, ...lavender]],
+  ['idle', [0.6, 0.4, 0, 1.15], [...blue, ...coolGlint, ...lavender]],
   ['waiting', [0.45, 0.55, 0, 1.3], [...violet, ...coolGlint, ...lavender]],
   ['failed', [0.35, 0.7, 1, 1.55], [...red, ...lightRed, ...lavender]],
   ['succeeded', [0.5, 0.45, 0, 1.25], [...neutral, ...coolGlint, ...blue]],

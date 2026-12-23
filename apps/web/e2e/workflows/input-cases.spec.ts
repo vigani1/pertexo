@@ -126,7 +126,7 @@ test('keeps long input-case names bounded and case recovery keyboard accessible 
   await expect(dialog.getByText(/couldn’t confirm/u)).toBeVisible();
   await expect(caseInput).toBeEnabled();
   await expect(
-    dialog.getByRole('button', { name: 'Close input cases' }),
+    dialog.getByRole('button', { name: 'Close', exact: true }),
   ).toBeEnabled();
   await dialog
     .getByRole('button', { name: 'Save input case', exact: true })
@@ -138,7 +138,7 @@ test('keeps long input-case names bounded and case recovery keyboard accessible 
   expect(writes[1]).toEqual(writes[0]);
   expect(writes[0]?.tag).toBe(metadata.representationTag);
   await expect(copy).toHaveValue(JSON.stringify(input, null, 2));
-  await dialog.getByRole('button', { name: 'Close input cases' }).focus();
+  await dialog.getByRole('button', { name: 'Close', exact: true }).focus();
   await page.keyboard.press('Enter');
   await expect(dialog).not.toBeVisible();
   await expect(action).toBeFocused();

@@ -1,14 +1,7 @@
 import { StatusMark } from '@/components/patterns/status/status-mark';
 import { countWorkflowStates } from '../../model/list-view';
-import {
-  COLLAPSED_LIST_COUNT,
-  ShowAll,
-} from '@/components/patterns/lists/show-all';
-import { PROMOTION_LIMITS } from '@pertexo/workflow-model';
-import { Link } from '@tanstack/react-router';
-import { promotionSearch } from '@/features/workflow-promotions/public';
-import { XIcon } from 'lucide-react';
-import { useId, useState, type ReactNode } from 'react';
+import { FolderOpenIcon, SearchXIcon } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
 import type {
   AccessibleWorkspace,
   WorkflowOrganizationProjectionResponse,
@@ -23,8 +16,9 @@ import { Checkbox } from '@/components/ui/checkbox';
 import {
   Empty,
   EmptyActions,
-  EmptyTitle,
   EmptyDescription,
+  EmptyMedia,
+  EmptyTitle,
 } from '@/components/patterns/states/empty';
 import { StaleLine } from '@/components/patterns/states/stale-line';
 import type { ApiClient } from '@/lib/api/client';
@@ -36,6 +30,7 @@ import { WorkflowRows, WorkflowListFooter } from '../list/workflow-rows';
 import { canEditOrganization } from '../../model/organization/selection-editing';
 import { WorkflowOrganizationDialog } from './dialog';
 import { WorkflowOrganizationRowMenu } from './row-menu';
+import { SelectedWorkflowTools } from './selected-tools';
 
 /** Selection is explicit, ordered and bounded to loaded rows in one URL scope. */
 type WorkflowOrganizedResultsProps = Readonly<{
@@ -55,7 +50,6 @@ type WorkflowOrganizedResultsProps = Readonly<{
     | 'fetchNextPage'
   >;
   actions: WorkflowRowActions;
-  filtering: boolean;
   publicationFiltered: boolean;
   folderOnly: boolean;
   onShowAll: () => void;
@@ -68,15 +62,10 @@ export function WorkflowOrganizedResults({
   items,
   workflows,
   actions,
-  filtering,
   publicationFiltered,
   folderOnly,
   onShowAll,
 }: WorkflowOrganizedResultsProps) {
-  const listId = useId();
-  const [expanded, setExpanded] = useState(false);
-  const preview = !expanded && !filtering;
-  const visible = preview ? items.slice(0, COLLAPSED_LIST_COUNT) : items;
   const [selected, setSelected] = useState<readonly string[]>([]);
   const [editing, setEditing] =
     useState<readonly WorkflowOrganizationProjectionResponse[]>();
@@ -138,47 +127,36 @@ export function WorkflowOrganizedResults({
       {items.length === 0 ? (
         <EmptyWorkflowResults folderOnly={folderOnly} onShowAll={onShowAll} />
       ) : (
-        <div id={listId}>
-          <WorkflowRows
-            workspace={workspace}
-            workflows={visible.map((item) => item.workflow)}
-            actions={actions}
-            {...(canEdit ? { rowSelection: selectionControl } : {})}
-            rowSelected={(id) => selected.includes(id)}
-            rowTags={(id) => workflowTags(byId.get(id))}
-            rowMenu={(id, runnable) => {
-              const item = byId.get(id);
-              if (item === undefined) return null;
-              const allowed = canEditOrganization(workspace, [item], 'move');
-              return (
-                <WorkflowOrganizationRowMenu
-                  apiClient={apiClient}
-                  userId={userId}
-                  workspace={workspace}
-                  workflow={item}
-                  actions={actions}
-                  runnable={runnable}
-                  disabled={editing !== undefined}
-                  {...(allowed
-                    ? {
-                        onOrganize: () => {
-                          setEditing([item]);
-                        },
-                      }
-                    : {})}
-                />
-              );
-            }}
-          />
-        </div>
-      )}
-      {filtering ? null : (
-        <WorkflowPreview
-          count={items.length}
-          id={listId}
-          expanded={expanded}
-          change={setExpanded}
-          partial={workflows.hasNextPage}
+        <WorkflowRows
+          workspace={workspace}
+          workflows={items.map((item) => item.workflow)}
+          actions={actions}
+          {...(canEdit ? { rowSelection: selectionControl } : {})}
+          rowSelected={(id) => selected.includes(id)}
+          rowTags={(id) => workflowTags(byId.get(id))}
+          rowMenu={(id, runnable) => {
+            const item = byId.get(id);
+            if (item === undefined) return null;
+            const allowed = canEditOrganization(workspace, [item], 'move');
+            return (
+              <WorkflowOrganizationRowMenu
+                apiClient={apiClient}
+                userId={userId}
+                workspace={workspace}
+                workflow={item}
+                actions={actions}
+                runnable={runnable}
+                disabled={editing !== undefined}
+                {...(allowed
+                  ? {
+                      onOrganize: () => {
+                        setEditing([item]);
+                      },
+                    }
+                  : {})}
+              />
+            );
+          }}
         />
       )}
       <WorkflowListFooter
@@ -186,10 +164,7 @@ export function WorkflowOrganizedResults({
         loadingNextPage={workflows.isFetchingNextPage}
         nextPageError={workflows.isFetchNextPageError}
         publicationFiltered={publicationFiltered}
-        onLoadMore={() => {
-          setExpanded(true);
-          void workflows.fetchNextPage();
-        }}
+        onLoadMore={() => void workflows.fetchNextPage()}
       />
       <WorkflowResultCounts items={items} partial={workflows.hasNextPage} />
       {editing === undefined ? null : (
@@ -213,8 +188,15 @@ function EmptyWorkflowResults({
   onShowAll,
 }: Readonly<{ folderOnly: boolean; onShowAll: () => void }>) {
   return (
-    <Empty spacing="flush">
-      <EmptyTitle size="panel">
+    <Empty>
+      <EmptyMedia>
+        {folderOnly ? (
+          <FolderOpenIcon aria-hidden="true" />
+        ) : (
+          <SearchXIcon aria-hidden="true" />
+        )}
+      </EmptyMedia>
+      <EmptyTitle>
         {folderOnly
           ? 'No workflows in this folder'
           : 'No workflows match these filters'}
@@ -243,45 +225,6 @@ function workflowTags(
     </span>
   );
 }
-function WorkflowPreview({
-  count,
-  id,
-  expanded,
-  change,
-  partial,
-}: Readonly<{
-  count: number;
-  id: string;
-  expanded: boolean;
-  change: (expanded: boolean) => void;
-  partial: boolean;
-}>) {
-  if (!partial)
-    return (
-      <ShowAll
-        count={count}
-        controls={id}
-        expanded={expanded}
-        onExpandedChange={change}
-      />
-    );
-  if (expanded || count <= COLLAPSED_LIST_COUNT) return null;
-  return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="sm"
-      aria-controls={id}
-      aria-expanded={false}
-      onClick={() => {
-        change(true);
-      }}
-    >
-      Show more loaded workflows
-    </Button>
-  );
-}
-
 function WorkflowResultCounts({
   items,
   partial,
@@ -298,93 +241,6 @@ function WorkflowResultCounts({
           {state.count} {state.label}
         </StatusMark>
       ))}
-    </div>
-  );
-}
-
-function SelectedWorkflowTools({
-  workspace,
-  selected,
-  disabled,
-  onOrganize,
-  onClear,
-}: Readonly<{
-  workspace: AccessibleWorkspace;
-  selected: readonly WorkflowOrganizationProjectionResponse[];
-  disabled: boolean;
-  onOrganize: () => void;
-  onClear: () => void;
-}>) {
-  return (
-    <div
-      role="toolbar"
-      aria-label="Selected workflows"
-      className="lens fixed bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+4.75rem)] left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-xl py-1.5 pr-1.5 pl-3.5 motion-safe:animate-[rise_0.25s_var(--ease-unspool)] md:bottom-6"
-    >
-      <span
-        aria-hidden="true"
-        className="mr-1 size-2.5 shrink-0 rounded-full bg-action ring-2 ring-action-soft"
-      />
-      <span
-        className="mr-2 text-sm whitespace-nowrap text-foreground"
-        aria-live="polite"
-      >
-        {String(selected.length)} selected
-        {selected.length >= 50 ? (
-          <span className="text-muted-foreground"> · the most at once</span>
-        ) : null}
-      </span>
-      <Button
-        variant="default"
-        size="sm"
-        aria-label="Organize selected…"
-        disabled={disabled}
-        onClick={() => {
-          onOrganize();
-        }}
-      >
-        Organize…
-      </Button>
-      {workspace.capabilities.includes('workflow:update') &&
-      selected.length <= PROMOTION_LIMITS.workflows &&
-      selected.every((item) => item.workflow.publishedVersionId !== null) ? (
-        <Button
-          variant="outline"
-          size="sm"
-          render={
-            <Link
-              to="/w/$workspaceId/settings/promotion"
-              params={{ workspaceId: workspace.id }}
-              search={promotionSearch(
-                selected.flatMap((item) =>
-                  item.workflow.publishedVersionId === null
-                    ? []
-                    : [
-                        {
-                          workflowId: item.workflow.id,
-                          versionId: item.workflow.publishedVersionId,
-                        },
-                      ],
-                ),
-              )}
-            />
-          }
-        >
-          Promote…
-        </Button>
-      ) : null}
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        aria-label="Clear selection"
-        title="Clear selection"
-        disabled={disabled}
-        onClick={() => {
-          onClear();
-        }}
-      >
-        <XIcon aria-hidden="true" />
-      </Button>
     </div>
   );
 }

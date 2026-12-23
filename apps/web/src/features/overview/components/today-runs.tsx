@@ -3,6 +3,7 @@ import { ActiveRunStep } from '@/features/workflow-runs/workflow-runs-views.publ
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { ChevronRightIcon } from 'lucide-react';
+import { Row } from '@/components/patterns/lists/row';
 import { RuleHeading } from '@/components/patterns/lists/rule-heading';
 import { QueryView } from '@/components/patterns/states/query-view';
 import { StatusMark } from '@/components/patterns/status/status-mark';
@@ -64,10 +65,15 @@ export function TodayRuns({
           const current =
             unique.find((run) => run.status === 'running') ?? today[0];
           return current === undefined ? null : (
-            <Link
-              to="/w/$workspaceId/runs/$runId"
-              params={{ workspaceId, runId: current.id }}
-              className="inline-flex min-h-12 flex-wrap items-center justify-between gap-2 px-3 underline-offset-4 hover:underline"
+            <Row
+              lift="pointer"
+              className="-mx-3.5 grid-cols-[minmax(0,1fr)_auto] outline-none focus-ring"
+              render={
+                <Link
+                  to="/w/$workspaceId/runs/$runId"
+                  params={{ workspaceId, runId: current.id }}
+                />
+              }
             >
               <span className="min-w-0 wrap-anywhere">
                 {current.workflowName ?? 'Open run'}
@@ -81,20 +87,25 @@ export function TodayRuns({
               >
                 {describeRunStatus({ status: current.status }).label}
               </StatusMark>
-            </Link>
+            </Row>
           );
         }}
       </QueryView>
       {days === undefined ? null : (
-        <Link
-          to="/w/$workspaceId/runs"
-          params={{ workspaceId }}
-          className="flex min-h-12 items-center gap-2 border-t border-border px-3 text-sm text-muted-foreground hover:underline"
+        <Row
+          lift="pointer"
+          className="-mx-3.5 grid-cols-[auto_minmax(0,1fr)_auto] outline-none focus-ring"
+          render={<Link to="/w/$workspaceId/runs" params={{ workspaceId }} />}
         >
           <StatusMark tone="success" display="mark" />
-          {formatCount(days.items[0]?.finished ?? 0, 'run')} finished
-          <ChevronRightIcon className="ml-auto size-4" aria-hidden="true" />
-        </Link>
+          <span className="text-muted-foreground">
+            {formatCount(days.items[0]?.finished ?? 0, 'run')} finished
+          </span>
+          <ChevronRightIcon
+            className="size-4 text-muted-foreground"
+            aria-hidden="true"
+          />
+        </Row>
       )}
     </section>
   );

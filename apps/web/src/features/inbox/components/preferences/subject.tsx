@@ -16,6 +16,8 @@ import {
   SheetTitle,
   SheetDescription,
   SheetBody,
+  SheetClose,
+  SheetFooter,
 } from '@/components/ui/sheet';
 import { notificationSubscriptionQueryOptions } from '../../data/notice-preferences.queries';
 import type { NoticeSubject } from '../../data/notice-preferences.api';
@@ -44,6 +46,8 @@ function SubscriptionEditor({
     },
   );
   const locked = command.pending || command.uncertain || reloading;
+  const changed =
+    draft.followed !== snapshot.followed || draft.muted !== snapshot.muted;
   async function reload() {
     setReloading(true);
     try {
@@ -62,7 +66,7 @@ function SubscriptionEditor({
   }
   return (
     <form
-      className="flex flex-col gap-4"
+      className="flex min-h-0 flex-1 flex-col"
       onSubmit={(e) => {
         e.preventDefault();
         void command.send({
@@ -72,75 +76,80 @@ function SubscriptionEditor({
         });
       }}
     >
-      {subject.subjectKind === 'workflow' ? (
+      <SheetBody className="flex flex-col gap-4">
+        {subject.subjectKind === 'workflow' ? (
+          <div className="flex items-center gap-3">
+            <Checkbox
+              id={`${id}-follow`}
+              checked={draft.followed}
+              disabled={locked}
+              onCheckedChange={(value) => {
+                setDraft((current) => ({ ...current, followed: value }));
+                setSaved(false);
+                command.reset();
+              }}
+            />
+            <Label htmlFor={`${id}-follow`}>Follow this workflow</Label>
+          </div>
+        ) : null}
         <div className="flex items-center gap-3">
           <Checkbox
-            id={`${id}-follow`}
-            checked={draft.followed}
+            id={`${id}-mute`}
+            checked={draft.muted}
             disabled={locked}
             onCheckedChange={(value) => {
-              setDraft((current) => ({ ...current, followed: value }));
+              setDraft((current) => ({ ...current, muted: value }));
               setSaved(false);
               command.reset();
             }}
           />
-          <Label htmlFor={`${id}-follow`}>Follow this workflow</Label>
+          <Label htmlFor={`${id}-mute`}>Mute its notices for me</Label>
         </div>
-      ) : null}
-      <div className="flex items-center gap-3">
-        <Checkbox
-          id={`${id}-mute`}
-          checked={draft.muted}
-          disabled={locked}
-          onCheckedChange={(value) => {
-            setDraft((current) => ({ ...current, muted: value }));
-            setSaved(false);
-            command.reset();
-          }}
+        <p className="text-sm text-muted-foreground">
+          {subject.subjectKind === 'workflow'
+            ? 'Following adds its notices to your Inbox. '
+            : null}
+          Muting hides its notices and stops their email for you. Shared alerts
+          and requests waiting for you keep working.
+        </p>
+        {snapshot.revision !== draft.revision ? (
+          <Notice tone="warning">
+            These choices changed elsewhere. Load the latest before saving.
+          </Notice>
+        ) : null}
+        {error === undefined ? null : <Notice tone="warning">{error}</Notice>}
+        <NotificationSaveFeedback
+          error={command.error}
+          cause={command.cause}
+          uncertain={command.uncertain}
+          expired={command.expired}
+          pending={command.pending}
+          retry={command.retry}
+          saved={saved}
         />
-        <Label htmlFor={`${id}-mute`}>Mute its notices for me</Label>
-      </div>
-      <p className="text-sm text-muted-foreground">
-        Following adds its notices to your Inbox. Muting hides associated
-        notices and stops their email for you. Shared alerts and pending tasks
-        keep working.
-      </p>
-      {snapshot.revision !== draft.revision ? (
-        <Notice tone="warning">
-          These choices changed elsewhere. Load the latest before saving.
-        </Notice>
-      ) : null}
-      {error === undefined ? null : <Notice tone="warning">{error}</Notice>}
-      <NotificationSaveFeedback
-        error={command.error}
-        cause={command.cause}
-        uncertain={command.uncertain}
-        expired={command.expired}
-        pending={command.pending}
-        retry={command.retry}
-        saved={saved}
-      />
-      <div className="flex flex-wrap gap-2">
-        <Button
-          type="submit"
-          disabled={locked || snapshot.revision !== draft.revision}
-        >
-          Save personal choices
-        </Button>
-        {snapshot.revision !== draft.revision ||
-        JSON.stringify(draft) !== JSON.stringify(snapshot) ? (
+      </SheetBody>
+      <SheetFooter>
+        <SheetClose render={<Button type="button" variant="ghost" />}>
+          {changed ? 'Cancel' : 'Close'}
+        </SheetClose>
+        {snapshot.revision !== draft.revision ? (
           <Button
             type="button"
-            variant="ghost"
+            variant="outline"
             disabled={locked}
             onClick={() => void reload()}
           >
-            {snapshot.revision === draft.revision
-              ? 'Discard changes'
-              : 'Load the latest choices'}
+            Load the latest choices
           </Button>
         ) : null}
-      </div>
+        <Button
+          type="submit"
+          variant="primary"
+          disabled={locked || snapshot.revision !== draft.revision || !changed}
+        >
+          Save
+        </Button>
+      </SheetFooter>
     </form>
   );
 }
@@ -196,11 +205,9 @@ export function NoticeSubjectActions({
               Only your Inbox and email choices change.
             </SheetDescription>
           </SheetHeader>
-          <SheetBody>
-            {open ? (
-              <SubscriptionContent scope={scope} subject={subject} />
-            ) : null}
-          </SheetBody>
+          {open ? (
+            <SubscriptionContent scope={scope} subject={subject} />
+          ) : null}
         </SheetContent>
       </Sheet>
     </>

@@ -1,4 +1,5 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
+
 export async function openWorkflowAction(page: Page, name: string) {
   await openWorkflowMenu(page);
   await page.getByRole('menuitem', { name, exact: true }).click();
@@ -58,4 +59,28 @@ export async function openAssistant(page: Page): Promise<void> {
   await page
     .getByRole('button', { name: 'Ask the assistant', exact: true })
     .click();
+}
+
+/** The control that names the draft's issues: a menu item on phones, a button elsewhere. */
+export async function issuesControl(
+  page: Page,
+  name: string | RegExp,
+): Promise<Locator> {
+  if ((page.viewportSize()?.width ?? 1280) >= 640)
+    return page.locator('header').getByRole('button', { name });
+  await openWorkflowMenu(page);
+  return page.getByRole('menuitem', { name });
+}
+
+/** Gives an input a fixed JSON value, choosing JSON when its step declares no type. */
+export async function fillJsonValue(input: Locator, json: string) {
+  const type = input.getByRole('combobox', { name: 'Type', exact: true });
+  if (await type.isVisible()) {
+    await type.click();
+    await input
+      .page()
+      .getByRole('option', { name: 'JSON', exact: true })
+      .click();
+  }
+  await input.getByLabel('JSON value', { exact: true }).fill(json);
 }

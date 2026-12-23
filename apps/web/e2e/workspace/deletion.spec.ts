@@ -35,9 +35,10 @@ for (const width of [375, 1280]) {
     gone = true;
     await page.getByRole('button', { name: 'Refresh deletion status' }).click();
     await expect(
-      page.getByText(
-        'Deletion finished. This workspace and its data are gone.',
-      ),
+      page.getByRole('heading', { name: 'Deletion finished' }),
+    ).toBeVisible();
+    await expect(
+      page.getByText('This workspace and its data are gone.'),
     ).toBeVisible();
     await expect(
       page.getByRole('link', { name: 'Choose a workspace' }),

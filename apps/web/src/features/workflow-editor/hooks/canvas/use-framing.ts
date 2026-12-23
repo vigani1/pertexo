@@ -267,12 +267,20 @@ export function readCanvasArea(container: HTMLElement | null) {
   const canvas = container.getBoundingClientRect();
   if (canvas.width === 0 || canvas.height === 0) return undefined;
   const covers = [...document.querySelectorAll(`[${CANVAS_COVER_ATTRIBUTE}]`)]
-    .filter((element) => getComputedStyle(element).visibility === 'visible')
+    .filter(isCanvasCover)
     .map((element) => element.getBoundingClientRect());
   return {
     ...uncoveredArea(canvas, covers),
     screenOrigin: { x: canvas.left, y: canvas.top },
   };
+}
+
+function isCanvasCover(element: Element): boolean {
+  const style = getComputedStyle(element);
+  return (
+    style.visibility === 'visible' &&
+    style.getPropertyValue('--canvas-cover') !== 'none'
+  );
 }
 
 function useRevealOnResize(
@@ -284,13 +292,19 @@ function useRevealOnResize(
   useEffect(() => {
     if (selectedNodeId === null) return;
     let frame = 0;
-    const observer = new ResizeObserver(() => {
+    const container = containerRef.current;
+    const observer = new ResizeObserver((entries) => {
+      if (
+        !entries.some(
+          ({ target }) => target === container || isCanvasCover(target),
+        )
+      )
+        return;
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         if (!pressed.current) reveal(selectedNodeId);
       });
     });
-    const container = containerRef.current;
     if (container !== null) observer.observe(container);
     document
       .querySelectorAll(`[${CANVAS_COVER_ATTRIBUTE}]`)

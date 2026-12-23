@@ -22,7 +22,7 @@ import {
 
 import { WORKSPACE_TEXT_LIMITS } from '@pertexo/workflow-model';
 
-test('keeps a maximum-length workspace slug inside the General header on a phone', async ({
+test('keeps a maximum-length workspace slug inside General on a phone', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -32,7 +32,7 @@ test('keeps a maximum-length workspace slug inside the General header on a phone
     workspaces: [{ ...workspace, slug }],
   });
   await page.goto(`/w/${workspaceId}/settings`);
-  const metadata = page.locator('main header p').filter({ hasText: slug });
+  const metadata = page.getByText(slug, { exact: true });
   await expect(metadata).toBeVisible();
   expect(
     await metadata.evaluate(
@@ -245,10 +245,7 @@ for (const [width, height] of viewports)
         }
         await shot(name);
         if (name === 'settings-audit' || name === 'runs') {
-          if (name === 'runs')
-            await page
-              .getByRole('button', { name: 'When: Pick dates' })
-              .click();
+          await page.getByRole('button', { name: 'When: Any time' }).click();
           const day = page.locator('button[aria-current="date"]');
           await day.click();
           await expect(day).toHaveAttribute('aria-pressed', 'true');
@@ -269,7 +266,11 @@ for (const [width, height] of viewports)
       const newTable = page.getByRole('dialog', { name: 'New data table' });
       const drawerBounds = await newTable.boundingBox();
       expect(drawerBounds).not.toBeNull();
-      if (width < 600) expect(drawerBounds?.width).toBe(width);
+      // A window, not a sheet: a phone keeps a 12px margin at each side.
+      if (width < 600) {
+        expect(drawerBounds?.x).toBe(12);
+        expect(drawerBounds?.width).toBeGreaterThan(width - 40);
+      }
       await shot('new-table');
       await page.keyboard.press('Escape');
       await page.goto(`${root}/data-tables/${tableId}`);

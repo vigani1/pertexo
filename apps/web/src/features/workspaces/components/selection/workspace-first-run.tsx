@@ -23,9 +23,9 @@ export function WorkspaceFirstRun({
   return (
     <section
       aria-labelledby="first-workspace-title"
-      className="mx-auto flex w-full max-w-md flex-col"
+      className="mx-auto flex w-full max-w-md flex-col text-center"
     >
-      <CoreOrb state="idle" className="-ml-4 size-28" />
+      <CoreOrb state="idle" className="mx-auto size-40" />
       <h1
         id="first-workspace-title"
         className="mt-2 font-display text-4xl leading-[0.95] sm:text-5xl"
@@ -36,7 +36,7 @@ export function WorkspaceFirstRun({
         A workspace keeps your team’s workflows, connections and runs together.
         You’ll be its owner.
       </p>
-      <div className="mt-8 rounded-xl border border-border bg-card/60 p-5 sm:p-6">
+      <div className="mt-8 rounded-xl border border-border bg-card/60 p-5 text-left sm:p-6">
         <WorkspaceCreationForm idPrefix="workspace-first" command={command} />
       </div>
       <p className="mt-6 text-sm text-subtle-foreground">

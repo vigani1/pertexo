@@ -79,7 +79,7 @@ function commandError(error: unknown, attempt: Attempt): string {
     isApiError(error) &&
     error.problem?.code === 'workspace.invitation_not_configured'
   )
-    return 'Invitations are unavailable on this server. Ask the operator to configure invitations.';
+    return 'Invitations are unavailable on this server. Ask the person running Pertexo to set them up.';
   if (
     isApiError(error) &&
     error.problem?.code === 'workspace.invitation_delivery_unavailable'

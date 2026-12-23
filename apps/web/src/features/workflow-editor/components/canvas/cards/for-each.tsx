@@ -68,7 +68,7 @@ export function ForEachNodeCard({
           />
         )}
         <div className="min-w-0 flex-1">
-          <CardHeading step={step} title={title} type={type} />
+          <CardHeading step={step} title={title} type={type} titleLines={1} />
         </div>
         {output === undefined ? null : (
           <>

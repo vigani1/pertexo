@@ -45,32 +45,30 @@ export function ConnectionCollection({
       <RuleHeading id="your-connections" count={visible.length}>
         {view === 'revoked' ? 'Revoked connections' : 'Current connections'}
       </RuleHeading>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        {revokedCount > 0 || view === 'revoked' ? (
-          <ToggleGroup
-            aria-label="Show"
-            value={[view]}
-            onValueChange={(next) => {
-              const [selected] = next;
-              if (selected === 'current' || selected === 'revoked')
-                onViewChange(selected);
-            }}
-          >
-            <ToggleGroupItem value="current">
-              In use
-              <span className="font-mono text-subtle-foreground">
-                {items.length - revokedCount}
-              </span>
-            </ToggleGroupItem>
-            <ToggleGroupItem value="revoked">
-              Revoked
-              <span className="font-mono text-subtle-foreground">
-                {revokedCount}
-              </span>
-            </ToggleGroupItem>
-          </ToggleGroup>
-        ) : null}
-      </div>
+      {revokedCount > 0 || view === 'revoked' ? (
+        <ToggleGroup
+          aria-label="Show"
+          value={[view]}
+          onValueChange={(next) => {
+            const [selected] = next;
+            if (selected === 'current' || selected === 'revoked')
+              onViewChange(selected);
+          }}
+        >
+          <ToggleGroupItem value="current">
+            In use
+            <span className="font-mono text-subtle-foreground">
+              {items.length - revokedCount}
+            </span>
+          </ToggleGroupItem>
+          <ToggleGroupItem value="revoked">
+            Revoked
+            <span className="font-mono text-subtle-foreground">
+              {revokedCount}
+            </span>
+          </ToggleGroupItem>
+        </ToggleGroup>
+      ) : null}
       {visible.length === 0 ? (
         <p className="py-6 text-sm text-muted-foreground">
           {view === 'revoked' ? 'No revoked connections.' : emptyCurrentCopy}

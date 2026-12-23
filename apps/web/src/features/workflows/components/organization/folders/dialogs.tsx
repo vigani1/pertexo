@@ -95,7 +95,6 @@ export function FolderNameDialog({
   };
   return (
     <ActionDialog
-      surface="drawer"
       title={
         target.kind === 'create' ? 'New folder' : `Rename ${target.folder.name}`
       }
@@ -187,7 +186,6 @@ export function FolderMoveDialog({
   const reviewing = audience.review !== undefined;
   return (
     <ActionDialog
-      surface="drawer"
       title={`Move ${folder.name}`}
       description="Everything inside moves with it."
       locked={busy}

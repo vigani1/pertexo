@@ -290,7 +290,6 @@ export function ReplayRunDialog({
   if (!open) return null;
   return (
     <ActionDialog
-      surface="drawer"
       title="Replay this run"
       description={
         formReplay

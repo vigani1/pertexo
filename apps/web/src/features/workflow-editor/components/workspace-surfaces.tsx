@@ -6,7 +6,6 @@ import { WorkflowTestDialog } from '@/features/workflow-testing/workflow-testing
 import { QuickAddLens } from './add-step/quick-lens';
 import { SelectionToolbar } from './canvas/selection-toolbar';
 import { StartPicker } from './canvas/start-picker';
-import { ValidationSweep } from './canvas/validation-sweep';
 import { WorkflowCanvas } from './canvas/workflow-canvas';
 import { useEditorSession } from '../model/state/context';
 import type { useCanvasEditing } from '../hooks/use-workspace-canvas';
@@ -18,7 +17,6 @@ type SurfaceProps = Readonly<{
   editable: boolean;
   overlays: ComponentProps<typeof WorkflowCanvas>['overlays'];
   canvas: Pick<CanvasEditing, 'canvasRef' | 'adding' | 'selection'>;
-  checking: boolean;
   showStartPicker: boolean;
   onOpenInspector: () => void;
   onViewIssues: (nodeId: string, opener: HTMLButtonElement) => void;
@@ -31,7 +29,6 @@ export function WorkspaceSurface({
   editable,
   overlays,
   canvas,
-  checking,
   showStartPicker,
   onOpenInspector,
   onViewIssues,
@@ -83,7 +80,6 @@ export function WorkspaceSurface({
           onPick={adding.placement.addAtCentre}
         />
       ) : null}
-      <ValidationSweep active={checking} />
     </WorkflowCanvas>
   );
 }

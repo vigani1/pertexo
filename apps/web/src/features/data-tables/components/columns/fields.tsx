@@ -3,12 +3,21 @@ import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Notice } from '@/components/patterns/notices/inline-notice';
 import { FieldLabel as Label } from '@/components/ui/field';
-import { TableChoice } from '@/components/patterns/choice-select';
+import { ChoiceSelect } from '@/components/patterns/choice-select';
 import type { ColumnEditIntent, ColumnEditFields } from '../../model/columns';
 import { isDataTableKeyColumn } from '@pertexo/node-sdk';
 import { FORMAT_LOCALE } from '@/lib/format/locale';
 
-const types = ['text', 'number', 'boolean', 'date', 'json'] as const;
+import { COLUMN_TYPE_CHOICES } from '../../model/column-types';
+/** How to write the starting value, for the type being added. */
+const DEFAULT_HINTS: Readonly<Record<ColumnEditFields['type'], string>> = {
+  text: 'Any text.',
+  number: 'A number, such as 42.',
+  boolean: 'true or false.',
+  date: 'A date, such as 2026-12-31.',
+  json: 'JSON, such as {"open": true}.',
+};
+
 export function ColumnFields({
   table,
   intent,
@@ -45,10 +54,10 @@ export function ColumnFields({
       {intent.kind === 'add' ? (
         <>
           <Label htmlFor="edit-column-type">Column type</Label>
-          <TableChoice
+          <ChoiceSelect
             id="edit-column-type"
             value={fields.type}
-            choices={types.map((value) => ({ value, label: value }))}
+            choices={COLUMN_TYPE_CHOICES}
             onChange={(value) => {
               onChange({ type: value as ColumnEditFields['type'] });
             }}
@@ -74,16 +83,15 @@ export function ColumnFields({
             }}
           />
           <p className="text-xs text-muted-foreground">
-            Use a typed value: true/false for booleans, YYYY-MM-DD for dates,
-            JSON for JSON columns. Optional blanks become empty cells. Future
-            writes still provide required values.
+            {DEFAULT_HINTS[fields.type]}
+            {fields.required ? null : ' Leave it empty for empty cells.'}
           </p>
         </>
       ) : null}
       {intent.kind === 'key' ? (
         <>
           <Label htmlFor="edit-table-key">Unique key</Label>
-          <TableChoice
+          <ChoiceSelect
             id="edit-table-key"
             value={fields.keyId}
             choices={[
@@ -110,7 +118,7 @@ export function ColumnFields({
           {table.keyColumn === selected?.name
             ? ' This also clears the unique key.'
             : ''}{' '}
-          Workflows that bind this column must be updated.
+          Steps that use this column will need another one.
         </Notice>
       ) : null}
     </fieldset>

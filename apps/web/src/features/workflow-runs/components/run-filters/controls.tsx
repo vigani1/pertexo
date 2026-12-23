@@ -5,18 +5,15 @@ import {
 import { RecentDays } from './recent-days';
 import { RunDayCount } from './day-count';
 import { CLOCK_TICK, useNow } from '@/lib/hooks/use-now';
-import { localDateValue } from '../../model/list/run-search';
 import { BusinessValueFilter } from './business-value';
 import { DismissibleFilterChip } from '@/components/patterns/lists/filter-chip';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { FilterRow } from '@/components/patterns/lists/filter-row';
 import {
   daySearch,
   pickedDay,
   recentRunDays,
 } from '../../model/list/recent-days';
-import { presetRangeSearch } from '../../model/list/run-search';
 import type { ReactNode } from 'react';
-import { cn } from '@/lib/class-names';
 import { Button } from '@/components/ui/button';
 import {
   Select,
@@ -26,10 +23,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { StatusMark } from '@/components/patterns/status/status-mark';
-import {
-  presetRangeLabel,
-  runFilterChips,
-} from '../../model/list/run-filter-labels';
+import { runFilterChips } from '../../model/list/run-filter-labels';
 import {
   clearedRunSearch,
   withoutRunFilter,
@@ -72,14 +66,12 @@ export function RunFilters({
   onSearchChange,
   workflowFilter,
   workflowName,
-  renderHeader,
   scope,
 }: Readonly<{
   search: RunSearch;
   onSearchChange: (search: RunSearch) => void;
   workflowFilter?: ReactNode;
   workflowName?: string;
-  renderHeader?: (dateControls: ReactNode) => ReactNode;
   scope: RunDayScope;
 }>) {
   const now = useNow({ intervalMs: CLOCK_TICK.relativeTime });
@@ -93,43 +85,29 @@ export function RunFilters({
     workflowId === undefined
       ? 'Daily totals for all workspace runs.'
       : 'Daily totals for all runs of this workflow.';
-  const dateControls = (
-    <div className="flex flex-wrap items-center gap-2">
-      <RunDatePresets
-        search={search}
-        now={now}
-        onSearchChange={onSearchChange}
-      />
-      <TimeRangeFilter
-        search={search}
-        onSearchChange={onSearchChange}
-        countScope={countScope}
-        dayShownInStrip={selectedInStrip}
-        now={now}
-        dayDetails={(day) => {
-          const detail = detailFor(day);
-          return detail === undefined
-            ? undefined
-            : {
-                label: detail.label,
-                content: <RunDayCount detail={detail} />,
-              };
-        }}
-      />
-    </div>
+  const dates = (
+    <TimeRangeFilter
+      search={search}
+      onSearchChange={onSearchChange}
+      countScope={countScope}
+      now={now}
+      dayDetails={(day) => {
+        const detail = detailFor(day);
+        return detail === undefined
+          ? undefined
+          : {
+              label: detail.label,
+              content: <RunDayCount detail={detail} />,
+            };
+      }}
+    />
   );
   return (
     <div className="flex flex-col gap-4">
-      {renderHeader === undefined ? dateControls : renderHeader(dateControls)}
-      <div
-        className={cn(
-          'grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center',
-          workflowFilter !== undefined && 'sm:[&>[role=search]]:mr-auto',
-        )}
-      >
+      <FilterRow narrow="two-columns" className="sm:[&>[role=search]]:mr-auto">
         {workflowFilter}
-        <BusinessValueFilter search={search} onSearchChange={onSearchChange} />
         <Select
+          modal={false}
           items={statusItems}
           value={search.status ?? null}
           onValueChange={(value: RunStatus | null) => {
@@ -137,7 +115,7 @@ export function RunFilters({
             onSearchChange(value === null ? rest : { ...rest, status: value });
           }}
         >
-          <SelectTrigger aria-label="Status" className="w-full sm:w-36 lg:w-44">
+          <SelectTrigger aria-label="Status" className="w-full sm:w-40">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -154,10 +132,10 @@ export function RunFilters({
             ))}
           </SelectContent>
         </Select>
-        {scope.workflowId === undefined ? null : (
-          <RunTriggerFilter search={search} onSearchChange={onSearchChange} />
-        )}
-      </div>
+        <RunTriggerFilter search={search} onSearchChange={onSearchChange} />
+        <BusinessValueFilter search={search} onSearchChange={onSearchChange} />
+        {dates}
+      </FilterRow>
       <RecentDays
         days={days}
         selected={selected}
@@ -177,7 +155,7 @@ export function RunFilters({
   );
 }
 
-export function RunTriggerFilter({
+function RunTriggerFilter({
   search,
   onSearchChange,
 }: Readonly<{
@@ -186,6 +164,7 @@ export function RunTriggerFilter({
 }>) {
   return (
     <Select
+      modal={false}
       items={triggerItems}
       value={search.trigger ?? null}
       onValueChange={(value: RunTriggerType | null) => {
@@ -193,7 +172,7 @@ export function RunTriggerFilter({
         onSearchChange(value === null ? rest : { ...rest, trigger: value });
       }}
     >
-      <SelectTrigger aria-label="Trigger" className="w-full sm:w-32 lg:w-40">
+      <SelectTrigger aria-label="Trigger" className="w-full sm:w-40">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -204,38 +183,6 @@ export function RunTriggerFilter({
         ))}
       </SelectContent>
     </Select>
-  );
-}
-
-function RunDatePresets({
-  search,
-  now,
-  onSearchChange,
-}: Readonly<{
-  search: RunSearch;
-  now: number;
-  onSearchChange: (search: RunSearch) => void;
-}>) {
-  const today = localDateValue(now);
-  const activePreset = pickedDay(search) === today ? 'today' : search.range;
-  return (
-    <ToggleGroup
-      aria-label="Run date presets"
-      value={activePreset === undefined ? [] : [activePreset]}
-      onValueChange={([value]) => {
-        if (value === 'today') onSearchChange(daySearch(search, today));
-        else if (value === '7d' || value === '30d')
-          onSearchChange(presetRangeSearch(search, value, now));
-        else onSearchChange(withoutTimeRange(search));
-      }}
-    >
-      <ToggleGroupItem value="today">Today</ToggleGroupItem>
-      {(['7d', '30d'] as const).map((preset) => (
-        <ToggleGroupItem key={preset} value={preset}>
-          {presetRangeLabel(preset).replace(/^Last /u, '')}
-        </ToggleGroupItem>
-      ))}
-    </ToggleGroup>
   );
 }
 
@@ -254,11 +201,7 @@ function AppliedRunFilters({
     ? chips
     : chips.filter((chip) => chip.key !== 'time');
   return visible.length === 0 ? null : (
-    <div
-      role="group"
-      aria-label="Applied run filters"
-      className="flex min-w-0 flex-wrap items-center gap-1.5"
-    >
+    <FilterRow role="group" aria-label="Applied run filters">
       {visible.map((chip) => (
         <DismissibleFilterChip
           key={chip.key}
@@ -287,6 +230,6 @@ function AppliedRunFilters({
           Clear filters
         </Button>
       ) : null}
-    </div>
+    </FilterRow>
   );
 }

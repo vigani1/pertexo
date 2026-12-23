@@ -235,6 +235,9 @@ for (const width of [1280, 375])
       name: 'Edit columns',
       exact: true,
     });
+    await columns
+      .getByRole('button', { name: 'New column', exact: true })
+      .click();
     await columns.getByLabel('Column name', { exact: true }).fill('currency');
     await columns
       .getByRole('checkbox', { name: 'Required column', exact: true })
@@ -243,7 +246,7 @@ for (const width of [1280, 375])
       .getByLabel('Default for existing rows (required)', { exact: true })
       .fill('USD');
     await columns
-      .getByRole('button', { name: 'Save column changes', exact: true })
+      .getByRole('button', { name: 'Add column', exact: true })
       .click();
     await expect(columns).not.toBeVisible();
     await expect(
@@ -293,7 +296,7 @@ for (const width of [1280, 375])
       fullPage: true,
     });
     await columns
-      .getByRole('button', { name: 'Save column changes', exact: true })
+      .getByRole('button', { name: 'Rename column', exact: true })
       .click();
     await expect(columns).not.toBeVisible();
     await expect(
@@ -345,7 +348,7 @@ for (const width of [1280, 375])
       columns.getByText(/Delete total and its cells/u),
     ).toBeVisible();
     await columns
-      .getByRole('button', { name: 'Confirm delete column', exact: true })
+      .getByRole('button', { name: 'Delete column', exact: true })
       .click();
     await expect(columns).not.toBeVisible();
     const csrf = await readCsrfToken(page, {

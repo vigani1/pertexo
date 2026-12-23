@@ -29,7 +29,7 @@ export const buttonVariants = cva(
         provider:
           'border-surface-ink/10 bg-select text-foreground hover:border-action/35 hover:bg-action-soft aria-expanded:bg-select-raised',
         filter:
-          'border-border bg-select font-normal text-foreground hover:bg-select-raised aria-expanded:bg-select-raised',
+          'border-border bg-select-raised font-medium text-foreground hover:bg-select-strong aria-expanded:bg-select-strong aria-pressed:border-action-line aria-pressed:bg-action-soft data-placeholder:text-subtle-foreground',
         'add-tile':
           'border-dashed border-border-strong text-muted-foreground hover:bg-select-raised hover:text-foreground',
         destructive:

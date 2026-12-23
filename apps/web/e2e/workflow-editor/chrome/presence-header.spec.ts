@@ -122,19 +122,23 @@ for (const state of ['unchecked', 'valid', 'issues', 'unavailable'] as const) {
         expect(
           await page.evaluate(() => document.documentElement.scrollWidth),
         ).toBeLessThanOrEqual(width);
-        const overflow = page.getByRole('button', {
-          name: 'More workflow actions',
+        // Phones reach the issues through the menu; wider headers name them.
+        const inMenu = width < 640;
+        const opener = page.getByRole('button', {
+          name: inMenu ? 'More workflow actions' : expectedLabel,
           exact: true,
         });
-        await overflow.focus();
-        await expect(overflow).toBeFocused();
-        await overflow.press('Enter');
-        const item = page.getByRole('menuitem', {
-          name: expectedLabel,
-          exact: true,
-        });
-        await expect(item).toBeVisible();
-        await item.press('Enter');
+        await opener.focus();
+        await expect(opener).toBeFocused();
+        await opener.press('Enter');
+        if (inMenu) {
+          const item = page.getByRole('menuitem', {
+            name: expectedLabel,
+            exact: true,
+          });
+          await expect(item).toBeVisible();
+          await item.press('Enter');
+        }
         await expect(
           page.getByRole('region', {
             name: state === 'issues' ? '23 issues' : 'Issues',
@@ -144,7 +148,7 @@ for (const state of ['unchecked', 'valid', 'issues', 'unavailable'] as const) {
         await page
           .getByRole('button', { name: 'Close issues', exact: true })
           .click();
-        await expect(overflow).toBeFocused();
+        await expect(opener).toBeFocused();
       }
     });
   }

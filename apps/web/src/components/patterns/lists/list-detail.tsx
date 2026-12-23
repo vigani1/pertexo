@@ -9,6 +9,7 @@ import { cn } from '@/lib/class-names';
  * `showing` says which one a narrow screen shows; wide screens show both.
  */
 export function ListDetail({
+  header,
   list,
   detail,
   showing,
@@ -17,6 +18,8 @@ export function ListDetail({
   backDisabled = false,
   className,
 }: Readonly<{
+  /** Above both panes, so opening an item never moves the page's controls. */
+  header?: ReactNode;
   list: ReactNode;
   detail: ReactNode;
   showing: 'list' | 'detail';
@@ -42,7 +45,7 @@ export function ListDetail({
       listPane.current?.focus();
     }
   }, [showing]);
-  return (
+  const panes = (
     <div
       className={cn(
         'grid min-w-0 items-start gap-10',
@@ -55,6 +58,7 @@ export function ListDetail({
       <div
         ref={listPane}
         role="group"
+        data-showing={showing}
         tabIndex={-1}
         onKeyDown={(event) => {
           if (event.defaultPrevented) return;
@@ -78,7 +82,7 @@ export function ListDetail({
               event.target.closest<HTMLElement>('button, a[href]');
         }}
         className={cn(
-          'min-w-0',
+          'group/list-pane min-w-0',
           hasDetail && showing === 'detail' && 'max-[56.25rem]:hidden',
         )}
       >
@@ -105,6 +109,19 @@ export function ListDetail({
         </Button>
         {detail}
       </div>
+    </div>
+  );
+  if (header === undefined) return panes;
+  return (
+    <div className="list-page">
+      <div
+        className={cn(
+          hasDetail && showing === 'detail' && 'max-[56.25rem]:hidden',
+        )}
+      >
+        {header}
+      </div>
+      {panes}
     </div>
   );
 }

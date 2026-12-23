@@ -128,7 +128,6 @@ export function TwoFactorSetupDialog({
       }}
     >
       <SheetContent
-        closeLabel="Dismiss drawer"
         closeDisabled={busy || stage.kind === 'codes'}
         aria-busy={busy || undefined}
       >

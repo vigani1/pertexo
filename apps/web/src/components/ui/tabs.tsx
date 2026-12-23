@@ -22,7 +22,7 @@ export function TabsList({
 }
 
 export const tabTileClass =
-  "inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-sm px-3 text-label font-medium whitespace-nowrap text-subtle-foreground outline-none -outline-offset-2 transition-colors hover:bg-select hover:text-foreground focus-ring disabled:pointer-events-none disabled:opacity-50 data-active:bg-select-raised data-active:text-foreground data-active:inset-ring data-active:inset-ring-border pointer-coarse:min-h-10 [&_svg:not([class*='size-'])]:size-4 aria-[current=page]:bg-select-raised aria-[current=page]:text-foreground aria-[current=page]:inset-ring aria-[current=page]:inset-ring-border";
+  "inline-flex min-h-7 shrink-0 items-center gap-1.5 rounded-sm px-3 text-label font-medium whitespace-nowrap text-subtle-foreground outline-none -outline-offset-2 transition-colors hover:bg-select hover:text-foreground focus-ring disabled:pointer-events-none disabled:opacity-50 data-active:bg-raised data-active:text-foreground data-active:inset-ring data-active:inset-ring-border-strong pointer-coarse:min-h-10 [&_svg:not([class*='size-'])]:size-4 aria-[current=page]:bg-raised aria-[current=page]:text-foreground aria-[current=page]:inset-ring aria-[current=page]:inset-ring-border-strong";
 
 export function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
   return (

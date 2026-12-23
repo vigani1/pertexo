@@ -43,7 +43,7 @@ export function EmailChipsField({
       {(control) => (
         <div
           className={cn(
-            'recessed-control flex min-h-9 flex-wrap items-center gap-1.5 rounded-md border px-2 py-1.5',
+            'recessed-control flex min-h-8.5 flex-wrap items-center gap-1.5 rounded-md border px-2 py-1',
             disabled && 'opacity-50',
           )}
         >

@@ -2,6 +2,7 @@ import type {
   AccessibleWorkspace,
   WorkflowOrganizationProjectionResponse,
 } from '@pertexo/contracts';
+import { FolderInputIcon, StarIcon } from 'lucide-react';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { WorkflowRowMenu } from '../list/workflow-row-menu';
 import type { WorkflowRowActions } from '../list/workflow-row-actions';
@@ -57,6 +58,7 @@ export function WorkflowOrganizationRowMenu({
                 favorite.mutate({ favorite: !isFavorite });
               }}
             >
+              <StarIcon aria-hidden="true" />
               {favoriteLabel({
                 pending: favorite.isPending,
                 favorite: isFavorite,
@@ -64,6 +66,7 @@ export function WorkflowOrganizationRowMenu({
             </DropdownMenuItem>
             {onOrganize === undefined ? null : (
               <DropdownMenuItem disabled={disabled} onClick={onOrganize}>
+                <FolderInputIcon aria-hidden="true" />
                 Organize…
               </DropdownMenuItem>
             )}

@@ -188,3 +188,53 @@ it('protects edited variables through navigation and discards only after an expl
   });
   expect(writes).toEqual([]);
 });
+
+it('writes a name in capitals, and explains a refused save beside Save', async () => {
+  const writes = fixtures();
+  mockServer.use(
+    http.put(endpoint, async ({ request }) => {
+      writes.push(await request.json());
+      return HttpResponse.json(
+        {
+          type: 'about:blank',
+          title: 'Forbidden',
+          status: 403,
+          code: 'workspace.forbidden',
+          requestId: 'variables-refused',
+        },
+        {
+          status: 403,
+          headers: { 'content-type': 'application/problem+json' },
+        },
+      );
+    }),
+  );
+  await renderLoadedApp(`/w/${workspaceId}/settings/variables`);
+  const user = userEvent.setup();
+  await screen.findByRole('region', { name: 'CURRENCY' });
+  await user.click(screen.getByRole('button', { name: 'Add variable' }));
+  const added = screen.getByRole('region', { name: 'New variable' });
+  const name = within(added).getByLabelText('Name');
+  await user.type(name, 'shop_url');
+  expect(name).toHaveValue('SHOP_URL');
+  await user.type(
+    within(added).getByLabelText('Value'),
+    'https://shop.example.test',
+  );
+  const save = screen.getByRole('button', { name: 'Save variables' });
+  await user.click(save);
+  await waitFor(() => {
+    expect(writes).toHaveLength(1);
+  });
+  expect(writes[0]).toMatchObject({
+    values: { SHOP_URL: 'https://shop.example.test' },
+  });
+  const refusal = await screen.findByRole('alert');
+  // Below the list and just above Save, where the person is looking.
+  expect(
+    added.compareDocumentPosition(refusal) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+  expect(
+    refusal.compareDocumentPosition(save) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+});

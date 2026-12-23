@@ -1,4 +1,5 @@
 import { Notice } from '@/components/patterns/notices/inline-notice';
+import type { ReactNode } from 'react';
 import type { WorkflowDraftAttributionResponse } from '@pertexo/contracts';
 import { memberAttributionLabel } from '@/lib/format/member-attribution';
 import { formatShortTime } from '@/lib/format/time';
@@ -11,18 +12,21 @@ import { useEditorStore } from '../../model/state/context';
  * The save state as a sentence under the workflow name: Saved 14:31,
  * Saving…, Unsaved, Couldn't save · Retry, Changed elsewhere · Review, and
  * Offline · changes kept while unsaved work waits for the connection.
- * Reserve room for recovery actions so changing the sentence cannot move
- * the header. The phone row is compact and recovery buttons size their own
- * touch targets.
+ * It takes the rest of the row, so neither the sentence nor the count of
+ * unpublished changes after it (`children`) can move the header; the count
+ * gives its room to a recovery action. The phone row is compact and recovery
+ * buttons size their own touch targets.
  */
 export function SaveState({
   onRetry,
   onReview,
   attribution,
+  children,
 }: Readonly<{
   onRetry: () => void;
   onReview: () => void;
   attribution?: WorkflowDraftAttributionResponse | undefined;
+  children?: ReactNode;
 }>) {
   const save = useEditorStore((state) => state.save);
   const savedAt = useEditorStore((state) => state.savedAt);
@@ -33,13 +37,16 @@ export function SaveState({
       : undefined;
   const scratch = useEditorStore((state) => state.inspectorScratch);
   const online = useOnlineStatus();
+  const settled =
+    save.status === 'clean' ||
+    (online && ['dirty', 'saving'].includes(save.status));
   return (
     <span
       role="status"
       aria-live="polite"
-      className="inline-flex h-9 w-44 min-w-0 max-w-full shrink-0 items-center gap-1 max-sm:h-7 max-sm:flex-1 sm:pointer-coarse:h-10 xl:min-w-32 xl:shrink"
+      className="inline-flex h-5 min-w-0 flex-1 items-center gap-x-2 max-sm:gap-x-1 whitespace-nowrap max-sm:h-7 sm:pointer-coarse:h-10"
     >
-      <span aria-hidden="true" className="max-sm:hidden">
+      <span aria-hidden="true" className="-mr-1 max-sm:hidden">
         ·
       </span>
       <Sentence
@@ -52,6 +59,7 @@ export function SaveState({
         onRetry={onRetry}
         onReview={onReview}
       />
+      {settled ? children : null}
     </span>
   );
 }
@@ -113,21 +121,15 @@ function Sentence({
         <span>Saved</span>
       ) : (
         <span
-          className="min-w-0 truncate max-sm:shrink-0"
+          className="shrink-0"
           title={author === undefined ? undefined : `Saved by ${author}`}
         >
           Saved{' '}
-          <time
-            className={cn(
-              'max-sm:sr-only',
-              author !== undefined && 'xl:max-2xl:sr-only',
-            )}
-            dateTime={savedAt}
-          >
+          <time className="max-sm:sr-only" dateTime={savedAt}>
             {formatShortTime(savedAt)}
           </time>
           {author === undefined ? null : (
-            <span className="max-sm:sr-only"> by {author}</span>
+            <span className="sr-only"> by {author}</span>
           )}
         </span>
       );

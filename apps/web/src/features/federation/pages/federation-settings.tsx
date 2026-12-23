@@ -7,7 +7,11 @@ import type {
   FederationSettings,
   AccessibleWorkspace,
 } from '@pertexo/contracts';
-import { PageHeader, PageHeaderTitle } from '@/components/patterns/page-header';
+import {
+  PageHeader,
+  PageHeaderDescription,
+  PageHeaderTitle,
+} from '@/components/patterns/page-header';
 import { Notice } from '@/components/patterns/notices/inline-notice';
 import { testFailureMessage } from '../model/test-failure';
 import { federationSettingsQueryOptions } from '../data/federation-settings.queries';
@@ -47,15 +51,17 @@ export function FederationSettingsPage({
   const editableFor = (snapshot: FederationSettings) =>
     snapshot.canManage && snapshot.configured && workspace.status === 'active';
   return (
-    <div className="flex min-w-0 max-w-5xl flex-col gap-6">
+    <div className="flex min-w-0 flex-col gap-6">
       <PageHeader>
-        <PageHeaderTitle>Single sign-on</PageHeaderTitle>
+        <div className="min-w-0">
+          <PageHeaderTitle>Single sign-on</PageHeaderTitle>
+          <PageHeaderDescription>
+            Let people sign in with your company’s identity provider. A verified
+            domain decides how its addresses sign in; keep the owner’s recovery
+            password safe for the day the provider is down.
+          </PageHeaderDescription>
+        </div>
       </PageHeader>
-      <p className="text-sm text-muted-foreground">
-        Let people sign in with your company’s identity provider. A verified
-        domain decides how its addresses sign in; keep the owner’s recovery
-        password safe for the day the provider is down.
-      </p>
       {testResult === undefined ? null : (
         <Notice tone={testResult === 'passed' ? 'success' : 'warning'}>
           {testResult === 'passed'

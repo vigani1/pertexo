@@ -23,7 +23,7 @@ test('sets cap one, sees the real blocked run across restart, then removes the c
   // The setting reads as a sentence; Change opens its editor.
   const concurrency = page.getByRole('region', { name: 'Runs at once' });
   const input = page.getByRole('textbox', {
-    name: 'Runs at once',
+    name: 'Limit',
     exact: true,
   });
   await expect(input).toBeVisible();

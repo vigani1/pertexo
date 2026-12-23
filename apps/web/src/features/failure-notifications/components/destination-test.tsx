@@ -46,10 +46,10 @@ export function DestinationTest({
     else test.run();
   };
   return (
-    <div className="col-span-full w-full max-w-sm min-w-0 pt-2">
+    <div className="w-full min-w-0">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-muted-foreground">
-          Send a test alert to check this destination
+        <p className="text-meta text-muted-foreground">
+          A test sends one real message to {label}.
         </p>
         <Button
           type="button"
@@ -75,13 +75,15 @@ export function DestinationTest({
       {test.waitSeconds > 0 ? (
         <p role="status">Try again in {test.waitSeconds} s.</p>
       ) : null}
-      <TestThread
-        provider={
-          destination.kind === 'system_mail' ? 'email' : destination.kind
-        }
-        phase={test.phase}
-        className="mt-3 h-20"
-      />
+      {test.phase === 'idle' ? null : (
+        <TestThread
+          provider={
+            destination.kind === 'system_mail' ? 'email' : destination.kind
+          }
+          phase={test.phase}
+          className="mt-3 h-20"
+        />
+      )}
       <div
         aria-live="polite"
         aria-atomic="true"
@@ -93,15 +95,11 @@ export function DestinationTest({
             test.
           </p>
         ) : (
-          <DestinationTestResult
-            phase={test.phase}
-            label={label}
-            failure={test.failure}
-          />
+          <DestinationTestResult phase={test.phase} failure={test.failure} />
         )}
       </div>
       <Sheet open={confirming} onOpenChange={setConfirming}>
-        <SheetContent closeLabel="Dismiss drawer">
+        <SheetContent>
           <SheetHeader>
             <SheetTitle>Send a test alert</SheetTitle>
           </SheetHeader>
@@ -133,11 +131,9 @@ export function DestinationTest({
 
 function DestinationTestResult({
   phase,
-  label,
   failure,
 }: Readonly<{
   phase: TestPhase;
-  label: string;
   failure: string | undefined;
 }>) {
   switch (phase) {
@@ -164,6 +160,6 @@ function DestinationTestResult({
         </p>
       );
     case 'idle':
-      return <p>A test sends one real message to {label}.</p>;
+      return null;
   }
 }

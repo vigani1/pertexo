@@ -12,7 +12,7 @@ export function SettingDetails({
   editor?: ReactNode;
 }>) {
   return (
-    <div className="flex min-w-0 max-w-xl flex-col gap-3">
+    <div className="flex min-w-0 flex-col gap-4">
       <p className="text-sm leading-relaxed text-muted-foreground [&_b]:font-medium [&_b]:text-foreground">
         {summary}
       </p>
@@ -23,7 +23,7 @@ export function SettingDetails({
           contentClassName="text-xs text-muted-foreground"
           appearance={{ size: 'xs' }}
         >
-          <div className="mt-2 flex max-w-lg flex-col gap-1.5 leading-relaxed">
+          <div className="mt-2 flex max-w-prose flex-col gap-1.5 leading-relaxed">
             {rules}
           </div>
         </Disclosure>

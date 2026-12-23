@@ -1,6 +1,7 @@
 import { useState, useOptimistic, startTransition, type Ref } from 'react';
 import type { WorkflowFolder, WorkflowTag } from '@pertexo/contracts';
 import { workflowOrganizationNameQuerySchema } from '@pertexo/contracts';
+import { StarIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { SearchInput } from '@/components/ui/input';
 import { LabelledField } from '@/components/ui/field';
@@ -14,7 +15,6 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import type { updateWorkflowListSearch } from '../../model/list-view';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import type { WorkflowListSearch } from '../../model/list-view';
 import { workflowFolderOptions } from '../../model/organization/folder-navigation';
 
@@ -73,16 +73,21 @@ export function WorkflowFavoritesFilter({
   onChange: (active: boolean) => void;
 }>) {
   return (
-    <ToggleGroup
-      aria-label="Favorites"
-      appearance="frameless"
-      value={active ? ['favorites'] : []}
-      onValueChange={([favorite]) => {
-        onChange(favorite === 'favorites');
+    <Button
+      type="button"
+      variant="filter"
+      aria-pressed={active}
+      onClick={() => {
+        onChange(!active);
       }}
     >
-      <ToggleGroupItem value="favorites">My favorites</ToggleGroupItem>
-    </ToggleGroup>
+      <StarIcon
+        aria-hidden="true"
+        data-icon="inline-start"
+        className={active ? 'fill-current' : undefined}
+      />
+      My favorites
+    </Button>
   );
 }
 
@@ -112,6 +117,7 @@ export function OrganizationVocabularyControls({
   return (
     <>
       <Select
+        modal={false}
         items={folderItems}
         value={search.folderId ?? 'all'}
         disabled={folders === undefined}
@@ -122,7 +128,7 @@ export function OrganizationVocabularyControls({
       >
         <SelectTrigger
           aria-label="Filter by folder"
-          className="w-auto min-w-32 max-w-full"
+          className="w-36 max-w-full"
         >
           <SelectValue />
         </SelectTrigger>
@@ -137,6 +143,7 @@ export function OrganizationVocabularyControls({
         </SelectContent>
       </Select>
       <Select
+        modal={false}
         items={tagItems}
         value={search.tagId ?? 'all'}
         disabled={tags === undefined}
@@ -145,10 +152,7 @@ export function OrganizationVocabularyControls({
             change({ tagId: value === 'all' ? null : value });
         }}
       >
-        <SelectTrigger
-          aria-label="Filter by tag"
-          className="w-auto min-w-32 max-w-full"
-        >
+        <SelectTrigger aria-label="Filter by tag" className="w-36 max-w-full">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

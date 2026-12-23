@@ -42,7 +42,7 @@ export function ConflictCompareDialog({
   const lines = comparison.lines;
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent closeLabel="Dismiss drawer">
+      <SheetContent width="wide">
         <SheetHeader>
           <SheetTitle>Your copy and theirs</SheetTitle>
           <SheetDescription>

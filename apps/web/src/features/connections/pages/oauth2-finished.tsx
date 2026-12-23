@@ -2,9 +2,12 @@ import { oauth2CallbackLandingSchema } from '@pertexo/contracts';
 import { Link } from '@tanstack/react-router';
 import { useEffect, useMemo } from 'react';
 import { buttonVariants } from '@/components/ui/button-variants';
+import { CoreOrb } from '@/components/patterns/core/orb';
+import { FullScreen } from '@/components/patterns/states/full-screen';
 import {
   SystemState,
   SystemStateActions,
+  SystemStateArt,
   SystemStateDescription,
   SystemStateTitle,
 } from '@/components/patterns/states/system';
@@ -33,29 +36,28 @@ export function OAuth2FinishedPage({ search }: Readonly<{ search: unknown }>) {
   }, [landing]);
 
   return (
-    <main
-      id="main"
-      className="relative grid min-h-svh place-items-center bg-background px-5"
-    >
-      <div className="ambient" aria-hidden="true" />
-      <SystemState className="relative z-10 items-center text-center">
+    <FullScreen>
+      <SystemState>
+        <SystemStateArt>
+          <CoreOrb state="idle" className="size-44" />
+        </SystemStateArt>
         <SystemStateTitle>{landingTitle[landing.result]}</SystemStateTitle>
         <SystemStateDescription>
           {landingMessage(landing)}
         </SystemStateDescription>
         {!('connectionId' in landing) ? null : (
-          <SystemStateActions className="justify-center">
+          <SystemStateActions>
             <Link
               to="/w/$workspaceId/connections"
               params={{ workspaceId: landing.workspaceId }}
               search={{ connection: landing.connectionId }}
-              className={buttonVariants({ variant: 'primary', size: 'lg' })}
+              className={buttonVariants({ variant: 'primary' })}
             >
               Open this connection
             </Link>
           </SystemStateActions>
         )}
       </SystemState>
-    </main>
+    </FullScreen>
   );
 }

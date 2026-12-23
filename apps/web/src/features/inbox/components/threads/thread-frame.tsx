@@ -45,12 +45,15 @@ export function NoticeFrame({
       lift="pointer"
       data-slot="inbox-thread"
       data-unread={unread ? true : undefined}
-      className="group/row grid-cols-[2rem_minmax(0,1fr)] gap-y-2 px-3 sm:grid-cols-[2rem_minmax(0,1fr)_auto]"
+      className="group/row grid-cols-[1.25rem_minmax(0,1fr)] items-start gap-x-3 gap-y-1.5 sm:grid-cols-[1.25rem_minmax(0,1fr)_auto]"
     >
-      <span aria-hidden="true" className="grid size-8 place-items-center">
+      <span
+        aria-hidden="true"
+        className="mt-0.5 grid size-5 place-items-center"
+      >
         <StatusMark display="mark" tone={tone} />
       </span>
-      <div className="flex min-w-0 flex-col gap-0.5">
+      <div className="flex min-w-0 flex-col gap-1">
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 sm:flex-nowrap">
           {title}
           {/* The ring already draws the glyph; the word keeps its colour. */}
@@ -72,7 +75,7 @@ export function NoticeFrame({
           <time
             dateTime={occurredAt}
             title={formatDateTime(occurredAt)}
-            className="shrink-0 font-mono text-xs text-subtle-foreground"
+            className="min-w-14 shrink-0 font-mono text-xs text-subtle-foreground sm:text-right"
           >
             {formatElapsedTime(occurredAt, nowMs)}
           </time>
@@ -113,6 +116,11 @@ export function NoticeAction({
       <TooltipContent>{label}</TooltipContent>
     </Tooltip>
   );
+}
+
+/** A read notice keeps the button's place, so times stay in one column. */
+export function ReadActionSpace() {
+  return <span aria-hidden="true" className="size-7 pointer-coarse:size-10" />;
 }
 
 /**

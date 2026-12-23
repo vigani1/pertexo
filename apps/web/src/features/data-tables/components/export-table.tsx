@@ -25,7 +25,7 @@ export function ExportTableRows({
       <Button
         type="button"
         variant="outline"
-        size="sm"
+
         title="CSV in the order rows were added"
         onClick={() => {
           download({ filtered: false });
@@ -39,7 +39,7 @@ export function ExportTableRows({
         <Button
           type="button"
           variant="outline"
-          size="sm"
+
           onClick={() => {
             download({ filtered: true });
           }}

@@ -1,4 +1,4 @@
-import { NativeSelect } from '@/components/ui/native-select';
+import { ChoiceSelect } from '@/components/patterns/choice-select';
 import { EllipsisIcon } from 'lucide-react';
 import { StatusMark } from '@/components/patterns/status/status-mark';
 import { Button } from '@/components/ui/button';
@@ -12,7 +12,11 @@ import { LabelledField } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { workspaceVariableNameSchema } from '@pertexo/workflow-model';
-import { valuePreview, VARIABLE_TYPE_LABELS } from '../model/variable-draft';
+import {
+  valuePreview,
+  variableNameTyped,
+  VARIABLE_TYPE_LABELS,
+} from '../model/variable-draft';
 import type { VariableRow as Row } from '../model/variable-draft';
 type RowActions = Readonly<{
   onChange: (row: Row) => void;
@@ -56,11 +60,14 @@ function VariableSummary({
   const named = workspaceVariableNameSchema.safeParse(row.name).success;
   const name = row.name || 'Unnamed variable';
   return (
-    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-3 sm:grid-cols-[minmax(8rem,15rem)_minmax(0,1fr)_auto]">
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-3 sm:grid-cols-[minmax(8rem,3fr)_minmax(0,2fr)_6rem]">
       <div className="min-w-0">
-        <p className="font-mono text-sm font-medium [overflow-wrap:anywhere]">
-          {name}
-        </p>
+        <div className="flex flex-wrap items-center gap-x-3">
+          <p className="min-w-0 font-mono text-sm font-medium [overflow-wrap:anywhere]">
+            {name}
+          </p>
+          {unsaved ? <StatusMark tone="attention">Unsaved</StatusMark> : null}
+        </div>
         {row.description === '' ? null : (
           <p className="truncate text-xs text-muted-foreground">
             {row.description}
@@ -77,7 +84,6 @@ function VariableSummary({
         </span>
       </p>
       <div className="col-start-2 row-start-1 flex items-center justify-end gap-1 sm:col-start-3">
-        {unsaved ? <StatusMark tone="attention">Unsaved</StatusMark> : null}
         <Button
           type="button"
           size="sm"
@@ -138,20 +144,22 @@ function VariableForm({
               placeholder="CURRENCY"
               maxLength={64}
               onChange={(event) => {
-                onChange({ ...row, name: event.currentTarget.value });
+                onChange({
+                  ...row,
+                  name: variableNameTyped(event.currentTarget.value),
+                });
               }}
             />
           )}
         </LabelledField>
         <LabelledField id={`${prefix}-type`} label="Type">
           {(control) => (
-            <NativeSelect
-              {...control}
-              id={`${prefix}-type`}
-              name={`${prefix}.type`}
+            <ChoiceSelect
+              id={control.id}
+              className="w-full"
               value={row.type}
-              onChange={(event) => {
-                const type = event.currentTarget.value;
+              choices={TYPE_CHOICES}
+              onChange={(type) => {
                 if (type === 'text' || type === 'number' || type === 'boolean')
                   onChange({
                     ...row,
@@ -159,11 +167,7 @@ function VariableForm({
                     value: EMPTY_VALUES[type],
                   });
               }}
-            >
-              <option value="text">Text</option>
-              <option value="number">Number</option>
-              <option value="boolean">True / false</option>
-            </NativeSelect>
+            />
           )}
         </LabelledField>
       </div>
@@ -171,17 +175,15 @@ function VariableForm({
         {(control) => {
           if (row.type === 'boolean') {
             return (
-              <NativeSelect
-                {...control}
-                name={`${prefix}.value`}
+              <ChoiceSelect
+                id={control.id}
+                className="w-full"
                 value={row.value}
-                onChange={(event) => {
-                  onChange({ ...row, value: event.currentTarget.value });
+                choices={BOOLEAN_CHOICES}
+                onChange={(value) => {
+                  onChange({ ...row, value });
                 }}
-              >
-                <option value="true">True</option>
-                <option value="false">False</option>
-              </NativeSelect>
+              />
             );
           }
           if (row.type === 'text') {
@@ -191,7 +193,7 @@ function VariableForm({
                 name={`${prefix}.value`}
                 rows={1}
                 // Grows with its text where the browser supports it.
-                className="max-h-48 min-h-9 [field-sizing:content]"
+                className="max-h-48 min-h-8.5 [field-sizing:content]"
                 value={row.value}
                 maxLength={4096}
                 onChange={(event) => {
@@ -253,6 +255,14 @@ function VariableForm({
   );
 }
 
+const TYPE_CHOICES = (['text', 'number', 'boolean'] as const).map((value) => ({
+  value,
+  label: VARIABLE_TYPE_LABELS[value],
+}));
+const BOOLEAN_CHOICES = [
+  { value: 'true', label: 'True' },
+  { value: 'false', label: 'False' },
+];
 const EMPTY_VALUES: Readonly<Record<Row['type'], string>> = {
   text: '',
   number: '0',

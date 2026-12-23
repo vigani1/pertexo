@@ -1,4 +1,6 @@
 export {
+  connectionDetailQueryOptions,
+  connectionUsageQueryOptions,
   connectionDiscoveryQueryOptions,
   connectionsInfiniteQueryOptions,
   editorConnectionsQueryOptions,

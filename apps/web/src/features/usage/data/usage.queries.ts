@@ -1,4 +1,5 @@
 import { QUERY_FRESHNESS, QUERY_POLLING } from '@/lib/api/query-timings';
+import { previousResults } from '@/lib/api/previous-results';
 import type { UsageTrendsQuery } from '@pertexo/contracts';
 import { queryOptions } from '@tanstack/react-query';
 import type { ApiClient } from '@/lib/api/client';
@@ -47,6 +48,7 @@ export function usageTrendsQueryOptions(
     'usage-trends',
   ] as const;
   const queryKey = [...scope, query] as const;
+  const retainPrevious = previousResults(scope);
   return queryOptions({
     queryKey,
     queryFn: async ({ signal, client }) => {
@@ -57,6 +59,8 @@ export function usageTrendsQueryOptions(
         throw error;
       }
     },
+    placeholderData: (previous, previousQuery) =>
+      retainPrevious(previous, previousQuery),
     // Daily totals barely move, and the read scans up to 90 days of runs.
     staleTime: QUERY_FRESHNESS.settled,
     refetchInterval: QUERY_POLLING.daily,

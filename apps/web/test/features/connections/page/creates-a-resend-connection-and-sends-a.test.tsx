@@ -126,7 +126,9 @@ describe('connections page', () => {
     });
     const event = userEvent.setup();
     await event.click(
-      await screen.findByRole('button', { name: /Operations Slack, Unknown/u }),
+      await screen.findByRole('button', {
+        name: /Operations Slack, Not verified/u,
+      }),
     );
     expect(router.state.location.search).toEqual({ connection: connectionId });
     await waitFor(() => {

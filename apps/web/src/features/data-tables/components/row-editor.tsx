@@ -1,3 +1,4 @@
+import { COLUMN_TYPES } from '../model/column-types';
 import { useId, useState } from 'react';
 import type { DataTableDefinition } from '@pertexo/contracts';
 import type { DataTableRow, DataTableColumn } from '@pertexo/node-sdk';
@@ -23,7 +24,7 @@ import {
   readTableValues,
   tableValueErrors,
 } from '../model/values';
-import { TableChoice } from '@/components/patterns/choice-select';
+import { ChoiceSelect } from '@/components/patterns/choice-select';
 import { TableCommandFeedback } from './command-feedback';
 export function TableRowEditor({
   scope,
@@ -51,7 +52,6 @@ export function TableRowEditor({
   const locked = command.pending || command.uncertain;
   return (
     <ActionDialog
-      surface="drawer"
       title={row === undefined ? 'Add row' : 'Edit row'}
       description={`${table.name} · ${
         row === undefined
@@ -179,10 +179,10 @@ function RowField({
       label={
         <>
           {column.name}
-          {column.required ? ' *' : ''}
           <span className="font-normal text-muted-foreground">
             {' '}
-            · {column.type}
+            · {COLUMN_TYPES[column.type].label}
+            {column.required ? ' · required' : ''}
           </span>
         </>
       }
@@ -212,7 +212,7 @@ function CellInput({
   switch (column.type) {
     case 'boolean':
       return (
-        <TableChoice
+        <ChoiceSelect
           id={control.id}
           value={text}
           choices={[
@@ -257,7 +257,12 @@ function CellInput({
             onChange(event.currentTarget.value);
           }}
           typography={column.type === 'json' ? 'mono' : undefined}
-          className={column.type === 'json' ? undefined : 'min-h-9'}
+          className={
+            // One line until there is more to see.
+            column.type === 'json'
+              ? undefined
+              : 'field-sizing-content max-h-60 min-h-8.5 resize-none py-1.5'
+          }
           rows={Math.min(
             8,
             Math.max(column.type === 'json' ? 4 : 1, text.split('\n').length),

@@ -52,18 +52,17 @@ it('prefills names and retains the exact destructive column edit after an uncert
     <EditTableColumns scope={scope} table={table} onClose={onClose} />,
   );
   await screen.findByRole('dialog');
-  expect(screen.getByLabelText('Column name')).toHaveValue('');
+  // Opening shows the columns; the form appears once a change is chosen.
+  expect(screen.queryByLabelText('Column name')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Rename reference' }));
   expect(screen.getByLabelText('Column name')).toHaveValue('reference');
-  fireEvent.click(screen.getByRole('button', { name: 'Add column' }));
+  fireEvent.click(screen.getByRole('button', { name: 'New column' }));
   expect(screen.getByLabelText('Column name')).toHaveValue('');
   fireEvent.click(screen.getByRole('button', { name: 'Delete score' }));
   expect(
     screen.getByText(/Delete score and its cells in all 12 rows/u),
   ).toBeVisible();
-  fireEvent.click(
-    screen.getByRole('button', { name: 'Confirm delete column' }),
-  );
+  fireEvent.click(screen.getByRole('button', { name: 'Delete column' }));
   const retry = await screen.findByRole('button', {
     name: 'Retry same action',
   });

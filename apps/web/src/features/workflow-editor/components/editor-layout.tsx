@@ -7,6 +7,8 @@ import type { MobilePanel } from '../hooks/use-inspector-navigation';
 
 // The canvas frames steps in the area these lenses leave uncovered.
 const covers = { [CANVAS_COVER_ATTRIBUTE]: '' };
+// Below lg the sheets sit over the canvas and dismiss back to the same view.
+const sheetCover = '[--canvas-cover:none] lg:[--canvas-cover:auto]';
 
 type EditorPanels = Readonly<{
   inspectorOpen: boolean;
@@ -19,8 +21,8 @@ type EditorPanels = Readonly<{
 }>;
 
 /**
- * Places the editor's layers: the canvas fills the space above test history. The command
- * bar, add-step lens, inspector lens (or the assistant's panel in its place)
+ * Places the editor's layers: the command bar, then the canvas in its own
+ * rounded panel, then test history. The add-step lens, inspector lens (or the assistant's panel in its place)
  * and the bottom lens (the issues lens, or the last test's bar) float above it. Under 1024px the two
  * lenses become bottom panels behind buttons, put away by a tap outside.
  * They stay mounted either way, so unfinished edits and navigation guards
@@ -82,31 +84,43 @@ export function EditorLayout({
           event.preventDefault();
       }}
     >
+      {/* The same bar, in the same place, as the workflow's other tabs. */}
+      <div className="relative z-40 px-3 pt-3">{header.bar}</div>
       <div
-        className="relative min-h-0 flex-1 overflow-hidden bg-background"
+        className="relative m-3 min-h-0 flex-1 overflow-hidden rounded-2xl border border-border/80 bg-background"
         style={
           {
             '--editor-left-inset': addStepInset({ editable, addStepCollapsed }),
+            '--editor-floor-inset': floorInset({ editable, addStepCollapsed }),
             '--editor-right-inset': inspectorInset(panels),
+            // Between two open lenses there is room for the toolbar only.
+            '--editor-map-display':
+              editable && !addStepCollapsed && (inspectorOpen || assistantOpen)
+                ? 'none'
+                : 'flex',
           } as CSSProperties
         }
       >
         {canvas}
         <PanelScrim panel={mobilePanel} onChange={onMobilePanelChange} />
         <div className="pointer-events-none absolute inset-0 flex flex-col gap-2 p-3 max-sm:gap-1.5 max-sm:p-2">
-          {/* Above the dismiss layer: the bar stays usable with a panel open. */}
-          <div className="pointer-events-auto relative z-40" {...covers}>
-            {header.bar}
-          </div>
           <div {...covers}>{header.banner}</div>
-          <div {...covers}>{header.canvasTools}</div>
           <div className="relative min-h-0 flex-1">
+            {/* Beside the lenses, not above them: the last run's line arrives
+                late, and nothing may move when it does. */}
+            <div
+              {...covers}
+              className="lg:mr-[calc(var(--editor-right-inset)-0.75rem)] lg:ml-[calc(var(--editor-left-inset)-0.75rem)]"
+            >
+              {header.canvasTools}
+            </div>
             {editable ? (
               <aside
                 id="editor-panel-add"
                 aria-label="Add a step"
                 {...covers}
                 className={cn(
+                  sheetCover,
                   // A sheet on a phone; from 768px a side sheet, so the canvas
                   // stays in view beside it.
                   'lens pointer-events-auto absolute inset-x-0 top-0 bottom-16 z-40 flex-col rounded-xl md:right-auto md:w-80',
@@ -127,6 +141,7 @@ export function EditorLayout({
               data-open={inspectorOpen}
               {...covers}
               className={cn(
+                sheetCover,
                 'lens pointer-events-auto absolute inset-x-0 top-0 bottom-16 z-40 flex-col overflow-hidden rounded-xl md:left-auto md:w-96',
                 mobilePanel === 'inspector' && !assistantOpen
                   ? 'flex'
@@ -142,7 +157,7 @@ export function EditorLayout({
             {bottomLens === null ? null : (
               // Clear of the zoom lens in the bottom-left corner at every size,
               // and from 1024px above the canvas toolbar.
-              <div className="pointer-events-none absolute right-0 bottom-14 left-12 z-30 flex justify-center sm:left-52 lg:bottom-14 lg:left-[calc(var(--editor-left-inset)+10.25rem)] lg:right-[calc(var(--editor-right-inset)-0.75rem)]">
+              <div className="pointer-events-none absolute right-0 bottom-14 left-12 z-30 flex justify-center sm:left-52 lg:bottom-14 lg:left-[calc(var(--editor-floor-inset)+10.25rem)] lg:right-[calc(var(--editor-right-inset)-0.75rem)]">
                 <div className="w-full max-w-xl">{bottomLens}</div>
               </div>
             )}
@@ -264,6 +279,13 @@ function addStepInset({
 }: Readonly<{ editable: boolean; addStepCollapsed: boolean }>): string {
   if (!editable) return '0.75rem';
   return addStepCollapsed ? '4rem' : '17rem';
+}
+
+/** Folded, the add-step lens is a button at the top; the bottom is free. */
+function floorInset(
+  lens: Readonly<{ editable: boolean; addStepCollapsed: boolean }>,
+): string {
+  return lens.addStepCollapsed ? '0.75rem' : addStepInset(lens);
 }
 
 function inspectorInset(

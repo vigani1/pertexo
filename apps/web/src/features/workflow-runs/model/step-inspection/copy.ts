@@ -34,7 +34,7 @@ export function stepTag(row: RunTimelineRow, nowMs: number): string {
     case 'waiting':
       return waitingTag(row, nowMs);
     case 'succeeded':
-      return attemptDuration(row) ?? 'done';
+      return waitedDuration(row) ?? attemptDuration(row) ?? 'done';
     case 'failed':
       // The status beside it already says failed: how long, or how often.
       if (row.attempts > 1) return `after ${String(row.attempts)} attempts`;
@@ -69,6 +69,16 @@ function waitingTag(row: RunTimelineRow, nowMs: number): string {
   return retrying ? `retry in ${left}` : `resumes in ${left}`;
 }
 
+/** A step that paused, such as an approval, took from its start to its end. */
+function waitedDuration(row: RunTimelineRow): string | undefined {
+  if (!row.story.some((entry) => entry.kind === 'wait')) return undefined;
+  const started = row.story[0]?.startedAt;
+  const ended = row.story.at(-1)?.endedAt;
+  return started === undefined || ended === undefined
+    ? undefined
+    : formatDurationMs(Date.parse(ended) - Date.parse(started));
+}
+
 function attemptDuration(row: RunTimelineRow): string | undefined {
   const attempt = lastAttempt(row);
   const took = attempt === undefined ? undefined : spanMs(attempt);
@@ -87,8 +97,14 @@ const outcomeWords: Readonly<Record<StepStoryEntry['outcome'], string>> = {
   skipped: 'skipped',
 };
 
-/** "Attempt 1 failed", "Retry scheduled", "Waiting". */
-export function storyEntryTitle(entry: StepStoryEntry): string {
+/**
+ * "Attempt 1 failed", "Retry scheduled", "Waiting". An attempt that ended by
+ * pausing the step, such as asking for an approval, hasn't succeeded yet.
+ */
+export function storyEntryTitle(
+  entry: StepStoryEntry,
+  next?: StepStoryEntry,
+): string {
   switch (entry.kind) {
     case 'retry':
       return 'Retry scheduled';
@@ -101,7 +117,11 @@ export function storyEntryTitle(entry: StepStoryEntry): string {
         entry.attemptNumber === undefined
           ? 'This step'
           : `Attempt ${String(entry.attemptNumber)}`
-      } ${outcomeWords[entry.outcome]}`;
+      } ${
+        entry.outcome === 'succeeded' && next?.kind === 'wait'
+          ? 'started and paused'
+          : outcomeWords[entry.outcome]
+      }`;
   }
 }
 

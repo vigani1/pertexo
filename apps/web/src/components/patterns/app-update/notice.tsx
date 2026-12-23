@@ -77,9 +77,9 @@ export function AppUpdatedDialog({
 export function AppUpdatedPage() {
   return (
     <div className="grid min-h-[60svh] place-items-center px-5">
-      <SystemState role="status" className="items-center text-center">
+      <SystemState role="status">
         <SystemStateArt>
-          <CoreOrb state="idle" className="size-36" />
+          <CoreOrb state="idle" className="size-44" />
         </SystemStateArt>
         <SystemStateTitle>Pertexo was updated</SystemStateTitle>
         <SystemStateDescription>Reload to continue.</SystemStateDescription>

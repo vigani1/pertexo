@@ -54,7 +54,7 @@ export function ProviderDialog({
         if (!open && !locked) onClose();
       }}
     >
-      <SheetContent closeLabel="Dismiss drawer" closeDisabled={locked}>
+      <SheetContent closeDisabled={locked}>
         <SheetHeader>
           <SheetTitle>{title}</SheetTitle>
           <SheetDescription>{description}</SheetDescription>

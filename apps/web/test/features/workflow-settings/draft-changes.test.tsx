@@ -19,7 +19,18 @@ import {
 
 const versionsPath = `/w/${workspaceId}/workflows/${workflowId}/versions`;
 
-it('shows the draft’s unpublished changes against the live graph', async () => {
+it.each([
+  {
+    state: 'with a change',
+    live: emptyGraph,
+    name: /^Draft\s*becomes v2\s*1 unpublished change/u,
+  },
+  {
+    state: 'with nothing to publish',
+    live: graphWithNode('draft'),
+    name: /^Draft\s*Nothing to publish/u,
+  },
+])('says what a draft $state would become', async ({ live, name }) => {
   installQueries();
   mockServer.use(
     http.get(`${workflowApi}/draft`, () =>
@@ -27,17 +38,11 @@ it('shows the draft’s unpublished changes against the live graph', async () =>
     ),
     http.get(`${workflowApi}/versions`, () =>
       HttpResponse.json({
-        items: [version(versionId, 1, emptyGraph)],
+        items: [version(versionId, 1, live)],
         nextCursor: null,
       }),
     ),
   );
   await renderLoadedApp(versionsPath);
-  expect(
-    await screen.findByRole(
-      'link',
-      { name: /1 unpublished change/u },
-      coldStart,
-    ),
-  ).toBeVisible();
+  expect(await screen.findByRole('link', { name }, coldStart)).toBeVisible();
 });

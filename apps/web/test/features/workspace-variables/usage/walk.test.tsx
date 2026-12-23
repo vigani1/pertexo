@@ -203,7 +203,7 @@ describe('closing the dialog', () => {
       expect(asked).toEqual([null, 'c1']);
     });
 
-    await event.click(screen.getByRole('button', { name: 'Close references' }));
+    await event.click(screen.getByRole('button', { name: 'Close' }));
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).toBeNull();
     });

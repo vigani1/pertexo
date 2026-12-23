@@ -37,7 +37,8 @@ export function BusinessValueFilter({
           <Button
             type="button"
             variant="filter"
-            className="col-span-2 w-full justify-start sm:col-span-1 sm:w-44"
+            className="w-full justify-start sm:w-44"
+            data-placeholder={applied === undefined ? '' : undefined}
             // The visible words lead the name, so a voice command that
             // says them finds the button.
             aria-label={

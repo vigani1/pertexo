@@ -16,7 +16,7 @@ const runMeanings: Readonly<Record<RunStatus, string>> = {
   queued: 'Accepted and waiting for a worker to pick it up.',
   running: 'Its steps are running right now.',
   waiting:
-    'Paused on purpose, for example by a Wait step. It carries on by itself.',
+    'Paused on purpose, by a Wait step or until someone answers a request. Then it carries on by itself.',
   succeeded: 'It reached the end and every step it ran finished.',
   failed:
     'A step failed and couldn’t recover. Open the run to see which step and why.',

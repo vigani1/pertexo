@@ -76,7 +76,6 @@ export function AccountMethodsSection({
 
   return (
     <SettingRow
-      layout="section"
       title="Sign-in methods"
       description="Every way you can sign in to Pertexo."
       action={
@@ -84,7 +83,6 @@ export function AccountMethodsSection({
           <Button
             type="button"
             variant="outline"
-            size="sm"
             disabled={!canLink}
             onClick={() => {
               setAdding(true);

@@ -151,6 +151,52 @@ function listed(detail: Record<string, unknown>) {
   return summary;
 }
 
+test('keeps the approval queue visible while a different status loads', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await installEditorRoutes(page, remoteDraft());
+  let release = (): void => undefined;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const isResolved = (url: string) =>
+    new URL(url).searchParams.get('status') === 'resolved';
+  await page.route(
+    `**/v1/workspaces/${workspaceId}/pending-tasks?**`,
+    async (route) => {
+      const resolved = isResolved(route.request().url());
+      if (resolved) await held;
+      await route.fulfill({
+        json: {
+          items: resolved ? [] : [listed(task)],
+          nextCursor: null,
+          pendingCount: 1,
+        },
+      });
+    },
+  );
+  await page.goto(
+    `/w/${workspaceId}/requests?kind=approval&view=all&status=pending`,
+  );
+  const row = page.getByRole('link', { name: task.title, exact: true });
+  await expect(row).toBeVisible();
+  const before = await row.boundingBox();
+  const read = page.waitForRequest((req) => isResolved(req.url()));
+  await page.getByRole('button', { name: 'Resolved', exact: true }).click();
+  try {
+    const request = await read;
+    expect(new URL(request.url()).searchParams.get('kind')).toBe('approval');
+    await expect(row).toBeVisible();
+    expect(await row.boundingBox()).toEqual(before);
+  } finally {
+    release();
+  }
+  await expect(
+    page.getByRole('heading', { name: 'No requests here' }),
+  ).toBeVisible();
+});
+
 for (const width of [1280, 375])
   test(`decides a waiting approval from the queue at ${String(width)}px`, async ({
     page,

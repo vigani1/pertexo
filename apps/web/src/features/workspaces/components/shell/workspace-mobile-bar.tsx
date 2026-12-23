@@ -136,7 +136,7 @@ export function WorkspaceMobileBar(props: WorkspaceMobileBarProps) {
             <MoreHorizontalIcon aria-hidden="true" />
             More
           </SheetTrigger>
-          <SheetContent side="bottom">
+          <SheetContent placement="bottom">
             <SheetHeader>
               <SheetTitle>More</SheetTitle>
             </SheetHeader>

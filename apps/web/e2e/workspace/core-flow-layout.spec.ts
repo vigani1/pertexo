@@ -126,33 +126,31 @@ async function captureOrganizationDrawers(
   await page.getByRole('button', { name: 'New folder' }).click();
   const folder = page.getByRole('dialog', { name: 'New folder' });
   await expect(folder.getByRole('textbox', { name: 'Name' })).toBeVisible();
-  await assertDrawerWidth(folder, width);
+  await assertWindowPlacement(folder, width);
   await shot(page, 'workflow-folder', size);
 
   await folder.getByRole('button', { name: 'Cancel' }).click();
   await expect(folder).toBeHidden();
-  await page.getByRole('button', { name: 'Filters' }).click();
   await page.getByRole('button', { name: 'Manage tags…' }).click();
   const tags = page.getByRole('dialog', { name: 'Tags' });
   await expect(tags.getByText('No tags yet.', { exact: true })).toBeVisible();
   await expect(tags.getByRole('button', { name: 'Done' })).toBeVisible();
-  await assertDrawerWidth(tags, width);
+  await assertWindowPlacement(tags, width);
   await shot(page, 'workflow-tags', size);
 }
 
-async function assertDrawerWidth(
+/** Every form opens as the same centred window, with a margin on a phone. */
+async function assertWindowPlacement(
   dialog: ReturnType<Page['getByRole']>,
   width: number,
 ) {
   const box = await dialog.boundingBox();
   expect(box).not.toBeNull();
   if (box === null) return;
-  if (width === 390) expect(box.width).toBe(width);
-  else {
-    expect(box.x).toBeGreaterThan(0);
-    expect(box.x + box.width / 2).toBeGreaterThan(width / 2);
-    expect(box.x + box.width).toBeGreaterThan(width - 20);
-  }
+  expect(box.x).toBeGreaterThanOrEqual(12);
+  // Half a scrollbar's width at most: the page's may take its own room.
+  expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThan(8);
+  if (width === 390) expect(box.width).toBeGreaterThan(width - 40);
 }
 
 async function assertCoreFlow(page: Page, name: string, width: number) {
@@ -162,14 +160,13 @@ async function assertCoreFlow(page: Page, name: string, width: number) {
         name: width < 768 ? 'Today' : 'The last hour',
       }),
     ).toBeVisible();
-    const greeting = page.getByRole('heading', { level: 1 });
-    const refresh = page.getByRole('button', { name: 'Refresh', exact: true });
-    await expect(refresh).toBeVisible();
-    expect(
-      await greeting.evaluate((heading) =>
-        heading.closest('header')?.textContent.includes('Refresh'),
-      ),
-    ).toBe(false);
+    // Refresh sits with the title, as on every other page.
+    const header = page.locator('header').filter({
+      has: page.getByRole('heading', { level: 1 }),
+    });
+    await expect(
+      header.getByRole('button', { name: 'Refresh', exact: true }),
+    ).toBeVisible();
     if (width < 768)
       await expect(
         page.getByRole('region', { name: 'Today' }).getByText('Post to ERP'),

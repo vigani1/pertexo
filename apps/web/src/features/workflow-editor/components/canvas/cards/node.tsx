@@ -14,7 +14,12 @@ import {
   PortRows,
   StepRunLine,
 } from './parts';
-import { cardClassName, cardIdentity, handleClass } from './style';
+import {
+  cardClassName,
+  cardIdentity,
+  handleClass,
+  headingHandleStyle,
+} from './style';
 
 /**
  * A step on the canvas: family tile, title and human type (with a summary
@@ -60,6 +65,7 @@ export function WorkflowNodeCard({
           position={Position.Left}
           role="img"
           aria-label={`${title}: input`}
+          style={headingHandleStyle}
           className={handleClass}
         />
       )}
@@ -91,6 +97,7 @@ export function WorkflowNodeCard({
           position={Position.Right}
           role="img"
           aria-label={`${title}: output`}
+          style={headingHandleStyle}
           className={handleClass}
         />
       )}

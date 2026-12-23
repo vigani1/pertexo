@@ -39,7 +39,10 @@ export function RunTimeline({
     <div
       className={cn(
         '@container relative rounded-xl border border-surface-ink/6 px-2 pt-3 pb-2 @xl:px-4',
-        active && 'live-edge',
+        // Lit while a step runs; a run that only waits stays quiet.
+        active &&
+          view.rows.some((row) => row.status === 'running') &&
+          'live-edge',
       )}
     >
       <div

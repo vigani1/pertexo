@@ -13,12 +13,15 @@ const RECOVERY_STEP_PREVIEW = 5;
 export function RecoverySummary({
   rows,
   actions,
+  explanation,
   canCheckRetry,
   canReplay,
   compact,
 }: Readonly<{
   rows: readonly RunTimelineRow[];
   actions: ReactNode;
+  /** Asks the assistant why the run failed. */
+  explanation: ReactNode;
   canCheckRetry: boolean;
   canReplay: boolean;
   compact: boolean;
@@ -90,7 +93,12 @@ export function RecoverySummary({
           </RecoveryFact>
         </div>
       )}
-      {actions}
+      {/* On a phone the actions float at thumb height, so Explain is the one
+          left here. */}
+      <div className="flex flex-wrap items-center gap-2">
+        {actions}
+        {explanation}
+      </div>
     </section>
   );
 }

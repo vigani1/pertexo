@@ -1,3 +1,4 @@
+import { LockIcon } from 'lucide-react';
 import { useMediaQuery } from '@/lib/hooks/use-media-query';
 import { TodayRuns } from '../components/today-runs';
 import { useHomeRefresh } from '../data/home-refresh';
@@ -9,6 +10,7 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import {
   Empty,
   EmptyDescription,
+  EmptyMedia,
   EmptyTitle,
 } from '@/components/patterns/states/empty';
 import { SkeletonLines } from '@/components/patterns/states/loading';
@@ -88,8 +90,6 @@ export function HomePage({
     onNeedsReview: onReviewExamples,
   });
 
-  const headerActions = <HomeHeaderActions workspace={workspace} />;
-
   if (!canReadRuns && !canReadWorkflows)
     return <UnreadableHome user={user} workspace={workspace} />;
 
@@ -100,14 +100,15 @@ export function HomePage({
     (!canReadWorkflows || readSettled(workflows));
   return (
     <div className="flex flex-col gap-10">
-      <div className="flex flex-col items-start gap-3 md:flex-row md:items-end">
-        <HomeHeader
-          name={user.displayName}
-          statistics={shownStatistics}
-          actions={headerActions}
-        />
-        <HomeRefresh refreshing={refreshing} onRefresh={refresh} />
-      </div>
+      <HomeHeader
+        name={user.displayName}
+        statistics={shownStatistics}
+        actions={
+          <HomeHeaderActions workspace={workspace}>
+            <HomeRefresh refreshing={refreshing} onRefresh={refresh} />
+          </HomeHeaderActions>
+        }
+      />
       {/* One block holds the place until Home knows which layout it has. */}
       {settled ? (
         <HomeSections
@@ -208,6 +209,9 @@ function UnreadableHome({
         actions={<HomeHeaderActions workspace={workspace} />}
       />
       <Empty>
+        <EmptyMedia>
+          <LockIcon aria-hidden="true" />
+        </EmptyMedia>
         <EmptyTitle>Nothing to show for your role</EmptyTitle>
         <EmptyDescription>
           {roleLimitSentence(
@@ -253,6 +257,7 @@ function HomeActivity({
     );
   return (
     <HomeLoom
+      key={`${userId}:${workspace.id}`}
       apiClient={apiClient}
       userId={userId}
       workspaceId={workspace.id}

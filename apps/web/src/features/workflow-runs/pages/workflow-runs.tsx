@@ -49,7 +49,7 @@ export function WorkflowRunsPage({
   });
   if (!canRead) return <RunsForbidden role={workspace.role} />;
   return (
-    <div className="flex flex-col gap-6">
+    <div className="list-page">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-2xl font-semibold">Runs</h2>
         <div className="flex flex-wrap items-center gap-2">

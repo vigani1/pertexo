@@ -6,9 +6,15 @@ import {
   type BrowserContext,
   type Page,
 } from '../../support/fixtures';
+import { installWorkspaceRoutes } from '../../workspace/weft/fixture';
 import { workflowVersionsBody } from '../../workflows/read-projections';
 import { openWorkflowAction } from '../actions';
 import { mappingGraph } from '../graph';
+import {
+  expectCommandsApart,
+  expectSameHeader,
+  measureHeader,
+} from './header-layout';
 import {
   addCsrfCookie,
   currentEtag,
@@ -22,48 +28,85 @@ import {
   workspaceId,
 } from '../support';
 
-async function measureHeader(page: Page) {
-  const header = page.locator('header');
-  expect((await header.boundingBox())?.height).toBeLessThanOrEqual(190);
-  const controls = [
-    header,
-    header.getByRole('status'),
-    header.getByRole('navigation', { name: 'Workflow sections' }),
-    header.getByRole('button', {
-      name: 'More workflow actions',
-      exact: true,
-    }),
-    header.getByRole('button', {
-      name: /^(Publish v|No publishable changes since v)/u,
-    }),
-    header.getByRole('button', { name: 'Test and run actions' }),
-  ];
-  return Promise.all(
-    controls.map(async (control) => {
-      const box = await control.boundingBox();
-      if (box === null) throw new Error('Header control is not visible');
-      return box;
-    }),
-  );
+for (const width of [390, 768, 1280, 1536]) {
+  test(`centers workflow navigation and keeps the bar's height at ${String(width)}px`, async ({
+    page,
+    context,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await addCsrfCookie(context);
+    await installWorkspaceRoutes(page);
+    await page.goto(editorUrl);
+
+    const tabs = page.getByRole('navigation', { name: 'Workflow sections' });
+    const heights = new Set<number>();
+    for (const name of ['Build', 'Runs', 'Triggers', 'Versions', 'Settings']) {
+      const link = tabs.getByRole('link', { name, exact: true });
+      if (name !== 'Build') await link.click();
+      await expect(link).toHaveAttribute('aria-current', 'page');
+      await page.evaluate(() => document.fonts.ready);
+      const { offset, height } = await tabs.evaluate((navigation) => {
+        const header = navigation.closest('header');
+        const links = Array.from(navigation.querySelectorAll('a'));
+        const first = links.at(0)?.getBoundingClientRect();
+        const last = links.at(-1)?.getBoundingClientRect();
+        if (header === null || first === undefined || last === undefined)
+          throw new Error('Workflow header or links are missing');
+        const bar = header.getBoundingClientRect();
+        return {
+          offset: Math.abs(
+            (first.left + last.right) / 2 - (bar.left + bar.width / 2),
+          ),
+          height: Math.round(bar.height),
+        };
+      });
+      expect(offset, `${name} navigation offset`).toBeLessThan(1);
+      heights.add(height);
+    }
+    // Moving between tabs never moves the panel under the bar.
+    expect([...heights]).toHaveLength(1);
+  });
 }
-async function expectSameHeader(
-  page: Page,
-  baseline: Awaited<ReturnType<typeof measureHeader>>,
-) {
-  const current = await measureHeader(page);
-  for (const [index, box] of current.entries()) {
-    const before = baseline[index];
-    if (before === undefined) throw new Error('Missing header baseline');
-    for (const key of ['x', 'y', 'width', 'height'] as const)
-      expect(
-        Math.abs(box[key] - before[key]),
-        `Header control ${String(index)} ${key}`,
-      ).toBeLessThan(1);
-  }
-  expect(
-    await page.evaluate(() => document.documentElement.scrollWidth),
-  ).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));
+
+for (const width of [390, 768]) {
+  test(`keeps the canvas framed when opening or closing editor panels at ${String(width)}px`, async ({
+    page,
+    context,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await addCsrfCookie(context);
+    await installEditorRoutes(page, remoteDraft(mappingGraph()), {
+      definitions: [manualDefinition, definition],
+    });
+    await page.goto(editorUrl);
+    const step = page.getByTestId('rf__node-target');
+    await step.click();
+    const stepPosition = () =>
+      step.evaluate(async (element) => {
+        // Let the panel resize and canvas framing observer finish.
+        for (let frame = 0; frame < 3; frame += 1)
+          await new Promise(requestAnimationFrame);
+        const { x, y } = element.getBoundingClientRect();
+        return { x, y };
+      });
+    const before = await stepPosition();
+    const panels = page.getByRole('navigation', { name: 'Editor panels' });
+    for (const [button, panel] of [
+      ['Step', 'Step panel'],
+      ['Add step', 'Add a step'],
+    ] as const) {
+      const sheet = page.getByRole('complementary', { name: panel });
+      await panels.getByRole('button', { name: button, exact: true }).click();
+      await expect(sheet).toBeVisible();
+      expect(await stepPosition()).toEqual(before);
+      await panels.getByRole('button', { name: 'Canvas', exact: true }).click();
+      await expect(sheet).toBeHidden();
+      expect(await stepPosition()).toEqual(before);
+    }
+  });
 }
+
 async function openStep(page: Page, width: number) {
   await page.getByTestId('rf__node-target').click();
   if (width < 1024)
@@ -133,6 +176,7 @@ async function exerciseSaveStates(
   const header = page.locator('header');
   const status = header.getByRole('status');
   await expect(status).toContainText('Saved');
+  await expectCommandsApart(page);
   await openStep(page, width);
   const label = page.getByLabel('Label', { exact: true });
   await expect(label).toBeEditable();

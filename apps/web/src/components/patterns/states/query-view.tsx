@@ -169,7 +169,7 @@ export function FailedReadState({
   return (
     <Empty>
       <EmptyMedia>
-        <StatusMark display="mark" tone="failure" className="size-6" />
+        <StatusMark display="mark" tone="failure" />
       </EmptyMedia>
       <EmptyTitle>{title}</EmptyTitle>
       <EmptyActions>
@@ -180,6 +180,7 @@ export function FailedReadState({
           retry={retry}
           message={readFailureReason(error)}
           label="Try again"
+          appearance="centred"
         />
       </EmptyActions>
     </Empty>

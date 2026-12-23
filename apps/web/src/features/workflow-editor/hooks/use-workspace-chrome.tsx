@@ -37,8 +37,8 @@ export function useWorkspaceChrome({
     shortcutsOpen,
     onShortcutsOpenChange: setShortcutsOpen,
     issuesOpen: issues !== undefined,
-    onIssuesOpenChange: (open) => {
-      if (open) issueOpener.current = null;
+    onIssuesOpenChange: (open, opener) => {
+      if (open) issueOpener.current = opener ?? null;
       setIssues(open ? {} : undefined);
     },
     onFix: onFix,

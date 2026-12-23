@@ -1,3 +1,4 @@
+import { UsersIcon } from 'lucide-react';
 import type {
   AccessibleWorkspace,
   UserProfileResponse,
@@ -16,6 +17,7 @@ import {
 import {
   Empty,
   EmptyDescription,
+  EmptyMedia,
   EmptyTitle,
 } from '@/components/patterns/states/empty';
 import { SkeletonRows } from '@/components/patterns/states/loading';
@@ -61,6 +63,9 @@ export function MembersPanel({
             </p>
           ) : (
             <Empty>
+              <EmptyMedia>
+                <UsersIcon aria-hidden="true" />
+              </EmptyMedia>
               <EmptyTitle>No members to show</EmptyTitle>
               <EmptyDescription>
                 Nobody else can see this workspace yet.{' '}

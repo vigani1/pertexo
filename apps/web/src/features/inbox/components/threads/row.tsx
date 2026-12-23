@@ -3,7 +3,12 @@ import { Link } from '@tanstack/react-router';
 import { HistoryIcon } from 'lucide-react';
 import { describeInboxThread } from '../../model/inbox-thread.js';
 import { FailureLane } from './failure-lane';
-import { MarkReadAction, NoticeAction, NoticeFrame } from './thread-frame';
+import {
+  MarkReadAction,
+  NoticeAction,
+  NoticeFrame,
+  ReadActionSpace,
+} from './thread-frame';
 import { noticeLinkClass } from './notice-link';
 
 /**
@@ -58,6 +63,15 @@ export function InboxThreadRow({
       aside={<FailureLane days={thread.failureDays} nowMs={nowMs} />}
       actions={
         <>
+          {thread.unread ? (
+            <MarkReadAction
+              title={thread.workflowName}
+              marking={marking}
+              onRead={onRead}
+            />
+          ) : (
+            <ReadActionSpace />
+          )}
           <NoticeAction
             label="Run history"
             name={`Run history of ${thread.workflowName}`}
@@ -70,13 +84,6 @@ export function InboxThreadRow({
           >
             <HistoryIcon aria-hidden="true" />
           </NoticeAction>
-          {thread.unread ? (
-            <MarkReadAction
-              title={thread.workflowName}
-              marking={marking}
-              onRead={onRead}
-            />
-          ) : null}
         </>
       }
       status={{ tone: view.look.tone, word: view.look.label }}

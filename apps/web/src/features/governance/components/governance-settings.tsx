@@ -23,7 +23,7 @@ export function GovernanceSettings({
       {(snapshot) => (
         <>
           <SettingRow
-            layout="section"
+            layout="section-fields"
             title="Publishing approval"
             description={`Require another ${ANY_ADMINISTRATOR} to review each saved draft before it becomes live.`}
           >
@@ -34,7 +34,7 @@ export function GovernanceSettings({
             />
           </SettingRow>
           <SettingRow
-            layout="section"
+            layout="section-fields"
             title="Audit retention"
             description={`${sentenceStart(whoCan('governance:manage'))} can keep events for ${AUDIT_RETENTION_RANGE}. Run data retention is separate.`}
           >

@@ -9,6 +9,7 @@ import {
   findPaused,
   openRunLens,
   pressSave,
+  publishButton,
 } from '../../support/fixtures/editor-actions';
 import { oneStepGraph } from '../../support/fixtures/editor-graph';
 import {
@@ -168,7 +169,7 @@ describe('workflow editor uncertain commands', { timeout: 30_000 }, () => {
     await renderLoadedApp(editorPath, { strict: true });
     const event = userEvent.setup();
     await findCanvas();
-    await event.click(screen.getByRole('button', { name: 'Publish v1' }));
+    await event.click(publishButton());
     await event.click(
       await screen.findByRole('button', { name: 'Publish v1' }),
     );
@@ -322,7 +323,7 @@ describe(
       const app = await renderLoadedApp(editorPath, { strict: true });
       const event = userEvent.setup();
       await findCanvas();
-      await event.click(screen.getByRole('button', { name: 'Publish v1' }));
+      await event.click(publishButton());
       await event.click(
         await screen.findByRole('button', { name: 'Publish v1' }),
       );

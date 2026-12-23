@@ -41,7 +41,7 @@ export function IdentitySection({
               action={
                 <CopyButton
                   value={shown.id}
-                  display={`${shown.id.slice(0, 8)}…`}
+                  display={shown.id}
                   label="Copy workflow ID"
                 />
               }

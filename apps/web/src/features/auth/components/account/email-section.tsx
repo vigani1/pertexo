@@ -1,6 +1,7 @@
 import type { AccountSecurityResponse } from '@pertexo/contracts';
 import type { SyntheticEvent } from 'react';
 import { LabelledField } from '@/components/ui/field';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useFieldValues } from '@/components/ui/use-field-validation';
 import type { ApiClient } from '@/lib/api/client';
@@ -10,6 +11,7 @@ import { ProgressButton } from '@/components/ui/progress-button';
 import { AccountCommandFailure } from './section';
 import {
   SheetBody,
+  SheetClose,
   SheetDescription,
   SheetFooter,
   SheetHeader,
@@ -91,6 +93,17 @@ export function AccountEmailSection({
           ) : null}
         </SheetBody>
         <SheetFooter>
+          <SheetClose
+            render={
+              <Button
+                type="button"
+                variant="ghost"
+                disabled={mutation.isPending}
+              />
+            }
+          >
+            {mutation.isSuccess ? 'Close' : 'Cancel'}
+          </SheetClose>
           <ProgressButton
             type="submit"
             variant="primary"

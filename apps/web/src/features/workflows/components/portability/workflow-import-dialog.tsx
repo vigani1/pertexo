@@ -8,7 +8,6 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet';
 import { Notice } from '@/components/patterns/notices/inline-notice';
-import { ProgressButton } from '@/components/ui/progress-button';
 import type { ApiClient } from '@/lib/api/client';
 import { WorkflowImportLeaveGuard } from './workflow-import-leave-guard';
 import { WorkflowImportReview } from './workflow-import-review';
@@ -101,7 +100,7 @@ function WorkflowImportSession({
           if (!open) onClose();
         }}
       >
-        <SheetContent closeLabel="Dismiss drawer">
+        <SheetContent>
           <SheetHeader>
             <SheetTitle>
               {example === undefined
@@ -139,22 +138,6 @@ function WorkflowImportSession({
                     onChooseFile: (file) => void draft.chooseFile(file),
                   }}
                 />
-                {draft.locked ? null : (
-                  <div className="self-start">
-                    <ProgressButton
-                      variant="outline"
-                      pending={draft.previewing}
-                      pendingLabel="Checking…"
-                      disabled={!draft.complete || draft.reading}
-                      onClick={() => void draft.checkPreview()}
-                    >
-                      {draft.commandState.kind === 'editable' &&
-                      draft.commandState.failure?.recovery === 'preview'
-                        ? 'Preview again'
-                        : 'Preview import'}
-                    </ProgressButton>
-                  </div>
-                )}
                 <WorkflowImportReview
                   manifest={draft.manifest}
                   preview={draft.preview}
@@ -190,6 +173,11 @@ function WorkflowImportSession({
             onOpenWorkflow={onCreated}
             onSubmitImport={draft.submitImport}
             onRetryImport={draft.retryImport}
+            preview={{
+              pending: draft.previewing,
+              ready: draft.complete && !draft.reading,
+              onCheck: () => void draft.checkPreview(),
+            }}
             access={{
               accessDenied: draft.denied,
               canImport: draft.canImport,

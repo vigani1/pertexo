@@ -2,7 +2,7 @@ import type { AccessibleWorkspace, WorkflowSummary } from '@pertexo/contracts';
 import type { ReactNode } from 'react';
 import { RowList } from '@/components/patterns/lists/row';
 import { LoadMore } from '@/components/patterns/lists/load-more';
-import { Skeleton, SkeletonThread } from '@/components/ui/skeleton';
+import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/class-names';
 import { PatternGlyphPlaceholder } from '../pattern-glyph';
 import { FAILURE_STRIP_DAYS } from '../../model/run-strip';
@@ -28,10 +28,10 @@ export function WorkflowRowsSkeleton({
         selectable && '[--row-select:1.5rem]',
       )}
     >
-      {SKELETON_WIDTHS.map((width, order) => (
+      {SKELETON_WIDTHS.map((width) => (
         <div
           key={width}
-          className={`grid ${WORKFLOW_ROW_COLUMNS} items-center gap-x-4 border-t border-border px-3 py-4 first:border-t-0`}
+          className={`grid ${WORKFLOW_ROW_COLUMNS} items-center gap-x-4 border-t border-border py-4 first:border-t-0`}
         >
           <span className="flex items-center gap-2">
             {selectable ? (
@@ -44,13 +44,13 @@ export function WorkflowRowsSkeleton({
               className="h-3"
               style={{ width: `${String(width / 2)}%` }}
             />
-            <SkeletonThread
-              order={order}
+            <Skeleton
+              className="h-2.5"
               style={{ width: `${String(width)}%` }}
             />
           </div>
           <Skeleton className="hidden h-2.5 w-8 lg:block" />
-          <SkeletonThread order={order + 2} className="hidden lg:block" />
+          <Skeleton className="hidden h-2.5 lg:block" />
           <span />
         </div>
       ))}
@@ -85,7 +85,7 @@ export function WorkflowRows({
     >
       <div
         aria-hidden="true"
-        className={`hidden ${WORKFLOW_ROW_COLUMNS} gap-x-3 px-3 pb-2 font-mono text-caption text-subtle-foreground lg:grid`}
+        className={`hidden ${WORKFLOW_ROW_COLUMNS} gap-x-3 pb-2 font-mono text-caption text-subtle-foreground lg:grid`}
       >
         <span />
         <span>Workflow</span>
@@ -97,7 +97,7 @@ export function WorkflowRows({
         </span>
         <span />
       </div>
-      <RowList aria-label="Workflows" className="mx-0">
+      <RowList aria-label="Workflows">
         {workflows.map((workflow) => (
           <WorkflowRow
             key={workflow.id}

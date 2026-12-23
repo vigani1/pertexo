@@ -60,10 +60,7 @@ export function VersionPreviewSheet({
         if (!open) onClose();
       }}
     >
-      <SheetContent
-        initialFocus={closeRef}
-        className="w-[min(32rem,calc(100vw-1.5rem))]"
-      >
+      <SheetContent initialFocus={closeRef} placement="right" width="wide">
         {version === undefined ? null : (
           <>
             <SheetHeader>

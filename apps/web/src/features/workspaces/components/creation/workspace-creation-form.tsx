@@ -54,9 +54,13 @@ function HandlePreview({
   return (
     <p className="flex min-w-0 flex-wrap items-center gap-x-2 text-label text-muted-foreground">
       Handle
-      <code className="max-w-full truncate rounded-sm bg-select px-1.5 py-0.5 text-foreground">
-        {slug === '' ? 'follows the name' : slug}
-      </code>
+      {slug === '' ? (
+        <span>follows the name.</span>
+      ) : (
+        <code className="max-w-full truncate rounded-sm bg-select px-1.5 py-0.5 text-foreground">
+          {slug}
+        </code>
+      )}
       <Button
         type="button"
         variant="link"

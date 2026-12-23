@@ -10,6 +10,7 @@ export function RowsPager({
   query,
   shown,
   pending,
+  updating,
   hasMore,
   onPrevious,
   onNext,
@@ -18,6 +19,7 @@ export function RowsPager({
   query: DataTableQuery;
   shown: number;
   pending: boolean;
+  updating: boolean;
   hasMore: boolean;
   onPrevious: () => void;
   onNext: () => void;
@@ -32,9 +34,9 @@ export function RowsPager({
         : `${range} · filtered`;
   }
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-surface-ink/8 px-4 py-2 text-xs text-muted-foreground">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-2 text-xs text-muted-foreground">
       <p className="font-mono tabular-nums" aria-live="polite">
-        {count}
+        {updating ? 'Updating rows…' : count}
       </p>
       <div className="flex items-center gap-1">
         <Button
@@ -42,7 +44,7 @@ export function RowsPager({
           variant="ghost"
           size="sm"
           aria-label="Previous rows"
-          disabled={query.offset === 0 || pending}
+          disabled={query.offset === 0 || pending || updating}
           onClick={onPrevious}
         >
           <ChevronLeftIcon aria-hidden="true" />
@@ -55,7 +57,7 @@ export function RowsPager({
           variant="ghost"
           size="sm"
           aria-label="Next rows"
-          disabled={!hasMore || pending}
+          disabled={!hasMore || pending || updating}
           onClick={onNext}
         >
           <span aria-hidden="true" className="hidden sm:inline">

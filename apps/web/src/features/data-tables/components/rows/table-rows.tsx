@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { DataTableDefinition } from '@pertexo/contracts';
 import type { DataTableQuery, DataTableRow } from '@pertexo/node-sdk';
+import { ConfirmDialog } from '@/components/patterns/actions/confirm-dialog';
+import { tableCellText } from '../../model/values';
 import { useTableCommand } from '../../data/tables.mutations';
 import type { TableScope, TableCommand } from '../../data/tables.api';
 import { tableRowsQuery } from '../../data/tables.queries';
@@ -32,6 +34,7 @@ export function DataTableRows({
   });
   const [editing, setEditing] = useState<RowEdit>();
   const [importing, setImporting] = useState(false);
+  const [removing, setRemoving] = useState<DataTableRow>();
   const rows = useQuery(tableRowsQuery(scope, table.id, query));
   const command = useTableCommand(scope, (body: TableCommand) => body, {
     action: 'deleting this row',
@@ -55,7 +58,8 @@ export function DataTableRows({
       },
     });
   }
-  const locked = command.pending || command.uncertain;
+  const updating = rows.isPlaceholderData;
+  const locked = command.pending || command.uncertain || updating;
   // Rows a refresh says are no longer readable leave the grid.
   const page = shownData(rows);
   const shown = page?.rows.length ?? 0;
@@ -87,12 +91,13 @@ export function DataTableRows({
           page={page}
           filtered={query.filters.length > 0}
           pending={rows.isPending}
+          updating={updating}
           editable={editable}
           locked={locked}
           onEdit={(row) => {
             setEditing({ row, table });
           }}
-          onDelete={deleteRow}
+          onDelete={setRemoving}
         />
         {/* The grid's own footer: where you are on the left, paging right. */}
         <RowsPager
@@ -100,6 +105,7 @@ export function DataTableRows({
           query={query}
           shown={shown}
           pending={rows.isPending}
+          updating={updating}
           hasMore={page?.hasMore ?? false}
           onPrevious={() => {
             setQuery((current) => ({
@@ -115,6 +121,31 @@ export function DataTableRows({
           }}
         />
       </div>
+      <ConfirmDialog
+        state={{
+          open: removing !== undefined,
+          onOpenChange: () => {
+            setRemoving(undefined);
+          },
+          locked: false,
+        }}
+        title="Delete this row?"
+        description={`${rowName(table, removing)} leaves ${table.name} for good. Workflows that look it up won’t find it.`}
+        onSubmit={() => {
+          if (removing !== undefined) deleteRow(removing);
+          setRemoving(undefined);
+        }}
+        actions={{
+          cancel: { kind: 'close', label: 'Cancel', variant: 'ghost' },
+          confirm: {
+            label: 'Delete row',
+            type: 'submit',
+            variant: 'destructive',
+            pending: command.pending,
+            pendingLabel: 'Deleting…',
+          },
+        }}
+      />
       <RowsDialogs
         scope={scope}
         table={table}
@@ -130,6 +161,14 @@ export function DataTableRows({
       />
     </div>
   );
+}
+
+/** What a person knows the row by: its key, or else its first column. */
+function rowName(table: DataTableDefinition, row: DataTableRow | undefined) {
+  const column = table.keyColumn ?? table.columns[0]?.name;
+  const text =
+    column === undefined ? undefined : tableCellText(row?.values[column]);
+  return text === undefined || text === '' ? 'It' : `“${text}”`;
 }
 
 function RowsDialogs({

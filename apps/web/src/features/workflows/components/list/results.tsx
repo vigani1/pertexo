@@ -81,9 +81,6 @@ export function WorkflowListResults({
           items={list.organizations}
           onShowAll={onShowAll}
           folderOnly={folderOnly}
-          filtering={
-            search.publication !== undefined || search.query !== undefined
-          }
           publicationFiltered={search.publication !== undefined}
           workflows={workflows}
           actions={actions}

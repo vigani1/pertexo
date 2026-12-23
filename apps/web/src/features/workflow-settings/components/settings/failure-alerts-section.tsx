@@ -30,7 +30,7 @@ import type { ApiClient } from '@/lib/api/client';
 import { describeDestination } from '../../model/destination-label';
 import { useFailureNotificationCommands } from '../../data/mutations/use-notification-commands';
 import { failureNotificationPolicyQueryOptions } from '../../data/workflow-settings.queries';
-import { SettingRow } from '@/components/patterns/settings/row';
+import { SettingActions, SettingRow } from '@/components/patterns/settings/row';
 import { QueryView } from '@/components/patterns/states/query-view';
 import { settingsReadFailure } from '../settings-read-failure';
 import { CurrentAlertDestination } from './current-alert-destination';
@@ -161,35 +161,37 @@ function DestinationPicker({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = options.find((option) => option.value === selectedId);
   return (
-    <div className="grid w-full min-w-0 grid-cols-[auto_auto] justify-start gap-2 sm:w-64">
+    <div className="flex min-w-0 flex-col gap-4">
       {options.length === 0 ? null : (
-        <>
-          <Field className="col-span-full min-w-0">
-            <FieldLabel id="failure-destination-label" className="sr-only">
-              Send failure alerts to
-            </FieldLabel>
-            <Select
-              items={options}
-              value={selectedId}
-              onValueChange={(value) => {
-                setSelectedId(typeof value === 'string' ? value : null);
-              }}
+        <Field className="min-w-0">
+          <FieldLabel id="failure-destination-label">
+            Send failure alerts to
+          </FieldLabel>
+          <Select
+            items={options}
+            value={selectedId}
+            onValueChange={(value) => {
+              setSelectedId(typeof value === 'string' ? value : null);
+            }}
+          >
+            <SelectTrigger
+              aria-labelledby="failure-destination-label"
+              className="w-full"
             >
-              <SelectTrigger
-                aria-labelledby="failure-destination-label"
-                className="w-full"
-              >
-                <SelectValue placeholder="Choose a destination" />
-              </SelectTrigger>
-              <SelectContent>
-                {options.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
+              <SelectValue placeholder="Choose a destination" />
+            </SelectTrigger>
+            <SelectContent>
+              {options.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+      )}
+      <SettingActions>
+        {options.length === 0 ? null : (
           <ProgressButton
             type="button"
             variant="outline"
@@ -202,16 +204,16 @@ function DestinationPicker({
           >
             Save destination
           </ProgressButton>
-        </>
-      )}
-      <Button
-        type="button"
-        variant="outline"
-        disabled={pending || alertsOff}
-        onClick={onTurnOff}
-      >
-        Turn alerts off
-      </Button>
+        )}
+        <Button
+          type="button"
+          variant="outline"
+          disabled={pending || alertsOff}
+          onClick={onTurnOff}
+        >
+          Turn alerts off
+        </Button>
+      </SettingActions>
     </div>
   );
 }
@@ -256,19 +258,7 @@ export function FailureAlertsSection({
   return (
     <SettingRow
       title="Failure alerts"
-      action={
-        !canSet ||
-        (choices.options.length === 0 &&
-          (choices.current?.destination ?? null) === null) ? null : (
-          <DestinationPicker
-            options={choices.options}
-            pending={commands.pending}
-            alertsOff={choices.current?.destination === null}
-            onSave={(option) => void update(option)}
-            onTurnOff={() => void update()}
-          />
-        )
-      }
+      description="Where Pertexo writes when a run of this workflow fails."
     >
       {!canSet ? (
         <p className="text-sm text-muted-foreground">
@@ -308,6 +298,16 @@ export function FailureAlertsSection({
               </p>
             }
           />
+          {choices.options.length === 0 &&
+          (choices.current?.destination ?? null) === null ? null : (
+            <DestinationPicker
+              options={choices.options}
+              pending={commands.pending}
+              alertsOff={choices.current?.destination === null}
+              onSave={(option) => void update(option)}
+              onTurnOff={() => void update()}
+            />
+          )}
           {commands.error === undefined ? null : (
             <Notice tone="destructive">{commands.error}</Notice>
           )}
@@ -316,7 +316,7 @@ export function FailureAlertsSection({
             <Link
               to="/w/$workspaceId/settings/alerts"
               params={{ workspaceId: workspace.id }}
-              className="w-fit text-sm font-medium text-accent-foreground underline decoration-accent-foreground/35 underline-offset-4 hover:decoration-accent-foreground"
+              className="inline-link w-fit text-sm"
             >
               Manage alert destinations
             </Link>

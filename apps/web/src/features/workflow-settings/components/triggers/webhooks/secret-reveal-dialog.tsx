@@ -52,11 +52,7 @@ function RevealContent({
           />
         )}
       </SheetBody>
-      <ReceiptFooter
-        surface="drawer"
-        acknowledgment="I’ve stored these"
-        onDone={onDone}
-      />
+      <ReceiptFooter acknowledgment="I’ve stored these" onDone={onDone} />
     </>
   );
 }
@@ -74,7 +70,7 @@ export function SecretRevealDialog({
 }>) {
   return (
     <Sheet open={credentials !== undefined} disablePointerDismissal>
-      <SheetContent closeLabel="Dismiss drawer">
+      <SheetContent>
         {credentials === undefined ? null : (
           <RevealContent credentials={credentials} onDone={onDone} />
         )}

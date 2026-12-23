@@ -170,7 +170,7 @@ test('real cases CRUD, detached input, stale checked start and frozen accepted-c
   ).items[0];
   if (original === undefined) throw new Error('Created case missing');
   expect(original.revision).toBeGreaterThanOrEqual(3);
-  await manager.getByRole('button', { name: 'Close input cases' }).click();
+  await manager.getByRole('button', { name: 'Close', exact: true }).click();
   const first = await publish(page, path, 'Initial input proof');
   await page.reload();
   await page

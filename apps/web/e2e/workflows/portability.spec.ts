@@ -257,9 +257,10 @@ test('reviews exact saved export and explicitly binds a mobile keyboard import w
   await importing
     .getByLabel('New workflow name')
     .fill('Explicit independent import');
+  // An edit retires the preview, and the import that relied on it.
   await expect(
     importing.getByRole('button', { name: 'Import unpublished draft' }),
-  ).toBeDisabled();
+  ).toHaveCount(0);
   await importing.getByRole('button', { name: 'Preview import' }).click();
   await expect(
     importing.getByRole('button', { name: 'Import unpublished draft' }),
@@ -313,7 +314,7 @@ test('reviews exact saved export and explicitly binds a mobile keyboard import w
   ).toBeEnabled();
   await importing.getByRole('button', { name: 'Retry exact import' }).click();
   await expect(
-    importing.getByRole('button', { name: 'Open imported workflow' }),
+    importing.getByRole('button', { name: 'Open workflow' }),
   ).toBeEnabled();
   expect(attempts).toHaveLength(2);
   expect(attempts[1]).toEqual(attempts[0]);
@@ -327,25 +328,25 @@ test('reviews exact saved export and explicitly binds a mobile keyboard import w
   await expect(importing).toHaveCount(0);
   await page.getByRole('button', { name: 'Import workflow…' }).click();
   await expect(
-    importing.getByRole('button', { name: 'Open imported workflow' }),
+    importing.getByRole('button', { name: 'Open workflow' }),
   ).toBeEnabled();
   expect(attempts).toHaveLength(2);
   await expect(importing).toHaveCSS('opacity', '1');
   await importing
-    .getByRole('button', { name: 'Start another import' })
+    .getByRole('button', { name: 'Import another' })
     .scrollIntoViewIfNeeded();
   await page.screenshot({
     path: 'test-results/workflow-portability-confirmed.png',
     animations: 'disabled',
   });
-  await importing.getByRole('button', { name: 'Start another import' }).click();
+  await importing.getByRole('button', { name: 'Import another' }).click();
   await expect(importing.getByLabel('New workflow name')).toBeEnabled();
   await expect(importing.getByLabel('New workflow name')).toHaveValue('');
   await expect(importing.getByLabel('Workflow JSON file')).toHaveValue('');
   await expect(importing.getByLabel('Complete imported graph')).toHaveCount(0);
   await expect(
     importing.getByRole('button', { name: 'Import unpublished draft' }),
-  ).toBeDisabled();
+  ).toHaveCount(0);
   expect(attempts).toHaveLength(2);
   await importing.getByLabel('Workflow JSON file').setInputFiles({
     name: 'second.json',
@@ -374,7 +375,7 @@ test('reviews exact saved export and explicitly binds a mobile keyboard import w
     .getByRole('button', { name: 'Import unpublished draft' })
     .click();
   await expect(
-    importing.getByRole('button', { name: 'Open imported workflow' }),
+    importing.getByRole('button', { name: 'Open workflow' }),
   ).toBeEnabled();
   expect(attempts).toHaveLength(3);
   expect(attempts[2]?.key).toBeTruthy();

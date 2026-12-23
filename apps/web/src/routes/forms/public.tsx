@@ -1,6 +1,7 @@
 import { useRouteContext } from '@tanstack/react-router';
+import { Wordmark } from '@/components/patterns/wordmark';
 import { FormPage } from '@/features/forms/pages/published-form';
-import { UnavailablePage } from '@/components/patterns/states/unavailable-page';
+import { MissingState } from '@/components/patterns/states/missing';
 export function PublicFormRoute() {
   const { publicForm } = useRouteContext({ from: '/forms/$publicId' });
   return (
@@ -11,14 +12,11 @@ export function PublicFormRoute() {
       className="min-h-dvh bg-background px-5 py-10 text-foreground sm:px-10 lg:px-14"
     >
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-10 md:gap-18">
-        <p className="font-heading text-lg font-semibold text-muted-foreground">
-          Pertexo
-        </p>
+        <Wordmark size="header" />
         {publicForm === null ? (
-          <UnavailablePage
-            heading="Form"
-            title="This form link is incomplete or invalid."
-            description="Ask its owner for a current link."
+          <MissingState
+            title="This form link doesn’t work"
+            description="Part of it may be missing. Ask whoever sent it for a new one."
           />
         ) : (
           <FormPage

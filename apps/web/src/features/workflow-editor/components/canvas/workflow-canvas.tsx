@@ -111,7 +111,7 @@ export function WorkflowCanvas(props: WorkflowCanvasProps) {
       tabIndex={0}
       aria-label="Workflow canvas"
       role="region"
-      className="editor-weave absolute inset-x-1.5 inset-y-2 overflow-clip rounded-2xl border border-border -outline-offset-2"
+      className="editor-weave absolute inset-0 overflow-clip rounded-2xl -outline-offset-2"
       onKeyDown={(event) => {
         if (event.defaultPrevented || !(event.target instanceof HTMLElement))
           return;

@@ -198,7 +198,7 @@ it('retains the exact sharing body and idempotency key after an uncertain respon
   await event.click(screen.getByRole('button', { name: 'Save' }));
   await screen.findByRole('button', { name: 'Try again' });
   expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled();
-  expect(screen.getByRole('button', { name: 'Close' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Dismiss' })).toBeDisabled();
   await event.click(screen.getByRole('button', { name: 'Try again' }));
   await waitFor(() => {
     expect(requests).toHaveLength(2);

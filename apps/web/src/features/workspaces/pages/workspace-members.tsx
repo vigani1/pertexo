@@ -5,23 +5,18 @@ import {
 } from '@pertexo/contracts';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { PlusIcon } from 'lucide-react';
-import { useDeferredValue, useState } from 'react';
-import {
-  PageHeader,
-  PageHeaderActions,
-  PageHeaderTitle,
-} from '@/components/patterns/page-header';
+import { useDeferredValue, useState, type ReactNode } from 'react';
+import { ViewsHeader } from '@/components/patterns/views-header';
 import { UnavailablePage } from '@/components/patterns/states/unavailable-page';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/patterns/notices/inline-notice';
-import { StatusMark } from '@/components/patterns/status/status-mark';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { SearchInput } from '@/components/ui/input';
-import { Disclosure } from '@/components/ui/disclosure';
 import type { ApiClient } from '@/lib/api/client';
 import { InvitationsPanel } from '../components/invitations/invitations-panel';
 import { InvitePeopleSheet } from '../components/invitations/invite-people-sheet';
 import { MembersPanel } from '../components/members/members-panel';
-import { RolesMatrix } from '../components/members/roles-matrix';
+import { RolesDialog } from '../components/members/roles-dialog';
 import type { TeamSearch } from '../model/team-search';
 import {
   assignableRoles,
@@ -71,13 +66,13 @@ function describeInvitationAvailability({
   if (available === false)
     return {
       message:
-        'Invitations are unavailable on this server. Ask the operator to configure invitations.',
+        'Invitations are unavailable on this server. Ask the person running Pertexo to set them up.',
       tone: 'warning' as const,
     };
   if (failed)
     return {
       message:
-        'Invitation availability couldn’t be checked. Retry in the Invitations section.',
+        'Invitation availability couldn’t be checked. Retry in Invitations.',
       tone: 'warning' as const,
     };
   return {
@@ -93,6 +88,9 @@ function TeamHeader({
   canManage,
   invitationAvailability,
   onInvite,
+  onCompareRoles,
+  views,
+  filters,
 }: Readonly<{
   workspaceName: string;
   /** "12" or "50+" once the members have loaded. */
@@ -100,13 +98,16 @@ function TeamHeader({
   canManage: boolean;
   invitationAvailability: ReturnType<typeof describeInvitationAvailability>;
   onInvite: () => void;
+  onCompareRoles: () => void;
+  views: ReactNode;
+  filters: ReactNode;
 }>) {
   return (
     <>
-      <PageHeader>
-        <div className="flex flex-col gap-3">
-          <PageHeaderTitle>Team</PageHeaderTitle>
-          <p className="text-meta text-subtle-foreground">
+      <ViewsHeader
+        title="Team"
+        description={
+          <>
             Who can do what in {workspaceName}.{' '}
             {memberCount === '' ? null : (
               <>
@@ -114,27 +115,35 @@ function TeamHeader({
                 {pluralWord(Number.parseInt(memberCount, 10), 'member')}.
               </>
             )}
-          </p>
-        </div>
-        {canManage ? (
-          <PageHeaderActions>
-            <Button
-              type="button"
-              variant="primary"
-              disabled={invitationAvailability.message !== undefined}
-              aria-describedby={
-                invitationAvailability.message === undefined
-                  ? undefined
-                  : 'invitation-availability'
-              }
-              onClick={onInvite}
-            >
-              <PlusIcon data-icon="inline-start" aria-hidden="true" />
-              Invite people
+          </>
+        }
+        views={views}
+        filters={filters}
+        filtersLabel="Member filters"
+        actions={
+          <>
+            <Button type="button" variant="outline" onClick={onCompareRoles}>
+              Compare roles
             </Button>
-          </PageHeaderActions>
-        ) : null}
-      </PageHeader>
+            {canManage ? (
+              <Button
+                type="button"
+                variant="primary"
+                disabled={invitationAvailability.message !== undefined}
+                aria-describedby={
+                  invitationAvailability.message === undefined
+                    ? undefined
+                    : 'invitation-availability'
+                }
+                onClick={onInvite}
+              >
+                <PlusIcon data-icon="inline-start" aria-hidden="true" />
+                Invite people
+              </Button>
+            ) : null}
+          </>
+        }
+      />
       {canManage && invitationAvailability.message !== undefined ? (
         <Notice id="invitation-availability" tone={invitationAvailability.tone}>
           {invitationAvailability.message}
@@ -144,9 +153,93 @@ function TeamHeader({
   );
 }
 
+/** Members, or the invitations still to be accepted. */
+function TeamViews({
+  view,
+  pendingInvitations,
+  onChange,
+}: Readonly<{
+  view: 'members' | 'invitations';
+  pendingInvitations: number;
+  onChange: (view: 'members' | 'invitations') => void;
+}>) {
+  return (
+    <ToggleGroup
+      aria-label="Show"
+      value={[view]}
+      onValueChange={([next]) => {
+        if (next === 'invitations' || next === 'members') onChange(next);
+      }}
+    >
+      <ToggleGroupItem value="members">Members</ToggleGroupItem>
+      <ToggleGroupItem
+        value="invitations"
+        aria-label={
+          pendingInvitations === 0
+            ? 'Invitations'
+            : `Invitations, ${String(pendingInvitations)} pending`
+        }
+      >
+        Invitations
+        {pendingInvitations === 0 ? null : (
+          <span className="font-mono text-caption">{pendingInvitations}</span>
+        )}
+      </ToggleGroupItem>
+    </ToggleGroup>
+  );
+}
+
+type TeamScope = Readonly<{
+  apiClient: ApiClient;
+  userId: string;
+  workspaceId: string;
+}>;
+
+function useTeamMembers(scope: TeamScope, search: string, enabled: boolean) {
+  const members = useInfiniteQuery({
+    ...workspaceMembersInfiniteQueryOptions(
+      scope.apiClient,
+      scope.userId,
+      scope.workspaceId,
+      search,
+    ),
+    enabled,
+  });
+  return {
+    members,
+    memberItems: members.data?.pages.flatMap((page) => page.items) ?? [],
+  };
+}
+
+/** Invitations, and whether this server can send any. */
+function useTeamInvitations(scope: TeamScope, enabled: boolean) {
+  const invitations = useInfiniteQuery({
+    ...workspaceInvitationsInfiniteQueryOptions(
+      scope.apiClient,
+      scope.userId,
+      scope.workspaceId,
+    ),
+    enabled,
+  });
+  const invitationItems =
+    invitations.data?.pages.flatMap((page) => page.items) ?? [];
+  const issuanceAvailable = invitations.data?.pages[0]?.issuanceAvailable;
+  return {
+    invitations,
+    invitationItems,
+    issuanceAvailable,
+    availability: describeInvitationAvailability({
+      available: issuanceAvailable,
+      failed: invitations.isError,
+    }),
+    pendingCount: invitationItems.filter((item) => item.status === 'pending')
+      .length,
+  };
+}
+
 /**
- * Who has access and what they can do: members with inline roles, the
- * invitations people are still to accept, and the roles matrix beside them.
+ * Who has access and what they can do: members with inline roles, and the
+ * invitations people are still to accept as a second view.
  */
 export function WorkspaceMembersPage({
   apiClient,
@@ -163,26 +256,24 @@ export function WorkspaceMembersPage({
 }>) {
   const canRead = workspace.capabilities.includes('member:read');
   const canManage = workspace.capabilities.includes('member:manage');
-  const [commandLoss, setCommandLoss] = useState<AccessLoss>();
   const [memberSearch, setMemberSearch] = useState('');
   const q = useDeferredValue(memberSearch.trim());
-  const members = useInfiniteQuery({
-    ...workspaceMembersInfiniteQueryOptions(
-      apiClient,
-      user.id,
-      workspace.id,
-      q,
-    ),
-    enabled: canRead,
-  });
-  const invitations = useInfiniteQuery({
-    ...workspaceInvitationsInfiniteQueryOptions(
-      apiClient,
-      user.id,
-      workspace.id,
-    ),
-    enabled: canRead && canManage,
-  });
+  const { members, memberItems } = useTeamMembers(
+    { apiClient, userId: user.id, workspaceId: workspace.id },
+    q,
+    canRead,
+  );
+  const {
+    invitations,
+    invitationItems,
+    issuanceAvailable,
+    availability,
+    pendingCount,
+  } = useTeamInvitations(
+    { apiClient, userId: user.id, workspaceId: workspace.id },
+    canRead && canManage,
+  );
+  const [commandLoss, setCommandLoss] = useState<AccessLoss>();
   const command = useInvitationCommand({
     apiClient,
     userId: user.id,
@@ -191,17 +282,6 @@ export function WorkspaceMembersPage({
       setCommandLoss('permission');
     },
   });
-  const memberItems = members.data?.pages.flatMap((page) => page.items) ?? [];
-  const invitationItems =
-    invitations.data?.pages.flatMap((page) => page.items) ?? [];
-  const issuanceAvailable = invitations.data?.pages[0]?.issuanceAvailable;
-  const invitationAvailability = describeInvitationAvailability({
-    available: issuanceAvailable,
-    failed: invitations.isError,
-  });
-  const pendingInvitations = invitationItems.filter(
-    (item) => item.status === 'pending',
-  ).length;
   const losses = [
     commandLoss,
     lossOf({ query: members, notFoundIsLoss: false }),
@@ -211,6 +291,8 @@ export function WorkspaceMembersPage({
   const blocked = blockedCopy({ role: workspace.role, canRead, losses });
   if (blocked !== undefined)
     return <UnavailablePage heading="Team" {...blocked} />;
+  const view: TeamSearch = search.tab === undefined ? {} : { tab: search.tab };
+  const showsInvitations = canManage && search.tab === 'invitations';
   const memberCount = describeMemberCount(
     q,
     members.data !== undefined,
@@ -218,61 +300,66 @@ export function WorkspaceMembersPage({
     members.hasNextPage,
   );
   return (
-    <div className="flex max-w-260 flex-col gap-8">
+    <div className="list-page">
       <TeamHeader
         workspaceName={workspace.name}
         memberCount={memberCount}
         canManage={canManage}
-        invitationAvailability={invitationAvailability}
+        invitationAvailability={availability}
         onInvite={() => {
-          onSearchChange({ ...search, invite: true });
+          onSearchChange({ ...view, invite: true });
         }}
-      />
-      <Disclosure summary="Compare roles">
-        <RolesMatrix yourRole={workspace.role} />
-      </Disclosure>
-      {canManage ? (
-        <Disclosure
-          defaultOpen={search.tab === 'invitations'}
-          summary={
-            pendingInvitations === 0 ? (
-              'Invitations'
-            ) : (
-              <span className="flex flex-wrap items-center gap-2">
-                <StatusMark tone="queued">
-                  {pendingInvitations}{' '}
-                  {pluralWord(pendingInvitations, 'invitation')} pending
-                </StatusMark>
-                <span>Review</span>
-              </span>
-            )
-          }
-          appearance={{ size: 'xs' }}
-        >
-          <InvitationsPanel
-            query={invitations}
-            invitations={invitationItems}
-            command={command}
-          />
-        </Disclosure>
-      ) : null}
-      <SearchInput
-        className="w-full sm:w-85"
-        placeholder="Find a member by name or email"
-        aria-label="Find a member by name or email"
-        maxLength={WORKSPACE_PEOPLE_SEARCH_MAX_CHARACTERS}
-        value={memberSearch}
-        onChange={(event) => {
-          setMemberSearch(event.target.value);
+        onCompareRoles={() => {
+          onSearchChange({ ...view, roles: true });
         }}
+        views={
+          canManage ? (
+            <TeamViews
+              view={showsInvitations ? 'invitations' : 'members'}
+              pendingInvitations={pendingCount}
+              onChange={(next) => {
+                onSearchChange(next === 'invitations' ? { tab: next } : {});
+              }}
+            />
+          ) : null
+        }
+        filters={
+          showsInvitations ? null : (
+            <SearchInput
+              className="col-span-full w-full sm:w-85"
+              placeholder="Find a member by name or email"
+              aria-label="Find a member by name or email"
+              maxLength={WORKSPACE_PEOPLE_SEARCH_MAX_CHARACTERS}
+              value={memberSearch}
+              onChange={(event) => {
+                setMemberSearch(event.target.value);
+              }}
+            />
+          )
+        }
       />
-      <MembersPanel
-        apiClient={apiClient}
-        user={user}
-        workspace={workspace}
-        query={members}
-        members={memberItems}
-        search={q}
+      {showsInvitations ? (
+        <InvitationsPanel
+          query={invitations}
+          invitations={invitationItems}
+          command={command}
+        />
+      ) : (
+        <MembersPanel
+          apiClient={apiClient}
+          user={user}
+          workspace={workspace}
+          query={members}
+          members={memberItems}
+          search={q}
+        />
+      )}
+      <RolesDialog
+        open={search.roles ?? false}
+        yourRole={workspace.role}
+        onClose={() => {
+          onSearchChange(view);
+        }}
       />
       {canManage && (issuanceAvailable ?? false) ? (
         <InvitePeopleSheet
@@ -282,7 +369,7 @@ export function WorkspaceMembersPage({
           roles={assignableRoles(workspace.role)}
           command={command}
           onClose={() => {
-            onSearchChange(search.tab === undefined ? {} : { tab: search.tab });
+            onSearchChange(view);
           }}
         />
       ) : null}

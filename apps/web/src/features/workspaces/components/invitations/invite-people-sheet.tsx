@@ -44,7 +44,7 @@ export function InvitePeopleSheet(props: InvitePeopleSheetProps) {
         if (!next) model.close();
       }}
     >
-      <SheetContent className="w-[min(28rem,calc(100vw-1.5rem))]">
+      <SheetContent>
         <form
           noValidate
           className="flex min-h-0 flex-1 flex-col"

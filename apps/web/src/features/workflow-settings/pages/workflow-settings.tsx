@@ -59,7 +59,7 @@ function SettingsSession({
   );
   const workflow = shownData(summary);
   return (
-    <div className="flex max-w-190 flex-col gap-6 md:gap-10">
+    <div className="flex flex-col gap-6 md:gap-10">
       <header className="flex flex-col gap-2">
         <PageHeaderTitle size="section">Workflow settings</PageHeaderTitle>
         {workflow === undefined ? null : (

@@ -121,65 +121,71 @@ function describePause(
 function PauseReadProblem({
   error,
   checking,
-  side,
+  over,
   onRetry,
 }: Readonly<{
   error: unknown;
   checking: boolean;
-  side: 'below' | 'above';
+  over: 'canvas' | 'page';
   onRetry: () => void;
 }>) {
-  return (
-    <div className="relative h-0">
-      <div
-        role="status"
-        className={cn(
-          // Float above the canvas. The canvas toolbar sits at the bottom.
-          'pointer-events-auto absolute right-0 z-20 flex max-w-[calc(100%-7.5rem)] items-center sm:right-auto sm:left-1/2 sm:max-w-[calc(100vw-2rem)] sm:-translate-x-1/2 gap-2 rounded-2xl border border-border bg-card/95 py-1 pr-1.5 pl-2.5 text-xs text-muted-foreground shadow-raised backdrop-blur-sm sm:rounded-full sm:whitespace-nowrap',
-          side === 'below' ? 'top-1' : 'bottom-1',
-        )}
-      >
-        <StatusMark
-          display="mark"
-          tone={checking ? 'waiting' : 'attention'}
-          still={!checking}
-          className="max-sm:hidden"
-        />
-        <ReadRecovery
-          appearance="compact"
-          error={error}
-          resource="The workflow pause state"
-          message="Couldn’t check if triggers are paused."
-          retrying={checking}
-          retry={onRetry}
-          pendingLabel="Checking…"
-        />
-      </div>
+  const line = (
+    <div
+      role="status"
+      className={cn(
+        'pointer-events-auto z-20 mx-auto flex w-fit max-w-full items-center gap-2 rounded-2xl border border-border bg-card/95 py-1 pr-1.5 pl-2.5 text-xs text-muted-foreground shadow-raised backdrop-blur-sm sm:rounded-full',
+        over === 'canvas'
+          ? // The canvas toolbar sits at the bottom, so this stays on top,
+            // under the line that tells how the last run went.
+            'absolute inset-x-0 top-12'
+          : // A page starts with its title and controls, so this stays at
+            // the bottom, clear of a phone's navigation.
+            'fixed inset-x-3 bottom-24 md:bottom-6 md:left-24',
+      )}
+    >
+      <StatusMark
+        display="mark"
+        tone={checking ? 'waiting' : 'attention'}
+        still={!checking}
+        className="max-sm:hidden"
+      />
+      <ReadRecovery
+        appearance="compact"
+        error={error}
+        resource="The workflow pause state"
+        message="Couldn’t check if triggers are paused."
+        retrying={checking}
+        retry={onRetry}
+        pendingLabel="Checking…"
+      />
     </div>
   );
+  return over === 'canvas' ? <div className="relative h-0">{line}</div> : line;
 }
 
 /** Lost access is the person's problem; any other failure is background. */
 function ReadProblem({
   query,
-  side,
+  over,
 }: Readonly<{
   query: UseQueryResult<WorkflowAutoPauseSettings>;
-  side: 'below' | 'above';
+  over: 'canvas' | 'page';
 }>) {
   if (query.isError && isAccessLost(query.error))
     return (
-      <QueryView
-        query={query}
-        resource="The workflow pause state"
-        failure={settingsReadFailure}
-      />
+      <div className="pointer-events-auto">
+        <QueryView
+          query={query}
+          resource="The workflow pause state"
+          failure={settingsReadFailure}
+        />
+      </div>
     );
   return (
     <PauseReadProblem
       error={query.error}
       checking={query.isFetching}
-      side={side}
+      over={over}
       onRetry={() => void query.refetch()}
     />
   );
@@ -201,7 +207,7 @@ export function WorkflowPausedBanner({
   workflow,
   showReadError = true,
   showResume = true,
-  problemSide = 'below',
+  problemOver = 'canvas',
 }: Readonly<{
   apiClient: ApiClient;
   userId: string;
@@ -210,11 +216,8 @@ export function WorkflowPausedBanner({
   workflow: WorkflowSummary | undefined;
   showReadError?: boolean;
   showResume?: boolean;
-  /**
-   * Where a failed read's line floats: over the canvas below the editor's
-   * bar, or in the top margin above a hub tab.
-   */
-  problemSide?: 'below' | 'above';
+  /** What a failed read's line floats over, which decides where it sits. */
+  problemOver?: 'canvas' | 'page';
 }>) {
   const query = useQuery(
     workflowAutoPauseQueryOptions(apiClient, userId, workspace.id, workflowId),
@@ -237,16 +240,16 @@ export function WorkflowPausedBanner({
     (query.isFetching &&
       query.data === undefined &&
       query.errorUpdateCount > 0);
-  const nothingToShow =
-    (!showReadError || !readFailed) &&
-    settings?.pauseState !== 'paused' &&
-    command.problem === undefined;
-  if (nothingToShow) return null;
+  const readProblem =
+    showReadError && readFailed ? (
+      <ReadProblem query={query} over={problemOver} />
+    ) : null;
+  // The floating line stands on its own, so it takes no room in the page.
+  if (settings?.pauseState !== 'paused' && command.problem === undefined)
+    return readProblem;
   return (
     <div className="pointer-events-auto space-y-2">
-      {showReadError && readFailed ? (
-        <ReadProblem query={query} side={problemSide} />
-      ) : null}
+      {readProblem}
       <PausedStateNotice
         workspaceId={workspace.id}
         settings={settings}

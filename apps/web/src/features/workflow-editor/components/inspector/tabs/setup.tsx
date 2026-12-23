@@ -3,7 +3,10 @@ import { useInspectorSession } from '../../../hooks/inspector/use-session';
 import { GuardrailsSetup } from '../builders/guardrails-setup';
 import { RunValuesSetup } from '../run-values/setup';
 import { useScratchForm } from '../../../hooks/inspector/use-draft-field';
-import { inputMappingRowsFor } from '../../../model/inspector/input-mappings/draft';
+import {
+  inputMappingRowsFor,
+  nodeUsesRunInputDirectly,
+} from '../../../model/inspector/input-mappings/draft';
 import { describeMappingSource } from '../../../model/inspector/mapping-summary';
 import { StepRetrySetup } from '../retries/setup';
 
@@ -28,8 +31,9 @@ import { RuleHeading } from '@/components/patterns/lists/rule-heading';
 import { Button } from '@/components/ui/button';
 import { FieldGroup } from '@/components/ui/field';
 import {
+  hasNothingToSet,
+  ownSetupOf,
   schemaFields,
-  schemaPropertyCount,
 } from '../../../model/inspector/draft';
 import { stepTitle } from '../../../model/graph/step-title';
 import { readParallelBranches } from '../../../model/inspector/setup-builders';
@@ -93,14 +97,7 @@ function CatalogSetupTab({
   const onlyJson = definition === undefined;
   const showJson = onlyJson || jsonMode;
   const agent = node.definition.key === AGENT_STEP.key;
-  // A step whose schema has nothing to set (Condition, say) is decided by
-  // its inputs: point there instead of offering an empty JSON object.
-  const nothingToSet =
-    !onlyJson &&
-    scheduleSchema === undefined &&
-    fields.length === 0 &&
-    Object.keys(node.config).length === 0 &&
-    schemaPropertyCount(definition.configSchema) === 0;
+  const nothingToSet = hasNothingToSet(node, definition);
   return (
     <FieldGroup className="gap-4">
       {agent && !showJson ? (
@@ -282,7 +279,8 @@ function withStepChoices(
 
 function PrimarySetup(props: SetupTabProps) {
   const { definitions, callScope } = useInspectorSession();
-  if (props.node.definition.key === 'core.run_values')
+  const own = ownSetupOf(props.node);
+  if (own === 'run-values')
     return (
       <RunValuesSetup
         definitions={definitions}
@@ -292,7 +290,7 @@ function PrimarySetup(props: SetupTabProps) {
         variableScope={callScope}
       />
     );
-  if (props.node.definition.key === 'core.condition')
+  if (own === 'condition')
     return (
       <ConditionSetup
         node={props.node}
@@ -302,7 +300,7 @@ function PrimarySetup(props: SetupTabProps) {
         onOpenInputs={props.onOpenInputs}
       />
     );
-  if (props.node.definition.key === 'core.call')
+  if (own === 'call')
     return (
       <FieldGroup className="gap-4">
         <CallTargetField
@@ -327,6 +325,12 @@ function CatalogFields({
   mode: Readonly<{ nothingToSet: boolean; showJson: boolean }>;
 }>) {
   const { node, definition, form, graph, onOpenInputs } = context;
+  if (mode.nothingToSet && nodeUsesRunInputDirectly(node.definition))
+    return (
+      <p className="text-sm text-muted-foreground">
+        Nothing to set up. A run starts here with the input it’s given.
+      </p>
+    );
   if (mode.nothingToSet)
     return (
       <div className="flex flex-col items-start gap-1.5 text-sm text-muted-foreground">

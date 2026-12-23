@@ -140,7 +140,13 @@ export function PublicationControls({
     policy: policy.data,
     savedDraftCurrent,
     unchangedVersionNumber,
-    versionLabel,
+    // Until the first check says whether anything changed, the button must
+    // not promise a new version.
+    versionLabel:
+      publication.validation === undefined &&
+      publication.validationError === undefined
+        ? undefined
+        : versionLabel,
     emptyReason: emptyHint?.label,
     retry: publication.publishRecoveryPending
       ? (publication.recoveryCommand ?? 'publish')
@@ -180,9 +186,7 @@ export function PublicationControls({
     <>
       <PublishButton
         label={action.label}
-        {...(action.compactLabel === undefined
-          ? {}
-          : { compactLabel: action.compactLabel })}
+        shortLabel={action.shortLabel}
         blockedReason={action.blockedReason}
         onClick={open}
       />

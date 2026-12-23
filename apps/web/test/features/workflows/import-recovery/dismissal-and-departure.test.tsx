@@ -55,7 +55,7 @@ describe('Import recovery across dialog dismissal and departure', () => {
     });
     expect(attempts).toHaveLength(1);
     await event.click(retry);
-    await screen.findByRole('button', { name: 'Open imported workflow' });
+    await screen.findByRole('button', { name: 'Open workflow' });
     expect(attempts).toHaveLength(2);
     expect(attempts[1]).toEqual(attempts[0]);
   });
@@ -122,7 +122,7 @@ describe('Import recovery across dialog dismissal and departure', () => {
       screen.queryByRole('button', { name: 'Retry exact import' }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: 'Open imported workflow' }),
+      screen.queryByRole('button', { name: 'Open workflow' }),
     ).not.toBeInTheDocument();
     expect(onCreated).not.toHaveBeenCalled();
     expect(posted).toBe(1);
@@ -164,11 +164,11 @@ describe('Import recovery across dialog dismissal and departure', () => {
     await event.click(
       await screen.findByRole('button', { name: 'Retry exact import' }),
     );
-    await screen.findByRole('button', { name: 'Open imported workflow' });
+    await screen.findByRole('button', { name: 'Open workflow' });
     expect(attempts[1]).toEqual(attempts[0]);
     await event.click(screen.getByRole('button', { name: 'Close' }));
     await event.click(screen.getByRole('button', { name: 'Import workflow…' }));
-    await screen.findByRole('button', { name: 'Open imported workflow' });
+    await screen.findByRole('button', { name: 'Open workflow' });
     expect(attempts).toHaveLength(2);
     const settledUnload = new Event('beforeunload', { cancelable: true });
     window.dispatchEvent(settledUnload);
@@ -230,7 +230,7 @@ describe('Import recovery across dialog dismissal and departure', () => {
       expect(onCreated).not.toHaveBeenCalled();
       expect(posted).toBe(1);
       expect(
-        screen.queryByRole('button', { name: 'Open imported workflow' }),
+        screen.queryByRole('button', { name: 'Open workflow' }),
       ).not.toBeInTheDocument();
     },
   );
@@ -286,7 +286,7 @@ describe('Import recovery across dialog dismissal and departure', () => {
       screen.queryByRole('button', { name: 'Retry exact import' }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: 'Open imported workflow' }),
+      screen.queryByRole('button', { name: 'Open workflow' }),
     ).not.toBeInTheDocument();
     expect(onCreated).not.toHaveBeenCalled();
     expect(posted).toBe(1);

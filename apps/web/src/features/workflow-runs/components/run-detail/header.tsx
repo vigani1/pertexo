@@ -63,6 +63,10 @@ function RunLiveIndicator({
 type RunHeaderProps = Readonly<{
   run: WorkflowRunReadSummary;
   sentence: string;
+  /** Why it failed, right under the title that says where. */
+  failure: ReactNode;
+  /** Asks the assistant why a failed run failed. */
+  explanation: ReactNode;
   failedSteps: readonly RunTimelineRow[] | undefined;
   nowMs: number;
   versionNumber: number | undefined;
@@ -85,6 +89,8 @@ type RunHeaderProps = Readonly<{
 export function RunHeader({
   run,
   sentence,
+  failure,
+  explanation,
   failedSteps,
   nowMs,
   versionNumber,
@@ -153,19 +159,12 @@ export function RunHeader({
       <RunCore status={run.status} />
       <div className="min-w-0 flex-1 md:min-w-[min(100%,18rem)]">
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-          {can('workflow:read') ? (
-            <Link
-              to="/w/$workspaceId/workflows/$workflowId"
-              params={{ workspaceId: workspace.id, workflowId: run.workflowId }}
-              className="max-w-full min-w-0 truncate font-medium hover:text-foreground"
-            >
-              {name}
-            </Link>
-          ) : (
-            <span className="max-w-full min-w-0 truncate font-medium">
-              {name}
-            </span>
-          )}
+          <RunWorkflowName
+            name={name}
+            workspaceId={workspace.id}
+            workflowId={run.workflowId}
+            canOpen={can('workflow:read')}
+          />
           <CopyButton
             value={run.id}
             display={shortRunId(run.id)}
@@ -198,13 +197,17 @@ export function RunHeader({
         />
         <RunHeaderNotices run={run} />
       </div>
-      <RecoverySection
-        steps={failedSteps}
-        actions={actions}
-        canCheckRetry={canRetry}
-        canReplay={canReplay}
-        compact={compact}
-      />
+      <div className="flex w-full basis-full flex-col gap-5 md:gap-7">
+        {failure}
+        <RecoverySection
+          steps={failedSteps}
+          actions={actions}
+          explanation={explanation}
+          canCheckRetry={canRetry}
+          canReplay={canReplay}
+          compact={compact}
+        />
+      </div>
       {can('run:replay') ? (
         <ReplayRunDialog
           key={`${userId}:${workspace.id}:${run.id}`}
@@ -230,6 +233,33 @@ export function RunHeader({
         />
       ) : null}
     </header>
+  );
+}
+
+/** The run's workflow, linked for people who can open it. */
+function RunWorkflowName({
+  name,
+  workspaceId,
+  workflowId,
+  canOpen,
+}: Readonly<{
+  name: string;
+  workspaceId: string;
+  workflowId: string;
+  canOpen: boolean;
+}>) {
+  if (!canOpen)
+    return (
+      <span className="max-w-full min-w-0 truncate font-medium">{name}</span>
+    );
+  return (
+    <Link
+      to="/w/$workspaceId/workflows/$workflowId"
+      params={{ workspaceId, workflowId }}
+      className="max-w-full min-w-0 truncate font-medium hover:text-foreground"
+    >
+      {name}
+    </Link>
   );
 }
 
@@ -268,12 +298,14 @@ function RunHeaderNotices({ run }: Readonly<{ run: WorkflowRunReadSummary }>) {
 function RecoverySection({
   steps,
   actions,
+  explanation,
   canCheckRetry,
   canReplay,
   compact,
 }: Readonly<{
   steps: RunHeaderProps['failedSteps'];
   actions: ReactNode;
+  explanation: ReactNode;
   canCheckRetry: boolean;
   canReplay: boolean;
   compact: boolean;
@@ -283,6 +315,7 @@ function RecoverySection({
     <RecoverySummary
       rows={steps}
       actions={actions}
+      explanation={explanation}
       canCheckRetry={canCheckRetry}
       canReplay={canReplay}
       compact={compact}

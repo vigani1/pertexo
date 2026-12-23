@@ -64,8 +64,11 @@ for (const initialRead of ['success', 'failure'] as const) {
     await page.goto(`/w/${workspaceId}/runs/${firstRunId}`);
     await page.getByRole('button', { name: 'Replay', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Replay this run' });
-    await expect(dialog).toHaveAttribute('data-side', 'right');
-    expect((await dialog.boundingBox())?.width).toBe(375);
+    // A centred window that keeps a margin at each side of a phone.
+    const frame = await dialog.boundingBox();
+    expect(frame?.width).toBeGreaterThan(320);
+    expect(frame?.x).toBeGreaterThanOrEqual(12);
+    expect((frame?.x ?? 0) + (frame?.width ?? 0)).toBeLessThanOrEqual(375 - 12);
     const editor = dialog.getByLabel('Replay input (JSON)');
     const submit = dialog.getByRole('button', { name: 'Replay run' });
     const replacement = '{"incident":"INC-42"}';
@@ -153,11 +156,9 @@ if (capture !== undefined) {
         await expect(
           drawer.getByRole('button', { name: 'Replay run' }),
         ).toBeEnabled();
-        await expect(drawer).toHaveAttribute('data-side', 'right');
         const frame = await drawer.boundingBox();
         if (frame === null) throw new Error('Replay drawer must be visible');
-        if (width < 600) expect(frame.width).toBe(width);
-        else expect(width - (frame.x + frame.width)).toBeCloseTo(12);
+        expect(frame.x * 2 + frame.width).toBeCloseTo(width, 0);
         await mkdir(capture, { recursive: true });
         await page.evaluate(() => document.fonts.ready);
         await page.screenshot({

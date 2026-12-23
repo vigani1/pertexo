@@ -25,16 +25,11 @@ import {
 } from '../workflow/hub/routes';
 import {
   alertsRedirectRoute,
-  requestsRoute,
-  requestDetailRoute,
   memberFormRoute,
-  approvalsRoute,
-  approvalDetailRoute,
   publicationReviewRoute,
   dataTablesRoute,
   dataTableDetailRoute,
   connectionsRoute,
-  inboxRoute,
   runDetailRoute,
   runsRoute,
   shellCatchAllRoute,
@@ -43,6 +38,13 @@ import {
   workspaceScopeRoute,
   workspaceShellRoute,
 } from '../workspace/routes';
+import {
+  approvalDetailRoute,
+  approvalsRoute,
+  inboxRoute,
+  requestDetailRoute,
+  requestsRoute,
+} from '../workspace/waiting-routes';
 import { homeRoute } from '../workspace/home/route';
 import {
   alertsRoute,

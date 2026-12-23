@@ -35,8 +35,11 @@ export function SettingsGroup({
 }
 
 /**
- * One setting in a group, or a standalone setting with its own rule heading.
- * The action sits beside its name when there is room, above the editor.
+ * One setting in a group, or a standalone section with its own rule heading.
+ * The words stand on the left. What changes the setting stands on the right:
+ * an `action` at the edge, or fields as `children` that fill their column.
+ * A `section` holds lists and charts, so its children take the full width;
+ * `section-fields` is a section that holds one form.
  */
 export function SettingRow({
   title,
@@ -50,48 +53,72 @@ export function SettingRow({
   description?: ReactNode;
   action?: ReactNode;
   children?: ReactNode;
-  layout?: 'row' | 'section';
+  layout?: 'row' | 'section' | 'section-fields';
   className?: string;
 }>) {
   const headingId = useId();
-  const standalone = layout === 'section';
+  const standalone = layout !== 'row';
+  const beside =
+    layout === 'section-fields' ||
+    (layout === 'row' && action === undefined && children !== undefined);
+  const words =
+    description === undefined ? null : (
+      <div className="max-w-prose text-meta text-muted-foreground">
+        {description}
+      </div>
+    );
   const section = (
     <section
       aria-labelledby={headingId}
-      className={cn(
-        'grid min-w-0 items-start gap-x-4 gap-y-1',
-        action === undefined
-          ? 'grid-cols-1'
-          : 'grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto]',
-        standalone && 'py-4',
-        className,
-      )}
+      className={cn('@container min-w-0', standalone && 'py-4', className)}
     >
-      <div className="flex min-w-0 flex-col gap-1">
-        {standalone ? (
-          <RuleHeading id={headingId}>{title}</RuleHeading>
-        ) : (
-          <h3
-            id={headingId}
-            className="text-lead font-semibold wrap-break-word"
-          >
-            {title}
-          </h3>
+      {layout === 'section-fields' ? (
+        <RuleHeading id={headingId} className="mb-3">
+          {title}
+        </RuleHeading>
+      ) : null}
+      <div
+        className={cn(
+          'grid min-w-0 items-start gap-x-4 gap-y-1',
+          beside &&
+            '@2xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @2xl:gap-x-12',
+          action !== undefined &&
+            // A section's action ends its rule heading at every width.
+            (standalone
+              ? 'grid-cols-[minmax(0,1fr)_auto]'
+              : 'sm:grid-cols-[minmax(0,1fr)_auto]'),
         )}
-        {description === undefined ? null : (
-          <div className="text-meta text-muted-foreground">{description}</div>
+      >
+        <div className="flex min-w-0 flex-col gap-1">
+          {layout === 'section' ? (
+            <RuleHeading id={headingId}>{title}</RuleHeading>
+          ) : null}
+          {layout === 'row' ? (
+            <h3
+              id={headingId}
+              className="text-lead font-semibold wrap-break-word"
+            >
+              {title}
+            </h3>
+          ) : null}
+          {words}
+        </div>
+        {action === undefined ? null : (
+          <div className="flex min-w-0 flex-wrap items-center gap-2 sm:justify-end">
+            {action}
+          </div>
+        )}
+        {children === undefined ? null : (
+          <div
+            className={cn(
+              'flex min-w-0 flex-col gap-4 pt-2',
+              beside ? '@2xl:pt-0' : 'col-span-full',
+            )}
+          >
+            {children}
+          </div>
         )}
       </div>
-      {action === undefined ? null : (
-        <div className="flex min-w-0 flex-wrap items-center gap-2 sm:justify-end">
-          {action}
-        </div>
-      )}
-      {children === undefined ? null : (
-        <div className="col-span-full flex min-w-0 flex-col gap-4 pt-2">
-          {children}
-        </div>
-      )}
     </section>
   );
   return standalone ? (
@@ -100,5 +127,16 @@ export function SettingRow({
     <Row lift="none" className="py-4">
       {section}
     </Row>
+  );
+}
+
+/** A setting form's buttons, ending where every row's action ends. */
+export function SettingActions({
+  children,
+}: Readonly<{ children: ReactNode }>) {
+  return (
+    <div className="flex flex-wrap items-center justify-end gap-2">
+      {children}
+    </div>
   );
 }

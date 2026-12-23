@@ -82,25 +82,27 @@ export function ScheduleCard({
       state={
         <>
           <StatusMark tone={state.tone}>{state.label}</StatusMark>
-          {outcome === undefined ? null : (
-            <StatusMark tone={outcome.tone} still>
-              {outcome.label}
-            </StatusMark>
-          )}
-          {latestAt === null ? (
-            <span className="text-meta text-subtle-foreground">
-              Not run yet
-            </span>
-          ) : (
-            <time
-              dateTime={latestAt}
-              title={formatDateTime(latestAt)}
-              aria-label={`Latest scheduled occurrence ${formatDateTime(latestAt)}`}
-              className="font-mono text-meta text-subtle-foreground"
-            >
-              {formatShortTime(latestAt)}
-            </time>
-          )}
+          <span className="flex flex-wrap items-center gap-x-2">
+            {outcome === undefined ? null : (
+              <StatusMark tone={outcome.tone} still>
+                {outcome.label}
+              </StatusMark>
+            )}
+            {latestAt === null ? (
+              <span className="text-meta text-subtle-foreground">
+                Not run yet
+              </span>
+            ) : (
+              <time
+                dateTime={latestAt}
+                title={formatDateTime(latestAt)}
+                aria-label={`Latest scheduled occurrence ${formatDateTime(latestAt)}`}
+                className="font-mono text-meta text-subtle-foreground"
+              >
+                {formatShortTime(latestAt)}
+              </time>
+            )}
+          </span>
         </>
       }
       control={

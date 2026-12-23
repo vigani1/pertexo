@@ -34,7 +34,7 @@ export function RowsToolbar({
         <ProgressIconButton
           type="button"
           variant="ghost"
-          size="icon-sm"
+          size="icon"
           label="Refresh rows"
           pending={refreshing}
           onClick={onRefresh}
@@ -44,7 +44,6 @@ export function RowsToolbar({
           <Button
             type="button"
             variant="outline"
-            size="sm"
             onClick={() => {
               onCreate.importCsv();
             }}
@@ -58,7 +57,6 @@ export function RowsToolbar({
           <Button
             type="button"
             variant="outline"
-            size="sm"
             onClick={() => {
               onCreate.addRow();
             }}

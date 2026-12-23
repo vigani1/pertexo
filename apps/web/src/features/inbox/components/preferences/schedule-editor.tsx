@@ -23,6 +23,7 @@ import {
   SelectContent,
   SelectItem,
 } from '@/components/ui/select';
+import { SettingActions } from '@/components/patterns/settings/row';
 import { NotificationSaveFeedback } from './feedback';
 function initial(snapshot: NoticePreferencesResponse, target: Target) {
   const value = target === 'personal' ? snapshot : snapshot.defaults;
@@ -37,10 +38,13 @@ export function NotificationScheduleEditor({
   scope,
   snapshot,
   target,
+  hint,
 }: {
   scope: WorkspaceApiScope;
   snapshot: NoticePreferencesResponse;
   target: Target;
+  /** What the choice means, under its field. */
+  hint: string;
 }) {
   const cache = useQueryClient();
   const id = useId();
@@ -109,7 +113,7 @@ export function NotificationScheduleEditor({
   });
   return (
     <form
-      className="flex max-w-xl flex-col gap-4"
+      className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
         const parsed = noticePreferencesRequestSchema.safeParse({
@@ -133,6 +137,7 @@ export function NotificationScheduleEditor({
       ) : null}
       <NotificationScheduleFields
         id={id}
+        hint={hint}
         items={items}
         draft={draft}
         disabled={locked}
@@ -153,7 +158,10 @@ export function NotificationScheduleEditor({
       <NotificationScheduleActions
         pending={command.pending}
         saveDisabled={
-          locked || unavailable || serverRevision !== draft.baseRevision
+          locked ||
+          unavailable ||
+          (!changed && command.error === undefined) ||
+          serverRevision !== draft.baseRevision
         }
         reloadVisible={changed || stale}
         reloadDisabled={locked}
@@ -167,6 +175,7 @@ export function NotificationScheduleEditor({
 
 function NotificationScheduleFields({
   id,
+  hint,
   items,
   draft,
   disabled,
@@ -175,6 +184,7 @@ function NotificationScheduleFields({
   onChange,
 }: Readonly<{
   id: string;
+  hint: string;
   items: readonly Readonly<{ value: string; label: string }>[];
   draft: ReturnType<typeof initial>;
   disabled: boolean;
@@ -184,7 +194,11 @@ function NotificationScheduleFields({
 }>) {
   return (
     <fieldset disabled={disabled} className="contents">
-      <LabelledField id={`${id}-mode`} label="Email frequency">
+      <LabelledField
+        id={`${id}-mode`}
+        label="Email frequency"
+        description={hint}
+      >
         {(control) => (
           <Select
             items={items}
@@ -193,7 +207,7 @@ function NotificationScheduleFields({
               if (value !== null) onChange({ mode: value });
             }}
           >
-            <SelectTrigger {...control}>
+            <SelectTrigger {...control} className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -274,10 +288,7 @@ function NotificationScheduleActions({
   onReload: () => void;
 }>) {
   return (
-    <div className="flex flex-wrap gap-2">
-      <Button type="submit" disabled={saveDisabled}>
-        {pending ? 'Saving…' : 'Save choices'}
-      </Button>
+    <SettingActions>
       {reloadVisible ? (
         <Button
           type="button"
@@ -288,6 +299,9 @@ function NotificationScheduleActions({
           {reloadPending ? 'Loading…' : reloadLabel}
         </Button>
       ) : null}
-    </div>
+      <Button type="submit" variant="outline" disabled={saveDisabled}>
+        {pending ? 'Saving…' : 'Save choices'}
+      </Button>
+    </SettingActions>
   );
 }

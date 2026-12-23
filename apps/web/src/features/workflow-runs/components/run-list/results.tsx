@@ -64,7 +64,9 @@ export function RunResults({
 
   const oldest = runs.at(-1);
   const visible = filterRunsByTrigger(runs, search.trigger);
-  const refreshing = query.isRefetching && !query.isFetchingNextPage;
+  const refreshing =
+    query.isPlaceholderData ||
+    (query.isRefetching && !query.isFetchingNextPage);
   const empty = hasRunFilters(search) ? (
     <NoMatchingRuns
       partial={search.trigger !== undefined && query.hasNextPage}
@@ -120,7 +122,7 @@ export function RunResults({
           <LoadMore
             subject="runs"
             hasNextPage={query.hasNextPage}
-            loading={query.isFetchingNextPage}
+            loading={query.isFetchingNextPage || query.isPlaceholderData}
             failed={query.isFetchNextPageError}
             error={query.error}
             onLoadMore={() => void query.fetchNextPage()}

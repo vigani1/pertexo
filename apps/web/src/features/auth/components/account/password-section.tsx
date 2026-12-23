@@ -5,6 +5,7 @@ import {
   Sheet,
   SheetContent,
   SheetBody,
+  SheetClose,
   SheetFooter,
   SheetHeader,
   SheetDescription,
@@ -83,7 +84,6 @@ export function AccountPasswordSection({
 
   return (
     <SettingRow
-      layout="section"
       title="Password"
       description={description}
       action={
@@ -96,10 +96,10 @@ export function AccountPasswordSection({
             setOpen(next);
           }}
         >
-          <SheetTrigger render={<Button variant="outline" size="sm" />}>
+          <SheetTrigger render={<Button variant="outline" />}>
             {title}
           </SheetTrigger>
-          <SheetContent closeLabel="Dismiss drawer" closeDisabled={pending}>
+          <SheetContent closeDisabled={pending}>
             <SheetHeader>
               <SheetTitle>{title}</SheetTitle>
               <SheetDescription>{description}</SheetDescription>
@@ -156,6 +156,13 @@ export function AccountPasswordSection({
                 )}
               </SheetBody>
               <SheetFooter>
+                <SheetClose
+                  render={
+                    <Button type="button" variant="ghost" disabled={pending} />
+                  }
+                >
+                  Cancel
+                </SheetClose>
                 <ProgressButton
                   type="submit"
                   variant="primary"

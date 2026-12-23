@@ -54,7 +54,7 @@ export function TaskRow({
       selected={selected}
       transition="none"
       className={cn(
-        'group/row grid-cols-[1.25rem_minmax(0,1fr)] items-start gap-x-3 gap-y-1.5 px-3 py-2.5',
+        'group/row grid-cols-[1.25rem_minmax(0,1fr)] items-start gap-x-3 gap-y-1.5',
         !inDetail && 'sm:grid-cols-[1.25rem_minmax(0,1fr)_auto]',
       )}
     >
@@ -142,7 +142,7 @@ function TaskTime({
     <time
       dateTime={when}
       title={formatDateTime(when)}
-      className="font-mono text-xs text-subtle-foreground"
+      className="font-mono text-xs leading-5 text-subtle-foreground"
     >
       {waiting
         ? `expires ${formatRelativeTime(when, nowMs, 'long')}`

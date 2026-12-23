@@ -33,18 +33,17 @@ export function publicationAction({
     unchangedVersionNumber === undefined
       ? undefined
       : unchangedLabel(unchangedVersionNumber);
-  let label =
+  const publish =
     versionLabel === undefined ? 'Publish' : `Publish ${versionLabel}`;
-  if (reviewRequired) label = 'Request review';
-  if (unchanged !== undefined) label = unchanged;
-  if (pendingReviewId !== undefined) label = 'Review requested';
+  let words = { label: publish, shortLabel: publish };
+  if (reviewRequired) words = { label: 'Request review', shortLabel: 'Review' };
+  if (unchanged !== undefined)
+    words = { label: unchanged, shortLabel: 'Published' };
+  if (pendingReviewId !== undefined)
+    words = { label: 'Review requested', shortLabel: 'In review' };
   return {
-    label,
+    ...words,
     pendingReviewId,
-    compactLabel:
-      unchanged !== undefined && pendingReviewId === undefined
-        ? 'Already live'
-        : undefined,
     blockedReason:
       pendingReviewId === undefined ? (unchanged ?? emptyReason) : undefined,
     mode: retry ?? (reviewRequired ? 'review' : 'publish'),

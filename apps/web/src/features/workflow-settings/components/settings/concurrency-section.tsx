@@ -8,7 +8,7 @@ import type {
   WorkflowConcurrencySettings,
 } from '@pertexo/contracts';
 import { SettingDetails } from './details';
-import { SettingRow } from '@/components/patterns/settings/row';
+import { SettingActions, SettingRow } from '@/components/patterns/settings/row';
 import { LabelledField } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Notice } from '@/components/patterns/notices/inline-notice';
@@ -21,7 +21,6 @@ import { concurrencyQueryOptions } from '../../data/concurrency.queries';
 import { useConcurrencyCommand } from '../../data/mutations/use-concurrency-command';
 import { QueryView } from '@/components/patterns/states/query-view';
 import { settingsReadFailure } from '../settings-read-failure';
-import { shownData } from '@/lib/api/error-copy';
 import { formatCount } from '@/lib/format/count';
 type Scope = Readonly<{
   apiClient: ApiClient;
@@ -67,11 +66,15 @@ function ConcurrencyEditor({
       overflow: 'queue' | 'skip';
     }>
   >();
+  const storedLimit = settings.limit === null ? '' : String(settings.limit);
   const current = draft ?? {
-    value: settings.limit === null ? '' : String(settings.limit),
+    value: storedLimit,
     revision: settings.revision,
     overflow: settings.overflow,
   };
+  const changed =
+    current.value.trim() !== storedLimit ||
+    current.overflow !== settings.overflow;
   const validation = useFieldValidation<'limit'>();
   const command = useConcurrencyCommand(
     scope.apiClient,
@@ -105,62 +108,62 @@ function ConcurrencyEditor({
   }
   return (
     <form
-      className="grid w-full min-w-0 grid-cols-[5.5rem_minmax(0,1fr)] items-start gap-2 sm:w-56"
+      className="flex min-w-0 flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
         void submit();
       }}
     >
-      <LabelledField
-        id="workflow-concurrency-limit"
-        label={<span className="sr-only">Runs at once</span>}
-        error={validation.error('limit')}
-      >
-        {(control) => (
-          <Input
-            {...control}
-            ref={validation.register('limit')}
-            name="concurrencyLimit"
-            inputMode="numeric"
-            placeholder="No limit"
-            autoComplete="off"
-            value={current.value}
-            disabled={command.pending}
-            onChange={(event) => {
-              setDraft({
-                value: event.target.value,
-                revision: current.revision,
-                overflow: current.overflow,
-              });
-              validation.change(
-                'limit',
-                limitError(event.target.value, settings),
-              );
-            }}
-          />
-        )}
-      </LabelledField>
-      <OverflowPicker
-        value={current.overflow}
-        disabled={command.pending}
-        onChange={(overflow) => {
-          setDraft({ ...current, overflow });
-        }}
-      />
-      <div className="col-span-full">
+      <div className="grid items-start gap-4 sm:grid-cols-2">
+        <LabelledField
+          id="workflow-concurrency-limit"
+          label="Limit"
+          error={validation.error('limit')}
+        >
+          {(control) => (
+            <Input
+              {...control}
+              ref={validation.register('limit')}
+              name="concurrencyLimit"
+              inputMode="numeric"
+              placeholder="No limit"
+              autoComplete="off"
+              value={current.value}
+              disabled={command.pending}
+              onChange={(event) => {
+                setDraft({
+                  value: event.target.value,
+                  revision: current.revision,
+                  overflow: current.overflow,
+                });
+                validation.change(
+                  'limit',
+                  limitError(event.target.value, settings),
+                );
+              }}
+            />
+          )}
+        </LabelledField>
+        <OverflowPicker
+          value={current.overflow}
+          disabled={command.pending}
+          onChange={(overflow) => {
+            setDraft({ ...current, overflow });
+          }}
+        />
+      </div>
+      <ConcurrencyProblem command={command} />
+      <SettingActions>
         <ProgressButton
           type="submit"
           variant="outline"
           pending={command.pending}
           pendingLabel="Saving…"
-          disabled={false}
+          disabled={!changed && command.problem === undefined}
         >
           Save concurrency limit
         </ProgressButton>
-      </div>
-      <div className="col-span-full empty:hidden">
-        <ConcurrencyProblem command={command} />
-      </div>
+      </SettingActions>
     </form>
   );
 }
@@ -196,9 +199,11 @@ function limitSummary(settings: WorkflowConcurrencySettings) {
 }
 function ConcurrencyPolicy({
   settings,
+  scope,
   canUpdate,
 }: Readonly<{
   settings: WorkflowConcurrencySettings;
+  scope: Scope;
   canUpdate: boolean;
 }>) {
   return (
@@ -211,6 +216,11 @@ function ConcurrencyPolicy({
               ? null
               : ' Your role or the workspace’s state doesn’t allow changing it.'}
           </>
+        }
+        editor={
+          canUpdate ? (
+            <ConcurrencyEditor settings={settings} scope={scope} />
+          ) : undefined
         }
         rules={
           <>
@@ -264,7 +274,6 @@ export function ConcurrencySection(scope: Scope) {
     ),
     enabled: canRead,
   });
-  const settings = shownData(query);
   const canUpdate =
     scope.workspace.status === 'active' &&
     scope.workspace.capabilities.includes('workflow:update');
@@ -272,11 +281,6 @@ export function ConcurrencySection(scope: Scope) {
     <SettingRow
       title="Runs at once"
       description="How many runs of this workflow can go at once."
-      action={
-        settings !== undefined && canUpdate ? (
-          <ConcurrencyEditor settings={settings} scope={scope} />
-        ) : undefined
-      }
     >
       {canRead ? (
         <QueryView
@@ -285,7 +289,11 @@ export function ConcurrencySection(scope: Scope) {
           failure={settingsReadFailure}
         >
           {(settings) => (
-            <ConcurrencyPolicy settings={settings} canUpdate={canUpdate} />
+            <ConcurrencyPolicy
+              settings={settings}
+              scope={scope}
+              canUpdate={canUpdate}
+            />
           )}
         </QueryView>
       ) : (

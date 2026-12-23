@@ -74,9 +74,12 @@ export function WorkspaceCommandPalette({
   const places = workspacePlaces({ workspace, navigate });
 
   const searchQuery = typed === '' ? workflows : found;
-  const shown = (shownData(searchQuery)?.pages ?? []).flatMap((page) =>
-    page.items.map((item) => ('workflow' in item ? item.workflow : item)),
-  );
+  const shown = (shownData(searchQuery)?.pages ?? [])
+    .flatMap((page) =>
+      page.items.map((item) => ('workflow' in item ? item.workflow : item)),
+    )
+    // An archived workflow is found by searching, never suggested.
+    .filter((item) => typed !== '' || item.lifecycleStatus !== 'archived');
   const workflowItems: CommandItem[] = shown.map((workflow) => ({
     id: `workflow-${workflow.id}`,
     label: workflow.name,
@@ -157,7 +160,7 @@ export function WorkspaceCommandPalette({
         }}
       />
       <Sheet open={themeOpen} onOpenChange={setThemeOpen}>
-        <SheetContent closeLabel="Dismiss drawer">
+        <SheetContent>
           <SheetHeader>
             <SheetTitle>Switch theme</SheetTitle>
             <SheetDescription>

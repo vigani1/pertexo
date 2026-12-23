@@ -6,7 +6,12 @@ import { Link } from '@tanstack/react-router';
 import type { ComponentProps, MouseEvent, ReactNode } from 'react';
 import { ArrowRightIcon } from 'lucide-react';
 import { TaskDetailsLine } from '@/features/pending-tasks/pending-tasks-views.public';
-import { MarkReadAction, NoticeAction, NoticeFrame } from './thread-frame';
+import {
+  MarkReadAction,
+  NoticeAction,
+  NoticeFrame,
+  ReadActionSpace,
+} from './thread-frame';
 import { noticeLinkClass } from './notice-link';
 import { InboxThreadRow } from './row';
 const labels = {
@@ -179,6 +184,15 @@ export function NoticeThreadRow(
       {...(summary === undefined ? {} : { summary })}
       actions={
         <>
+          {thread.unread ? (
+            <MarkReadAction
+              title={title}
+              marking={props.marking}
+              onRead={props.onRead}
+            />
+          ) : (
+            <ReadActionSpace />
+          )}
           <NoticeAction
             label={actionNames[thread.noticeKind]}
             name={actionNames[thread.noticeKind]}
@@ -192,13 +206,6 @@ export function NoticeThreadRow(
           >
             <ArrowRightIcon aria-hidden="true" />
           </NoticeAction>
-          {thread.unread ? (
-            <MarkReadAction
-              title={title}
-              marking={props.marking}
-              onRead={props.onRead}
-            />
-          ) : null}
         </>
       }
       status={{

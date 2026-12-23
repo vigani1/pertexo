@@ -1,15 +1,16 @@
 import { RunCountSnapshot } from '../components/run-count';
 import { runStatisticsQueryOptions } from '../data/statistics.queries';
-import { Disclosure } from '@/components/ui/disclosure';
 import type {
   WorkflowSummary,
   AccessibleWorkspace,
   UserProfileResponse,
 } from '@pertexo/contracts';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import {
   PageHeader,
+  PageHeaderActions,
+  PageHeaderDescription,
   PageHeaderMeta,
   PageHeaderTitle,
 } from '@/components/patterns/page-header';
@@ -19,10 +20,7 @@ import {
 } from '@/features/workflows/workflows-queries.public';
 import type { ApiClient } from '@/lib/api/client';
 import { shownData } from '@/lib/api/error-copy';
-import {
-  RunFilters,
-  RunTriggerFilter,
-} from '../components/run-filters/controls';
+import { RunFilters } from '../components/run-filters/controls';
 import { WorkflowPicker } from '../components/run-filters/workflow-picker';
 import { NoRunsYet, RunsForbidden } from '../components/run-list/states';
 import { RunResults } from '../components/run-list/results';
@@ -115,43 +113,42 @@ export function RunHistoryPage({
     search.workflowId === undefined ? undefined : selected.data?.name;
   const shownStatistics = shownData(statistics);
 
-  const historyOptions = (
-    <Disclosure summary="History options">
-      <div className="flex flex-wrap items-center gap-3">
-        <RunTriggerFilter search={search} onSearchChange={onSearchChange} />
-        {shownStatistics === undefined ? null : (
-          <RunCountSnapshot statistics={shownStatistics} />
-        )}
-        <RunsToolbar
-          live={live}
-          onLiveChange={setLive}
-          view={search.view ?? 'list'}
-          onViewChange={(view) => {
-            onSearchChange(withRunView(search, view));
-          }}
-        />
-      </div>
-    </Disclosure>
-  );
-  function runsHeader(dateControls?: ReactNode) {
-    return (
-      <PageHeader>
-        <div className="min-w-0">
-          <PageHeaderTitle>Runs</PageHeaderTitle>
-          <PageHeaderMeta>
-            Every workflow in {workspace.name}, newest first
+  const header = (
+    <PageHeader>
+      <div className="min-w-0">
+        <PageHeaderTitle>Runs</PageHeaderTitle>
+        <PageHeaderDescription>
+          Every workflow in {workspace.name}, newest first.
+        </PageHeaderDescription>
+        {canRead ? (
+          // Holds its line while the counts load, so nothing below moves.
+          <PageHeaderMeta className="min-h-4">
+            {shownStatistics === undefined ? null : (
+              <RunCountSnapshot statistics={shownStatistics} />
+            )}
           </PageHeaderMeta>
-        </div>
-        {dateControls}
-      </PageHeader>
-    );
-  }
+        ) : null}
+      </div>
+      {canRead ? (
+        <PageHeaderActions>
+          <RunsToolbar
+            live={live}
+            onLiveChange={setLive}
+            view={search.view ?? 'list'}
+            onViewChange={(view) => {
+              onSearchChange(withRunView(search, view));
+            }}
+          />
+        </PageHeaderActions>
+      ) : null}
+    </PageHeader>
+  );
   return (
-    <div className="flex flex-col gap-6">
+    <div className="list-page">
+      {header}
       {canRead ? (
         <>
           <RunFilters
-            renderHeader={runsHeader}
             scope={{ apiClient, userId: user.id, workspaceId: workspace.id }}
             search={search}
             onSearchChange={onSearchChange}
@@ -169,7 +166,6 @@ export function RunHistoryPage({
               ) : undefined
             }
           />
-          {historyOptions}
           <RunResults
             search={search}
             onSearchChange={onSearchChange}
@@ -188,10 +184,7 @@ export function RunHistoryPage({
           />
         </>
       ) : (
-        <>
-          {runsHeader()}
-          <RunsForbidden role={workspace.role} />
-        </>
+        <RunsForbidden role={workspace.role} />
       )}
     </div>
   );

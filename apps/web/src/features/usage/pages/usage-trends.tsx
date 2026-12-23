@@ -9,7 +9,11 @@ import type {
   UserProfileResponse,
   UsageTrendPeriod,
 } from '@pertexo/contracts';
-import { PageHeader, PageHeaderTitle } from '@/components/patterns/page-header';
+import {
+  PageHeader,
+  PageHeaderDescription,
+  PageHeaderTitle,
+} from '@/components/patterns/page-header';
 import { SettingRow } from '@/components/patterns/settings/row';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Notice } from '@/components/patterns/notices/inline-notice';
@@ -44,20 +48,20 @@ export function UsageTrendsPage({
   return (
     <div className="flex flex-col gap-6">
       <PageHeader>
-        <div>
+        <div className="min-w-0">
           <PageHeaderTitle>Trends</PageHeaderTitle>
-          <p className="mt-3 text-sm text-muted-foreground">
-            Runs over {USAGE_TREND_PERIOD_DAYS[period]} UTC days, including
-            today. Today is partial; test runs are excluded.
-          </p>
-          <Link
-            className="mt-2 inline-block text-sm underline underline-offset-4"
-            to="/w/$workspaceId/settings/usage"
-            params={{ workspaceId: workspace.id }}
-            search={{ period }}
-          >
-            Current usage
-          </Link>
+          <PageHeaderDescription>
+            Runs over {USAGE_TREND_PERIOD_DAYS[data?.period ?? period]} UTC
+            days, including today. Today is partial; test runs are excluded.{' '}
+            <Link
+              className="text-foreground underline underline-offset-4"
+              to="/w/$workspaceId/settings/usage"
+              params={{ workspaceId: workspace.id }}
+              search={{ period }}
+            >
+              Current usage
+            </Link>
+          </PageHeaderDescription>
         </div>
       </PageHeader>
       {!allowed ? (
