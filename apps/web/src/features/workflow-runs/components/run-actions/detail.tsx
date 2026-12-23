@@ -74,6 +74,7 @@ export function RunDetailActions({
     <PageHeaderActions
       {...(compact ? { role: 'group', 'aria-label': 'Run actions' } : {})}
       appearance={compact ? 'floating' : undefined}
+      data-floating-actions={compact ? 'phone' : undefined}
       className={
         compact
           ? 'fixed inset-x-3 bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+4.25rem)] z-30 flex-nowrap items-stretch p-2'

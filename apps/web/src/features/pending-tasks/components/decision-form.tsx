@@ -53,7 +53,10 @@ export function DecisionForm({
               />
             )}
           </LabelledField>
-          <div className="max-md:lens max-md:fixed max-md:inset-x-3 max-md:bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+4.25rem)] max-md:z-30 max-md:rounded-2xl max-md:p-2">
+          <div
+            data-floating-actions="phone"
+            className="max-md:lens max-md:fixed max-md:inset-x-3 max-md:bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+4.25rem)] max-md:z-30 max-md:rounded-2xl max-md:p-2"
+          >
             {queueNavigation}
             <div
               role="group"

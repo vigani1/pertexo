@@ -26,6 +26,7 @@ export function SelectedWorkflowTools({
     <div
       role="toolbar"
       aria-label="Selected workflows"
+      data-floating-actions="always"
       className="lens fixed bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+4.75rem)] left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-xl py-1.5 pr-1.5 pl-3.5 motion-safe:animate-[rise_0.25s_var(--ease-unspool)] md:bottom-6"
     >
       <span

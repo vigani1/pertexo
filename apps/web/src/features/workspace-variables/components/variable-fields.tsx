@@ -110,6 +110,7 @@ export function VariableSaveActions({
     return null;
   return (
     <div
+      data-floating-actions="phone"
       className={cn(
         'flex flex-wrap items-center justify-end gap-2',
         // Unsaved edits keep Save in view however long the list is.

@@ -176,6 +176,37 @@ test('waits for saved input before editing a replay at phone width', async ({
   await expect(page).toHaveURL(`/w/${workspaceId}/runs/${replayRunId}`);
 });
 
+test('keeps the new run’s actions clear of the replay message at phone width', async ({
+  context,
+  page,
+}) => {
+  await context.addCookies([
+    { name: 'pertexo_csrf', value: csrfToken, url: 'http://127.0.0.1:4173' },
+  ]);
+  await installRoutes(page);
+  await page.setViewportSize({ width: 375, height: 768 });
+  await page.goto(`/w/${workspaceId}/runs/${firstRunId}`);
+  await page.getByRole('button', { name: 'Replay' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Replay this run' });
+  await dialog.getByLabel('Replay input (JSON)').fill('{"incident":"INC-42"}');
+  await dialog.getByRole('button', { name: 'Replay run' }).click();
+  await expect(page).toHaveURL(`/w/${workspaceId}/runs/${replayRunId}`);
+  const message = page
+    .locator('[data-slot="toast-viewport"]')
+    .getByRole('dialog');
+  await expect(message).toContainText('Replay started');
+  const actions = page.getByRole('group', { name: 'Run actions' });
+  await expect(actions).toBeVisible();
+  await expect
+    .poll(async () => {
+      const shown = await message.boundingBox();
+      const bar = await actions.boundingBox();
+      if (shown === null || bar === null) return 'not shown';
+      return shown.y + shown.height <= bar.y ? 'clear' : 'covered';
+    })
+    .toBe('clear');
+});
+
 test('replays the exact displayed version from its own input', async ({
   context,
   page,
