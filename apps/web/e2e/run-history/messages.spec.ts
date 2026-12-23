@@ -54,9 +54,12 @@ for (const pointer of ['resting', 'moving'] as const) {
     await page.clock.install();
     await installRoutes(page);
     await page.setViewportSize({ width: 1280, height: 768 });
-    const held = Promise.withResolvers<undefined>();
+    let accept = (): void => undefined;
+    const held = new Promise<void>((resolve) => {
+      accept = resolve;
+    });
     await page.route(`**/runs/${firstRunId}/replay`, async (route) => {
-      await held.promise;
+      await held;
       await route.fallback();
     });
     await page.goto(`/w/${workspaceId}/runs/${firstRunId}`);
@@ -68,7 +71,7 @@ for (const pointer of ['resting', 'moving'] as const) {
     await dialog.getByRole('button', { name: 'Replay run' }).click();
     // The pointer is already where the message will appear.
     await page.mouse.move(1100, 725);
-    held.resolve(undefined);
+    accept();
     const message = shownMessage(page);
     await expect(message.locator(':scope:hover')).toHaveCount(1);
 
