@@ -16,12 +16,12 @@ type StageLayout = 'docked' | 'centered';
 // Core as a band above the lens at every size, so the glass never sits on
 // its face. The stage stops growing at 120rem, so a very wide screen keeps
 // the lens near the Core instead of a screen's width away.
-const DOCKED_CORE_POSITION = 'min-[900px]:top-[40%] min-[900px]:left-[34%]';
+const DOCKED_CORE_TOP = 'min-[900px]:top-[40%]';
 
 const CORE_SLOT: Record<StageLayout, string> = {
   docked: cn(
-    DOCKED_CORE_POSITION,
-    'min-[900px]:absolute min-[900px]:mx-0 min-[900px]:size-[min(18rem,calc(110dvh-26rem),calc(132vw-57.5rem))] min-[900px]:-translate-x-1/2 min-[900px]:-translate-y-1/2',
+    DOCKED_CORE_TOP,
+    'min-[900px]:absolute min-[900px]:left-[calc(100%*var(--auth-core-offset))] min-[900px]:mx-0 min-[900px]:size-[min(18rem,calc(110dvh-26rem),calc(132vw-57.5rem))] min-[900px]:-translate-x-1/2 min-[900px]:-translate-y-1/2',
   ),
   centered: 'min-[900px]:mt-[max(3rem,calc(28dvh-7rem))] min-[900px]:size-52',
 };
@@ -74,32 +74,34 @@ function ProductFacts() {
   );
 }
 
+// The first thread starts below the wordmark, so none runs through it.
 const INCOMING_THREADS = [
-  'M0 40C197 40 255 276 397 357.9',
-  'M0 120C197 120 244 296 393.4 364.9',
-  'M0 205C197 205 234 323 389.9 373.9',
-  'M0 290C197 290 226 355 387.2 384.6',
-  'M0 370C197 370 222 387 385.9 395.7',
-  'M0 455C197 455 223 423 386.1 407.8',
+  'M0 92C197 92 255 276 397 357.9',
+  'M0 165C197 165 244 296 393.4 364.9',
+  'M0 238C197 238 234 323 389.9 373.9',
+  'M0 312C197 312 226 355 387.2 384.6',
+  'M0 385C197 385 222 387 385.9 395.7',
+  'M0 460C197 460 223 423 386.1 407.8',
   'M0 540C197 540 228 457 388 419.3',
   'M0 620C197 620 237 485 390.9 428.9',
 ] as const;
 
 function IncomingThreads() {
   const fade = useId();
+  // Span the gutter beside the centered content and the distance to the Core.
   return (
     <svg
       aria-hidden="true"
-      viewBox="0 0 470 800"
+      viewBox="0 0 400 800"
       preserveAspectRatio="none"
       className={cn(
-        DOCKED_CORE_POSITION,
-        'pointer-events-none absolute hidden h-[min(78dvh,50rem)] w-[40%] -translate-x-[85%] -translate-y-1/2 text-action min-[900px]:block',
+        DOCKED_CORE_TOP,
+        'pointer-events-none absolute left-0 hidden h-[min(78dvh,50rem)] w-[calc((100%-var(--auth-stage-width))/2+var(--auth-stage-width)*var(--auth-core-offset))] -translate-y-1/2 text-action min-[900px]:block',
       )}
     >
       <defs>
         <linearGradient id={fade}>
-          <stop stopColor="currentColor" stopOpacity="0.12" />
+          <stop stopColor="currentColor" stopOpacity="0.18" />
           <stop offset="0.48" stopColor="currentColor" stopOpacity="0.42" />
           <stop offset="0.82" stopColor="currentColor" stopOpacity="0.3" />
           <stop offset="1" stopColor="currentColor" stopOpacity="0" />
@@ -130,9 +132,7 @@ export function AuthStage({
   children,
 }: Readonly<{ layout?: StageLayout; children: ReactNode }>) {
   return (
-    // flow-root keeps the centred Core's top margin inside the stage, so it
-    // doesn't carry the stage (and the wordmark pinned to it) down with it.
-    <div className="relative isolate mx-auto flow-root min-h-dvh max-w-[120rem] overflow-x-clip bg-background">
+    <div className="relative isolate min-h-dvh overflow-x-clip bg-background [--auth-stage-width:min(100%,120rem)] [--auth-core-offset:0.34]">
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 -z-10"
@@ -140,28 +140,31 @@ export function AuthStage({
         <div className="ambient" />
       </div>
       {layout === 'docked' ? <IncomingThreads /> : null}
-      <header className="relative z-10 px-6 pt-6 min-[900px]:absolute min-[900px]:top-9 min-[900px]:left-11 min-[900px]:p-0">
-        <Wordmark />
-      </header>
-      <div
-        aria-hidden="true"
-        className={cn(
-          'pointer-events-none relative mx-auto size-[clamp(4.5rem,calc(100dvh-34rem),11.25rem)]',
-          CORE_SLOT[layout],
-        )}
-      >
-        <CoreOrb state="idle" className="size-full" />
+      {/* Keep the centred Core's top margin inside the wordmark's stage. */}
+      <div className="relative mx-auto flow-root min-h-dvh w-[var(--auth-stage-width)]">
+        <header className="relative z-10 px-6 pt-6 min-[900px]:absolute min-[900px]:top-9 min-[900px]:left-11 min-[900px]:p-0">
+          <Wordmark />
+        </header>
+        <div
+          aria-hidden="true"
+          className={cn(
+            'pointer-events-none relative mx-auto size-[clamp(4.5rem,calc(100dvh-34rem),11.25rem)]',
+            CORE_SLOT[layout],
+          )}
+        >
+          <CoreOrb state="idle" className="size-full" />
+        </div>
+        <main
+          id="main"
+          className={cn(
+            'relative z-10 flex items-start justify-center px-4 pb-6 min-[900px]:pb-16',
+            MAIN_LAYOUT[layout],
+          )}
+        >
+          {children}
+        </main>
+        {layout === 'docked' ? <ProductFacts /> : null}
       </div>
-      <main
-        id="main"
-        className={cn(
-          'relative z-10 flex items-start justify-center px-4 pb-6 min-[900px]:pb-16',
-          MAIN_LAYOUT[layout],
-        )}
-      >
-        {children}
-      </main>
-      {layout === 'docked' ? <ProductFacts /> : null}
     </div>
   );
 }

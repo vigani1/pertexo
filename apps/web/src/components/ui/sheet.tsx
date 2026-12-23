@@ -15,46 +15,77 @@ const sheetContentVariants = cva(
   'lens fixed z-50 flex flex-col text-sm text-popover-foreground outline-none transition-[transform,opacity] duration-(--duration-enter) ease-unspool data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none',
   {
     variants: {
-      side: {
+      placement: {
+        // As tall as its content. Held near the top, so a message or another
+        // field grows it downward instead of moving its title.
+        center:
+          'inset-x-0 top-[14svh] mx-auto max-h-[calc(86svh-1.5rem)] rounded-2xl data-ending-style:scale-95 data-starting-style:scale-95 max-[600px]:top-3 max-[600px]:max-h-[calc(100dvh-1.5rem)]',
         right:
-          'inset-y-3 right-3 w-[min(27.5rem,calc(100vw-1.5rem))] rounded-2xl min-[601px]:right-[calc(0.75rem+100%-100dvw)] max-[600px]:inset-0 max-[600px]:w-dvw max-[600px]:rounded-none data-ending-style:translate-x-8 data-starting-style:translate-x-8',
-        left: 'inset-y-3 left-3 w-[min(21rem,calc(100vw-1.5rem))] rounded-2xl max-[600px]:inset-0 max-[600px]:w-dvw max-[600px]:rounded-none data-ending-style:-translate-x-8 data-starting-style:-translate-x-8',
+          'inset-y-3 right-3 rounded-2xl min-[601px]:right-[calc(0.75rem+100%-100dvw)] max-[600px]:inset-0 max-[600px]:w-dvw max-[600px]:rounded-none data-ending-style:translate-x-8 data-starting-style:translate-x-8',
         bottom:
           'inset-x-2 bottom-2 max-h-[85svh] rounded-2xl max-[600px]:inset-x-0 max-[600px]:bottom-0 max-[600px]:rounded-b-none data-ending-style:translate-y-8 data-starting-style:translate-y-8',
       },
+      width: { regular: '', wide: '' },
     },
-    defaultVariants: { side: 'right' },
+    compoundVariants: [
+      {
+        placement: 'center',
+        width: 'regular',
+        className: 'w-[min(32rem,100%-1.5rem)]',
+      },
+      {
+        placement: 'center',
+        width: 'wide',
+        className: 'w-[min(44rem,100%-1.5rem)]',
+      },
+      {
+        placement: 'right',
+        width: 'regular',
+        className: 'w-[min(27.5rem,calc(100vw-1.5rem))]',
+      },
+      {
+        placement: 'right',
+        width: 'wide',
+        className: 'w-[min(36rem,calc(100vw-1.5rem))]',
+      },
+    ],
+    defaultVariants: { placement: 'center', width: 'regular' },
   },
 );
 
-/** A floating lens that slides in from an edge: inspectors, forms, menus. */
+/**
+ * A floating lens over the page. A form or a question opens in the middle and
+ * is only as tall as it needs. `right` is for reading something beside the page
+ * it belongs to, and `bottom` for the phone's menus.
+ */
 export function SheetContent({
   className,
   children,
-  side,
+  placement = 'center',
+  width,
   id,
   initialFocus,
-  closeLabel,
   closeDisabled,
   ...props
 }: SheetPrimitive.Popup.Props &
   VariantProps<typeof sheetContentVariants> &
-  Readonly<{ closeLabel?: string; closeDisabled?: boolean }>) {
+  Readonly<{ closeDisabled?: boolean }>) {
   const { popupId, focusFirstUnlessChosen } = usePopupFocus(id);
   return (
     <SheetPrimitive.Portal>
       <SheetPrimitive.Backdrop className="scrim fixed inset-0 z-50 transition-opacity duration-(--duration-enter) data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none" />
       <SheetPrimitive.Popup
         data-slot="sheet-content"
-        data-side={side ?? 'right'}
+        data-placement={placement}
         id={popupId}
         initialFocus={initialFocus ?? focusFirstUnlessChosen}
-        className={cn(sheetContentVariants({ side }), className)}
+        className={cn(sheetContentVariants({ placement, width }), className)}
         {...props}
       >
         {children}
+        {/* Not "Close": many footers have a button with that name. */}
         <SheetPrimitive.Close
-          aria-label={closeLabel ?? 'Close'}
+          aria-label="Dismiss"
           disabled={closeDisabled}
           className={cn(
             buttonVariants({ variant: 'ghost', size: 'icon-sm' }),
@@ -72,10 +103,7 @@ export function SheetHeader({ className, ...props }: ComponentProps<'div'>) {
   return (
     <div
       data-slot="sheet-header"
-      className={cn(
-        'flex shrink-0 flex-col gap-1 px-5 pt-5 pr-14 pb-4',
-        className,
-      )}
+      className={cn('flex shrink-0 flex-col gap-1 px-5 pt-5 pb-4', className)}
       {...props}
     />
   );
@@ -112,7 +140,8 @@ export function SheetTitle({
   return (
     <SheetPrimitive.Title
       data-slot="sheet-title"
-      className={cn('overlay-title', className)}
+      // Clear of the close button beside it.
+      className={cn('overlay-title pr-9', className)}
       {...props}
     />
   );

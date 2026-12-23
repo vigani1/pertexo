@@ -13,7 +13,9 @@ export function TeamRoute() {
       user={user}
       workspace={workspace}
       search={search}
-      onSearchChange={(next) => void navigate({ search: next })}
+      onSearchChange={(next) =>
+        void navigate({ search: next, resetScroll: false })
+      }
     />
   );
 }

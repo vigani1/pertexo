@@ -55,7 +55,7 @@ export function WorkflowEditorSession({
   const { flushSave, ensureSaved } = save;
   const pauseReason = verification.pauseReason;
   const paused = pauseReason !== undefined;
-  const { commandSession, publication, autoValidation, issues, draft } =
+  const { commandSession, autoValidation, issues, draft } =
     useEditorPublication({
       scope: { apiClient, userId, workspaceId: workspace.id, workflowId },
       verification,
@@ -81,7 +81,6 @@ export function WorkflowEditorSession({
         canUpdate,
         paused,
         issues,
-        checking: publication.validationPending,
         actions,
         ensureSaved,
         flushSave,

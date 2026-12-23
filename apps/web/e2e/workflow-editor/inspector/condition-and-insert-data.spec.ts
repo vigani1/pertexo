@@ -283,7 +283,7 @@ for (const width of [1440, 320]) {
     const remote = await openJourney(page, context, width);
     await openStep(page, 'send', width);
     // Tabs share one Tab stop: Tab to the open one, then arrow across.
-    await tabTo(page, page.getByRole('tab', { name: 'Setup', exact: true }));
+    await tabTo(page, page.getByRole('tab', { selected: true }));
     const inputsTab = page.getByRole('tab', { name: 'Inputs', exact: true });
     for (let moved = 0; moved < 4; moved += 1) {
       if (await inputsTab.evaluate((tab) => tab === document.activeElement))

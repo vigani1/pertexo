@@ -184,9 +184,7 @@ it('loads private subject choices only when opened and saves a follow independen
   expect(
     screen.getByRole('checkbox', { name: 'Mute its notices for me' }),
   ).not.toBeChecked();
-  await user.click(
-    screen.getByRole('button', { name: 'Save personal choices' }),
-  );
+  await user.click(screen.getByRole('button', { name: 'Save' }));
   await screen.findByText('Notification choices saved');
   expect(saved).toEqual([
     { expectedRevision: 0, followed: true, muted: false },
@@ -233,9 +231,48 @@ it('keeps unsubscribe confirmation inert until an explicit button press and send
 it('offers sign-in when an unsubscribe link has no capability', async () => {
   await renderLoadedApp('/notifications/unsubscribe');
 
-  await screen.findByRole('heading', { name: /unsubscribe.*unavailable/iu });
+  await screen.findByRole('heading', {
+    name: /unsubscribe link doesn’t work/iu,
+  });
   expect(screen.getByRole('link', { name: 'Sign in' })).toBeInTheDocument();
   expect(
     screen.queryByRole('button', { name: 'Turn off personal email' }),
   ).not.toBeInTheDocument();
+});
+
+it('says who can set up email when this server has none, and keeps Save off until something changes', async () => {
+  let available = false;
+  mockServer.use(
+    http.get(`${path}/preferences`, () =>
+      HttpResponse.json({
+        ...snapshot(),
+        emailAvailable: available,
+        emailUnavailableReason: available ? null : 'smtp_not_configured',
+      }),
+    ),
+  );
+  const show = () =>
+    render(
+      <QueryClientProvider client={createQueryClient()}>
+        <NotificationPreferencesPage scope={scope()} />
+      </QueryClientProvider>,
+    );
+  const { unmount } = show();
+  expect(
+    await screen.findByText(/Email isn’t set up on this server/u),
+  ).toHaveTextContent('Ask the person running Pertexo to configure it.');
+  expect(screen.queryByText('smtp_not_configured')).toBeNull();
+  unmount();
+
+  available = true;
+  show();
+  const section = within(
+    await screen.findByRole('region', { name: 'Your email' }),
+  );
+  const save = await section.findByRole('button', { name: 'Save choices' });
+  expect(save).toBeDisabled();
+  const user = userEvent.setup();
+  await user.click(section.getByRole('combobox', { name: 'Email frequency' }));
+  await user.click(await screen.findByRole('option', { name: 'Off' }));
+  expect(save).toBeEnabled();
 });

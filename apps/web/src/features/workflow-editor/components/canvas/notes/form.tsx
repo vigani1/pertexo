@@ -99,7 +99,7 @@ export function NoteForm({
         if (!open) onClose();
       }}
     >
-      <SheetContent closeLabel="Dismiss drawer">
+      <SheetContent>
         <form
           noValidate
           className="flex min-h-0 flex-1 flex-col"

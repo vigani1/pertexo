@@ -1,5 +1,11 @@
 import { Link } from '@tanstack/react-router';
 import {
+  ArrowUpRightIcon,
+  RocketIcon,
+  RotateCcwIcon,
+  TextCursorInputIcon,
+} from 'lucide-react';
+import {
   DropdownMenuItem,
   DropdownMenuLinkItem,
   DropdownMenuSeparator,
@@ -41,6 +47,7 @@ function publishedRunCommands({
   if (submission.retryAvailable) {
     return (
       <DropdownMenuItem disabled={pending} onClick={onRunWithInput}>
+        <RotateCcwIcon aria-hidden="true" />
         Recover unconfirmed run
       </DropdownMenuItem>
     );
@@ -51,6 +58,7 @@ function publishedRunCommands({
         disabled={pending}
         onClick={() => void submission.openAcceptedRun()}
       >
+        <ArrowUpRightIcon aria-hidden="true" />
         Open accepted run
       </DropdownMenuItem>
     );
@@ -60,19 +68,27 @@ function publishedRunCommands({
       <DropdownMenuLinkItem
         render={<Link to="/w/$workspaceId/forms/$workflowId" params={scope} />}
       >
+        <ArrowUpRightIcon aria-hidden="true" />
         Open workflow form
       </DropdownMenuLinkItem>
     );
   }
   if (!canRun) return null;
   if (!published)
-    return <DropdownMenuItem disabled>Run (publish first)</DropdownMenuItem>;
+    return (
+      <DropdownMenuItem disabled>
+        <RocketIcon aria-hidden="true" />
+        Run (publish first)
+      </DropdownMenuItem>
+    );
   return (
     <>
       <DropdownMenuItem disabled={pending} onClick={onRunNow}>
+        <RocketIcon aria-hidden="true" />
         Run published version
       </DropdownMenuItem>
       <DropdownMenuItem disabled={pending} onClick={onRunWithInput}>
+        <TextCursorInputIcon aria-hidden="true" />
         Run with input…
       </DropdownMenuItem>
     </>

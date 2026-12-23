@@ -67,12 +67,17 @@ for (const width of [1280, 375])
         width < 640
           ? page.getByRole('dialog')
           : page.getByLabel('Step details');
-      await expect(details.getByText(reason)).toBeVisible();
-      await expect(details.getByText(/not kept/u)).toBeVisible();
-      await expect(details.getByText(remedy)).toBeVisible();
-      await expect(
-        details.getByText(/Check its settings in Build/u),
-      ).toHaveCount(0);
+      // Beside the step, the notice above it already explains the failure.
+      const explanation =
+        width < 640
+          ? details
+          : page.getByRole('region', { name: 'Why http failed' });
+      await expect(explanation.getByText(reason)).toBeVisible();
+      await expect(explanation.getByText(/not kept/u)).toBeVisible();
+      await expect(explanation.getByText(remedy)).toBeVisible();
+      await expect(page.getByText(/Check its settings in Build/u)).toHaveCount(
+        0,
+      );
       await page.screenshot({
         path: testInfo.outputPath('response-refusal.png'),
         fullPage: true,

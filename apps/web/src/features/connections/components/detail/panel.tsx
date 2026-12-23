@@ -4,7 +4,6 @@ import { ConnectionSharingPanel } from '../connection-sharing';
 import { NoticeSubjectActions } from '@/features/inbox/inbox-views.public';
 import { useLayoutEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { LockIcon } from 'lucide-react';
 import type { ConnectionResponse } from '@pertexo/contracts';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/patterns/notices/inline-notice';
@@ -21,18 +20,17 @@ import {
 } from '../../model/connection-health';
 import {
   connectionDefinition,
-  describeConnectionKind,
   connectionPresentation,
 } from '../../model/connection-providers';
 import { useConnectionTest } from '../../data/connection-test.mutations';
 import { ConnectionTestPanel } from '../connection-test/panel';
-import { ProviderTile } from '../provider-tile';
 import { ConnectionDetails, ConnectionFacts } from './connection-facts';
 import { isOAuth2Connection } from '../../model/oauth2-copy';
 import { OAuth2OverviewActions } from '../oauth2/overview-actions';
 import { ReplaceCredentialForm } from './replace-credential-form';
 import { RevokeConnectionDialog } from './revoke-connection-dialog';
 import { ConnectionUsage } from './connection-usage';
+import { ConnectionHeading } from './heading';
 import { ConnectionLoading, ConnectionUnreadable } from './read-state';
 
 type Mode = 'overview' | 'test' | 'replace' | 'sharing';
@@ -88,7 +86,30 @@ function OverviewActions({
 }>) {
   const definitions = useConnectionDefinitions();
   const provider = connectionPresentation(definitions, connection.providerKey);
-  if (connection.status === 'revoked') return null;
+  const revoked = connection.status === 'revoked';
+  const shared = (
+    <>
+      {permissions.canManage && !revoked ? (
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => {
+            onMode('sharing');
+          }}
+        >
+          Share
+        </Button>
+      ) : null}
+      {permissions.canFollow === false ? null : (
+        <NoticeSubjectActions
+          scope={scope}
+          subject={{ subjectKind: 'connection', subjectId: connection.id }}
+          name={connection.name}
+        />
+      )}
+    </>
+  );
+  if (revoked) return shared;
   if (isOAuth2Connection(connection))
     return (
       <OAuth2OverviewActions
@@ -97,7 +118,9 @@ function OverviewActions({
         canTest={permissions.canTest}
         canManage={permissions.canManage}
         onMode={onMode}
-      />
+      >
+        {shared}
+      </OAuth2OverviewActions>
     );
   const reconnect = connection.status === 'reauthorization_required';
   return (
@@ -109,11 +132,15 @@ function OverviewActions({
           whether access has been restored.
         </Notice>
       ) : null}
-      <div className="flex flex-wrap gap-2">
+      <div
+        role="group"
+        aria-label="Connection actions"
+        className="flex flex-wrap gap-2"
+      >
         {permissions.canTest ? (
           <Button
             type="button"
-            variant={reconnect ? 'outline' : 'default'}
+            variant="outline"
             onClick={() => {
               onMode('test');
             }}
@@ -122,18 +149,17 @@ function OverviewActions({
           </Button>
         ) : null}
         {permissions.canManage ? (
-          <>
-            <Button
-              type="button"
-              variant={reconnect ? 'primary' : 'outline'}
-              onClick={() => {
-                onMode('replace');
-              }}
-            >
-              {reconnect ? 'Reconnect' : 'Replace credential'}
-            </Button>
-          </>
+          <Button
+            type="button"
+            variant={reconnect ? 'primary' : 'outline'}
+            onClick={() => {
+              onMode('replace');
+            }}
+          >
+            {reconnect ? 'Reconnect' : 'Replace credential'}
+          </Button>
         ) : null}
+        {shared}
       </div>
     </>
   );
@@ -164,6 +190,7 @@ function DetailBody({
   };
   return (
     <div className="flex flex-col gap-5">
+      <ConnectionState connection={connection} />
       {mode === 'overview' ? (
         <ConnectionOverview
           scope={scope}
@@ -173,7 +200,6 @@ function DetailBody({
           canModify={canModify}
         />
       ) : null}
-      {mode === 'overview' ? null : <ConnectionState connection={connection} />}
       {mode === 'test' && permissions.canTest && !revoked ? (
         <>
           <Button
@@ -225,7 +251,6 @@ function ConnectionOverview({
         permissions={permissions}
         onMode={setMode}
       />
-      <ConnectionState connection={connection} />
       <ConnectionUsage
         scope={scope}
         connectionId={connection.id}
@@ -234,32 +259,13 @@ function ConnectionOverview({
       />
       <ConnectionFacts connection={connection} />
       <ConnectionDetails connection={connection} />
-      {canModify ? (
-        <Button
-          type="button"
-          variant="outline"
-          className="self-start"
-          onClick={() => {
-            setMode('sharing');
-          }}
-        >
-          Share
-        </Button>
-      ) : null}
-      {permissions.canFollow === false ? null : (
-        <NoticeSubjectActions
-          scope={scope}
-          subject={{ subjectKind: 'connection', subjectId: connection.id }}
-          name={connection.name}
-        />
-      )}
       {/* Last, after everything it would stop. */}
       {canModify ? (
         <section
           aria-label="Danger zone"
           className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5"
         >
-          <p className="max-w-64 text-sm text-muted-foreground">
+          <p className="min-w-0 text-sm text-muted-foreground">
             Revoking stops every step and alert that uses it.
           </p>
           <RevokeConnectionDialog scope={scope} connection={connection} />
@@ -286,7 +292,6 @@ function ConnectionDetailSession({
   permissions: ConnectionPermissions;
   onCloseLockChange: (locked: boolean) => void;
 }>) {
-  const definitions = useConnectionDefinitions();
   const [mode, setMode] = useState<Mode>('overview');
   const notifications = useNotifications();
   const sharing = useConnectionSharingEditor(
@@ -336,31 +341,7 @@ function ConnectionDetailSession({
           aria-labelledby="connection-name"
           className="flex min-w-0 flex-col gap-5"
         >
-          <header className="flex items-center gap-3">
-            <ProviderTile provider={connection.providerKey} size="lg" />
-            <div className="min-w-0">
-              <h2
-                id="connection-name"
-                className="truncate font-heading text-2xl font-semibold"
-              >
-                {connection.name}
-              </h2>
-              <p className="text-meta text-subtle-foreground">
-                {describeConnectionKind(
-                  definitions,
-                  connection.providerKey,
-                  connection.authType,
-                )}
-                , stored encrypted
-              </p>
-              {connection.accessMode === 'restricted' ? (
-                <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <LockIcon aria-hidden="true" className="size-3" />
-                  Only chosen people can use it
-                </p>
-              ) : null}
-            </div>
-          </header>
+          <ConnectionHeading connection={connection} />
           <DetailBody
             key={connection.id}
             scope={scope}

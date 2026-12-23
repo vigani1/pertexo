@@ -89,7 +89,7 @@ for (const width of [375, 1280])
     await expect(page.getByText(detail, { exact: true })).toBeVisible();
     await expect(
       page.getByRole('button', { name: 'Import unpublished draft' }),
-    ).toBeDisabled();
+    ).toHaveCount(0);
     await page.getByRole('button', { name: 'Preview again' }).click();
     await expect(page.getByLabel('New workflow name')).toHaveValue(
       'Reviewed import',
@@ -98,7 +98,7 @@ for (const width of [375, 1280])
       .getByRole('button', { name: 'Import unpublished draft' })
       .click();
     await expect(
-      page.getByRole('button', { name: 'Open imported workflow' }),
+      page.getByRole('button', { name: 'Open workflow' }),
     ).toBeVisible();
     expect(attempts[0]?.key).toBeTruthy();
     expect(attempts[1]?.key).not.toBe(attempts[0]?.key);

@@ -121,7 +121,8 @@ describe('workflow automatic pause controls', () => {
         },
       ),
     );
-    await renderLoadedApp(path);
+    // The default belongs to the workspace, so it is changed in General.
+    await renderLoadedApp(`/w/${workspaceId}/settings`);
     const event = userEvent.setup();
     const input = await screen.findByRole('textbox', {
       name: 'Workspace default',

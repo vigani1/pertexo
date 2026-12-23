@@ -1,7 +1,15 @@
-import { Row } from '@/components/patterns/lists/row';
+import {
+  Empty,
+  EmptyDescription,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/patterns/states/empty';
+import { MessageSquareIcon } from 'lucide-react';
+import { Row, RowList } from '@/components/patterns/lists/row';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import type { WorkflowCommentListQuery } from '@pertexo/contracts';
 import { LoadMore } from '@/components/patterns/lists/load-more';
+import { formatCount } from '@/lib/format/count';
 import { QueryView } from '@/components/patterns/states/query-view';
 import { StatusMark } from '@/components/patterns/status/status-mark';
 import type { CollaborationScope } from '../data/collaboration.api';
@@ -25,28 +33,36 @@ export function DiscussionThreads({
         resource="Discussions"
         isEmpty={(data) => data.pages.every((page) => page.items.length === 0)}
         empty={
-          <p className="rounded-lg border border-dashed border-border p-6 text-sm text-muted-foreground">
-            No discussions here yet. Start a thread when you have something to
-            share.
-          </p>
+          <Empty>
+            <EmptyMedia>
+              <MessageSquareIcon aria-hidden="true" />
+            </EmptyMedia>
+            <EmptyTitle>No discussions here</EmptyTitle>
+            <EmptyDescription>
+              Start one when you have something to share about this workflow.
+            </EmptyDescription>
+          </Empty>
         }
       >
         {(data) => (
-          <ul>
+          <RowList>
             {data.pages
               .flatMap((page) => page.items)
               .map((thread) => (
                 <Row key={thread.id} frame="bare" lift="none" transition="none">
                   <button
                     type="button"
-                    className="flex w-full gap-3 rounded-lg px-3 py-4 text-left transition-colors hover:bg-select focus-ring motion-reduce:transition-none"
+                    className="flex w-full items-start gap-3 rounded-lg px-3.5 py-4 text-left transition-colors hover:bg-select focus-ring motion-reduce:transition-none"
                     onClick={() => {
                       onOpen(thread.id);
                     }}
                   >
                     <StatusMark
                       display="mark"
-                      tone={thread.status === 'resolved' ? 'success' : 'live'}
+                      className="mt-0.5"
+                      tone={
+                        thread.status === 'resolved' ? 'success' : 'neutral'
+                      }
                     />
                     <span className="min-w-0">
                       <strong className="block text-sm">
@@ -61,13 +77,14 @@ export function DiscussionThreads({
                         {thread.preview}
                       </span>
                       <span className="mt-2 block text-xs text-muted-foreground">
-                        {thread.commentCount} comments · {thread.status}
+                        {formatCount(thread.commentCount, 'comment')} ·{' '}
+                        {thread.status}
                       </span>
                     </span>
                   </button>
                 </Row>
               ))}
-          </ul>
+          </RowList>
         )}
       </QueryView>
       <LoadMore

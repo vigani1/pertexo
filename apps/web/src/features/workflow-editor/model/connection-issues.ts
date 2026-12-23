@@ -80,7 +80,7 @@ function describeCredentialIssue({
 }>): string | undefined {
   const label = describeConnectionRequirement(requirement, credentials);
   if (!available)
-    return 'Connections are unavailable here. Ask the server operator to check connection configuration and workspace access.';
+    return 'Connections are unavailable here. Ask the person running Pertexo to check connection configuration and workspace access.';
   if (selectedId === undefined) return `Choose a ${label} for this step.`;
   const connection = connections.get(selectedId);
   if (connection === undefined)

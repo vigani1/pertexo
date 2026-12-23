@@ -27,6 +27,7 @@ export function InboxRoute() {
         : { noticeKind: search.noticeKind })}
       onNoticeKindChange={(noticeKind) =>
         void navigate({
+          resetScroll: false,
           search: {
             filter: search.filter ?? 'all',
             ...(noticeKind === undefined ? {} : { noticeKind }),
@@ -35,6 +36,7 @@ export function InboxRoute() {
       }
       onFilterChange={(filter) =>
         void navigate({
+          resetScroll: false,
           search: {
             ...(search.noticeKind === undefined
               ? {}

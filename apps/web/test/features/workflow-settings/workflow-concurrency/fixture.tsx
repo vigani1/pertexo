@@ -3,7 +3,7 @@ import { HttpResponse } from 'msw/http';
 import { workflowApi, workflowId, workspaceId } from '../fixtures';
 export async function limitField() {
   const section = await screen.findByRole('region', { name: 'Runs at once' });
-  return within(section).findByRole('textbox', { name: 'Runs at once' });
+  return within(section).findByRole('textbox', { name: 'Limit' });
 }
 
 export function sentence(start: string) {

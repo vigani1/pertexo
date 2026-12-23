@@ -1,3 +1,4 @@
+import { UploadIcon } from 'lucide-react';
 import { connectionSlotKey, portableSteps } from '../../model/portability';
 import {
   WORKFLOW_PORTABILITY_LIMITS,
@@ -56,16 +57,19 @@ export function WorkflowFileDrop({
           const selection = { manifest, file };
           return (
             <div className="flex min-w-0 flex-1 flex-col items-start gap-3 sm:flex-row sm:items-center">
-              <span
-                aria-hidden="true"
-                className="grid h-12 w-24 shrink-0 place-items-center rounded-md bg-recess-ink/25 sm:w-[8.25rem]"
-              >
-                {isReadSelection(selection) ? (
+              {isReadSelection(selection) ? (
+                <span
+                  aria-hidden="true"
+                  className="grid h-12 w-24 shrink-0 place-items-center rounded-md bg-recess-ink/25"
+                >
                   <PatternGlyph graph={selection.manifest.graph} />
-                ) : (
-                  <UnwovenThread />
-                )}
-              </span>
+                </span>
+              ) : (
+                <UploadIcon
+                  aria-hidden="true"
+                  className="size-5 shrink-0 text-action"
+                />
+              )}
               <div className="flex w-full min-w-0 flex-1 flex-col gap-1 sm:w-auto">
                 <FileSummary
                   selection={selection}
@@ -88,33 +92,6 @@ export function WorkflowFileDrop({
         </p>
       )}
     </div>
-  );
-}
-
-/** No file yet: a thread with a loose end, waiting to be woven in. */
-function UnwovenThread() {
-  return (
-    <svg
-      viewBox="0 0 120 32"
-      width={120}
-      height={32}
-      className="block"
-      fill="none"
-      strokeLinecap="round"
-    >
-      <path
-        d="M8 16H58c10 0 12-9 22-9s12 13 22 13"
-        strokeWidth={1.2}
-        className="stroke-surface-ink/20 [stroke-dasharray:3_4]"
-      />
-      <circle
-        cx={8}
-        cy={16}
-        r={2.6}
-        strokeWidth={1.1}
-        className="stroke-subtle-foreground"
-      />
-    </svg>
   );
 }
 

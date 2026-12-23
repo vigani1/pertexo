@@ -10,7 +10,6 @@ import { use, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { TimedOutGlyph } from '@/components/patterns/dates/timed-out-glyph';
 import { cn } from '@/lib/class-names';
-import { FlowLinkPulse } from '@/components/patterns/flow-link';
 import { runLinkStroke } from '@/components/patterns/flow-link-stroke';
 import type { WorkflowFlowEdge } from '../../model/graph/adapter';
 import { CanvasActionsContext } from '../../model/canvas/actions-context';
@@ -66,7 +65,7 @@ export function WorkflowEdge({
   }
 
   const look = edgePresentation({ data, selected });
-  const { failure, timedOut, execution, isSelected, proposed } = look;
+  const { failure, timedOut, isSelected, proposed } = look;
   const showActions = editable && !proposed && (hovered || isSelected);
   const status =
     failure || timedOut || proposed ? (
@@ -89,7 +88,6 @@ export function WorkflowEdge({
           interactionWidth={18}
           className={edgeClassName(look, hovered)}
         />
-        {execution === 'live' ? <FlowLinkPulse path={path} /> : null}
       </g>
       {status !== null && !showActions ? (
         <EdgeLabelRenderer>

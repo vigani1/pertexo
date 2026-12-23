@@ -52,7 +52,7 @@ describe('closing the dialog while it waits for the network', () => {
     await open();
     await screen.findByText(/Checking workflows…/u);
 
-    await event.click(screen.getByRole('button', { name: 'Close references' }));
+    await event.click(screen.getByRole('button', { name: 'Close' }));
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).toBeNull();
     });

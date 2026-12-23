@@ -77,10 +77,7 @@ export function CreateTokenDialog({
         if (!open && !request.pending && view.kind !== 'secret') onClose();
       }}
     >
-      <SheetContent
-        closeLabel="Dismiss drawer"
-        closeDisabled={request.pending || view.kind === 'secret'}
-      >
+      <SheetContent closeDisabled={request.pending || view.kind === 'secret'}>
         {view.kind === 'secret' ? (
           <TokenSecretReceipt
             secret={view.secret}

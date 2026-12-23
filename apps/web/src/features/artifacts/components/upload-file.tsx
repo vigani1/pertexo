@@ -72,7 +72,7 @@ function ScopedUpload(props: Props) {
         <UploadIcon data-icon="inline-start" />
         {props.label ?? 'Upload file'}
       </SheetTrigger>
-      <SheetContent closeLabel="Dismiss drawer">
+      <SheetContent>
         {open ? (
           <UploadSession
             {...props}

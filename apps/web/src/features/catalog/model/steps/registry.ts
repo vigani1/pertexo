@@ -23,6 +23,7 @@ import {
   MailIcon,
   DatabaseIcon,
   OctagonXIcon,
+  PlugIcon,
   RepeatIcon,
   SplitIcon,
   SparklesIcon,
@@ -89,6 +90,7 @@ export const stepIcons: Readonly<Partial<Record<string, LucideIcon>>> =
 
 export const catalogIcons: ReadonlyMap<string, LucideIcon> = new Map([
   ['key', KeyRoundIcon],
+  ['plug', PlugIcon],
   ['sparkles', SparklesIcon],
   ['globe', GlobeIcon],
   ['hash', HashIcon],

@@ -6,6 +6,8 @@ import {
   SelectContent,
   SelectItem,
 } from '@/components/ui/select';
+import { RowList } from '@/components/patterns/lists/row';
+import { SettingRow } from '@/components/patterns/settings/row';
 import { Notice } from '@/components/patterns/notices/inline-notice';
 import { Textarea } from '@/components/ui/textarea';
 import { ANY_ADMINISTRATOR } from '@/features/workspaces/public';
@@ -13,6 +15,12 @@ const modeNames: Readonly<Record<WorkflowPromotionMode, string>> = {
   draft: 'Create drafts',
   publish: 'Publish',
   request_approval: 'Request approval',
+};
+
+const modeWords: Readonly<Record<WorkflowPromotionMode, string>> = {
+  draft: 'They arrive as drafts. Someone there tests and publishes them.',
+  publish: 'They arrive and go live there at once.',
+  request_approval: 'They arrive as drafts and ask for approval to go live.',
 };
 
 export function PromotionActionFields({
@@ -31,9 +39,8 @@ export function PromotionActionFields({
   onNote: (note: string) => void;
 }) {
   return (
-    <>
-      <label className="grid max-w-md gap-2 text-sm">
-        Target action
+    <RowList aria-label="How to promote">
+      <SettingRow title="Target action" description={modeWords[mode]}>
         <Select
           value={mode}
           disabled={disabled}
@@ -41,7 +48,7 @@ export function PromotionActionFields({
             if (value !== null) onMode(value);
           }}
         >
-          <SelectTrigger>
+          <SelectTrigger aria-label="Target action" className="w-full">
             <SelectValue>{modeNames[mode]}</SelectValue>
           </SelectTrigger>
           <SelectContent>
@@ -53,18 +60,21 @@ export function PromotionActionFields({
             )}
           </SelectContent>
         </Select>
-      </label>
-      {mode === 'publish' ? (
-        <Notice tone="warning">
-          Publishing makes these versions live and can activate their schedules.
-          Target webhook secrets and public form access are kept; new form
-          triggers start as members-only.
-        </Notice>
-      ) : null}
+        {mode === 'publish' ? (
+          <Notice tone="warning">
+            Publishing makes these versions live and can activate their
+            schedules. Target webhook secrets and public form access are kept;
+            new form triggers start as members-only.
+          </Notice>
+        ) : null}
+      </SettingRow>
       {mode === 'request_approval' ? (
-        <label className="grid gap-2 text-sm">
-          Review note
+        <SettingRow
+          title="Review note"
+          description={`An ${ANY_ADMINISTRATOR} in the target workspace must review the promoted draft. You cannot approve your own request.`}
+        >
           <Textarea
+            aria-label="Review note"
             value={note}
             maxLength={1000}
             disabled={disabled}
@@ -72,11 +82,8 @@ export function PromotionActionFields({
               onNote(event.target.value);
             }}
           />
-          <span className="text-xs text-muted-foreground">
-            {`An ${ANY_ADMINISTRATOR} in the target workspace must review the promoted draft. You cannot approve your own request.`}
-          </span>
-        </label>
+        </SettingRow>
       ) : null}
-    </>
+    </RowList>
   );
 }

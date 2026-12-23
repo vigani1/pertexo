@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { CircleHelpIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -34,6 +35,7 @@ export function StatusGuide({
   sections,
   compact = false,
   variant = 'quiet',
+  size = 'xs',
   className,
 }: Readonly<{
   title?: string;
@@ -41,8 +43,11 @@ export function StatusGuide({
   /** On a phone, only the question mark, so a toolbar keeps to one row. */
   compact?: boolean;
   variant?: 'quiet' | 'outline';
+  /** `default` beside a page header's other buttons. */
+  size?: 'xs' | 'default';
   className?: string;
 }>) {
+  const popupRef = useRef<HTMLDivElement>(null);
   return (
     <Popover>
       <PopoverTrigger
@@ -50,7 +55,7 @@ export function StatusGuide({
           <Button
             type="button"
             variant={variant}
-            size="xs"
+            size={size}
             className={className}
           />
         }
@@ -59,12 +64,16 @@ export function StatusGuide({
         <span className={compact ? 'max-sm:sr-only' : undefined}>{title}</span>
       </PopoverTrigger>
       <PopoverContent
+        ref={popupRef}
+        // Focus stays on the popup: moving it to the glossary link at the
+        // end would open the guide scrolled past everything it explains.
+        initialFocus={popupRef}
         align="end"
-        className="w-[min(27rem,calc(100vw-2rem))] p-5"
+        className="max-h-[min(26rem,var(--available-height))] w-[min(27rem,calc(100vw-2rem))] p-5"
       >
         <PopoverTitle compact>{title}</PopoverTitle>
         {sections.map((section) => (
-          <section key={section.title} className="mt-4">
+          <section key={section.title} className="mt-4 font-sans">
             <h3 className="font-sans text-xs font-semibold text-subtle-foreground">
               {section.title}
             </h3>

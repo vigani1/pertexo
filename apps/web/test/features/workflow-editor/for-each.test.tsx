@@ -15,8 +15,9 @@ import { orderLoopGraph } from '../../support/fixtures/for-each';
 
 import {
   checkNow,
-  pressSave,
+  issuesButton,
   openWorkflowMenu,
+  pressSave,
 } from '../../support/fixtures/editor-actions';
 import {
   compatibility,
@@ -151,11 +152,7 @@ describe('building a For each body', { timeout: 30_000 }, () => {
         coldStart,
       );
       fireEvent.change(items, { target: { value: '-' } });
-      await event.click(
-        (await openWorkflowMenu(event)).getByRole('menuitem', {
-          name: /\d+ issues?/u,
-        }),
-      );
+      await event.click(issuesButton(/^\d+ issues?$/u));
       await event.click(
         screen.getByRole('button', {
           name: 'Fix: Expression syntax is invalid.',
@@ -185,11 +182,7 @@ describe('building a For each body', { timeout: 30_000 }, () => {
       expect(await screen.findByLabelText('Maximum items')).toHaveValue('-');
       expect(await screen.findByLabelText('Label')).toHaveValue('Each order');
       expect(saved.graph).toBeUndefined();
-      await event.click(
-        (await openWorkflowMenu(event)).getByRole('menuitem', {
-          name: /\d+ issues?/u,
-        }),
-      );
+      await event.click(issuesButton(/^\d+ issues?$/u));
       await event.click(
         screen.getByRole('button', {
           name: 'Fix: Expression syntax is invalid.',

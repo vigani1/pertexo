@@ -312,7 +312,7 @@ async function expectRunStatus(
 ) {
   if (status === 'waiting')
     await expect(
-      livePage.getByText('execution budget paused', { exact: true }),
+      livePage.getByText('time limit paused while it waits', { exact: true }),
     ).toBeVisible();
   else
     await expect(

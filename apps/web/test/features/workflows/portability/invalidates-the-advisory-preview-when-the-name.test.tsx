@@ -48,8 +48,8 @@ describe('Portable workflow review and import', () => {
       screen.queryByText(/Compatible with this workspace/u),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: 'Import unpublished draft' }),
-    ).toBeDisabled();
+      screen.queryByRole('button', { name: 'Import unpublished draft' }),
+    ).not.toBeInTheDocument();
     mockServer.use(
       http.post(`${api}/workflows/import/preview`, () =>
         HttpResponse.json({
@@ -68,8 +68,8 @@ describe('Portable workflow review and import', () => {
     await event.click(screen.getByRole('button', { name: 'Preview import' }));
     await screen.findByText('A required definition is unavailable.');
     expect(
-      screen.getByRole('button', { name: 'Import unpublished draft' }),
-    ).toBeDisabled();
+      screen.queryByRole('button', { name: 'Import unpublished draft' }),
+    ).not.toBeInTheDocument();
     expect(posted).not.toHaveBeenCalled();
   });
   it('manually retries exact body/key and opens a confirmed destination without another POST', async () => {
@@ -100,7 +100,7 @@ describe('Portable workflow review and import', () => {
     expect(attempts).toHaveLength(1);
     await event.click(retry);
     await event.click(
-      await screen.findByRole('button', { name: 'Open imported workflow' }),
+      await screen.findByRole('button', { name: 'Open workflow' }),
     );
     expect(attempts).toHaveLength(2);
     expect(attempts[1]).toEqual(attempts[0]);
@@ -178,6 +178,8 @@ describe('Portable workflow review and import', () => {
       );
       const { event } = openImport();
       await prepareImport(event);
+      // A change after a passed check asks for the next check.
+      await event.type(screen.getByLabelText('New workflow name'), ' 2');
       await event.click(screen.getByRole('button', { name: 'Preview import' }));
       expect(await screen.findByText(/Access changed/u)).toBeVisible();
       expect(
@@ -212,8 +214,8 @@ describe('Portable workflow review and import', () => {
     );
     expect(screen.getByLabelText('New workflow name')).toBeEnabled();
     expect(
-      screen.getByRole('button', { name: 'Import unpublished draft' }),
-    ).toBeDisabled();
+      screen.queryByRole('button', { name: 'Import unpublished draft' }),
+    ).not.toBeInTheDocument();
   });
   it('unfreezes editable intent after a definite conflict on an exact uncertain retry', async () => {
     let calls = 0;
@@ -245,8 +247,8 @@ describe('Portable workflow review and import', () => {
       screen.queryByRole('button', { name: 'Retry exact import' }),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: 'Import unpublished draft' }),
-    ).toBeDisabled();
+      screen.queryByRole('button', { name: 'Import unpublished draft' }),
+    ).not.toBeInTheDocument();
     expect(calls).toBe(2);
   });
   it('round-trips a failure link and its safe source mapping through a portable file', async () => {

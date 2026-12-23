@@ -322,6 +322,7 @@ export const workspaceScreens: readonly Screen[] = [
   {
     name: 'audit-calendar',
     path: `${root}/settings/audit`,
+    open: (page) => page.getByRole('button', { name: /^When: /u }).click(),
     ready: (page) =>
       page.getByRole('button', { name: 'Yesterday', exact: true }),
   },
@@ -370,7 +371,7 @@ export const workspaceScreens: readonly Screen[] = [
         }),
       );
     },
-    ready: (page) => page.getByText('403 · Held at the door', { exact: true }),
+    ready: heading('You don’t have access to this'),
   },
   {
     name: 'workspace-offline',
@@ -380,8 +381,7 @@ export const workspaceScreens: readonly Screen[] = [
         route.abort('internetdisconnected'),
       );
     },
-    ready: (page) =>
-      page.getByText('Offline · Reaching for the server', { exact: true }),
+    ready: heading('Pertexo can’t be reached'),
   },
   {
     name: 'workspace-unavailable',
@@ -391,6 +391,6 @@ export const workspaceScreens: readonly Screen[] = [
   {
     name: 'not-found',
     path: `${root}/nowhere`,
-    ready: (page) => page.getByText(`${root}/nowhere`, { exact: true }),
+    ready: heading('This page doesn’t exist'),
   },
 ];

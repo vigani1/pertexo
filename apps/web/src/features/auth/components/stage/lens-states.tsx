@@ -33,13 +33,13 @@ export function LensLoading({
               <Skeleton className="h-2.5 w-16" />
               <Skeleton
                 shape="control"
-                className="h-9 w-full pointer-coarse:h-10"
+                className="h-8.5 w-full pointer-coarse:h-10"
               />
             </div>
           ))}
           <Skeleton
             shape="control"
-            className="mt-1 h-9 w-full pointer-coarse:h-10"
+            className="mt-1 h-8.5 w-full pointer-coarse:h-10"
           />
         </div>
         <Skeleton className="mx-auto mt-6 h-2.5 w-48" />

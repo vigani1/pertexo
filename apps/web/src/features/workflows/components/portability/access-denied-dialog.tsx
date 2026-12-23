@@ -29,7 +29,7 @@ export function PortabilityAccessDeniedDialog({
         if (!nextOpen) onClose();
       }}
     >
-      <SheetContent closeLabel="Dismiss drawer" finalFocus={finalFocus}>
+      <SheetContent finalFocus={finalFocus}>
         <SheetHeader>
           <SheetTitle>
             {operation === 'import' ? 'Import workflow' : 'Export workflow'}

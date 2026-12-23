@@ -2,14 +2,14 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import type { ComponentProps } from 'react';
 import { cn } from '@/lib/class-names';
 
-// The one page-header composition: a display title, a mono status line of
-// live facts, and actions on the right. Named slots; no context needed.
+// The one page-header composition: a display title, one sentence about the
+// page, a mono line of live facts, and actions level with the title.
 export function PageHeader({ className, ...props }: ComponentProps<'header'>) {
   return (
     <header
       data-slot="page-header"
       className={cn(
-        'flex flex-wrap items-end justify-between gap-x-6 gap-y-4',
+        'flex flex-wrap items-start justify-between gap-x-6 gap-y-4',
         className,
       )}
       {...props}
@@ -53,6 +53,23 @@ export function PageHeaderTitle({
   );
 }
 
+/** What the page is for, in the same words, size and place on every page. */
+export function PageHeaderDescription({
+  className,
+  ...props
+}: ComponentProps<'p'>) {
+  return (
+    <p
+      data-slot="page-header-description"
+      className={cn(
+        'mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground',
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
 export function PageHeaderMeta({ className, ...props }: ComponentProps<'div'>) {
   return (
     <div
@@ -75,7 +92,9 @@ export function PageHeaderActions({
     <div
       data-slot="page-header-actions"
       className={cn(
-        'flex flex-wrap items-center gap-2',
+        // As tall as the title's line, so buttons sit level with the title
+        // whatever stands under it.
+        'flex flex-wrap items-center gap-2 sm:min-h-12.5',
         appearance === 'floating' && 'lens rounded-2xl',
         className,
       )}

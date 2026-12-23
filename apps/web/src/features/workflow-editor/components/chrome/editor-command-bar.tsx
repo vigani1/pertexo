@@ -5,10 +5,7 @@ import type { ReactNode, RefObject } from 'react';
 import { BracesIcon } from 'lucide-react';
 import { DialogTrigger } from '@/components/ui/dialog';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
-import {
-  WorkflowHubBar,
-  PatternGlyph,
-} from '@/features/workflows/workflows-views.public';
+import { WorkflowHubBar } from '@/features/workflows/workflows-views.public';
 
 import { useEditorStore, useEditorSession } from '../../model/state/context';
 import { HistoryMenuItems } from './history-controls';
@@ -21,7 +18,6 @@ import { DeclarationDialog } from '../callable/declaration-dialog';
 /** Build keeps draft state and primary commands in the hub. */
 export function EditorCommandBar({
   shortcuts,
-  secondaryMenuItems,
   phoneMenuItems,
   moreRef,
   onRetrySave,
@@ -33,7 +29,6 @@ export function EditorCommandBar({
   renderStatus,
 }: Readonly<{
   shortcuts: Readonly<{ open: boolean; onOpenChange: (open: boolean) => void }>;
-  secondaryMenuItems: ReactNode;
   phoneMenuItems: ReactNode;
   moreRef: RefObject<HTMLButtonElement | null>;
   onRetrySave: () => void;
@@ -94,7 +89,6 @@ export function EditorCommandBar({
                 <BracesIcon aria-hidden="true" />
                 Contract
               </DialogTrigger>
-              {secondaryMenuItems}
               <HistoryMenuItems
                 onUndo={onUndo}
                 onRedo={onRedo}
@@ -103,13 +97,6 @@ export function EditorCommandBar({
                 }}
               />
             </>
-          ),
-          glyph: (
-            <PatternGlyph
-              graph={graph}
-              muted={(workflow?.publishedVersionId ?? null) === null}
-              className="hidden sm:block"
-            />
           ),
           detail: (
             <>
@@ -121,10 +108,11 @@ export function EditorCommandBar({
                 onRetry={onRetrySave}
                 onReview={onReviewConflict}
                 attribution={shownData(attribution)}
-              />
+              >
+                <UnpublishedChangeCount changes={changes} />
+              </SaveState>
             </>
           ),
-          metadata: <UnpublishedChangeCount changes={changes} />,
           actions: (
             <>
               <ShortcutSheet

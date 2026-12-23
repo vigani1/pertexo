@@ -7,6 +7,7 @@ import {
 } from '@pertexo/contracts';
 import { LabelledField } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { SettingActions } from '@/components/patterns/settings/row';
 import { Button } from '@/components/ui/button';
 import { ProgressButton } from '@/components/ui/progress-button';
 import { Notice } from '@/components/patterns/notices/inline-notice';
@@ -40,7 +41,7 @@ export function AuditRetention({
   const locked = !editable || command.pending || command.uncertain;
   return (
     <form
-      className="flex max-w-lg flex-col gap-3"
+      className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
         const parsed = fields.validate();
@@ -84,7 +85,7 @@ export function AuditRetention({
           </Button>
         </Notice>
       ) : null}
-      <div>
+      <SettingActions>
         <ProgressButton
           type="submit"
           variant="outline"
@@ -98,7 +99,7 @@ export function AuditRetention({
         >
           Save retention
         </ProgressButton>
-      </div>
+      </SettingActions>
       {command.error === undefined ? null : (
         <Notice tone="warning">
           {command.error}

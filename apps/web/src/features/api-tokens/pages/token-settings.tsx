@@ -5,9 +5,10 @@ import type { AccessibleWorkspace, ApiTokenMetadata } from '@pertexo/contracts';
 import {
   PageHeader,
   PageHeaderActions,
+  PageHeaderDescription,
   PageHeaderTitle,
 } from '@/components/patterns/page-header';
-import { RefreshCwIcon } from 'lucide-react';
+import { PlusIcon, RefreshCwIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Disclosure } from '@/components/ui/disclosure';
 import { ProgressIconButton } from '@/components/ui/progress-button';
@@ -41,9 +42,15 @@ export function ApiTokensPage({
     workspace.status === 'active';
   const refresh = refreshList;
   return (
-    <div className="flex max-w-5xl flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <PageHeader>
-        <PageHeaderTitle>API tokens</PageHeaderTitle>
+        <div className="min-w-0">
+          <PageHeaderTitle>API tokens</PageHeaderTitle>
+          <PageHeaderDescription>
+            Personal keys for your scripts and the CLI in this workspace. Each
+            grants an explicit part of your current access.
+          </PageHeaderDescription>
+        </div>
         <PageHeaderActions>
           <ProgressIconButton
             type="button"
@@ -62,15 +69,12 @@ export function ApiTokensPage({
               setCreating(true);
             }}
           >
+            <PlusIcon data-icon="inline-start" aria-hidden="true" />
             Create token
           </Button>
         </PageHeaderActions>
       </PageHeader>
-      <div className="flex max-w-2xl flex-col gap-2">
-        <p className="text-sm leading-relaxed text-muted-foreground">
-          Personal keys for your scripts and the CLI in this workspace. Each
-          grants an explicit part of your current access.
-        </p>
+      <div className="max-w-2xl">
         <Disclosure summary="How tokens work" appearance={{ size: 'xs' }}>
           <ul className="flex list-disc flex-col gap-1 pl-5 text-xs leading-relaxed text-muted-foreground">
             <li>Keep a token in a secrets manager; it is shown once.</li>

@@ -1,10 +1,10 @@
 import { cn } from '@/lib/class-names';
-import { Skeleton, SkeletonThread } from '@/components/ui/skeleton';
+import { Skeleton } from '@/components/ui/skeleton';
 
-const ROW_WIDTHS = [64, 40, 78, 52] as const;
+const LINE_WIDTHS = ['w-80', 'w-52', 'w-96', 'w-64'] as const;
 
 /**
- * Text or data loading as spooling lines, announced once with `label`.
+ * Text or data loading as lines of resting text, announced once with `label`.
  * Use it where the content has no row shape: values, previews, timestamps.
  */
 export function SkeletonLines({
@@ -28,20 +28,16 @@ export function SkeletonLines({
         className,
       )}
     >
-      {ROW_WIDTHS.slice(0, lines).map((width, order) => (
-        <SkeletonThread
-          key={width}
-          order={order}
-          style={{ width: `${String(width)}%` }}
-        />
+      {LINE_WIDTHS.slice(0, lines).map((width) => (
+        <Skeleton key={width} className={cn('h-3 max-w-full', width)} />
       ))}
     </div>
   );
 }
 
 /**
- * A list loading in the shape of its rows — a mark, a name and a spooling
- * thread per row — announced once with `label`, e.g. "Loading members".
+ * A list loading in the shape of its rows (a mark, a name over a detail and
+ * a value at the edge), announced once with `label`, e.g. "Loading members".
  */
 export function SkeletonRows({
   label,
@@ -54,21 +50,21 @@ export function SkeletonRows({
   mark?: 'tile' | 'avatar';
 }>) {
   return (
-    <div role="status" aria-label={label} className="flex flex-col gap-5 py-2">
-      {ROW_WIDTHS.slice(0, rows).map((width, order) => (
+    <div role="status" aria-label={label} className="flex flex-col gap-6 py-3">
+      {LINE_WIDTHS.slice(0, rows).map((width) => (
         <div
           key={width}
-          className="grid grid-cols-[2rem_minmax(0,12rem)_minmax(0,1fr)] items-center gap-4"
+          className="grid grid-cols-[2rem_minmax(0,1fr)_4rem] items-center gap-4"
         >
           <Skeleton
             shape={mark === 'avatar' ? 'round' : 'control'}
             className="size-8"
           />
+          <div className="flex min-w-0 flex-col gap-2">
+            <Skeleton className={cn('h-3 max-w-full', width)} />
+            <Skeleton className="h-2.5 w-40 max-w-full" />
+          </div>
           <Skeleton className="h-2.5" />
-          <SkeletonThread
-            order={order}
-            style={{ width: `${String(width)}%` }}
-          />
         </div>
       ))}
     </div>

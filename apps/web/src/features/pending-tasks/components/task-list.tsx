@@ -4,7 +4,7 @@ import type { PendingTaskListQuery } from '@pertexo/contracts';
 import { LoadMore } from '@/components/patterns/lists/load-more';
 import { RowList } from '@/components/patterns/lists/row';
 import { QueryView } from '@/components/patterns/states/query-view';
-import { InboxIcon } from 'lucide-react';
+import { InboxIcon, SearchXIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Empty,
@@ -37,12 +37,14 @@ function NoTasks({
       </p>
     );
   return (
-    <Empty spacing={waiting ? 'page' : 'flush'}>
-      {waiting ? (
-        <EmptyMedia treatment="symbol">
+    <Empty>
+      <EmptyMedia>
+        {waiting ? (
           <InboxIcon aria-hidden="true" />
-        </EmptyMedia>
-      ) : null}
+        ) : (
+          <SearchXIcon aria-hidden="true" />
+        )}
+      </EmptyMedia>
       <EmptyTitle>
         {waiting ? 'Nothing is waiting' : 'No requests here'}
       </EmptyTitle>

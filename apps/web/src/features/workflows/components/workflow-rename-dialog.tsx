@@ -57,7 +57,7 @@ export function WorkflowRenameDialog({
         onClose();
       }}
     >
-      <SheetContent closeLabel="Dismiss drawer">
+      <SheetContent>
         <SheetHeader>
           <SheetTitle>Rename workflow</SheetTitle>
           <SheetDescription>

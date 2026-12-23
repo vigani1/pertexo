@@ -38,10 +38,10 @@ describe('Starting another import', () => {
     );
     const { event, queryClient, onCreated } = mountList();
     await prepare(event);
-    await screen.findByRole('button', { name: 'Open imported workflow' });
+    await screen.findByRole('button', { name: 'Open workflow' });
     await event.click(screen.getByRole('button', { name: 'Close' }));
     await event.click(screen.getByRole('button', { name: 'Import workflow…' }));
-    await screen.findByRole('button', { name: 'Open imported workflow' });
+    await screen.findByRole('button', { name: 'Open workflow' });
     expect(attempts).toHaveLength(1);
 
     // Starting over is local: it never waits on a session verification.
@@ -54,9 +54,7 @@ describe('Starting another import', () => {
         return HttpResponse.error();
       }),
     );
-    await event.click(
-      screen.getByRole('button', { name: 'Start another import' }),
-    );
+    await event.click(screen.getByRole('button', { name: 'Import another' }));
     expect(screen.getByLabelText('New workflow name')).toHaveValue('');
     expect(screen.getByLabelText('New workflow name')).toBeEnabled();
     expect(checks).toBe(0);
@@ -69,14 +67,14 @@ describe('Starting another import', () => {
       screen.queryByText(/Compatible with this workspace/u),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: 'Open imported workflow' }),
+      screen.queryByRole('button', { name: 'Open workflow' }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: 'Start another import' }),
+      screen.queryByRole('button', { name: 'Import another' }),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: 'Import unpublished draft' }),
-    ).toBeDisabled();
+      screen.queryByRole('button', { name: 'Import unpublished draft' }),
+    ).not.toBeInTheDocument();
     expect(attempts).toHaveLength(1);
 
     await event.upload(
@@ -96,7 +94,7 @@ describe('Starting another import', () => {
     await event.click(
       screen.getByRole('button', { name: 'Import unpublished draft' }),
     );
-    await screen.findByRole('button', { name: 'Open imported workflow' });
+    await screen.findByRole('button', { name: 'Open workflow' });
     expect(attempts).toHaveLength(2);
     expect(attempts[1]?.key).toBeTruthy();
     expect(attempts[1]?.key).not.toBe(attempts[0]?.key);
@@ -106,9 +104,7 @@ describe('Starting another import', () => {
       name: 'Deliberate second draft',
       expectedCompatibilityFingerprint: fingerprint,
     });
-    await event.click(
-      screen.getByRole('button', { name: 'Start another import' }),
-    );
+    await event.click(screen.getByRole('button', { name: 'Import another' }));
     await waitFor(() => {
       expect(screen.getByLabelText('Workflow JSON file')).toHaveValue('');
     });
@@ -141,7 +137,7 @@ describe('Starting another import', () => {
       screen.queryByLabelText('New workflow name'),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: 'Open imported workflow' }),
+      screen.queryByRole('button', { name: 'Open workflow' }),
     ).not.toBeInTheDocument();
     expect(attempts).toHaveLength(2);
     expect(onCreated).not.toHaveBeenCalled();
@@ -186,12 +182,12 @@ describe('Starting another import', () => {
         expect(screen.getByLabelText('New workflow name')).toBeEnabled();
       }
       expect(
-        screen.queryByRole('button', { name: 'Start another import' }),
+        screen.queryByRole('button', { name: 'Import another' }),
       ).not.toBeInTheDocument();
       expect(posted).toBe(1);
       if (state === 'sending') {
         release();
-        await screen.findByRole('button', { name: 'Open imported workflow' });
+        await screen.findByRole('button', { name: 'Open workflow' });
       }
     },
   );

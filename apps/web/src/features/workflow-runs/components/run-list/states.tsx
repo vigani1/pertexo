@@ -1,4 +1,4 @@
-import { ActivityIcon, LockIcon } from 'lucide-react';
+import { ActivityIcon, LockIcon, SearchXIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { AccessibleWorkspace } from '@pertexo/contracts';
 import { roleLimitSentence } from '@/features/workspaces/public';
@@ -13,21 +13,21 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/components/patterns/states/empty';
-import { Skeleton, SkeletonThread } from '@/components/ui/skeleton';
+import { Skeleton } from '@/components/ui/skeleton';
 
 /** Spooling rows in the list's own shape while the first page loads. */
 export function RunListSkeleton() {
   return (
     <div role="status" aria-label="Loading runs" className="flex flex-col">
-      <Skeleton className="mb-4 ml-3 h-7 w-24" />
+      <Skeleton className="mb-4 h-7 w-24" />
       {Array.from({ length: 7 }, (_, index) => (
         <div
           key={index}
-          className="grid grid-cols-[6rem_minmax(0,1fr)_6rem] items-center gap-4 border-t border-border px-3 py-4"
+          className="grid grid-cols-[6rem_minmax(0,1fr)_6rem] items-center gap-4 border-t border-border py-4"
         >
           <Skeleton className="h-3 w-16" />
           <Skeleton className="h-3 w-2/5" />
-          <SkeletonThread order={index} />
+          <Skeleton className="h-3" />
         </div>
       ))}
     </div>
@@ -39,8 +39,11 @@ export function NoMatchingRuns({
   partial,
 }: Readonly<{ onClearFilters: () => void; partial: boolean }>) {
   return (
-    <Empty spacing="flush">
-      <EmptyTitle size="panel">No runs match these filters</EmptyTitle>
+    <Empty>
+      <EmptyMedia>
+        <SearchXIcon aria-hidden="true" />
+      </EmptyMedia>
+      <EmptyTitle>No runs match these filters</EmptyTitle>
       <EmptyDescription>
         {partial
           ? 'The trigger filter checks loaded runs. Load more runs or clear the filters.'
@@ -117,7 +120,7 @@ function IllustratedRunEmpty({
 }: Readonly<{ title: string; description: ReactNode; children: ReactNode }>) {
   return (
     <Empty>
-      <EmptyMedia treatment="symbol">
+      <EmptyMedia>
         <ActivityIcon aria-hidden="true" />
       </EmptyMedia>
       <EmptyTitle>{title}</EmptyTitle>
@@ -133,6 +136,9 @@ function IllustratedRunEmpty({
 export function RunsUnavailable() {
   return (
     <Empty>
+      <EmptyMedia>
+        <LockIcon aria-hidden="true" />
+      </EmptyMedia>
       <EmptyTitle>Runs aren’t available here</EmptyTitle>
       <EmptyDescription>
         This workspace’s runs may not exist any more, or your account may no
@@ -148,7 +154,7 @@ type WorkspaceRole = AccessibleWorkspace['role'];
 export function RunsForbidden({ role }: Readonly<{ role: WorkspaceRole }>) {
   return (
     <Empty>
-      <EmptyMedia treatment="symbol">
+      <EmptyMedia>
         <LockIcon aria-hidden="true" />
       </EmptyMedia>
       <EmptyTitle>Runs aren’t available for your role</EmptyTitle>

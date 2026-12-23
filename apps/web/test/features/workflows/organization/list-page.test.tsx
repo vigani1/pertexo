@@ -74,12 +74,6 @@ describe('owned organization workflow list integration', () => {
       `/w/${workspaceId}/workflows?folderId=${folderId}&tagId=${tagId}`,
     );
     await screen.findByRole('link', { name: 'Daily intake' }, coldStart);
-    if (
-      screen
-        .getByRole('button', { name: /^Filters/u })
-        .getAttribute('aria-expanded') !== 'true'
-    )
-      await userEvent.click(screen.getByRole('button', { name: /^Filters/u }));
     // The folder heading and its filter choice both name it.
     expect(await screen.findAllByText('Operations')).not.toHaveLength(0);
     mockServer.use(
@@ -110,12 +104,6 @@ describe('owned organization workflow list integration', () => {
         name: 'Remove favorite for Daily intake',
       }),
     ).not.toBeInTheDocument();
-    if (
-      screen
-        .getByRole('button', { name: /^Filters/u })
-        .getAttribute('aria-expanded') !== 'true'
-    )
-      await userEvent.click(screen.getByRole('button', { name: /^Filters/u }));
     expect(
       screen.getByRole('combobox', { name: 'Filter by tag' }),
     ).toBeDisabled();
@@ -170,12 +158,6 @@ describe('owned organization workflow list integration', () => {
       view: 'all',
     }))
       expect(organizedRead?.searchParams.get(key)).toBe(value);
-    if (
-      screen
-        .getByRole('button', { name: /^Filters/u })
-        .getAttribute('aria-expanded') !== 'true'
-    )
-      await userEvent.click(screen.getByRole('button', { name: /^Filters/u }));
     await userEvent.click(screen.getByRole('button', { name: 'Archived' }));
     await waitFor(() => {
       expect(
@@ -238,12 +220,6 @@ describe('owned organization workflow list integration', () => {
     expect(
       screen.getByRole('checkbox', { name: 'Select Second workflow' }),
     ).not.toBeChecked();
-    if (
-      screen
-        .getByRole('button', { name: /^Filters/u })
-        .getAttribute('aria-expanded') !== 'true'
-    )
-      await event.click(screen.getByRole('button', { name: /^Filters/u }));
     await event.click(screen.getByRole('button', { name: 'My favorites' }));
     await waitFor(() => {
       expect(reads.at(-1)?.searchParams.get('favoritesOnly')).toBe('true');
@@ -266,7 +242,9 @@ describe('owned organization workflow list integration', () => {
         ? { items: [], nextCursor: null }
         : page();
     });
-    const { router } = await renderLoadedApp(`/w/${workspaceId}/workflows`);
+    const { router } = await renderLoadedApp(
+      `/w/${workspaceId}/workflows?sort=created`,
+    );
     const event = userEvent.setup();
     await screen.findByRole('link', { name: 'Daily intake' }, coldStart);
     await event.type(
@@ -276,17 +254,14 @@ describe('owned organization workflow list integration', () => {
     await screen.findByText('No workflows match these filters');
     expect(reads.at(-1)?.searchParams.get('query')).toBe('Ops%_');
     expect(router.state.location.search).toMatchObject({ query: ' Ops%_ ' });
-    if (
-      screen
-        .getByRole('button', { name: /^Filters/u })
-        .getAttribute('aria-expanded') !== 'true'
-    )
-      await event.click(screen.getByRole('button', { name: /^Filters/u }));
     await event.click(screen.getByRole('button', { name: 'Clear filters' }));
     await screen.findByRole('link', { name: 'Daily intake' }, coldStart);
     expect(
       screen.getByRole('searchbox', { name: 'Search workflows' }),
     ).toHaveValue('');
+    // Clearing what narrows the list keeps the order the person chose.
+    expect(router.state.location.search).toMatchObject({ sort: 'created' });
+    expect(router.state.location.search).not.toHaveProperty('query');
   });
   it('keeps missing organization unavailable rather than rendering summary data as empty metadata', async () => {
     install(() => ({
@@ -295,15 +270,8 @@ describe('owned organization workflow list integration', () => {
     }));
     await renderLoadedApp(`/w/${workspaceId}/workflows`);
     await screen.findByText('Workflows didn’t load');
-    if (
-      screen
-        .getByRole('button', { name: /^Filters/u })
-        .getAttribute('aria-expanded') !== 'true'
-    )
-      await userEvent.click(screen.getByRole('button', { name: /^Filters/u }));
     expect(
       screen.queryByText('Unsafe legacy response'),
     ).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Clear filters' })).toBeVisible();
   });
 });

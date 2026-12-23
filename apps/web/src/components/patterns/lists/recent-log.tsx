@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from 'react';
+import { RuleHeading } from '@/components/patterns/lists/rule-heading';
 import { LoadMore } from '@/components/patterns/lists/load-more';
 import { QueryView } from '@/components/patterns/states/query-view';
 import { SkeletonRows } from '@/components/patterns/states/loading';
@@ -16,6 +17,7 @@ import {
 /** The parts of a paged (infinite) query a recent-activity list reads. */
 export type RecentLogQuery = Readonly<{
   isPending: boolean;
+  isPlaceholderData?: boolean;
   isError: boolean;
   error: unknown;
   isFetching: boolean;
@@ -73,7 +75,7 @@ export function RecentLog<Item>({
     /** What the list holds, in the plural: "deliveries". */
     subject: string;
     loadMoreLabel: string;
-    /** Shown when the log is known to be empty. */
+    /** Shown when the log is known to be empty: a sentence, or an `Empty`. */
     empty: ReactNode;
   }>;
 }>) {
@@ -83,14 +85,19 @@ export function RecentLog<Item>({
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-2">
       <div className="flex items-baseline justify-between gap-3">
-        <Heading id={headingId} className="text-sm font-semibold">
-          {title}
-        </Heading>
-        {note === undefined ? null : (
-          <span className="font-mono text-caption text-subtle-foreground">
-            {note}
-          </span>
+        {Heading === 'h2' ? (
+          <RuleHeading id={headingId}>{title}</RuleHeading>
+        ) : (
+          <Heading id={headingId} className="text-sm font-semibold">
+            {title}
+          </Heading>
         )}
+        <span
+          role="status"
+          className="font-mono text-caption text-subtle-foreground"
+        >
+          {query.isPlaceholderData ? `Updating ${title.toLowerCase()}…` : note}
+        </span>
       </div>
       <QueryView
         query={{ ...query, data: items }}
@@ -99,7 +106,13 @@ export function RecentLog<Item>({
           <SkeletonRows label={`Loading ${title.toLowerCase()}`} rows={2} />
         }
         isEmpty={(shown) => shown.length === 0}
-        empty={<p className="text-sm text-muted-foreground">{empty}</p>}
+        empty={
+          typeof empty === 'string' ? (
+            <p className="text-sm text-muted-foreground">{empty}</p>
+          ) : (
+            empty
+          )
+        }
       >
         {(shown) =>
           dayOf === undefined ? (

@@ -4,12 +4,16 @@ import type { ReactNode } from 'react';
 import { SparklesIcon } from 'lucide-react';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
-import { StatusMark } from '@/components/patterns/status/status-mark';
-import { cn } from '@/lib/class-names';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 import type { WorkflowGraphContract } from '@pertexo/contracts';
 
 import {
   WorkflowCommandActions,
+  IssuesButton,
   IssuesMenuItem,
 } from '@/features/workflow-publish/workflow-publish-views.public';
 import {
@@ -66,12 +70,12 @@ export function SessionCommandBar({
   } = publication;
   const canPropose = !paused && editing.canUpdate;
   const emptyHint = emptyDraftHint({ graph, triggersAvailable });
-  const hasCleanCheck =
-    !issues.checking &&
-    !issues.stale &&
-    issues.error === undefined &&
-    issues.groups?.length === 0 &&
-    emptyHint === undefined;
+  const issuesControl = {
+    state: issues,
+    emptyHint,
+    open: chrome.issuesOpen,
+    onOpenChange: chrome.onIssuesOpenChange,
+  };
 
   return (
     <>
@@ -80,21 +84,16 @@ export function SessionCommandBar({
         renderStatus={renderHeaderStatus}
         moreRef={chrome.overflowRef}
         phoneMenuItems={
-          canPropose ? (
-            <DropdownMenuItem onClick={chrome.openProposal}>
-              <SparklesIcon aria-hidden="true" />
-              Ask the assistant
-            </DropdownMenuItem>
-          ) : undefined
-        }
-        secondaryMenuItems={
-          paused ? null : (
-            <IssuesMenuItem
-              state={issues}
-              emptyHint={emptyHint}
-              open={chrome.issuesOpen}
-              onOpenChange={chrome.onIssuesOpenChange}
-            />
+          paused ? undefined : (
+            <>
+              {canPropose ? (
+                <DropdownMenuItem onClick={chrome.openProposal}>
+                  <SparklesIcon aria-hidden="true" />
+                  Ask the assistant
+                </DropdownMenuItem>
+              ) : null}
+              <IssuesMenuItem {...issuesControl} />
+            </>
           )
         }
         onRetrySave={() => void flushSave()}
@@ -108,24 +107,25 @@ export function SessionCommandBar({
         commands={
           paused ? null : (
             <>
-              <StatusMark
-                tone="success"
-                className={cn('max-xl:hidden', !hasCleanCheck && 'invisible')}
-              >
-                No issues
-              </StatusMark>
+              <IssuesButton {...issuesControl} />
               {canPropose ? (
-                <Button
-                  {...{ [ASSISTANT_TRIGGER_ATTRIBUTE]: '' }}
-                  variant="outline"
-                  size="sm"
-                  className="max-sm:hidden xl:max-2xl:px-2"
-                  aria-label="Ask the assistant"
-                  onClick={chrome.openProposal}
-                >
-                  <SparklesIcon aria-hidden="true" />
-                  <span className="xl:max-2xl:hidden">Ask the assistant</span>
-                </Button>
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <Button
+                        {...{ [ASSISTANT_TRIGGER_ATTRIBUTE]: '' }}
+                        variant="outline"
+                        size="icon-sm"
+                        className="max-sm:hidden"
+                        aria-label="Ask the assistant"
+                        onClick={chrome.openProposal}
+                      />
+                    }
+                  >
+                    <SparklesIcon aria-hidden="true" />
+                  </TooltipTrigger>
+                  <TooltipContent>Ask the assistant</TooltipContent>
+                </Tooltip>
               ) : null}
               <WorkflowCommandActions
                 renderFeedback={chrome.renderFeedback}

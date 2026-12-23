@@ -90,10 +90,7 @@ export function DirectoryCredentialDialog({
         if (!open && !request.pending && view.kind !== 'secret') onClose();
       }}
     >
-      <SheetContent
-        closeLabel="Dismiss drawer"
-        closeDisabled={request.pending || view.kind === 'secret'}
-      >
+      <SheetContent closeDisabled={request.pending || view.kind === 'secret'}>
         <SheetHeader>
           <SheetTitle>{credentialTitle[view.kind]}</SheetTitle>
           <SheetDescription>
@@ -203,7 +200,6 @@ function DirectoryCredentialReceipt({
         />
       </SheetBody>
       <ReceiptFooter
-        surface="drawer"
         acknowledgment="I’ve saved this credential"
         onDone={onClose}
       />

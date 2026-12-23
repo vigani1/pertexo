@@ -1,24 +1,17 @@
 import type { ReactNode } from 'react';
 import type { PendingTaskListQuery } from '@pertexo/contracts';
-import {
-  PageHeader,
-  PageHeaderActions,
-  PageHeaderTitle,
-} from '@/components/patterns/page-header';
+import { ViewsHeader } from '@/components/patterns/views-header';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import type { TaskScope } from '../data/tasks.api';
-import { TaskList } from '../components/task-list';
 
 type TaskFilters = Pick<PendingTaskListQuery, 'view' | 'status' | 'kind'>;
 
-export function TasksPage({
-  scope,
+/** The Inbox title, its views and the filters for the open one. */
+export function TasksHeader({
   filters,
   selectedTaskId,
   views,
   onFilters,
 }: Readonly<{
-  scope: TaskScope;
   filters: TaskFilters;
   selectedTaskId?: string;
   /** Shown under the Inbox title when requests are one of its views. */
@@ -26,15 +19,13 @@ export function TasksPage({
   onFilters: (filters: TaskFilters) => void;
 }>) {
   return (
-    <div className="flex flex-col gap-8">
-      <PageHeader>
-        <div className="flex flex-col gap-4">
-          <PageHeaderTitle level={selectedTaskId === undefined ? 1 : 2}>
-            {views !== undefined ? 'Inbox' : requestTitle(filters.kind)}
-          </PageHeaderTitle>
-          {views}
-        </div>
-        <PageHeaderActions>
+    <ViewsHeader
+      title={views !== undefined ? 'Inbox' : requestTitle(filters.kind)}
+      level={selectedTaskId === undefined ? 1 : 2}
+      views={views}
+      filtersLabel="Request filters"
+      filters={
+        <>
           <ToggleGroup
             aria-label="Status"
             value={[filters.status]}
@@ -59,17 +50,9 @@ export function TasksPage({
             <ToggleGroupItem value="mine">For me</ToggleGroupItem>
             <ToggleGroupItem value="all">Everyone</ToggleGroupItem>
           </ToggleGroup>
-        </PageHeaderActions>
-      </PageHeader>
-      <TaskList
-        scope={scope}
-        filters={filters}
-        selectedTaskId={selectedTaskId}
-        onShowAllStatuses={() => {
-          onFilters({ ...filters, status: 'all' });
-        }}
-      />
-    </div>
+        </>
+      }
+    />
   );
 }
 

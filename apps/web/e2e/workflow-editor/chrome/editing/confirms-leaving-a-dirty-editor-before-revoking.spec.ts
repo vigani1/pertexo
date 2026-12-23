@@ -256,7 +256,8 @@ test('gives a read-only actor the canvas and a read-only step panel', async ({
     const workspaceNav = page.getByRole('navigation', { name: 'Workspace' });
     const navBox = await workspaceNav.boundingBox();
     expect(navBox).not.toBeNull();
-    expect(canvasBox?.width).toBeGreaterThan(width - (width >= 768 ? 100 : 30));
+    // Beside the navigation, the canvas panel keeps a 12px margin at each side.
+    expect(canvasBox?.width).toBeGreaterThan(width - (width >= 768 ? 112 : 30));
     if (width >= 768) {
       expect(canvasBox?.x).toBeGreaterThanOrEqual(
         (navBox?.x ?? 0) + (navBox?.width ?? 0),

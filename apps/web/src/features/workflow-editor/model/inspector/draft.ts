@@ -4,7 +4,10 @@ import {
 } from '@/lib/schema-fields/fields';
 export type { SchemaFieldSpec } from '@/lib/schema-fields/fields';
 import { isJsonObject } from '@pertexo/workflow-model';
-import type { WorkflowGraphContract } from '@pertexo/contracts';
+import type {
+  NodeDefinitionCatalogItem,
+  WorkflowGraphContract,
+} from '@pertexo/contracts';
 import { describeAmount, toStoredValue } from '@/lib/schema-fields/units';
 
 type WorkflowNode = WorkflowGraphContract['nodes'][number];
@@ -32,6 +35,38 @@ export function schemaPropertyCount(schema: unknown): number {
   return shapes.reduce<number>(
     (count, shape) => count + schemaPropertyCount(shape),
     own,
+  );
+}
+
+/** Steps whose Setup is a form of its own rather than the schema's fields. */
+export function ownSetupOf(
+  node: Pick<WorkflowNode, 'definition'>,
+): 'run-values' | 'condition' | 'call' | undefined {
+  switch (node.definition.key) {
+    case 'core.run_values':
+      return 'run-values';
+    case 'core.condition':
+      return 'condition';
+    case 'core.call':
+      return 'call';
+    default:
+      return undefined;
+  }
+}
+
+/**
+ * A step whose schema has nothing to set (Set fields, say) is decided by its
+ * inputs, so there is no point offering an empty form.
+ */
+export function hasNothingToSet(
+  node: Pick<WorkflowNode, 'config' | 'definition'>,
+  definition: NodeDefinitionCatalogItem | undefined,
+): boolean {
+  return (
+    definition !== undefined &&
+    ownSetupOf(node) === undefined &&
+    Object.keys(node.config).length === 0 &&
+    schemaPropertyCount(definition.configSchema) === 0
   );
 }
 

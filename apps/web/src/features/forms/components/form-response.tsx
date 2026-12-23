@@ -157,7 +157,7 @@ export function FormResponse({
           )}
           <ProgressButton
             type="submit"
-            variant={intro === undefined ? 'default' : 'primary'}
+            variant="primary"
             pending={pending}
             pendingLabel="Sending…"
             disabled={disabled || pending || uploads.pending}

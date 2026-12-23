@@ -205,7 +205,7 @@ describe('shared workflow input cases', () => {
       expect(readStarted).toBe(true);
     });
     expect(
-      within(dialog).getByRole('button', { name: 'Close input cases' }),
+      within(dialog).getByRole('button', { name: 'Close' }),
     ).toBeDisabled();
     await event.keyboard('{Escape}');
     expect(dialog).toBeVisible();
@@ -215,9 +215,7 @@ describe('shared workflow input cases', () => {
         within(dialog).getByLabelText('Loaded input: Synthetic customer'),
       ).toHaveValue(JSON.stringify({ customer: 'synthetic' }, null, 2));
     });
-    await event.click(
-      within(dialog).getByRole('button', { name: 'Close input cases' }),
-    );
+    await event.click(within(dialog).getByRole('button', { name: 'Close' }));
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
@@ -274,9 +272,7 @@ describe('shared workflow input cases', () => {
     expect(
       await screen.findByText('Access to input cases is no longer available.'),
     ).toBeVisible();
-    await event.click(
-      screen.getByRole('button', { name: 'Close input cases' }),
-    );
+    await event.click(screen.getByRole('button', { name: 'Close' }));
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });

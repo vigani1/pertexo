@@ -1,4 +1,7 @@
-import { openStepPalette } from '../../../e2e/workflow-editor/actions';
+import {
+  fillJsonValue,
+  openStepPalette,
+} from '../../../e2e/workflow-editor/actions';
 import { createHmac, randomUUID } from 'node:crypto';
 import { expect as baseExpect, type Page } from '@playwright/test';
 import {
@@ -66,9 +69,7 @@ export async function setLiteralInput(
     .locator('ol > li')
     .last();
   await row.getByLabel('Field', { exact: true }).fill(field);
-  await row
-    .getByLabel('JSON value', { exact: true })
-    .fill(JSON.stringify(value));
+  await fillJsonValue(row, JSON.stringify(value));
   await page.keyboard.press('Tab');
   await expect
     .poll(

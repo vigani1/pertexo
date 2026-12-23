@@ -24,7 +24,7 @@ import { mockServer } from '../../../support/mock-server';
 import { renderLoadedApp } from '../../../support/render-app';
 
 describe('workflow editor live input mappings', { timeout: 30_000 }, () => {
-  it('points a step with nothing to set up at its inputs', async () => {
+  it('opens a step with nothing to set up on its inputs', async () => {
     mockServer.use(
       ...editorHandlers(() => undefined, {
         graph: graphWithMappingNodes(),
@@ -40,6 +40,11 @@ describe('workflow editor live input mappings', { timeout: 30_000 }, () => {
     await renderLoadedApp(editorPath);
     const event = userEvent.setup();
     fireEvent.click((await findCanvas()).getByText('Target'));
+    expect(await screen.findByRole('tab', { name: 'Inputs' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await event.click(screen.getByRole('tab', { name: 'Setup' }));
     expect(await screen.findByText(/Nothing to set up here/u)).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Edit as JSON' })).toBeNull();
     await event.click(screen.getByRole('button', { name: 'Go to Inputs' }));
@@ -170,6 +175,8 @@ describe('workflow editor live input mappings', { timeout: 30_000 }, () => {
       within(inputs).getByRole('button', { name: 'Add input' }),
     );
     await event.type(within(inputs).getByLabelText('Field'), 'draft');
+    await event.click(within(inputs).getByRole('combobox', { name: 'Type' }));
+    await event.click(await screen.findByRole('option', { name: 'JSON' }));
     fireEvent.change(within(inputs).getByLabelText('JSON value'), {
       target: { value: '{' },
     });
@@ -208,11 +215,54 @@ describe('workflow editor live input mappings', { timeout: 30_000 }, () => {
     await event.click(summary);
     expect(summary).toHaveAttribute('aria-expanded', 'true');
     expect(within(restored).getByLabelText('Field')).toHaveValue('draft');
-    expect(within(restored).getByLabelText('JSON value')).toHaveValue('null');
+    expect(within(restored).getByLabelText('Value')).toHaveValue('');
     pressSave();
     await waitFor(() => {
       expect(savedGraph?.nodes[1]?.inputMappings).toEqual({
         draft: { kind: 'literal', value: null },
+      });
+    });
+  });
+});
+
+describe('workflow editor typed input values', { timeout: 30_000 }, () => {
+  it('takes plain text without quotes and carries it over to another type', async () => {
+    let savedGraph: WorkflowGraphContract | undefined;
+    mockServer.use(
+      ...editorHandlers(
+        (_request, body) => {
+          savedGraph = body.graph;
+        },
+        {
+          graph: graphWithMappingNodes(),
+          definitions: [manualDefinition, mappingDefinition],
+        },
+      ),
+    );
+    await renderLoadedApp(editorPath);
+    const event = userEvent.setup();
+    fireEvent.click((await findCanvas()).getByText('Target'));
+    await event.click(screen.getByRole('tab', { name: 'Inputs' }));
+    const inputs = screen.getByRole('region', { name: 'Inputs' });
+    await event.click(
+      within(inputs).getByRole('button', { name: 'Add input' }),
+    );
+    await event.type(within(inputs).getByLabelText('Field'), 'draft');
+    await event.type(within(inputs).getByLabelText('Value'), '42');
+    pressSave();
+    await waitFor(() => {
+      expect(savedGraph?.nodes[1]?.inputMappings).toEqual({
+        draft: { kind: 'literal', value: '42' },
+      });
+    });
+
+    await event.click(within(inputs).getByRole('combobox', { name: 'Type' }));
+    await event.click(await screen.findByRole('option', { name: 'Number' }));
+    expect(within(inputs).getByLabelText('Value')).toHaveValue('42');
+    pressSave();
+    await waitFor(() => {
+      expect(savedGraph?.nodes[1]?.inputMappings).toEqual({
+        draft: { kind: 'literal', value: 42 },
       });
     });
   });

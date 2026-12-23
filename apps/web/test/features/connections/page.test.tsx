@@ -196,7 +196,7 @@ describe('connections page', () => {
     expect(
       await screen.findByRole('button', { name: /^Primary Slack,/u }),
     ).toBeVisible();
-    expect(screen.getByText('Unknown')).toBeVisible();
+    expect(screen.getByText('Not verified')).toBeVisible();
     expect(screen.getByText('never tested')).toBeVisible();
 
     response = 'failed';

@@ -9,7 +9,11 @@ import type {
   DataTablesResponse,
   DataTableDefinition,
 } from '@pertexo/contracts';
-import { PageHeader, PageHeaderTitle } from '@/components/patterns/page-header';
+import {
+  PageHeader,
+  PageHeaderDescription,
+  PageHeaderTitle,
+} from '@/components/patterns/page-header';
 import { Notice } from '@/components/patterns/notices/inline-notice';
 import { tablesQuery } from '../data/tables.queries';
 import type { TableScope } from '../data/tables.api';
@@ -68,15 +72,15 @@ export function DataTablesPage({
       />
     );
   return (
-    <div className="flex min-w-0 max-w-300 flex-col gap-10">
+    <div className="list-page">
       <PageHeader>
-        <div className="flex flex-col gap-3">
+        <div className="min-w-0">
           <PageHeaderTitle>Data tables</PageHeaderTitle>
-          <p className="max-w-[60ch] text-sm text-muted-foreground">
+          <PageHeaderDescription>
             Small lookups and saved state your workflows read and write. Keep
             secrets in Connections; an exported workflow names its tables but
             never carries their rows.
-          </p>
+          </PageHeaderDescription>
         </div>
         <WorkspaceTableActions
           editable={editable && !createInEmptyState}
@@ -183,7 +187,7 @@ function TableDetail({
         {editable ? <TableActions onDialog={onDialog} /> : null}
       </div>
       <DataTableRows
-        key={table.id}
+        key={`${scope.userId}:${scope.workspaceId}:${table.id}`}
         scope={scope}
         table={table}
         editable={editable}

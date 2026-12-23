@@ -13,6 +13,5 @@ export {
 } from './model/session/sync';
 export { SigningOut } from './components/session/sign-out-screen';
 export { AuthStage } from './components/stage/view';
-export { Wordmark } from '@/components/patterns/wordmark';
 export { LensLoading } from './components/stage/lens-states';
 export { isUnauthenticated } from './model/session/session.errors';

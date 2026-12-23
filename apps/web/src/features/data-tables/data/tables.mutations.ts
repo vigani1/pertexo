@@ -25,8 +25,14 @@ export function useTableCommand<Body>(
   const cache = useQueryClient();
   return useRetainedCommand(
     (body: Body, key: string) => sendTableCommand(scope, toCommand(body), key),
-    async (result) => {
-      await cache.invalidateQueries({ queryKey: tableKeys.scope(scope) });
+    async (result, body) => {
+      const command = toCommand(body);
+      await cache.invalidateQueries({
+        queryKey: tableKeys.scope(scope),
+        // A deleted table has no rows left to read again.
+        predicate: ({ queryKey }) =>
+          command.kind !== 'remove' || !queryKey.includes(command.tableId),
+      });
       options.onDone?.(result);
     },
     { action: options.action },

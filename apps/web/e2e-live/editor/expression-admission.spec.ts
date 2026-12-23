@@ -1,4 +1,4 @@
-import { openWorkflowMenu } from '../../e2e/workflow-editor/actions';
+import { issuesControl } from '../../e2e/workflow-editor/actions';
 import { expect, type Request, type Response } from '@playwright/test';
 import {
   strongEtagSchema,
@@ -79,8 +79,7 @@ test('real nested expression admission, guarded keyboard recovery and immutable 
         { timeout: 10_000 },
       )
       .toBe(true);
-    await openWorkflowMenu(page);
-    await page.getByRole('menuitem', { name: '3 issues' }).click();
+    await (await issuesControl(page, '3 issues')).click();
     await expect(
       page.getByText(
         "Expression loop isn't linked from a trigger, so it never runs.",
@@ -157,8 +156,7 @@ test('real nested expression admission, guarded keyboard recovery and immutable 
     const limit = page.getByLabel('Maximum items', { exact: true });
     await limit.fill('-');
     await page.keyboard.press('Tab');
-    await openWorkflowMenu(page);
-    await page.getByRole('menuitem', { name: '3 issues' }).click();
+    await (await issuesControl(page, '3 issues')).click();
     await page.getByRole('button', { name: fixName, exact: true }).click();
     const scratchDialog = page.getByRole('dialog', {
       name: 'Discard the unfinished edit?',
@@ -171,8 +169,7 @@ test('real nested expression admission, guarded keyboard recovery and immutable 
     expect((await readTaggedExpressionDraft(page, workflowPath)).etag).toBe(
       authored.etag,
     );
-    await openWorkflowMenu(page);
-    await page.getByRole('menuitem', { name: '3 issues' }).click();
+    await (await issuesControl(page, '3 issues')).click();
     await page.getByRole('button', { name: fixName, exact: true }).click();
     await scratchDialog
       .getByRole('button', { name: 'Discard edit', exact: true })
@@ -192,8 +189,7 @@ test('real nested expression admission, guarded keyboard recovery and immutable 
     await page.getByRole('tab', { name: 'Setup', exact: true }).click();
     await limit.fill('-');
     await page.keyboard.press('Tab');
-    await openWorkflowMenu(page);
-    await page.getByRole('menuitem', { name: '3 issues' }).click();
+    await (await issuesControl(page, '3 issues')).click();
     await page.getByRole('button', { name: fixName, exact: true }).click();
     await scratchDialog
       .getByRole('button', { name: 'Stay', exact: true })
@@ -209,8 +205,7 @@ test('real nested expression admission, guarded keyboard recovery and immutable 
       .toBe(2);
     const applied = await readTaggedExpressionDraft(page, workflowPath);
     expect(applied.etag).not.toBe(authored.etag);
-    await openWorkflowMenu(page);
-    await page.getByRole('menuitem', { name: '3 issues' }).click();
+    await (await issuesControl(page, '3 issues')).click();
     await page.getByRole('button', { name: fixName, exact: true }).click();
     await expect(scratchDialog).not.toBeVisible();
     await expect(page.getByLabel('Field', { exact: true })).toBeFocused();
@@ -258,8 +253,7 @@ test('real nested expression admission, guarded keyboard recovery and immutable 
         { timeout: 10_000 },
       )
       .toBe(true);
-    await openWorkflowMenu(page);
-    await page.getByRole('menuitem', { name: '2 issues' }).click();
+    await (await issuesControl(page, '2 issues')).click();
     await expect(checkAgain).toBeEnabled();
     const validRequestPending = page.waitForRequest((outgoing) =>
       isPost(outgoing, validatePath),

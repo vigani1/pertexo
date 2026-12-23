@@ -123,7 +123,7 @@ export function TableColumnNames({
         }}
       >
         {review === undefined ? null : (
-          <SheetContent closeLabel="Dismiss drawer" finalFocus={returnFocus}>
+          <SheetContent finalFocus={returnFocus}>
             <SheetHeader>
               <SheetTitle>Review column names</SheetTitle>
               <SheetDescription>

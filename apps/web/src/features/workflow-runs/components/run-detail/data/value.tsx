@@ -84,7 +84,7 @@ function InlineValue({
       </div>
       <JsonTree value={value} label={title} className="max-h-72" />
       <Sheet open={expanded} onOpenChange={setExpanded}>
-        <SheetContent closeLabel="Dismiss drawer">
+        <SheetContent placement="right" width="wide">
           <SheetHeader>
             <SheetTitle>{title}</SheetTitle>
             <SheetDescription>{summary}</SheetDescription>

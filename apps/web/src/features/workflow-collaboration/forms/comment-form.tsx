@@ -199,10 +199,7 @@ function CommentFormActions({
   onCancel: (() => void) | undefined;
 }>) {
   return (
-    <div className="flex flex-wrap gap-2">
-      <Button type="submit" disabled={locked || empty}>
-        {pending ? 'Saving…' : label}
-      </Button>
+    <div className="flex flex-wrap justify-end gap-2">
       {onCancel === undefined ? null : (
         <Button
           type="button"
@@ -213,6 +210,9 @@ function CommentFormActions({
           Cancel
         </Button>
       )}
+      <Button type="submit" variant="primary" disabled={locked || empty}>
+        {pending ? 'Saving…' : label}
+      </Button>
     </div>
   );
 }

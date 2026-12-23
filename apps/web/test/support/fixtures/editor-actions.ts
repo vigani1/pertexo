@@ -63,11 +63,22 @@ export async function openWorkflowMenu(event: UserEvent) {
   );
 }
 
+/** What the last check found, in the workflow's bar. */
+export function issuesButton(name: string | RegExp) {
+  return screen.getByRole('button', { name });
+}
+
+/** Names its version once the draft has been checked; until then, plain. */
+export function publishButton() {
+  const button = screen
+    .getAllByRole('button', { name: /^Publish( v\d+)?$/u })
+    .find((candidate) => candidate.closest('[role="dialog"]') === null);
+  if (button === undefined) throw new Error('No Publish button in the bar');
+  return button;
+}
+
 export async function checkNow(event: UserEvent) {
-  const menu = await openWorkflowMenu(event);
-  await event.click(
-    menu.getByRole('menuitem', { name: /Not checked yet|No issues|issue/u }),
-  );
+  await event.click(issuesButton(/Not checked|No issues|issue/u));
   await event.click(await screen.findByRole('button', { name: 'Check again' }));
 }
 

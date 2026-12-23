@@ -8,6 +8,9 @@ type WorkspacePageContext = RouterContext &
 /** The breadcrumb and document title always name the same workspace page. */
 export function workspacePage(name: string) {
   return {
+    // A live workspace uses navigation progress while its next page is readying.
+    // The scope guard still owns the cold-start screen and access decisions.
+    pendingMs: Number.POSITIVE_INFINITY,
     staticData: { crumb: name },
     head: ({
       match,

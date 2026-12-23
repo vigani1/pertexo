@@ -11,6 +11,7 @@ import {
   QueryView,
 } from '@/components/patterns/states/query-view';
 import { SkeletonRows } from '@/components/patterns/states/loading';
+import { pluralWord } from '@/lib/format/count';
 import type {
   AccessibleWorkspace,
   UserProfileResponse,
@@ -21,6 +22,7 @@ import { useState, type ComponentProps } from 'react';
 import {
   PageHeader,
   PageHeaderActions,
+  PageHeaderDescription,
   PageHeaderMeta,
   PageHeaderTitle,
 } from '@/components/patterns/page-header';
@@ -44,42 +46,32 @@ import { connectionsInfiniteQueryOptions } from '../data/connections.queries';
 import { isReadAccessLost } from '@/lib/api/read-denial';
 import type { ConnectionsSearch } from '../model/connections-search';
 import { sentenceStart } from '@/lib/format/sentence';
-import {
-  countByStatus,
-  type ConnectionCounts,
-} from '../model/connection-counts';
+import { countByStatus } from '../model/connection-counts';
 
-/** The title, how many connections work, and Add for people who manage them. */
+/** The title, what needs reconnecting, and Add for people who manage them. */
 function ConnectionsHeader({
-  counts,
-  hasConnections,
+  reconnectCount,
   canManage,
   onAdd,
 }: Readonly<{
-  counts: ConnectionCounts;
-  hasConnections: boolean;
+  reconnectCount: number;
   canManage: boolean;
   onAdd: () => void;
 }>) {
   return (
     <PageHeader>
-      <div>
+      <div className="min-w-0">
         <PageHeaderTitle>Connections</PageHeaderTitle>
-        <p className="mt-3 max-w-[60ch] text-sm text-muted-foreground">
-          Steps such as HTTP request, Send Slack message, Send email and HMAC
-          signature pick a connection, and so do Slack and email alerts. Secrets
-          are stored encrypted and never shown again.
-        </p>
-        {hasConnections ? (
+        <PageHeaderDescription>
+          Accounts and keys your steps and alerts use. Secrets are stored
+          encrypted and never shown again.
+        </PageHeaderDescription>
+        {reconnectCount > 0 ? (
           <PageHeaderMeta>
-            <span>
-              <b className="text-foreground">{counts.active}</b> active
-            </span>
-            {counts.reconnect > 0 ? (
-              <StatusMark tone="attention">
-                {counts.reconnect} needs reconnecting
-              </StatusMark>
-            ) : null}
+            <StatusMark tone="attention">
+              {reconnectCount} {pluralWord(reconnectCount, 'needs', 'need')}{' '}
+              reconnecting
+            </StatusMark>
           </PageHeaderMeta>
         ) : null}
       </div>
@@ -123,7 +115,7 @@ function ConnectionsBody({
       }
       empty={
         <Empty>
-          <EmptyMedia treatment="symbol">
+          <EmptyMedia>
             <PlugIcon aria-hidden="true" />
           </EmptyMedia>
           <EmptyTitle>Nothing connected yet</EmptyTitle>
@@ -133,7 +125,7 @@ function ConnectionsBody({
               : `${sentenceStart(whoCan('connection:manage'))} can connect Slack, HTTPS APIs and email here.`}
           </EmptyDescription>
           {canManage ? (
-            <div className="mt-3 w-full">
+            <div className="mt-8 w-full text-left">
               <ProviderSockets onConnect={onConnect} />
             </div>
           ) : null}
@@ -225,10 +217,9 @@ function ConnectionsSession({
   const chosenId = search.connection ?? visible[0]?.id;
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="list-page">
       <ConnectionsHeader
-        counts={counts}
-        hasConnections={items.length > 0}
+        reconnectCount={counts.reconnect}
         canManage={canManage}
         onAdd={() => {
           openAdd('any');

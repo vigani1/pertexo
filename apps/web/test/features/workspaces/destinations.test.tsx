@@ -172,7 +172,7 @@ describe('workspace destinations by role', () => {
     const dialog = within(await openPalette());
     expect(
       dialog.getAllByRole('option').map((option) => option.textContent.trim()),
-    ).toEqual(['Invite people', 'Team', 'Workflows', 'Runs']);
+    ).toEqual(['New workflow', 'Invite people', 'Workflows', 'Runs', 'Inbox']);
     expect(dialog.getByText('Paste a run ID to open that run.')).toBeVisible();
     const actor = userEvent.setup();
     const search = dialog.getByRole('combobox', {

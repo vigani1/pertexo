@@ -15,10 +15,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   addStepButton,
   openStepList,
-  openWorkflowMenu,
   checkNow,
   findCanvas,
   openRunLens,
+  publishButton,
+  issuesButton,
 } from '../../../support/fixtures/editor-actions';
 import {
   graphWithMappingNodes,
@@ -64,15 +65,11 @@ describe('workflow editor publishing', { timeout: 30_000 }, () => {
       await screen.findByRole('menuitem', { name: 'Run (publish first)' }),
     ).toHaveAttribute('aria-disabled', 'true');
     await event.keyboard('{Escape}');
-    const publish = screen.getByRole('button', { name: 'Publish v1' });
+    const publish = publishButton();
     expect(publish).toHaveAttribute('aria-disabled', 'true');
     expect(publish).toHaveAccessibleDescription('Add a trigger to start');
-    const issues = await openWorkflowMenu(event);
-    expect(
-      await issues.findByRole('menuitem', { name: 'Add a trigger to start' }),
-    ).toBeVisible();
-    expect(issues.queryByRole('menuitem', { name: 'No issues' })).toBeNull();
-    await event.keyboard('{Escape}');
+    expect(issuesButton('No trigger yet')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'No issues' })).toBeNull();
 
     await event.click(
       within(screen.getByRole('list', { name: 'Triggers' })).getByRole(
@@ -80,11 +77,8 @@ describe('workflow editor publishing', { timeout: 30_000 }, () => {
         { name: /Manual start/u },
       ),
     );
-    expect(screen.getByRole('button', { name: 'Publish v1' })).toBeEnabled();
-    const updated = await openWorkflowMenu(event);
-    expect(
-      updated.queryByRole('menuitem', { name: 'Add a trigger to start' }),
-    ).toBeNull();
+    expect(publishButton()).toBeEnabled();
+    expect(screen.queryByRole('button', { name: 'No trigger yet' })).toBeNull();
   });
 });
 
@@ -150,9 +144,7 @@ describe('workflow editor issues and checks', { timeout: 30_000 }, () => {
       'true',
     );
     expect(screen.queryByRole('region', { name: /\d+ issues?/u })).toBeNull();
-    const chip = (await openWorkflowMenu(event)).getByRole('menuitem', {
-      name: /\d+ issues?/u,
-    });
+    const chip = issuesButton(/^\d+ issues?$/u);
     expect(chip).toBeVisible();
     await event.click(chip);
     expect(
@@ -160,9 +152,7 @@ describe('workflow editor issues and checks', { timeout: 30_000 }, () => {
     ).toBeVisible();
     await event.click(screen.getByRole('button', { name: 'Close issues' }));
     expect(screen.queryByRole('region', { name: /\d+ issues?/u })).toBeNull();
-    expect(
-      screen.getByRole('button', { name: 'More workflow actions' }),
-    ).toHaveFocus();
+    expect(chip).toHaveFocus();
   });
   it('navigates compatibility and mapping findings to their step', async () => {
     mockServer.use(
@@ -241,11 +231,7 @@ describe('workflow editor issues and checks', { timeout: 30_000 }, () => {
     });
     expect(screen.getByLabelText('Setup as JSON')).toBeVisible();
 
-    await event.click(
-      (await openWorkflowMenu(event)).getByRole('menuitem', {
-        name: /\d+ issues?/u,
-      }),
-    );
+    await event.click(issuesButton(/^\d+ issues?$/u));
     await event.click(
       await screen.findByRole('button', {
         name: /Fix: An input reads from a step/u,
@@ -276,9 +262,8 @@ describe('workflow editor issues and checks', { timeout: 30_000 }, () => {
       },
       { timeout: 6_000 },
     );
-    const menu = await openWorkflowMenu(event);
     expect(
-      await menu.findByRole('menuitem', { name: '1 issue' }),
+      await screen.findByRole('button', { name: '1 issue' }),
     ).toBeVisible();
     await act(() => vi.advanceTimersByTimeAsync(1_800));
     expect(validations).toBe(1);

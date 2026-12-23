@@ -10,6 +10,7 @@ import { useState, type ComponentProps } from 'react';
 import {
   PageHeader,
   PageHeaderActions,
+  PageHeaderDescription,
   PageHeaderMeta,
   PageHeaderTitle,
 } from '@/components/patterns/page-header';
@@ -107,8 +108,13 @@ function AlertsHeader({
   const enabledCount = items.filter((item) => item.status === 'enabled').length;
   return (
     <PageHeader>
-      <div>
+      <div className="min-w-0">
         <PageHeaderTitle>Alerts</PageHeaderTitle>
+        <PageHeaderDescription>
+          Where Pertexo writes when a run fails, times out or ends with an
+          unknown outcome. Each workflow’s settings choose which destination it
+          uses.
+        </PageHeaderDescription>
         {items.length > 0 ? (
           <PageHeaderMeta>
             <span>
@@ -161,7 +167,7 @@ function DestinationSheet({
         if (!next) onClose();
       }}
     >
-      <SheetContent className="w-[min(28rem,calc(100vw-1.5rem))]">
+      <SheetContent>
         <DestinationForm
           key={lens.session}
           scope={scope}
@@ -327,10 +333,6 @@ export function FailureNotificationDestinationsPage({
         }}
         onEdit={lens.open}
       />
-      <p className="text-sm text-muted-foreground">
-        Choose a destination in a workflow’s settings to alert people when a run
-        fails, times out or ends with an unknown outcome.
-      </p>
       {canManage ? <ConnectionsLoadProblem query={connections} /> : null}
 
       <DestinationSheet

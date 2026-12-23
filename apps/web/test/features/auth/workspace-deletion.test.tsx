@@ -36,9 +36,10 @@ describe('workspace deletion visibility', () => {
       .setup()
       .click(screen.getByRole('button', { name: 'Refresh deletion status' }));
     expect(
-      await screen.findByText(
-        'Deletion finished. This workspace and its data are gone.',
-      ),
+      await screen.findByRole('heading', { name: 'Deletion finished' }),
+    ).toBeVisible();
+    expect(
+      screen.getByText('This workspace and its data are gone.'),
     ).toBeVisible();
     expect(
       screen.getByRole('link', { name: 'Choose a workspace' }),
@@ -57,7 +58,7 @@ describe('workspace deletion visibility', () => {
     );
     const app = await renderLoadedApp(`/w/${workspaceId}/settings`);
     expect(
-      await screen.findByRole('heading', { name: workspace.name, level: 1 }),
+      await screen.findByRole('heading', { name: 'General', level: 1 }),
     ).toBeVisible();
     purging = true;
     await app.queryClient.invalidateQueries({ queryKey: ['identity'] });
@@ -109,16 +110,15 @@ describe('workspace deletion visibility', () => {
       screen.getByRole('heading', { name: 'This workspace is being deleted' }),
     ).toBeVisible();
     expect(
-      screen.queryByText(
-        'Deletion finished. This workspace and its data are gone.',
-      ),
+      screen.queryByText('This workspace and its data are gone.'),
     ).not.toBeInTheDocument();
     outcome = 'gone';
     await user.click(retry);
     expect(
-      await screen.findByText(
-        'Deletion finished. This workspace and its data are gone.',
-      ),
+      await screen.findByRole('heading', { name: 'Deletion finished' }),
+    ).toBeVisible();
+    expect(
+      screen.getByText('This workspace and its data are gone.'),
     ).toBeVisible();
   });
 });

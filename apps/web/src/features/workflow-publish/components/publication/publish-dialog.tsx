@@ -37,7 +37,7 @@ import { PublishChanges } from './publish-changes';
 import { formatCount, pluralWord } from '@/lib/format/count';
 
 const touchTargets =
-  'flex h-[44rem] flex-col overflow-hidden max-sm:[&_button]:min-h-11 max-sm:[&_button]:min-w-11';
+  'flex max-h-[min(44rem,86svh-1rem)] min-h-[min(24rem,86svh-1rem)] flex-col overflow-hidden max-sm:[&_button]:min-h-11 max-sm:[&_button]:min-w-11';
 
 const stages: readonly Readonly<{ stage: PublishStage; label: string }>[] = [
   { stage: 'saving', label: 'Saving your last change' },

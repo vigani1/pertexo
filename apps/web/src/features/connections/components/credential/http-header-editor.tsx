@@ -6,6 +6,7 @@ import {
   FieldError,
 } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/class-names';
 import type { FieldValidation } from '@/components/ui/use-field-validation';
 import {
   credentialErrors,
@@ -15,6 +16,11 @@ import {
   type HeaderRow,
 } from '../../model/credential-draft';
 import { SECRET_DESCRIPTION } from './secret-description';
+
+const HEADER_COLUMNS =
+  'grid gap-2 grid-cols-2 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]';
+const REMOVABLE_HEADER_COLUMNS =
+  'grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_auto]';
 
 type HttpDraft = Extract<CredentialDraft, { provider: 'http' }>;
 
@@ -52,11 +58,17 @@ export function HttpHeaderEditor({
       {/* Column names once, over the rows; each field names itself too. */}
       <div
         aria-hidden="true"
-        className="-mb-1 grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)_auto] gap-2 text-xs text-muted-foreground"
+        className={cn(
+          HEADER_COLUMNS,
+          draft.headers.length > 1 && REMOVABLE_HEADER_COLUMNS,
+          '-mb-1 text-xs text-muted-foreground',
+        )}
       >
         <span>Name</span>
         <span>Value</span>
-        <span className="w-9 pointer-coarse:w-10" />
+        {draft.headers.length > 1 ? (
+          <span className="w-9 pointer-coarse:w-10" />
+        ) : null}
       </div>
       <ol className="flex flex-col gap-3">
         {draft.headers.map((row, index) => (
@@ -131,7 +143,13 @@ function HttpHeaderRow({
   const nameId = `${idPrefix}-header-${row.id}-name`;
   const valueId = `${idPrefix}-header-${row.id}-value`;
   return (
-    <li className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)_auto] items-start gap-2">
+    <li
+      className={cn(
+        HEADER_COLUMNS,
+        removable && REMOVABLE_HEADER_COLUMNS,
+        'items-start',
+      )}
+    >
       <FieldControl>
         <Input
           ref={validation.register(nameField)}
@@ -177,28 +195,29 @@ function HttpHeaderRow({
           }}
         />
       </FieldControl>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        aria-label={`Remove header ${String(index + 1)}`}
-        // A lone row can't go, so it has no Remove to press.
-        className={!removable ? 'invisible' : undefined}
-        disabled={disabled || !removable}
-        onClick={onRemove}
-      >
-        <XIcon aria-hidden="true" />
-      </Button>
+      {/* A lone row can't go, so it has no Remove to press. */}
+      {removable ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label={`Remove header ${String(index + 1)}`}
+          disabled={disabled}
+          onClick={onRemove}
+        >
+          <XIcon aria-hidden="true" />
+        </Button>
+      ) : null}
       <FieldDescription id={`${valueId}-description`} className="col-start-2">
         {SECRET_DESCRIPTION}
       </FieldDescription>
       {nameError === undefined ? null : (
-        <FieldError id={`${nameId}-error`} className="col-span-3">
+        <FieldError id={`${nameId}-error`} className="col-span-full">
           {nameError}
         </FieldError>
       )}
       {valueError === undefined ? null : (
-        <FieldError id={`${valueId}-error`} className="col-span-3">
+        <FieldError id={`${valueId}-error`} className="col-span-full">
           {valueError}
         </FieldError>
       )}

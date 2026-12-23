@@ -14,6 +14,60 @@ import {
 } from './run-history/fixture';
 
 import { expect, test } from './support/fixtures';
+import { randomUUID } from 'node:crypto';
+
+test('keeps the Runs page in place while a status filter loads', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1330, height: 700 });
+  await page.route('**/v1/**', (route) => route.fulfill({ status: 503 }));
+  await installRoutes(page);
+  let respond = (): void => undefined;
+  const responseHeld = new Promise<void>((resolve) => {
+    respond = resolve;
+  });
+  await page.route(`**/v1/workspaces/${workspaceId}/runs?**`, async (route) => {
+    const status = new URL(route.request().url()).searchParams.get('status');
+    if (status === 'failed') await responseHeld;
+    const sample = status === 'failed' ? 'failed' : 'succeeded';
+    await route.fulfill({
+      json: {
+        items: Array.from({ length: 6 }, () =>
+          run(
+            randomUUID(),
+            sample,
+            sample === 'failed' ? 'Failed order' : 'Previous order',
+          ),
+        ),
+        nextCursor: null,
+      },
+    });
+  });
+
+  await page.goto(`/w/${workspaceId}/runs`);
+  const previousRow = page.getByText('Previous order', { exact: true }).first();
+  await expect(previousRow).toBeAttached();
+  await page.evaluate(() => {
+    window.scrollTo(0, 40);
+  });
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(40);
+
+  const status = page.getByRole('combobox', { name: 'Status' });
+  await status.click();
+  await page.getByRole('option', { name: 'Failed', exact: true }).click();
+  try {
+    await expect(page).toHaveURL(/status=failed/u);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(40);
+    await expect(previousRow).toBeAttached();
+  } finally {
+    respond();
+  }
+  await expect(
+    page.getByText('Failed order', { exact: true }).first(),
+  ).toBeVisible();
+  await expect(previousRow).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(40);
+});
 
 test('filters and paginates workspace history, then opens the exact run', async ({
   page,
@@ -35,12 +89,9 @@ test('filters and paginates workspace history, then opens the exact run', async 
       .getByRole('link', { name: 'Runs, 2 running' }),
   ).toBeVisible();
   await expect(page.getByText(firstRunId)).toHaveCount(0);
-  const historyOptions = page.getByText('History options');
-  await historyOptions.click();
   await expect(
     page.getByRole('group', { name: 'View' }).getByRole('button'),
   ).toHaveText(['List', 'Timeline']);
-  await historyOptions.click();
   await expectAccessibleInBothThemes(page);
   await page.getByRole('button', { name: 'Load more' }).click();
   await expect(
@@ -53,7 +104,7 @@ test('filters and paginates workspace history, then opens the exact run', async 
   await page.getByLabel('Workflow name').fill('Customer');
   await page.getByLabel('Workflow name').press('Enter');
   await expect(page).toHaveURL(/workflowNamePrefix=Customer/u);
-  await page.getByRole('button', { name: 'When: Pick dates' }).click();
+  await page.getByRole('button', { name: 'When: Any time' }).click();
   // One click selects a range of just that day.
   const today = page.locator('button[aria-current="date"]');
   await today.click();
@@ -67,9 +118,8 @@ test('filters and paginates workspace history, then opens the exact run', async 
   await expect(
     page.getByRole('dialog', { name: 'When runs started' }),
   ).toBeHidden();
-  await page
-    .getByRole('button', { name: 'Remove filter Status: Succeeded' })
-    .click();
+  await page.getByRole('combobox', { name: 'Status' }).click();
+  await page.getByRole('option', { name: 'Any status' }).click();
   await expect(page).not.toHaveURL(/status=succeeded/u);
 
   await page.getByRole('link', { name: 'Customer onboarding' }).first().click();

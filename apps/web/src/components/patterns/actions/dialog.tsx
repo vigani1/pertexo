@@ -7,98 +7,49 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
-import { useState, type ReactNode } from 'react';
-import { XIcon } from 'lucide-react';
-import {
-  Dialog,
-  DialogFooter,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/class-names';
+import { useState, type ComponentProps, type ReactNode } from 'react';
 
 /**
- * A dialog for one action: title and close at the top, the form in the
- * middle, its buttons at the bottom. While the action is in flight the dialog
- * can't be dismissed, so its outcome has one place to appear.
+ * A window for one action: title and close at the top, the form in the
+ * middle, its buttons at the bottom. While the action is in flight it can't be
+ * dismissed, so its outcome has one place to appear.
  */
 export function ActionDialog({
   title,
-  surface = 'dialog',
   description,
   locked,
   onClose,
   footer,
-  className,
+  width,
   children,
 }: Readonly<{
   title: string;
-  surface?: 'dialog' | 'drawer';
   description: ReactNode;
   locked: boolean;
   onClose: () => void;
   footer: ReactNode;
-  className?: string;
+  width?: ComponentProps<typeof SheetContent>['width'];
   children: ReactNode;
 }>) {
-  const [drawerOpen, setDrawerOpen] = useState(true);
-  if (surface === 'drawer')
-    return (
-      <Sheet
-        open={drawerOpen}
-        onOpenChange={(open) => {
-          if (!open && !locked) setDrawerOpen(false);
-        }}
-        onOpenChangeComplete={(open) => {
-          if (!open && !drawerOpen) onClose();
-        }}
-      >
-        <SheetContent
-          className={className}
-          closeLabel="Dismiss drawer"
-          closeDisabled={locked}
-        >
-          <SheetHeader>
-            <SheetTitle>{title}</SheetTitle>
-            <SheetDescription>{description}</SheetDescription>
-          </SheetHeader>
-          <SheetBody className="flex flex-col gap-5">{children}</SheetBody>
-          <SheetFooter>{footer}</SheetFooter>
-        </SheetContent>
-      </Sheet>
-    );
+  const [open, setOpen] = useState(true);
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open && !locked) onClose();
+    <Sheet
+      open={open}
+      onOpenChange={(next) => {
+        if (!next && !locked) setOpen(false);
+      }}
+      onOpenChangeComplete={(next) => {
+        if (!next && !open) onClose();
       }}
     >
-      <DialogContent className={cn('flex flex-col gap-5', className)}>
-        <div className="min-w-0 pr-8">
-          <DialogTitle className="wrap-anywhere">{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
-        </div>
-        {children}
-        <DialogFooter>{footer}</DialogFooter>
-        {/* Last in order, so opening focuses the first field, not Close. */}
-        <DialogClose
-          disabled={locked}
-          render={
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Close"
-              className="absolute top-4 right-4"
-            />
-          }
-        >
-          <XIcon aria-hidden="true" />
-        </DialogClose>
-      </DialogContent>
-    </Dialog>
+      <SheetContent width={width} closeDisabled={locked}>
+        <SheetHeader>
+          <SheetTitle>{title}</SheetTitle>
+          <SheetDescription>{description}</SheetDescription>
+        </SheetHeader>
+        <SheetBody className="flex flex-col gap-5">{children}</SheetBody>
+        <SheetFooter>{footer}</SheetFooter>
+      </SheetContent>
+    </Sheet>
   );
 }

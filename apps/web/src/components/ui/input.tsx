@@ -5,7 +5,7 @@ import { cn } from '@/lib/class-names';
 import { SearchShortcutHint } from './kbd';
 
 const inputVariants = cva(
-  'recessed-control h-9.5 max-sm:min-h-[var(--control-min-size,2.75rem)] w-full pointer-coarse:h-10 min-w-0 rounded-md border px-3 py-2 sm:text-sm file:mr-3 file:border-0 file:bg-transparent file:font-medium file:text-foreground',
+  'recessed-control h-8.5 max-sm:min-h-[var(--control-min-size,2.75rem)] w-full pointer-coarse:min-h-10 min-w-0 rounded-md border px-3 py-1.5 sm:text-sm file:mr-3 file:border-0 file:bg-transparent file:font-medium file:text-foreground',
   {
     variants: {
       typography: {

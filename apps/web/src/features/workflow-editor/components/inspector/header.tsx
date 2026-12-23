@@ -200,7 +200,7 @@ function StepIdentity({
           placeholder={step.name}
           value={label.text}
           disabled={!form.editable}
-          className="focus-ring peer -mx-1 w-full min-w-0 rounded-sm bg-transparent px-1 font-heading text-lg leading-tight font-semibold tracking-[-0.02em] outline-none placeholder:text-foreground enabled:pr-6 enabled:hover:bg-surface-ink/4 enabled:focus-visible:bg-recess-ink/25"
+          className="focus-ring peer -mx-1 w-full min-w-0 text-ellipsis rounded-sm bg-transparent px-1 font-heading text-lg leading-tight font-semibold tracking-[-0.02em] outline-none placeholder:text-foreground enabled:pr-6 enabled:hover:bg-surface-ink/4 enabled:focus-visible:bg-recess-ink/25"
           onChange={(event) => {
             label.change(event.currentTarget.value);
           }}

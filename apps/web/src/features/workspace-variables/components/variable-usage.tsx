@@ -242,7 +242,7 @@ export function VariableUsageDialog({
         if (!open) onClose();
       }}
     >
-      <SheetContent closeLabel="Dismiss drawer">
+      <SheetContent>
         <SheetHeader>
           <SheetTitle>References to {name}</SheetTitle>
           <SheetDescription>
@@ -257,8 +257,8 @@ export function VariableUsageDialog({
           />
         </SheetBody>
         <SheetFooter>
-          <Button type="button" variant="outline" size="sm" onClick={onClose}>
-            Close references
+          <Button type="button" variant="ghost" onClick={onClose}>
+            Close
           </Button>
         </SheetFooter>
       </SheetContent>

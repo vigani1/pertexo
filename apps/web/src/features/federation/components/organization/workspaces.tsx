@@ -7,7 +7,8 @@ import {
   type FederationSettings,
 } from '@pertexo/contracts';
 import { accessibleWorkspacesQueryOptions } from '@/features/workspaces/workspaces-queries.public';
-import { SettingRow } from '@/components/patterns/settings/row';
+import { RowList } from '@/components/patterns/lists/row';
+import { SettingActions, SettingRow } from '@/components/patterns/settings/row';
 import { LabelledField } from '@/components/ui/field';
 import {
   Select,
@@ -55,116 +56,125 @@ export function OrganizationWorkspaces(props: OrganizationWorkspacesProps) {
         ))}
       </ul>
       {model.editable ? (
-        <form
-          noValidate
-          className="max-w-xl space-y-4"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (
-              !model.validation.submit({
-                workspace:
-                  model.target === null ? 'Choose a workspace.' : undefined,
-              }) ||
-              model.target === null ||
-              model.locked
-            )
-              return;
-            void model.command.send({
-              kind: 'linkWorkspace',
-              input: {
-                workspaceId: model.target,
-                defaultRole: model.role,
-                expectedRevision: model.organization.revision,
-              },
-            });
-          }}
-        >
-          <LabelledField
-            id={model.id}
-            label="Workspace"
-            error={model.validation.error('workspace')}
+        <RowList>
+          <SettingRow
+            title="Link a workspace"
             description="Choose a linked workspace to change its new-member default, or another workspace to link it."
           >
-            {(control) => (
-              <Select
-                items={model.available.map((workspace) => ({
-                  value: workspace.id,
-                  label: workspace.name,
-                }))}
-                value={model.target}
-                onValueChange={(value) => {
-                  model.setTarget(value);
-                  model.validation.change(
-                    'workspace',
-                    value === null ? 'Choose a workspace.' : undefined,
-                  );
-                }}
-                disabled={model.locked}
+            <form
+              noValidate
+              className="flex flex-col gap-4"
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (
+                  !model.validation.submit({
+                    workspace:
+                      model.target === null ? 'Choose a workspace.' : undefined,
+                  }) ||
+                  model.target === null ||
+                  model.locked
+                )
+                  return;
+                void model.command.send({
+                  kind: 'linkWorkspace',
+                  input: {
+                    workspaceId: model.target,
+                    defaultRole: model.role,
+                    expectedRevision: model.organization.revision,
+                  },
+                });
+              }}
+            >
+              <LabelledField
+                id={model.id}
+                label="Workspace"
+                error={model.validation.error('workspace')}
               >
-                <SelectTrigger
-                  {...control}
-                  ref={model.validation.register('workspace')}
+                {(control) => (
+                  <Select
+                    items={model.available.map((workspace) => ({
+                      value: workspace.id,
+                      label: workspace.name,
+                    }))}
+                    value={model.target}
+                    onValueChange={(value) => {
+                      model.setTarget(value);
+                      model.validation.change(
+                        'workspace',
+                        value === null ? 'Choose a workspace.' : undefined,
+                      );
+                    }}
+                    disabled={model.locked}
+                  >
+                    <SelectTrigger
+                      {...control}
+                      ref={model.validation.register('workspace')}
+                    >
+                      <SelectValue
+                        placeholder={
+                          model.choices.isPending
+                            ? 'Loading workspaces…'
+                            : 'Choose workspace'
+                        }
+                      />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {model.available.map((workspace) => (
+                        <SelectItem key={workspace.id} value={workspace.id}>
+                          {workspace.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              </LabelledField>
+              <LabelledField
+                id={`${model.id}-role`}
+                label="Default role for new members"
+              >
+                {(control) => (
+                  <Select
+                    value={model.role}
+                    onValueChange={(value) => {
+                      const parsed =
+                        delegatedWorkspaceRoleSchema.safeParse(value);
+                      if (parsed.success) model.setRole(parsed.data);
+                    }}
+                    disabled={model.locked}
+                  >
+                    <SelectTrigger {...control}>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {delegatedWorkspaceRoleSchema.options.map((value) => (
+                        <SelectItem key={value} value={value}>
+                          {value.charAt(0).toUpperCase() + value.slice(1)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              </LabelledField>
+              <SettingActions>
+                <ProgressButton
+                  type="submit"
+                  variant="outline"
+                  pending={model.command.pending}
+                  pendingLabel="Saving…"
+                  disabled={model.locked || model.available.length === 0}
                 >
-                  <SelectValue
-                    placeholder={
-                      model.choices.isPending
-                        ? 'Loading workspaces…'
-                        : 'Choose workspace'
-                    }
-                  />
-                </SelectTrigger>
-                <SelectContent>
-                  {model.available.map((workspace) => (
-                    <SelectItem key={workspace.id} value={workspace.id}>
-                      {workspace.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          </LabelledField>
-          <LabelledField
-            id={`${model.id}-role`}
-            label="Default role for new members"
-          >
-            {(control) => (
-              <Select
-                value={model.role}
-                onValueChange={(value) => {
-                  const parsed = delegatedWorkspaceRoleSchema.safeParse(value);
-                  if (parsed.success) model.setRole(parsed.data);
-                }}
-                disabled={model.locked}
-              >
-                <SelectTrigger {...control}>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {delegatedWorkspaceRoleSchema.options.map((value) => (
-                    <SelectItem key={value} value={value}>
-                      {value.charAt(0).toUpperCase() + value.slice(1)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          </LabelledField>
-          <ProgressButton
-            type="submit"
-            variant="outline"
-            pending={model.command.pending}
-            pendingLabel="Saving…"
-            disabled={model.locked || model.available.length === 0}
-          >
-            Save linked workspace
-          </ProgressButton>
-          <QueryView
-            query={model.choices}
-            resource="Workspace choices"
-            loading={null}
-          />
-          <CommandFeedback command={model.command} />
-        </form>
+                  Save linked workspace
+                </ProgressButton>
+              </SettingActions>
+              <QueryView
+                query={model.choices}
+                resource="Workspace choices"
+                loading={null}
+              />
+              <CommandFeedback command={model.command} />
+            </form>
+          </SettingRow>
+        </RowList>
       ) : null}
     </SettingRow>
   );

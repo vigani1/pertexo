@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 import type { AuditFilter } from '@pertexo/contracts';
 import { DismissibleFilterChip } from '@/components/patterns/lists/filter-chip';
+import { FilterRow } from '@/components/patterns/lists/filter-row';
 import { Button } from '@/components/ui/button';
 import {
   dateOf,
   localDateOf,
   shiftDays,
 } from '@/components/ui/date-time-parts';
-import { DayRangeOptions } from '@/components/patterns/dates/day-range-picker';
+import { DayRangePicker } from '@/components/patterns/dates/day-range-picker';
 import { SearchInput } from '@/components/ui/input';
 import {
   Select,
@@ -86,7 +87,8 @@ export function AuditDayNavigation({
   onApply: (filters: AuditFilter) => void;
 }>) {
   const { today, from, to } = auditDays(filters);
-  const currentDay = from !== '' && from === to ? from : today;
+  // Stepping by day makes sense only while one day is on screen.
+  if (from === '' || from !== to) return null;
   return (
     <div className="flex items-center gap-2">
       <Button
@@ -94,7 +96,7 @@ export function AuditDayNavigation({
         variant="ghost"
         size="sm"
         onClick={() => {
-          const day = shiftDays(currentDay, -1);
+          const day = shiftDays(from, -1);
           applyDays(filters, onApply, day, day);
         }}
       >
@@ -105,9 +107,9 @@ export function AuditDayNavigation({
         type="button"
         variant="ghost"
         size="sm"
-        disabled={currentDay >= today}
+        disabled={from >= today}
         onClick={() => {
-          const day = shiftDays(currentDay, 1);
+          const day = shiftDays(from, 1);
           applyDays(filters, onApply, day, day);
         }}
       >
@@ -131,44 +133,40 @@ function TimeRange({
   }
 
   return (
-    <section
-      aria-label="When it happened"
-      className="flex w-full min-w-0 max-w-lg flex-col gap-2"
-    >
-      <DayRangeOptions
-        label={rangeLabel(filters)}
-        presets={[
-          {
-            label: 'Today',
-            selected: from === today && to === today,
-            apply: () => {
-              selectDay(today);
-            },
+    <DayRangePicker
+      title="When it happened"
+      label={rangeLabel(filters)}
+      presets={[
+        {
+          label: 'Today',
+          selected: from === today && to === today,
+          apply: () => {
+            selectDay(today);
           },
-          {
-            label: 'Yesterday',
-            selected: from === shiftDays(today, -1) && from === to,
-            apply: () => {
-              selectDay(shiftDays(today, -1));
-            },
+        },
+        {
+          label: 'Yesterday',
+          selected: from === shiftDays(today, -1) && from === to,
+          apply: () => {
+            selectDay(shiftDays(today, -1));
           },
-          ...PRESETS.map((preset) => ({
-            label: preset.label,
-            apply: () => {
-              onApply({
-                ...without(filters, 'from', 'until'),
-                from: new Date(Date.now() - preset.ms).toISOString(),
-              });
-            },
-          })),
-        ]}
-        initial={{ from, to }}
-        onApply={(first, last) => applyDays(filters, onApply, first, last)}
-        onClear={() => {
-          onApply(without(filters, 'from', 'until'));
-        }}
-      />
-    </section>
+        },
+        ...PRESETS.map((preset) => ({
+          label: preset.label,
+          apply: () => {
+            onApply({
+              ...without(filters, 'from', 'until'),
+              from: new Date(Date.now() - preset.ms).toISOString(),
+            });
+          },
+        })),
+      ]}
+      initial={from === '' && to === '' ? undefined : { from, to }}
+      onApply={(first, last) => applyDays(filters, onApply, first, last)}
+      onClear={() => {
+        onApply(without(filters, 'from', 'until'));
+      }}
+    />
   );
 }
 
@@ -179,25 +177,29 @@ function TimeRange({
 export function AuditFilters({
   filters,
   actionWords,
-  calendarRevision,
   onApply,
 }: Readonly<{
   filters: AuditFilter;
   /** The chosen action as the ledger says it, for its chip. */
   actionWords?: string;
-  calendarRevision?: number;
   onApply: (filters: AuditFilter) => void;
 }>) {
-  const [person, setPerson] = useState(filters.person ?? '');
+  const appliedPerson = filters.person ?? '';
+  const [person, setPerson] = useState(appliedPerson);
+  const [lastApplied, setLastApplied] = useState(appliedPerson);
+  if (lastApplied !== appliedPerson) {
+    setLastApplied(appliedPerson);
+    setPerson(appliedPerson);
+  }
   const subject =
     SUBJECTS.find((item) => item.value === filters.targetType)?.value ?? 'any';
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-2">
+      <FilterRow narrow="two-columns">
         <form
           role="search"
           aria-label="Find a person"
-          className="relative"
+          className="relative col-span-2 w-full sm:mr-auto sm:w-64"
           onSubmit={(event) => {
             event.preventDefault();
             const name = person.trim();
@@ -219,10 +221,10 @@ export function AuditFilters({
               if (event.target.value === '' && filters.person !== undefined)
                 onApply(without(filters, 'person'));
             }}
-            className="w-52 max-w-full"
           />
         </form>
         <Select
+          modal={false}
           items={SUBJECTS}
           value={subject}
           onValueChange={(value) => {
@@ -233,7 +235,7 @@ export function AuditFilters({
             );
           }}
         >
-          <SelectTrigger aria-label="What changed" className="h-8 w-48">
+          <SelectTrigger aria-label="What changed" className="w-full sm:w-48">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -244,8 +246,8 @@ export function AuditFilters({
             ))}
           </SelectContent>
         </Select>
-      </div>
-      <TimeRange key={calendarRevision} filters={filters} onApply={onApply} />
+        <TimeRange filters={filters} onApply={onApply} />
+      </FilterRow>
       {filters.action === undefined && filters.targetId === undefined ? null : (
         <ul aria-label="Narrowed to" className="flex min-w-0 flex-wrap gap-2">
           {filters.action === undefined ? null : (

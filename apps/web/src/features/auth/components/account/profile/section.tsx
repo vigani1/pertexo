@@ -58,7 +58,6 @@ export function AccountProfileSection({
         <Button
           type="button"
           variant="outline"
-          size="sm"
           onClick={() => {
             setEdit('name');
           }}
@@ -68,7 +67,6 @@ export function AccountProfileSection({
         <Button
           type="button"
           variant="outline"
-          size="sm"
           disabled={security === undefined}
           onClick={() => {
             setEdit('email');
@@ -84,7 +82,7 @@ export function AccountProfileSection({
         }}
       >
         {edit === undefined ? null : (
-          <SheetContent closeLabel="Dismiss drawer">
+          <SheetContent>
             {edit === 'name' ? (
               <>
                 <SheetHeader>

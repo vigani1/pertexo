@@ -30,7 +30,6 @@ export type EditorSession = Readonly<{
     canUpdate: boolean;
     paused: boolean;
     issues: WorkflowIssuesView;
-    checking: boolean;
     actions: ReturnType<typeof useEditorActions>;
     ensureSaved: () => Promise<Readonly<{ revision: number }>>;
     flushSave: () => Promise<void>;

@@ -45,6 +45,7 @@ describe('workflow concurrency settings', () => {
     await renderLoadedApp(path);
     const event = userEvent.setup();
     const input = await limitField();
+    await event.type(input, '0');
     await event.click(
       screen.getByRole('button', { name: 'Save concurrency limit' }),
     );

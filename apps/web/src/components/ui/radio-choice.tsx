@@ -53,7 +53,7 @@ export function RadioChoice<Value extends string>({
         >
           <span
             aria-hidden="true"
-            className="grid size-4 shrink-0 place-items-center rounded-full border border-border-strong group-data-checked:border-action"
+            className="grid size-4 shrink-0 place-items-center rounded-full border border-subtle-foreground bg-well group-hover:border-foreground group-data-checked:border-action"
           >
             <Radio.Indicator className="size-2 rounded-full bg-action" />
           </span>

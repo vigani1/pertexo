@@ -124,7 +124,7 @@ export function VersionDetail({
       >
         <RuleHeading id="version-changes" appearance="compact">
           {previous === undefined
-            ? 'The first version'
+            ? 'What changed'
             : `What changed from v${String(previous.versionNumber)}`}
         </RuleHeading>
         {previous === undefined ? (

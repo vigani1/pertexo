@@ -52,9 +52,8 @@ describe('workflow settings tab', () => {
     expect(
       await within(identity).findByRole('link', { name: 'Build' }),
     ).toBeVisible();
-    expect(
-      within(identity).getByText(`${workflowId.slice(0, 8)}…`),
-    ).toBeVisible();
+    // The whole ID: it is what an API client needs, and a cut one can't be read.
+    expect(within(identity).getByText(workflowId)).toBeVisible();
     expect(
       within(identity).getByRole('button', { name: /^Copy workflow ID/u }),
     ).toBeVisible();

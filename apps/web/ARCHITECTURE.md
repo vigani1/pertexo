@@ -759,10 +759,12 @@ and storage CORS.
   in its model and formatting in `lib/format/`. Use variants for visual
   differences and `className` for layout.
 - Start with one column. Use list and detail where people step through many
-  items, drawers for create and edit, and dialogs for irreversible confirms.
-  Long lists show five and offer “Show all N”, with search above 20. Put choices
-  in fields and filters. Date presets sit beside the calendar and a day takes
-  one click to pick. Core threads fade inside its shell.
+  items. A form or a question opens in a window sized to its content; a side
+  panel is for reading beside the page. No short form fills a full-height panel.
+  A long list inside a page shows five and offers “Show all N”, with search
+  above 20; a list that is the page shows every loaded row. Put choices in
+  fields and filters. Date presets sit beside the calendar and a day takes one
+  click to pick. Core threads fade inside its shell.
 - Use CVA for deliberate component variants, `cn` for composition, children and
   slots for layout. Avoid boolean combinations such as `isGlass/isGlow/isSmall`.
   A pending button composes a spinner/label and disabled behavior.
@@ -871,22 +873,29 @@ other eight terminals stay still.
 
 #### Shared building blocks
 
-Drawers use `SheetHeader` for the title and short explanation, `SheetBody` for
-the independently scrolling content and `SheetFooter` for the actions. A
-read-only drawer can omit the footer. The header and footer stay visible on
-short viewports. Use `ActionDialog` for a bounded command. Keep native form
-submission when the submit button sits in the footer. Cancel and Escape return
-focus to the opener when it is still present. A pending command controls whether
-the drawer can close.
+`SheetContent` has three placements. `center`, the default, is a window as tall
+as its content, held near the top so it grows downward; every form uses it.
+`right` is a full-height panel for reading beside the page: a version, a
+comparison, a run's data or its selected step. `bottom` holds the phone's menus.
+`width="wide"` gives code, tables and comparisons more room.
 
-Dialog and drawer action rows use `DialogFooter` and `SheetFooter`. Put Cancel
-or Close first, followed by supporting actions and the primary action. Keep DOM
-and visual order aligned. Use `FileDrop` from `components/ui/file-drop.tsx` for
-native file selection and drag-and-drop; features retain their own validation,
-limits and upload status. Phone controls have 44 px hit targets; small
-checkbox/switch artwork keeps an invisible expanded hit area. The Build route
-preserves the editor’s existing compact geometry with `--control-min-size`; its
-portalled dialogs retain the app minimum.
+Sheets use `SheetHeader` for the title and short explanation, `SheetBody` for
+the independently scrolling content and `SheetFooter` for the actions. The
+header and footer stay visible on short viewports. Use `ActionDialog` for a
+bounded command. Keep native form submission when the submit button sits in the
+footer. Cancel and Escape return focus to the opener when it is still present. A
+pending command controls whether the sheet can close.
+
+Dialog and sheet action rows use `DialogFooter` and `SheetFooter`. Put Cancel or
+Close first (`ghost`), followed by supporting actions (`outline`) and the
+primary action. Show one next step at a time: Import offers its preview until a
+preview passes, then the import. Keep DOM and visual order aligned. Use
+`FileDrop` from `components/ui/file-drop.tsx` for native file selection and
+drag-and-drop; features retain their own validation, limits and upload status.
+Phone controls have 44 px hit targets; small checkbox/switch artwork keeps an
+invisible expanded hit area. The Build route preserves the editor’s existing
+compact geometry with `--control-min-size`; its portalled dialogs retain the app
+minimum.
 
 One implementation per concept; features compose these rather than restyling
 their own:
@@ -907,12 +916,12 @@ their own:
 | Notice          | `components/patterns/notices/inline-notice.tsx`                              | `Notice`: tones `info`/`success`/`warning`/`destructive` (destructive is an alert), optional thread `glyph`, title and one action. Banners, failed commands and uncertain outcomes                                                                                                                                                |
 | Stale data      | `components/patterns/states/stale-line.tsx`                                  | `StaleLine`: the one amber "Couldn’t refresh. Showing results from 14:02" line with Retry                                                                                                                                                                                                                                         |
 | Lists           | `components/patterns/lists/load-more.tsx`, `components/ui/skeleton.tsx`      | `LoadMore` (next page, retry, one failure line); `Skeleton` and `SkeletonThread` primitives; `SkeletonRows` and `SkeletonLines` in `components/patterns/states/loading.tsx`                                                                                                                                                       |
-| Recent log      | `components/patterns/lists/recent-log.tsx`                                   | `RecentLog` (heading, note, loading rows, one failure owner, empty sentence, "Load older", optional day groups) and `RecentLogEntry` (glyph, words, action, time) for trigger logs, the audit ledger and promotion history                                                                                                        |
+| Recent log      | `components/patterns/lists/recent-log.tsx`                                   | `RecentLog` (heading, note, loading rows, one failure owner, empty sentence or `Empty`, "Load older", optional day groups) and `RecentLogEntry` (glyph, words, action, time) for trigger logs, the audit ledger and promotion history                                                                                             |
 | Query states    | `components/patterns/states/query-view.tsx`                                  | `QueryView`: the one owner of a read's states: `loading`, a first-read failure (`error` slot, `FailedReadState` or `InlineFailedRead`), `StaleLine` over kept data, `empty`, and access loss hiding data                                                                                                                          |
 | Clock           | `lib/hooks/use-now.ts`, `lib/hooks/use-countdown.ts`, `lib/format/time.ts`   | `useNow(intervalMs, enabled, untilMs?)` ticks only while needed and pauses in hidden tabs; `useCountdown` (cooldowns, `Retry-After`, windows) is built on it; `formatCountdown` renders "0:24"                                                                                                                                    |
 | Canvas          | `lib/canvas-scene.ts`, `lib/hooks/use-canvas-renderer.ts`                    | `CanvasScene` (sized, cleared, token colours) for the Core, Loom and loading wave; the hook owns the loop                                                                                                                                                                                                                         |
 | Pagination      | `lib/api/pagination.ts`                                                      | `cursorPages`/`collectPages` walk cursors once (repeat or overrun is a protocol failure); `searchParams` builds page queries                                                                                                                                                                                                      |
-| Setting         | `components/patterns/settings/row.tsx`                                       | `SettingsGroup` and `SettingRow` keep the value and editor inline. The shared disclosure holds any additional rules.                                                                                                                                                                                                              |
+| Setting         | `components/patterns/settings/row.tsx`                                       | `SettingsGroup` and `SettingRow`: words on the left, the action or fields on the right, filling the page; `SettingActions` ends a form's buttons at the right edge. The shared disclosure holds any additional rules.                                                                                                             |
 | Settings rail   | `features/workspaces/components/shell/settings-rail.tsx`                     | `SettingsRail`: Settings' own navigation beside every Settings page (a pathless layout keeps it mounted); plain grouped words and a knot for the open page when there is room beside it (a container query), otherwise one button naming the open section that lists them all in a sheet                                          |
 | Day range       | `components/patterns/dates/day-range-form.tsx`                               | `DayRangeForm`: presets and a calendar in the person’s time zone, shared by the Runs and Audit log time filters                                                                                                                                                                                                                   |
 
@@ -929,22 +938,25 @@ input/textarea, select, dropdown-menu, tabs, tooltip, popover, switch, checkbox,
 sheet, toggle-group, separator, kbd, toast (`NotificationsProvider`,
 `useNotifications` with success/info/error/undo and `track` for progress →
 result), loading-orb, dialog (`center`, `top`). Other patterns
-(`components/patterns`): `CoreOrb`, `Empty` (title, description and next
-action), `PageHeader` (title, mono meta line, actions), `CommandPalette`,
-`JsonTree`, `SystemState` (its art — a thread drawing, an icon or the Core —
-sits on the page, never in a framed box; in the shell the state reads from the
-left, a full screen centres it), thread illustrations. The Core's particles grow
-in number with its size and each is capped in size, so a large Core (sign-in)
-stays fine-grained. Other libraries (`lib`): `format/time.ts` (all
-date/time/duration text — no feature-local `Intl.DateTimeFormat`;
-`formatDateTimeInZone` reads a time on a named clock with its zone name;
-`formatShortTime` is the locale's time to the minute, “Saved 14:31” and the
-stale line, while `formatClock` keeps seconds for logs; durations have one
-compact style, `0.12s`, `4.2s`, `1m 12s`, `2h 05m`, and relative times the
-narrow one, `3m ago`), `format/bytes.ts` (byte sizes for files and payloads),
-`format/initials.ts`, `api/error-copy.ts` (generic read/command failure
-sentences, uncertain outcome, forbidden, rate-limit and support reference
-helpers), `hooks/use-prefers-reduced-motion.ts`, `hooks/use-online-status.ts`.
+(`components/patterns`): `CoreOrb`, `Empty` (one centred look: icon, title,
+sentence and next action), `PageHeader` (title, mono meta line, actions),
+`CommandPalette`, `JsonTree`, `SystemState` (its art, the Core or one icon, sits
+on the page, never in a framed box, and the state is always centred),
+`MissingState` (a page, workflow or run that isn't there: a title, what to do
+and one or two buttons), `FullScreen` (a page outside a workspace: the ambient
+threads, the `Wordmark` at the top left, and its state in the middle). The
+Core's particles grow in number with its size and each is capped in size, so a
+large Core (sign-in) stays fine-grained. Other libraries (`lib`):
+`format/time.ts` (all date/time/duration text — no feature-local
+`Intl.DateTimeFormat`; `formatDateTimeInZone` reads a time on a named clock with
+its zone name; `formatShortTime` is the locale's time to the minute, “Saved
+14:31” and the stale line, while `formatClock` keeps seconds for logs; durations
+have one compact style, `0.12s`, `4.2s`, `1m 12s`, `2h 05m`, and relative times
+the narrow one, `3m ago`), `format/bytes.ts` (byte sizes for files and
+payloads), `format/initials.ts`, `api/error-copy.ts` (generic read/command
+failure sentences, uncertain outcome, forbidden, rate-limit and support
+reference helpers), `hooks/use-prefers-reduced-motion.ts`,
+`hooks/use-online-status.ts`.
 
 Toasts and the Inbox arrival use the same `NoticeTimer` in
 `components/patterns/notices/notice-timer.tsx`. The inbox's new-failure notice

@@ -20,6 +20,8 @@ import {
 } from '../../model/graph/scopes';
 import { isSlackStep } from '../../model/inspector/slack-channel';
 import { createScratchTracker } from '../../hooks/inspector/use-draft-field';
+import { hasNothingToSet } from '../../model/inspector/draft';
+import { nodeUsesRunInputDirectly } from '../../model/inspector/input-mappings/draft';
 import { AboutTab } from './tabs/about';
 import { InputsTab } from './tabs/inputs';
 import { InspectorHeader, type StepMenuActions } from './header';
@@ -78,44 +80,24 @@ export function NodeInspector({
   panels,
   actions,
 }: NodeInspectorProps) {
-  const { editable, tab, onTabChange, focusTarget } = view;
+  const { editable, onTabChange, focusTarget } = view;
   const { testPanel, runsPanel, failureSetup } = panels;
   const { definitions, connectionLookup } = useInspectorSession();
   const definition = findDefinition(definitions, node);
-  const store = useEditorStoreApi();
+  const [setupChosen, setSetupChosen] = useState(false);
+  // A step decided only by its inputs opens there, not on an empty Setup,
+  // unless Setup is asked for by hand or by Fix.
+  const startsOnInputs =
+    !setupChosen &&
+    focusTarget?.nodeId !== node.id &&
+    hasNothingToSet(node, definition) &&
+    definition?.connectionRequirements.length === 0 &&
+    !nodeUsesRunInputDirectly(node.definition) &&
+    !isForEach(node);
+  const tab = view.tab === 'setup' && startsOnInputs ? 'inputs' : view.tab;
   const scratch = useEditorStore((state) => state.inspectorScratch);
   const panelRef = useRef<HTMLDivElement>(null);
-  const [reportScratch] = useState(() =>
-    createScratchTracker((hasScratch) => {
-      store.getState().setInspectorScratch(hasScratch);
-    }),
-  );
-  const form = useMemo<NodeFormApi>(
-    () => ({
-      nodeId: node.id,
-      lookup: { scope: connectionLookup, connectionRefs: node.connectionRefs },
-      editable,
-      reportScratch,
-      commit: (update, coalesceKey) => {
-        const state = store.getState();
-        const current = findStep(state.graph, node.id);
-        if (current === undefined) return;
-        const resolved =
-          typeof update === 'function' ? update(current) : update;
-        state.transact(updateWorkflowNode(state.graph, node.id, resolved), {
-          coalesceKey,
-        });
-      },
-    }),
-    [
-      connectionLookup,
-      editable,
-      node.id,
-      node.connectionRefs,
-      reportScratch,
-      store,
-    ],
-  );
+  const form = useNodeForm(node, editable, connectionLookup);
 
   useEffect(() => {
     if (focusTarget?.nodeId !== node.id) return;
@@ -135,6 +117,7 @@ export function NodeInspector({
       <Tabs
         value={tab}
         onValueChange={(value: InspectorTab) => {
+          setSetupChosen(value === 'setup');
           onTabChange(value);
         }}
         className="flex min-h-0 flex-1 flex-col"
@@ -213,6 +196,46 @@ export function NodeInspector({
   );
 }
 
+/** The step's draft edits, committed into the open workflow. */
+function useNodeForm(
+  node: NodeInspectorProps['node'],
+  editable: boolean,
+  connectionLookup: ReturnType<typeof useInspectorSession>['connectionLookup'],
+): NodeFormApi {
+  const store = useEditorStoreApi();
+  const [reportScratch] = useState(() =>
+    createScratchTracker((hasScratch) => {
+      store.getState().setInspectorScratch(hasScratch);
+    }),
+  );
+  return useMemo<NodeFormApi>(
+    () => ({
+      nodeId: node.id,
+      lookup: { scope: connectionLookup, connectionRefs: node.connectionRefs },
+      editable,
+      reportScratch,
+      commit: (update, coalesceKey) => {
+        const state = store.getState();
+        const current = findStep(state.graph, node.id);
+        if (current === undefined) return;
+        const resolved =
+          typeof update === 'function' ? update(current) : update;
+        state.transact(updateWorkflowNode(state.graph, node.id, resolved), {
+          coalesceKey,
+        });
+      },
+    }),
+    [
+      connectionLookup,
+      editable,
+      node.id,
+      node.connectionRefs,
+      reportScratch,
+      store,
+    ],
+  );
+}
+
 function InspectorFooter({
   scratch,
   editable,
@@ -226,7 +249,10 @@ function InspectorFooter({
     >
       {scratch ? (
         <>
-          <StatusMark tone="attention" className="flex-1">
+          <StatusMark
+            tone="attention"
+            className="min-w-0 flex-1 shrink whitespace-normal"
+          >
             An edit isn’t valid yet, so it isn’t saved.
           </StatusMark>
           <Button type="button" size="xs" variant="ghost" onClick={onDiscard}>

@@ -5,6 +5,7 @@ import {
   type WorkflowHubTab,
 } from '@/features/workflows/workflows-views.public';
 import { cachedWorkflowSummary } from '@/features/workflows/workflows-queries.public';
+import { WorkflowHubTabLayout } from '../../workflow/hub/tab-layout';
 
 import { PagePending } from './pending';
 
@@ -61,17 +62,17 @@ export function WorkflowHubPending() {
       <div
         role="status"
         aria-label="Loading the canvas"
-        className="weave relative h-svh overflow-hidden p-3"
+        className="flex h-[calc(100svh-5rem)] flex-col md:h-svh"
       >
-        {bar}
+        <div className="px-3 pt-3">{bar}</div>
+        <div className="editor-weave m-3 min-h-0 flex-1 rounded-2xl border border-border/80" />
       </div>
     );
   return (
     <div className="[--skeleton-wait:0ms]">
-      <div className="sticky top-0 z-30 px-3 pt-3">{bar}</div>
-      <div className="mx-auto w-full max-w-6xl px-4 pt-8 sm:px-6">
+      <WorkflowHubTabLayout bar={bar}>
         <PagePending />
-      </div>
+      </WorkflowHubTabLayout>
     </div>
   );
 }

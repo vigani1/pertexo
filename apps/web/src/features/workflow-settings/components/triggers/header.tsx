@@ -8,6 +8,7 @@ import { Link, useNavigate } from '@tanstack/react-router';
 import {
   PageHeader,
   PageHeaderActions,
+  PageHeaderDescription,
   PageHeaderTitle,
 } from '@/components/patterns/page-header';
 import { buttonVariants } from '@/components/ui/button-variants';
@@ -31,16 +32,14 @@ export function TriggersHeader({
   );
   return (
     <PageHeader>
-      <div className="flex flex-col gap-2">
-        <PageHeaderTitle size="section">Ways a run can start</PageHeaderTitle>
-        <p className="text-meta text-subtle-foreground">
+      <div>
+        <PageHeaderTitle size="section">Triggers</PageHeaderTitle>
+        <PageHeaderDescription>
+          What starts a run of the published version
           {published === undefined
-            ? 'From the published version.'
-            : `From the published version, v${String(published.versionNumber)}.`}{' '}
-          Pausing skips scheduled occurrences, refuses new webhook and form
-          submissions, and stops polling and runs triggered by workflow
-          failures. Run by hand and Test follow their usual availability.
-        </p>
+            ? '.'
+            : `, v${String(published.versionNumber)}.`}
+        </PageHeaderDescription>
       </div>
       {runFromBuild === undefined || publishedVersionId == null ? null : (
         <PageHeaderActions>

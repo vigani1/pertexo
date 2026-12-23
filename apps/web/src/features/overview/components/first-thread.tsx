@@ -1,10 +1,8 @@
-import { Row } from '@/components/patterns/lists/row';
+import { Row, RowList } from '@/components/patterns/lists/row';
 import { StatusMark } from '@/components/patterns/status/status-mark';
 import { Link } from '@tanstack/react-router';
 import { ArrowRightIcon, PlayIcon } from 'lucide-react';
-import type { ReactNode } from 'react';
 import { ProgressButton } from '@/components/ui/progress-button';
-import { cn } from '@/lib/class-names';
 import { Disclosure } from '@/components/ui/disclosure';
 import { RuleHeading } from '@/components/patterns/lists/rule-heading';
 import { GuideLink } from '@/components/patterns/guidance/guide-link';
@@ -14,21 +12,9 @@ import type {
   FirstThreadStep,
 } from '../model/first-thread';
 
-// Each task reads as a link: the action's colour, an arrow, an underline on hover.
+// The link is the task's name; its hit area is the whole row.
 const linkClass =
-  'group/step inline-flex items-center gap-1 rounded-sm text-sm font-semibold text-accent-foreground underline-offset-4 outline-none hover:underline focus-ring';
-
-function StepLabel({ label }: Readonly<{ label: string }>): ReactNode {
-  return (
-    <>
-      {label}
-      <ArrowRightIcon
-        aria-hidden="true"
-        className="size-3.5 transition-transform group-hover/step:translate-x-0.5 motion-reduce:transition-none"
-      />
-    </>
-  );
-}
+  'text-lead font-semibold outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-ring';
 
 function StepLink({
   destination,
@@ -47,7 +33,7 @@ function StepLink({
           params={{ workspaceId, workflowId: destination.workflowId }}
           className={linkClass}
         >
-          <StepLabel label={label} />
+          {label}
         </Link>
       );
     case 'workflows':
@@ -58,7 +44,7 @@ function StepLink({
           search={(destination.create ?? false) ? { create: true } : {}}
           className={linkClass}
         >
-          <StepLabel label={label} />
+          {label}
         </Link>
       );
     case 'connections':
@@ -69,7 +55,7 @@ function StepLink({
           search={{ add: destination.add }}
           className={linkClass}
         >
-          <StepLabel label={label} />
+          {label}
         </Link>
       );
     case 'alerts':
@@ -79,7 +65,7 @@ function StepLink({
           params={{ workspaceId }}
           className={linkClass}
         >
-          <StepLabel label={label} />
+          {label}
         </Link>
       );
     case 'team':
@@ -90,7 +76,7 @@ function StepLink({
           search={{ invite: destination.invite }}
           className={linkClass}
         >
-          <StepLabel label={label} />
+          {label}
         </Link>
       );
   }
@@ -156,25 +142,34 @@ export function FirstThread({
           </ProgressButton>
         </Row>
       )}
-      <ol
-        className={cn('flex flex-col', compact ? 'mt-4 gap-3' : 'mt-6 gap-5')}
-      >
+      <RowList className="mt-4">
         {steps.map((step) => (
-          <li key={step.key}>
-            <div className="flex flex-wrap items-baseline gap-x-2">
+          <Row
+            key={step.key}
+            className="group/step grid-cols-[minmax(0,1fr)_auto]"
+          >
+            <div className="min-w-0">
               <StepLink
                 destination={step.destination}
                 workspaceId={workspaceId}
                 label={step.label}
               />
-              <StatusMark tone={step.done ? 'success' : 'off'}>
+              <p className="mt-0.5 text-sm text-muted-foreground">
+                {step.hint}
+              </p>
+            </div>
+            <span className="flex items-center gap-3">
+              <StatusMark tone={step.done ? 'success' : 'neutral'}>
                 {step.done ? 'Done' : 'To do'}
               </StatusMark>
-            </div>
-            <p className="mt-0.5 text-sm text-muted-foreground">{step.hint}</p>
-          </li>
+              <ArrowRightIcon
+                aria-hidden="true"
+                className="size-4 text-muted-foreground transition-transform group-hover/step:translate-x-0.5 motion-reduce:transition-none"
+              />
+            </span>
+          </Row>
         ))}
-      </ol>
+      </RowList>
     </>
   );
   return (
@@ -196,12 +191,7 @@ export function FirstThread({
         </Disclosure>
       ) : (
         <>
-          <RuleHeading
-            id="first-thread-title"
-            count={`${String(done)} of ${String(steps.length)}`}
-          >
-            Getting started
-          </RuleHeading>
+          <RuleHeading id="first-thread-title">Getting started</RuleHeading>
           <p className="mt-2 text-sm text-muted-foreground">
             {done} of {steps.length} done.
             {compact

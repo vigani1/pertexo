@@ -1,6 +1,4 @@
 export const explanationCopy = {
-  not_configured:
-    'Ask a workspace administrator to select an AI connection and model in Workspace settings.',
   run_not_failed: 'An explanation is available after a run fails.',
   connection_unavailable: 'The workspace AI connection is unavailable.',
   confirmation_changed:

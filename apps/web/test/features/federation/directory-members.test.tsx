@@ -47,10 +47,11 @@ describe('directory-managed team access', () => {
     expect(
       row.queryByRole('button', { name: 'Actions for Directory Builder' }),
     ).not.toBeInTheDocument();
-    const roles = screen.getByText('Compare roles', { selector: 'summary' });
-    expect(screen.getByRole('table')).not.toBeVisible();
-    await userEvent.click(roles);
-    expect(screen.getByRole('table')).toBeVisible();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Compare roles' }),
+    );
+    expect(await screen.findByRole('table')).toBeVisible();
   });
   it('handles adoption during an open role review without claiming the owner lost permission', async () => {
     let managed = false;

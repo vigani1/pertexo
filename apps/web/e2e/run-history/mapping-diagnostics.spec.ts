@@ -67,14 +67,21 @@ for (const width of [1280, 375])
         width < 640
           ? page.getByRole('dialog')
           : page.getByLabel('Step details');
-      await expect(details.getByText(summary, { exact: true })).toBeVisible();
+      // Beside the step, the notice above it already explains the failure.
+      const explanation =
+        width < 640
+          ? details
+          : page.getByRole('region', { name: 'Why calculate failed' });
       await expect(
-        details.getByText(
+        explanation.getByText(summary, { exact: true }),
+      ).toBeVisible();
+      await expect(
+        explanation.getByText(
           'Review the specific limit in the step’s error. Simplify the expression or reduce the data it reads or returns, publish, then replay the run.',
         ),
       ).toBeVisible();
       await expect(
-        details.getByText('execution.expression_limit_exceeded', {
+        explanation.getByText('execution.expression_limit_exceeded', {
           exact: true,
         }),
       ).toBeVisible();

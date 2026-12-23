@@ -1,4 +1,5 @@
 import { QUERY_FRESHNESS, QUERY_RETENTION } from '@/lib/api/query-timings';
+import { previousResults } from '@/lib/api/previous-results';
 import { queryOptions } from '@tanstack/react-query';
 import type { DataTableQuery } from '@pertexo/node-sdk';
 import { readTables, readRows, type TableScope } from './tables.api';
@@ -26,9 +27,11 @@ export function tableRowsQuery(
   tableId: string,
   query: DataTableQuery,
 ) {
+  const rowsScope = [...tableKeys.scope(scope), tableId, 'rows'] as const;
   return queryOptions({
-    queryKey: [...tableKeys.scope(scope), tableId, 'rows', query],
+    queryKey: [...rowsScope, query],
     queryFn: ({ signal }) => readRows(scope, tableId, query, signal),
+    placeholderData: previousResults(rowsScope),
     staleTime: QUERY_FRESHNESS.none,
     gcTime: QUERY_RETENTION.none,
     retry: false,

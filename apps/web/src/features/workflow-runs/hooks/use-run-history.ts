@@ -25,14 +25,30 @@ export function useRunHistory({
   live: boolean;
 }>) {
   const canRead = workspace.capabilities.includes('run:read');
+  const options = workflowRunsInfiniteQueryOptions(
+    apiClient,
+    userId,
+    workspace.id,
+    filters,
+  );
   const query = useInfiniteQuery({
-    ...workflowRunsInfiniteQueryOptions(
-      apiClient,
-      userId,
-      workspace.id,
-      filters,
-    ),
+    ...options,
     enabled: canRead,
+    placeholderData: (previous, query) => {
+      // A filter can change on this page, but a different workspace or
+      // workflow must never inherit the previous page's rows.
+      const previousKey = query?.queryKey;
+      const previousFilters = previousKey?.at(-1);
+      const scope = options.queryKey.slice(0, -1);
+      if (
+        canRead &&
+        typeof previousFilters === 'object' &&
+        previousFilters.workflowId === filters.workflowId &&
+        scope.every((part, index) => previousKey?.[index] === part)
+      )
+        return previous;
+      return undefined;
+    },
     refetchInterval: live ? QUERY_POLLING.live : false,
   });
   const runs = useMemo(

@@ -2,7 +2,11 @@ import { QueryView } from '@/components/patterns/states/query-view';
 import { useQuery } from '@tanstack/react-query';
 import { SettingRow, SettingsGroup } from '@/components/patterns/settings/row';
 import type { WorkspaceApiScope } from '@/lib/api/workspace-scope';
-import { PageHeader, PageHeaderTitle } from '@/components/patterns/page-header';
+import {
+  PageHeader,
+  PageHeaderDescription,
+  PageHeaderTitle,
+} from '@/components/patterns/page-header';
 import { Notice } from '@/components/patterns/notices/inline-notice';
 import { notificationPreferencesQueryOptions } from '../data/notice-preferences.queries';
 import { NotificationScheduleEditor } from '../components/preferences/schedule-editor';
@@ -13,6 +17,8 @@ import {
 } from '../model/email-schedule';
 import { whoCan } from '@/features/workspaces/public';
 import { sentenceStart } from '@/lib/format/sentence';
+const defaultsHint = `${sentenceStart(whoCan('notification:manage_defaults'))} set it for everyone who hasn’t chosen.`;
+
 export function NotificationPreferencesPage({
   scope,
   paused = false,
@@ -23,19 +29,25 @@ export function NotificationPreferencesPage({
 }) {
   const query = useQuery(notificationPreferencesQueryOptions(scope));
   return (
-    <div className="flex max-w-5xl flex-col gap-8">
+    <div className="flex flex-col gap-6">
       <PageHeader>
-        <PageHeaderTitle>Notifications</PageHeaderTitle>
+        <div className="min-w-0">
+          <PageHeaderTitle>Notifications</PageHeaderTitle>
+          <PageHeaderDescription>
+            Choose how often email reaches you. Your Inbox always has
+            everything; alerts sent to Slack or a shared address are set up in
+            Alerts.
+          </PageHeaderDescription>
+        </div>
       </PageHeader>
-      <p className="max-w-2xl text-sm text-muted-foreground">
-        Choose how often email reaches you. Your Inbox always has everything;
-        alerts sent to Slack or a shared address are set up in Alerts.
-      </p>
       <QueryView query={query} resource="Notification choices">
         {(data) => (
           <>
             {data.emailUnavailableReason === null ? null : (
-              <Notice>{data.emailUnavailableReason}</Notice>
+              <Notice tone="warning">
+                Email isn’t set up on this server. Ask the person running
+                Pertexo to configure it. Your Inbox still works.
+              </Notice>
             )}
             <NotificationRoute snapshot={data} />
             <SettingsGroup title="Email delivery">
@@ -48,13 +60,9 @@ export function NotificationPreferencesPage({
                     scope={scope}
                     snapshot={data}
                     target="personal"
+                    hint="Immediate messages are grouped within a minute. Hourly digests arrive at the next hour; daily ones in your time zone. New changes only."
                   />
                 )}
-                <p className="text-meta text-muted-foreground">
-                  Immediate messages are grouped within a minute. Hourly digests
-                  arrive at the next hour; daily ones in your time zone. New
-                  changes only.
-                </p>
               </SettingRow>
               <SettingRow
                 title="Workspace default"
@@ -65,9 +73,13 @@ export function NotificationPreferencesPage({
                     scope={scope}
                     snapshot={data}
                     target="defaults"
+                    hint={defaultsHint}
                   />
-                ) : null}
-                <p className="text-meta text-muted-foreground">{`${sentenceStart(whoCan('notification:manage_defaults'))} set it for everyone who hasn't chosen.`}</p>
+                ) : (
+                  <p className="text-meta text-muted-foreground">
+                    {defaultsHint}
+                  </p>
+                )}
               </SettingRow>
             </SettingsGroup>
           </>

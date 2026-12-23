@@ -2,8 +2,15 @@ import { WorkflowHubTabs, type WorkflowHubTab } from './workflow-hub-tabs';
 import { useRef, useState, type ReactNode, type RefObject } from 'react';
 import type { AccessibleWorkspace, WorkflowSummary } from '@pertexo/contracts';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { ArrowLeftIcon, EllipsisIcon } from 'lucide-react';
-import { HubUtility } from './workflow-hub-utility';
+import {
+  ArrowLeftIcon,
+  CopyIcon,
+  DownloadIcon,
+  EllipsisIcon,
+  ListChecksIcon,
+  MessageSquareIcon,
+} from 'lucide-react';
+import { HubComments } from './workflow-hub-comments';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { useMediaQuery } from '@/lib/hooks/use-media-query';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -59,10 +66,8 @@ export function WorkflowHubBar({
   overflowRef?: RefObject<HTMLButtonElement | null>;
   scope: HubScope;
   slots?: Readonly<{
-    glyph?: ReactNode;
     presence?: ReactNode;
     detail?: ReactNode;
-    metadata?: ReactNode;
     renderStatus?: ((status: ReactNode) => ReactNode) | undefined;
     actions?: ReactNode;
     overflowActions?: ReactNode;
@@ -71,8 +76,7 @@ export function WorkflowHubBar({
 }>) {
   const { apiClient, userId, workspace, workflowId } = scope;
 
-  const { glyph, presence, detail, actions, overflowActions, renderStatus } =
-    slots;
+  const { presence, detail, actions, overflowActions, renderStatus } = slots;
   const build = activeTab === 'build';
 
   const secondaryActions =
@@ -90,27 +94,19 @@ export function WorkflowHubBar({
         overflowRef={overflowRef}
       />
     );
-  const utility = (
-    <HubUtility
-      activeTab={activeTab}
-      workspaceId={workspace.id}
-      workflowId={workflowId}
-      presence={presence}
-    >
-      {actions === undefined ? secondaryActions : null}
-    </HubUtility>
-  );
   return (
     <header
       className={cn(
-        'lens relative z-30 flex min-h-14 flex-wrap items-center gap-x-4 gap-y-0 rounded-xl px-2 py-1 sm:gap-y-1 sm:py-2 xl:grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]',
-        build &&
-          'max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:gap-x-1 max-sm:py-0.5 xl:grid-cols-[minmax(0,1fr)_auto_auto] xl:max-2xl:gap-x-2',
+        // One row on a wide screen; below it the tabs take a second one.
+        'lens relative z-30 grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-0 rounded-xl px-2 py-0.5 sm:gap-y-1 sm:py-2 xl:grid-cols-[minmax(0,1fr)_auto_minmax(max-content,1fr)]',
+        // The same tall targets on every tab, so the bar keeps one height.
+        'max-sm:[&_a]:min-h-11 max-sm:[&_button]:min-h-11 max-sm:[&_button]:min-w-11',
+        build && 'max-sm:gap-x-1 max-sm:px-1 xl:max-2xl:gap-x-2',
       )}
     >
       <div
         className={cn(
-          'flex min-w-[min(100%,20rem)] flex-1 items-center gap-3 max-sm:min-w-0 xl:min-w-0',
+          'flex min-w-0 items-center gap-3',
           build && 'max-sm:gap-1 xl:max-2xl:gap-2',
         )}
       >
@@ -121,43 +117,53 @@ export function WorkflowHubBar({
           className={cn(
             buttonVariants({ variant: 'ghost', size: 'icon-sm' }),
             build &&
-              'max-[380px]:absolute max-[380px]:bottom-0.5 max-[380px]:left-2',
+              'max-[380px]:absolute max-[380px]:bottom-0.5 max-[380px]:left-1',
           )}
         >
           <ArrowLeftIcon aria-hidden="true" />
         </Link>
-        {glyph}
         <HubTitle
           scope={scope}
           workflow={workflow}
           activeTab={activeTab}
           detail={detail}
-          metadata={slots.metadata}
           renderStatus={renderStatus}
         />
-        {build ? utility : null}
+        <div
+          className={cn(
+            'shrink-0',
+            build &&
+              'max-[380px]:absolute max-[380px]:right-1 max-[380px]:bottom-0.5',
+          )}
+        >
+          {presence}
+        </div>
       </div>
       <WorkflowHubTabs
         activeTab={activeTab}
         workspace={workspace}
         workflowId={workflowId}
         className={cn(
-          build &&
-            'max-sm:col-span-2 max-sm:row-start-2 max-[380px]:ml-11 max-[380px]:w-auto',
-          build && presence !== undefined && 'max-sm:mr-11 max-sm:w-auto',
+          'max-xl:col-span-2 max-xl:row-start-2',
+          build && 'max-[380px]:mx-11 max-[380px]:w-auto',
         )}
       />
       <div
         className={cn(
-          'ml-auto flex max-w-full items-center gap-1.5 xl:justify-self-end',
-          build &&
-            'max-sm:col-start-2 max-sm:row-start-1 max-sm:w-auto max-sm:gap-0.5',
-          build && actions === undefined && 'hidden',
+          'ml-auto flex max-w-full items-center gap-1.5 max-xl:col-start-2 max-xl:row-start-1 xl:justify-self-end',
+          build && 'max-sm:gap-0.5',
         )}
       >
-        {build ? null : utility}
-        {actions === undefined ? null : secondaryActions}
+        {build ? null : (
+          <HubComments
+            current={activeTab === 'comments'}
+            workspaceId={workspace.id}
+            workflowId={workflowId}
+          />
+        )}
         {actions}
+        {/* Last on every tab, so it never moves between them. */}
+        {secondaryActions}
       </div>
     </header>
   );
@@ -168,14 +174,12 @@ function HubTitle({
   workflow,
   activeTab,
   detail,
-  metadata,
   renderStatus,
 }: Readonly<{
   scope: HubScope;
   workflow: WorkflowSummary | undefined;
   activeTab: WorkflowHubTab;
   detail: ReactNode;
-  metadata: ReactNode;
   renderStatus?: ((status: ReactNode) => ReactNode) | undefined;
 }>) {
   const { apiClient, userId, workspace, workflowId } = scope;
@@ -186,7 +190,7 @@ function HubTitle({
       userId={userId}
       workspace={workspace}
       workflowId={workflowId}
-      className={cn('min-w-0 truncate', !build && 'max-sm:hidden')}
+      className="min-w-0 truncate max-sm:hidden"
     />
   );
   return (
@@ -210,8 +214,8 @@ function HubTitle({
       )}
       <div
         className={cn(
-          'flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-0.5 font-mono text-caption text-subtle-foreground max-sm:relative max-sm:z-10 max-sm:flex-nowrap max-sm:gap-x-1',
-          build && 'max-sm:leading-3 xl:flex-nowrap xl:max-2xl:gap-x-1',
+          'flex h-5 min-w-0 flex-nowrap items-center gap-x-2 text-label text-subtle-foreground max-sm:relative max-sm:z-10 max-sm:gap-x-1',
+          build && 'max-sm:leading-3',
         )}
       >
         <WorkflowActivationState
@@ -222,15 +226,8 @@ function HubTitle({
           renderStatus={renderStatus}
         />
         {detail}
-        {build ? null : origin}
+        {origin}
       </div>
-      {build ? (
-        // The count and origin can arrive after the save controls.
-        <div className="flex h-4 min-w-0 items-center gap-2 font-mono text-caption text-subtle-foreground max-sm:h-3">
-          {metadata}
-          {origin}
-        </div>
-      ) : null}
     </div>
   );
 }
@@ -301,6 +298,7 @@ function HubSecondaryActions({
                     setDialog('export');
                   }}
                 >
+                  <DownloadIcon aria-hidden="true" />
                   Export…
                 </DropdownMenuItem>
                 <DropdownMenuItem
@@ -308,6 +306,7 @@ function HubSecondaryActions({
                     setDialog('cases');
                   }}
                 >
+                  <ListChecksIcon aria-hidden="true" />
                   Input cases
                 </DropdownMenuItem>
               </>
@@ -324,6 +323,7 @@ function HubSecondaryActions({
                   })
                 }
               >
+                <MessageSquareIcon aria-hidden="true" />
                 Comments
               </DropdownMenuItem>
             ) : null}
@@ -334,6 +334,7 @@ function HubSecondaryActions({
                   setDialog('duplicate');
                 }}
               >
+                <CopyIcon aria-hidden="true" />
                 Duplicate…
               </DropdownMenuItem>
             ) : null}

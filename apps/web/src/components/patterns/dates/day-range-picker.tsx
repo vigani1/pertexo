@@ -34,14 +34,12 @@ export function DayRangePicker({
   title,
   description,
   emptyLabel = 'Any time',
-  className,
   ...options
 }: DayRangeOptionsProps &
   Readonly<{
     title: string;
     description?: string;
     emptyLabel?: string;
-    className?: string | undefined;
   }>) {
   const { label } = options;
   const [open, setOpen] = useState(false);
@@ -51,15 +49,20 @@ export function DayRangePicker({
         render={
           <Button
             type="button"
-            variant="outline"
-            className={className}
+            variant="filter"
+            // One width whatever is chosen, so picking a range never moves
+            // the filters beside it.
+            className="w-full justify-start sm:w-48"
+            data-placeholder={label === undefined ? '' : undefined}
             aria-label={`When: ${label ?? emptyLabel}`}
           />
         }
       >
         <CalendarRangeIcon aria-hidden="true" />
-        <span className="max-w-48 truncate">{label ?? emptyLabel}</span>
-        <ChevronDownIcon aria-hidden="true" />
+        <span className="min-w-0 flex-1 truncate text-left">
+          {label ?? emptyLabel}
+        </span>
+        <ChevronDownIcon aria-hidden="true" className="opacity-60" />
       </PopoverTrigger>
       <PopoverContent className="w-[min(30rem,calc(100vw-2rem))]">
         <PopoverTitle>{title}</PopoverTitle>
@@ -79,7 +82,7 @@ export function DayRangePicker({
   );
 }
 
-export function DayRangeOptions({
+function DayRangeOptions({
   label,
   presets,
   initial,

@@ -170,6 +170,52 @@ test('shows the unread count and marks a failing workflow read', async ({
   ).toBeVisible();
 });
 
+test('keeps the notice list in place while an unread filter loads', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mockInbox(page);
+  const isUnread = (url: string) => {
+    const read = new URL(url);
+    return (
+      read.pathname.endsWith('/notifications') &&
+      read.searchParams.get('filter') === 'unread'
+    );
+  };
+  let release = (): void => undefined;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/notifications?**', async (route) => {
+    if (isUnread(route.request().url())) await held;
+    await route.fallback();
+  });
+  await page.goto(`/w/${workspaceId}/inbox?filter=all`);
+  const notice = page.getByText('Nightly import', { exact: true }).last();
+  await expect(notice).toBeVisible();
+  const before = await notice.boundingBox();
+  const read = page.waitForRequest((request) => isUnread(request.url()));
+  await page.getByRole('button', { name: 'Unread', exact: true }).click();
+  try {
+    await read;
+    await expect(notice).toBeVisible();
+    await expect(
+      page.getByRole('status').filter({ hasText: 'Updating notices' }),
+    ).toBeAttached();
+    const markRead = page.getByRole('button', {
+      name: 'Mark Nightly import read',
+    });
+    await markRead.focus();
+    await expect(markRead).not.toBeFocused();
+    expect(await notice.boundingBox()).toEqual(before);
+  } finally {
+    release();
+  }
+  await expect(
+    page.getByRole('link', { name: 'Nightly import, unread' }),
+  ).toBeVisible();
+});
+
 test('keeps the inbox usable on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await mockInbox(page);

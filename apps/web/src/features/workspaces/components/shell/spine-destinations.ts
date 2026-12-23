@@ -14,6 +14,7 @@ type WorkspacePath = Extract<
   | '/w/$workspaceId/connections'
   | '/w/$workspaceId/team'
   | '/w/$workspaceId/settings'
+  | '/w/$workspaceId/account'
 >;
 
 export type SpineDestination = Readonly<{
@@ -61,7 +62,8 @@ export function spineDestinations(
   ];
   const administration: readonly SpineDestination[] = [
     WORKSPACE_PLACES.team,
-    WORKSPACE_PLACES.settings,
+    // The account page sits in the settings rail, so Settings stays lit there.
+    { ...WORKSPACE_PLACES.settings, includes: ['/w/$workspaceId/account'] },
   ];
   return {
     primary: primary.filter(open),

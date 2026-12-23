@@ -353,7 +353,7 @@ test('published member and public forms start real runs; captured member input c
     await publicPage.goto(link);
     await publicPage.reload();
     await expect(
-      publicPage.getByText('This form is not available.', { exact: false }),
+      publicPage.getByRole('heading', { name: 'This form isn’t available' }),
     ).toBeVisible();
     await page
       .getByRole('button', { name: 'Turn public access off', exact: true })

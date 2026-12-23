@@ -20,8 +20,7 @@ const LANDING_TEXT: Readonly<Record<OAuth2CallbackLanding['result'], string>> =
       "The service refused the sign-in. Check the client ID, secret and token URL. If they're right, try sending them in the request body.",
     provider_unavailable:
       "The service didn't answer. Try again in a few minutes.",
-    invalid:
-      'This sign-in link is no longer valid. Start again from Connections.',
+    invalid: 'It’s no longer valid. Start again from Connections.',
   };
 
 export const landingTitle: Readonly<
@@ -31,7 +30,7 @@ export const landingTitle: Readonly<
   denied: 'Connection access declined',
   token_refused: 'Sign-in was refused',
   provider_unavailable: 'The service is unavailable',
-  invalid: 'Sign-in link unavailable',
+  invalid: 'This sign-in link doesn’t work',
 };
 
 /** How a sign-in ended, with the service's own code when it gave one worth acting on. */

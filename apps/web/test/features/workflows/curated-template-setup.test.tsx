@@ -181,8 +181,8 @@ describe('Curated template setup in the existing import session', () => {
       screen.getByRole('button', { name: 'Preview import' }),
     ).toBeDisabled();
     expect(
-      screen.getByRole('button', { name: 'Import unpublished draft' }),
-    ).toBeDisabled();
+      screen.queryByRole('button', { name: 'Import unpublished draft' }),
+    ).not.toBeInTheDocument();
     expect(screen.getByLabelText('Complete imported graph')).toHaveTextContent(
       'https://example.test/result',
     );
@@ -234,8 +234,8 @@ describe('Curated template setup in the existing import session', () => {
       screen.queryByText(/Compatible with this workspace/u),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: 'Import unpublished draft' }),
-    ).toBeDisabled();
+      screen.queryByRole('button', { name: 'Import unpublished draft' }),
+    ).not.toBeInTheDocument();
     await event.click(screen.getByRole('button', { name: 'Preview import' }));
     await screen.findByText(/Compatible with this workspace/u);
     await event.click(
@@ -249,7 +249,7 @@ describe('Curated template setup in the existing import session', () => {
     await event.click(
       await screen.findByRole('button', { name: 'Retry exact import' }),
     );
-    await screen.findByRole('button', { name: 'Open imported workflow' });
+    await screen.findByRole('button', { name: 'Open workflow' });
     expect(attempts).toHaveLength(2);
     expect(attempts[1]).toEqual(attempts[0]);
     expect(attempts[0]?.body).toMatchObject({
@@ -259,9 +259,7 @@ describe('Curated template setup in the existing import session', () => {
     expect(previews[0]).toMatchObject({
       templateOrigin: templateOrigin(first),
     });
-    await event.click(
-      screen.getByRole('button', { name: 'Start another import' }),
-    );
+    await event.click(screen.getByRole('button', { name: 'Import another' }));
     await waitFor(() => {
       expect(screen.getByLabelText('New workflow name')).toHaveValue('');
     });

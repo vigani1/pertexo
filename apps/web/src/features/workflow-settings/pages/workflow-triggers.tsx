@@ -19,7 +19,6 @@ import {
 } from '../components/triggers/step-rows';
 import { RowList } from '@/components/patterns/lists/row';
 import { NoTriggers } from '../components/triggers/no-triggers';
-import { RuleHeading } from '@/components/patterns/lists/rule-heading';
 import type { ApiClient } from '@/lib/api/client';
 import { QueryView } from '@/components/patterns/states/query-view';
 import { settingsReadFailure } from '../components/settings-read-failure';
@@ -129,7 +128,7 @@ function TriggersSession({
       />
     );
   return (
-    <div className="flex max-w-190 flex-col gap-10">
+    <div className="flex flex-col gap-6">
       <TriggersHeader
         versions={versions.data?.items}
         publishedVersionId={summary.data?.publishedVersionId}
@@ -218,8 +217,7 @@ function TriggersSection({
   steps: ComponentProps<typeof StepTriggerRows>;
 }>) {
   return (
-    <section aria-labelledby="workflow-triggers" className="flex flex-col">
-      <RuleHeading id="workflow-triggers">Triggers</RuleHeading>
+    <section aria-label="Triggers" className="flex flex-col">
       {common.editable ? (
         <QueryView
           query={reads.webhooks}

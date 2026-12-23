@@ -16,7 +16,7 @@ export function NotificationRoute({
   return (
     <figure
       aria-label="Where your notices go"
-      className="flex flex-col gap-3 rounded-xl border border-surface-ink/7 bg-select p-5 sm:flex-row sm:items-center sm:gap-0"
+      className="flex flex-col gap-3 rounded-xl border border-surface-ink/7 bg-select p-5 sm:flex-row sm:items-start sm:gap-0"
     >
       <Stop
         icon={<SparkleIcon aria-hidden="true" className="size-4" />}
@@ -89,7 +89,7 @@ function Thread({ lit }: Readonly<{ lit: boolean }>) {
     <span
       aria-hidden="true"
       className={cn(
-        'ml-[1.125rem] h-5 w-px sm:mx-3 sm:mb-8 sm:h-px sm:w-auto sm:min-w-8 sm:flex-1',
+        'ml-[1.125rem] h-5 w-px sm:mx-3 sm:mt-4.5 sm:h-px sm:w-auto sm:min-w-8 sm:flex-1',
         lit
           ? 'bg-action/50'
           : 'border-l border-dashed border-surface-ink/15 bg-transparent sm:border-t sm:border-l-0',

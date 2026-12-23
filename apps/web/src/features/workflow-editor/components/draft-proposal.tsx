@@ -14,14 +14,13 @@ import {
   useAssistantPanelFocus,
   useEscapeFromPanel,
 } from '../hooks/use-assistant-panel';
+import { AssistantNotConfigured } from '@/features/connections/connections-views.public';
 import { DraftProposalReview } from './draft-proposal-review';
 import { AssistantHeader } from './draft-proposal-header';
 import { CANVAS_COVER_ATTRIBUTE } from '../model/canvas/framing';
 import { useEditorSession, useEditorStore } from '../model/state/context';
 
 const outcomeCopy = {
-  not_configured:
-    'Ask a workspace administrator to select an AI connection and model in Workspace settings.',
   connection_unavailable: 'The workspace AI connection is unavailable.',
   confirmation_changed:
     'The draft or assistant settings changed. Check the assistant again.',
@@ -364,8 +363,14 @@ function ProposalFeedback({
   stale: boolean;
   outcome: string | undefined;
 }>) {
+  const { scope } = useEditorSession();
   return (
     <>
+      {outcome === 'not_configured' ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          <AssistantNotConfigured workspace={scope.workspace} />
+        </p>
+      ) : null}
       {activity === undefined ? null : (
         <p role="status" className="text-sm text-muted-foreground">
           {activity}

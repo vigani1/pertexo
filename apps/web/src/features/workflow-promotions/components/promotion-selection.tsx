@@ -4,7 +4,7 @@ import { useState, useDeferredValue } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import type { WorkflowPromotionPreviewRequest } from '@pertexo/contracts';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { SearchInput } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { LoadMore } from '@/components/patterns/lists/load-more';
 import { QueryView } from '@/components/patterns/states/query-view';
@@ -39,20 +39,15 @@ export function PromotionSelection({
   );
   return (
     <div className="grid gap-3">
-      <label className="grid max-w-md gap-1 text-sm">
-        Find published workflows
-        <Input
-          value={search}
-          maxLength={128}
-          onChange={(event) => {
-            setSearch(event.target.value);
-          }}
-        />
-      </label>
-      <p className="text-sm text-muted-foreground">
-        Choose up to {String(PROMOTION_LIMITS.workflows)} workflows. A retained
-        version stays selected until you change it.
-      </p>
+      <SearchInput
+        aria-label="Find published workflows"
+        placeholder="Find published workflows"
+        value={search}
+        maxLength={128}
+        onChange={(event) => {
+          setSearch(event.currentTarget.value);
+        }}
+      />
       <QueryView
         query={candidates}
         resource="Published workflows"
@@ -77,7 +72,9 @@ export function PromotionSelection({
                     lift="none"
                     transition="none"
                     key={workflow.workflowId}
-                    className="flex flex-wrap items-center gap-3 py-3"
+                    // As tall as the version list a ticked row gains, so ticking one
+                    // never moves the rows below.
+                    className="flex min-h-14 flex-wrap items-center gap-3 py-2"
                   >
                     <label className="flex min-w-0 flex-1 items-center gap-3 text-sm">
                       <Checkbox
@@ -145,7 +142,10 @@ export function PromotionSelection({
       />
       {selections.length > 0 ? (
         <div className="flex items-center gap-3 text-sm">
-          <span>{String(selections.length)} selected</span>
+          <span>
+            {String(selections.length)} of {String(PROMOTION_LIMITS.workflows)}{' '}
+            selected
+          </span>
           <Button
             variant="ghost"
             disabled={locked}

@@ -6,6 +6,7 @@ import {
   ArchiveIcon,
   ArchiveRestoreIcon,
   CopyIcon,
+  DownloadIcon,
   HistoryIcon,
   EllipsisIcon,
   PencilIcon,
@@ -100,6 +101,7 @@ export function WorkflowRowMenu({
         workspace.status === 'active' &&
         actions.onExport !== undefined ? (
           <DropdownMenuItem onClick={() => actions.onExport?.(workflow)}>
+            <DownloadIcon aria-hidden="true" />
             Export saved draft…
           </DropdownMenuItem>
         ) : null}

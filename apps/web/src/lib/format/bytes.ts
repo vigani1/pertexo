@@ -12,7 +12,14 @@ export function formatByteLength(bytes: number | string | bigint): string {
     divisor *= 1_024n;
     unit = next;
   }
-  const tenths = (count * 10n + divisor / 2n) / divisor;
+  let tenths = (count * 10n + divisor / 2n) / divisor;
+  // Rounding can reach the next unit: 1 GB less a few bytes is "1 GB", never
+  // "1024 MB".
+  const larger = units[units.indexOf(unit) + 1];
+  if (tenths >= 10_240n && larger !== undefined) {
+    tenths = 10n;
+    unit = larger;
+  }
   const fraction = tenths % 10n;
   return `${String(tenths / 10n)}${fraction === 0n ? '' : `.${String(fraction)}`} ${unit}`;
 }

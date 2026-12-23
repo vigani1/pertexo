@@ -32,7 +32,7 @@ export function CanvasTopTools({
   framing: ReturnType<typeof useCanvasFraming>;
 }>) {
   return (
-    <div className="flex items-start justify-between gap-2">
+    <div className="flex items-start justify-between gap-2 lg:min-h-11 lg:items-center">
       <LastRunLine lastRun={lastRun} onFocusStep={framing.focusStep} />
       <PhoneCanvasFit onFit={framing.fitCanvas} />
     </div>

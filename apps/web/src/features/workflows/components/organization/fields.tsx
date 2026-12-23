@@ -1,6 +1,5 @@
 import { useId, useState } from 'react';
 import type {
-  AccessibleWorkspace,
   WorkflowOrganizationProjectionResponse,
   WorkflowFolder,
   WorkflowTag,
@@ -8,22 +7,22 @@ import type {
 import { Checkbox } from '@/components/ui/checkbox';
 import { FieldGroup, LabelledField } from '@/components/ui/field';
 import { Notice } from '@/components/patterns/notices/inline-notice';
-import { ProgressButton } from '@/components/ui/progress-button';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useFieldValidation } from '@/components/ui/use-field-validation';
-import {
-  canEditOrganization,
-  type OrganizationOperation,
-} from '../../model/organization/selection-editing';
+import type { OrganizationOperation } from '../../model/organization/selection-editing';
 import { WorkflowFolderPicker } from './folders/picker';
 import { ADMINISTRATORS } from '@/features/workspaces/public';
 
 type OrganizationFieldsProps = Readonly<{
-  workspace: AccessibleWorkspace;
   workflows: readonly WorkflowOrganizationProjectionResponse[];
   folders: readonly WorkflowFolder[];
   tags: readonly WorkflowTag[];
-  pending: boolean;
+  /** The form the dialog's footer submits. */
+  formId: string;
+  operation: OrganizationOperation;
+  onOperation: (operation: OrganizationOperation) => void;
+  /** Whether this person may make this change to these workflows. */
+  allowed: boolean;
   locked: boolean;
   onConfirm: (
     operation: OrganizationOperation,
@@ -33,16 +32,17 @@ type OrganizationFieldsProps = Readonly<{
 }>;
 
 export function OrganizationFields({
-  workspace,
   workflows,
   folders,
   tags,
-  pending,
+  formId,
+  operation,
+  onOperation,
+  allowed,
   locked,
   onConfirm,
 }: OrganizationFieldsProps) {
   const id = useId();
-  const [operation, setOperation] = useState<OrganizationOperation>('move');
   const [folderId, setFolderId] = useState<string | null>(() =>
     workflows.length === 1
       ? (workflows[0]?.organization.folderId ?? null)
@@ -55,7 +55,6 @@ export function OrganizationFields({
   );
   const selectedTagIds = new Set(tagIds);
   const validation = useFieldValidation<'tags'>();
-  const allowed = canEditOrganization(workspace, workflows, operation);
   const visibleTags = [
     ...new Map(
       [
@@ -66,6 +65,7 @@ export function OrganizationFields({
   ];
   return (
     <form
+      id={formId}
       onSubmit={(event) => {
         event.preventDefault();
         if (locked || !allowed) return;
@@ -88,7 +88,7 @@ export function OrganizationFields({
               onValueChange={(values) => {
                 const next = values[0];
                 if (next === 'move' || next === 'replace_tags')
-                  setOperation(next);
+                  onOperation(next);
               }}
               disabled={locked}
             >
@@ -159,16 +159,6 @@ export function OrganizationFields({
               : `Moving active workflows requires an editor. Only ${ADMINISTRATORS} may move archived workflows.`}
           </Notice>
         ) : null}
-        <ProgressButton
-          type="submit"
-          pending={pending}
-          pendingLabel="Confirming…"
-          disabled={locked || !allowed}
-        >
-          {operation === 'move'
-            ? 'Move selected workflows'
-            : 'Replace selected tags'}
-        </ProgressButton>
       </FieldGroup>
     </form>
   );

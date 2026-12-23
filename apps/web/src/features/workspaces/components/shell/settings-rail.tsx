@@ -128,7 +128,7 @@ function SectionSwitcher({
           className="size-4 text-subtle-foreground"
         />
       </SheetTrigger>
-      <SheetContent side="bottom">
+      <SheetContent placement="bottom">
         <SheetHeader>
           <SheetTitle>Settings</SheetTitle>
         </SheetHeader>

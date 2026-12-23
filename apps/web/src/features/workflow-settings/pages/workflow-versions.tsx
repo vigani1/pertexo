@@ -1,3 +1,4 @@
+import { HistoryIcon } from 'lucide-react';
 import { isWorkspaceBrowsable } from '@/features/workspaces/public';
 import { useState } from 'react';
 import {
@@ -17,6 +18,7 @@ import {
   Empty,
   EmptyActions,
   EmptyDescription,
+  EmptyMedia,
   EmptyTitle,
 } from '@/components/patterns/states/empty';
 import { EMPTY_WORKFLOW_GRAPH } from '@pertexo/workflow-model';
@@ -28,6 +30,7 @@ import {
 import { workflowSummaryQueryOptions } from '@/features/workflows/workflows-queries.public';
 import type { ApiClient } from '@/lib/api/client';
 import { RowList } from '@/components/patterns/lists/row';
+import { RuleHeading } from '@/components/patterns/lists/rule-heading';
 import { ListDetail } from '@/components/patterns/lists/list-detail';
 import { QueryView } from '@/components/patterns/states/query-view';
 import { settingsReadFailure } from '../components/settings-read-failure';
@@ -63,16 +66,20 @@ function NothingPublished({
   changeCount,
 }: Parameters<typeof DraftVersionRow>[0]) {
   return (
-    <div className="flex flex-col gap-6">
-      <RowList>
+    <div className="flex flex-col">
+      <RuleHeading>Versions</RuleHeading>
+      <RowList className="mt-2">
         <DraftVersionRow
           draft={draft}
           draftLink={draftLink}
           changeCount={changeCount}
         />
       </RowList>
-      <Empty spacing="flush">
-        <EmptyTitle size="panel">Nothing published yet</EmptyTitle>
+      <Empty>
+        <EmptyMedia>
+          <HistoryIcon aria-hidden="true" />
+        </EmptyMedia>
+        <EmptyTitle>Nothing published yet</EmptyTitle>
         <EmptyDescription>
           Publish from Build to create the first version. Each publish adds one
           here.

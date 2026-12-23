@@ -27,7 +27,7 @@ export function WorkflowListEmpty({
   if (!canCreate)
     return (
       <Empty>
-        <EmptyMedia treatment="symbol">
+        <EmptyMedia>
           <WorkflowIcon aria-hidden="true" />
         </EmptyMedia>
         <EmptyTitle>No workflows yet</EmptyTitle>
@@ -38,20 +38,17 @@ export function WorkflowListEmpty({
       </Empty>
     );
   return (
-    <section
-      aria-labelledby="workflows-empty-title"
-      className="flex flex-col gap-4 border-t border-border py-7"
-    >
-      <EmptyMedia treatment="symbol">
-        <WorkflowIcon aria-hidden="true" />
-      </EmptyMedia>
-      <div className="flex flex-col gap-3">
-        <EmptyTitle id="workflows-empty-title" size="feature">
+    <section aria-labelledby="workflows-empty-title" className="flex flex-col">
+      <Empty>
+        <EmptyMedia>
+          <WorkflowIcon aria-hidden="true" />
+        </EmptyMedia>
+        <EmptyTitle id="workflows-empty-title">
           Weave your first workflow
         </EmptyTitle>
         <EmptyDescription>
-          A workflow starts from a trigger — a webhook, a schedule or a click —
-          and runs its steps in order. Start blank, or from an example.
+          A workflow starts from a trigger, such as a webhook, a schedule or a
+          click, and runs its steps in order. Start blank, or from an example.
         </EmptyDescription>
         <EmptyActions>
           <Button type="button" variant="primary" onClick={onStartBlank}>
@@ -59,14 +56,12 @@ export function WorkflowListEmpty({
             New workflow
           </Button>
         </EmptyActions>
-        <div className="mt-3">
-          <ExampleCards
-            layout="cards"
-            starting={startingExample}
-            onChoose={onChooseExample}
-          />
-        </div>
-      </div>
+      </Empty>
+      <ExampleCards
+        layout="cards"
+        starting={startingExample}
+        onChoose={onChooseExample}
+      />
     </section>
   );
 }

@@ -4,13 +4,23 @@ import type { PendingTaskDetail } from '@pertexo/contracts';
 import { useStepDescriptions } from '@/features/catalog/public';
 import { RuleHeading } from '@/components/patterns/lists/rule-heading';
 import { QueryView } from '@/components/patterns/states/query-view';
-import { StatusMark } from '@/components/patterns/status/status-mark';
+import {
+  StatusMark,
+  type StatusTone,
+} from '@/components/patterns/status/status-mark';
 import { buildRunTimeline } from '../../model/timeline/runs';
 import {
   workflowRunQueryOptions,
   workflowRunVersionQueryOptions,
 } from '../../data/detail.queries';
 import type { RunDataScope } from '../run-detail/data/value';
+
+function approvalTone(
+  task: Extract<PendingTaskDetail, { kind: 'approval' }>,
+): StatusTone {
+  if (task.status === 'pending') return 'waiting';
+  return task.output === null ? 'off' : 'success';
+}
 
 export function ApprovalRunThread({
   scope,
@@ -76,10 +86,7 @@ export function ApprovalRunThread({
                 </li>
               ))}
               <li className="inline-flex items-center gap-1.5">
-                <StatusMark
-                  display="mark"
-                  tone={task.status === 'pending' ? 'waiting' : 'off'}
-                />
+                <StatusMark display="mark" tone={approvalTone(task)} />
                 {task.stepName ?? 'Approval'}
               </li>
             </ol>

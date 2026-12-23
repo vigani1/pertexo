@@ -12,8 +12,8 @@ import type { ApiClient } from '@/lib/api/client';
 import { CLOCK_TICK, useNow } from '@/lib/hooks/use-now';
 import {
   formatDateTime,
-  formatMoment,
   formatRelativeTime,
+  formatShortTime,
 } from '@/lib/format/time';
 import { scheduleNextRunsQueryOptions } from '../../../data/workflow-settings.queries';
 import {
@@ -121,7 +121,7 @@ export function UpcomingRuns({
                   title={formatDateTime(run.scheduledAt)}
                   className="font-mono text-caption text-muted-foreground max-sm:col-span-2"
                 >
-                  {formatMoment(run.scheduledAt)}
+                  {formatShortTime(run.scheduledAt)}
                 </time>
                 <span className="truncate text-sm">{run.name}</span>
                 <span className="font-mono text-caption text-subtle-foreground">

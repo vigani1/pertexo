@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+import { PlusIcon } from 'lucide-react';
 import type { WorkspaceVariablesResponse } from '@pertexo/contracts';
 import {
   workspaceVariableNameSchema,
@@ -26,6 +28,7 @@ export function VariableFields({
   visible,
   open,
   filter,
+  filterControl,
   commands,
 }: Readonly<{
   rows: readonly Row[];
@@ -33,10 +36,24 @@ export function VariableFields({
   visible: readonly Row[];
   open: ReadonlySet<string>;
   filter: string;
+  filterControl: ReactNode;
   commands: VariableFieldCommands;
 }>) {
   return (
     <>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        {filterControl}
+        <Button
+          type="button"
+          variant="outline"
+          className="ml-auto"
+          disabled={rows.length >= WORKSPACE_VARIABLE_LIMITS.count}
+          onClick={commands.add}
+        >
+          <PlusIcon aria-hidden="true" data-icon="inline-start" />
+          Add variable
+        </Button>
+      </div>
       <VariableListHeading
         total={rows.length}
         visible={visible.length}
@@ -67,15 +84,6 @@ export function VariableFields({
           }}
         />
       ))}
-      <Button
-        className="mt-4"
-        type="button"
-        variant="outline"
-        disabled={rows.length >= WORKSPACE_VARIABLE_LIMITS.count}
-        onClick={commands.add}
-      >
-        Add variable
-      </Button>
     </>
   );
 }
@@ -86,7 +94,10 @@ export function VariableSaveActions({
   pending,
   saved,
   onReload,
+  feedback,
 }: Readonly<{
+  /** Why it didn't save. It stays beside Save, in view over a long list. */
+  feedback: ReactNode;
   changed: boolean;
   serverChanged: boolean;
   locked: boolean;
@@ -94,19 +105,21 @@ export function VariableSaveActions({
   saved: number | undefined;
   onReload: () => void;
 }>) {
+  // Nothing to save, load or report: no bar.
+  if (!changed && !serverChanged && !pending && saved === undefined)
+    return null;
   return (
     <div
       className={cn(
-        'flex flex-wrap items-center gap-3',
+        'flex flex-wrap items-center justify-end gap-2',
         // Unsaved edits keep Save in view however long the list is.
-        changed &&
+        (changed || saved !== undefined) &&
           // On phones it sits above the navigation dock, as run actions do.
           'sticky bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+4.25rem)] z-10 -mx-4 border-t border-border bg-background/95 px-4 py-3 backdrop-blur-sm md:bottom-0',
       )}
     >
-      <Button type="submit" variant="primary" disabled={locked || !changed}>
-        {pending ? 'Saving…' : 'Save variables'}
-      </Button>
+      <div className="flex w-full flex-col gap-2 empty:hidden">{feedback}</div>
+      <VariableSaveFeedback revision={saved} />
       {/* Only offered when there is something to discard or newer
               values to load. */}
       {changed || serverChanged ? (
@@ -121,7 +134,9 @@ export function VariableSaveActions({
           {changed ? 'Discard changes' : 'Load the latest values'}
         </Button>
       ) : null}
-      <VariableSaveFeedback revision={saved} />
+      <Button type="submit" variant="primary" disabled={locked || !changed}>
+        {pending ? 'Saving…' : 'Save variables'}
+      </Button>
     </div>
   );
 }

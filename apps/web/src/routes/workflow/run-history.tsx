@@ -21,6 +21,7 @@ export function RunHistoryRoute() {
           to: '/w/$workspaceId/runs',
           params: { workspaceId: workspace.id },
           search: next,
+          resetScroll: false,
         });
       }}
     />

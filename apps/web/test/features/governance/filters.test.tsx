@@ -61,8 +61,11 @@ it('applies an Audit date on the first tap and sends the sorted range on the sec
   );
   await renderLoadedApp(`/w/${workspaceId}/settings/audit`);
   const user = userEvent.setup();
+  await user.click(
+    await screen.findByRole('button', { name: 'When: Any time' }, coldStart),
+  );
   expect(
-    await screen.findByRole('region', { name: 'When it happened' }, coldStart),
+    await screen.findByRole('dialog', { name: 'When it happened' }),
   ).toBeVisible();
   const now = new Date();
   const date = (offset: number) =>

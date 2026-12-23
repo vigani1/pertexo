@@ -18,11 +18,8 @@ import {
   SystemStateDescription,
   SystemStateTitle,
 } from '@/components/patterns/states/system';
-import {
-  BarredThread,
-  LooseThread,
-} from '@/components/patterns/states/thread-illustrations';
-import { Wordmark } from '@/features/auth/auth-routing.public';
+import { FullScreen } from '@/components/patterns/states/full-screen';
+import { MissingState } from '@/components/patterns/states/missing';
 import { knownWorkspaceName } from '@/features/workspaces/workspaces-routing.public';
 import { isApiError } from '@/lib/api/error';
 import {
@@ -33,18 +30,6 @@ import {
 } from '@/lib/api/error-copy';
 import { CLOCK_TICK, useNow } from '@/lib/hooks/use-now';
 import { ANY_ADMINISTRATOR } from '@/features/workspaces/workspaces-routing.public';
-
-function FullScreen({ children }: Readonly<{ children: ReactNode }>) {
-  return (
-    <main
-      id="main"
-      className="relative grid min-h-svh place-items-center overflow-hidden bg-background px-5"
-    >
-      <div className="ambient" aria-hidden="true" />
-      <div className="relative z-10 w-full">{children}</div>
-    </main>
-  );
-}
 
 const STILL_CONNECTING_MS = 2_000;
 
@@ -69,7 +54,7 @@ function useTakingLong(afterMs: number): boolean {
 function Boot({ message }: Readonly<{ message: string }>) {
   const long = useTakingLong(STILL_CONNECTING_MS);
   return (
-    <FullScreen>
+    <FullScreen brand={false}>
       <div
         role="status"
         className="mx-auto flex flex-col items-center gap-4 text-center"
@@ -102,34 +87,18 @@ export function WorkspaceBootPage() {
   return <Boot message={`Opening ${name ?? 'your workspace'}…`} />;
 }
 
-const CENTRED = 'items-center text-center';
-
 /** A whole-screen dead end: what happened and the one way out. */
 function FullScreenState({
-  art,
   title,
   description,
-  label,
   action,
-}: Readonly<{
-  art: ReactNode;
-  title: string;
-  description: string;
-  action: ReactNode;
-  label?: string;
-}>) {
+}: Readonly<{ title: string; description: string; action: ReactNode }>) {
   return (
     <FullScreen>
-      {/* The wordmark where the sign-in stage keeps it, so a dead end
-          still says where you are. */}
-      <div className="fixed top-6 left-6 z-10 min-[900px]:top-9 min-[900px]:left-11">
-        <Wordmark />
-      </div>
-      <SystemState className={CENTRED}>
-        <SystemStateArt>{art}</SystemStateArt>
-        {label === undefined ? null : (
-          <p className="font-mono text-meta text-muted-foreground">{label}</p>
-        )}
+      <SystemState>
+        <SystemStateArt>
+          <CoreOrb state="idle" className="size-44" />
+        </SystemStateArt>
         <SystemStateTitle>{title}</SystemStateTitle>
         <SystemStateDescription>{description}</SystemStateDescription>
         <SystemStateActions>{action}</SystemStateActions>
@@ -147,7 +116,6 @@ const goHome = (
 export function NotFoundPage() {
   return (
     <FullScreenState
-      art={<LooseThread />}
       title="This page doesn’t exist"
       description="The address doesn’t lead anywhere in Pertexo. It may have been typed wrong or moved."
       action={goHome}
@@ -158,7 +126,6 @@ export function NotFoundPage() {
 export function WorkspaceUnavailablePage() {
   return (
     <FullScreenState
-      art={<BarredThread />}
       title="This workspace isn’t available"
       description="The link is wrong, or your account doesn’t have access to this workspace. Choose one you belong to instead."
       action={
@@ -179,16 +146,12 @@ export function ResourceNotFound({
   children,
 }: Readonly<{ resource: 'workflow' | 'run'; children: ReactNode }>) {
   return (
-    <SystemState>
-      <SystemStateArt>
-        <LooseThread />
-      </SystemStateArt>
-      <SystemStateTitle>This {resource} doesn’t exist</SystemStateTitle>
-      <SystemStateDescription>
-        It may have been removed, or your role doesn’t give you access to it.
-      </SystemStateDescription>
-      <SystemStateActions>{children}</SystemStateActions>
-    </SystemState>
+    <MissingState
+      title={`This ${resource} doesn’t exist`}
+      description="It may have been removed, or your role doesn’t give you access to it."
+    >
+      {children}
+    </MissingState>
   );
 }
 
@@ -210,7 +173,6 @@ export function RouteError({ error, reset }: ErrorComponentProps) {
   if (isNotFound(error))
     return (
       <FullScreenState
-        art={<LooseThread />}
         title="This doesn’t exist"
         description="It may have been removed, or your role doesn’t give you access to it."
         action={goHome}
@@ -219,8 +181,6 @@ export function RouteError({ error, reset }: ErrorComponentProps) {
   if (isForbidden(error))
     return (
       <FullScreenState
-        art={<BarredThread />}
-        label="403 · Held at the door"
         title="You don’t have access to this"
         description={`Your role here doesn’t include this page. A workspace ${ANY_ADMINISTRATOR} can change it.`}
         action={goHome}
@@ -239,7 +199,6 @@ export function RouteError({ error, reset }: ErrorComponentProps) {
     return (
       <Unreachable
         orb="idle"
-        label="Offline · Reaching for the server"
         title="Pertexo can’t be reached"
         description="Check your internet connection, then try again. Your work is safe."
         onRetry={() => void retry()}
@@ -257,9 +216,9 @@ export function RouteError({ error, reset }: ErrorComponentProps) {
   const reference = supportReference(error);
   return (
     <FullScreen>
-      <SystemState role="alert" className={CENTRED}>
+      <SystemState role="alert">
         <SystemStateArt>
-          <CoreOrb state="failed" className="size-36" />
+          <CoreOrb state="failed" className="size-44" />
         </SystemStateArt>
         <SystemStateTitle>Something broke on our side</SystemStateTitle>
         <SystemStateDescription>
@@ -284,24 +243,19 @@ function Unreachable({
   orb,
   title,
   description,
-  label,
   onRetry,
 }: Readonly<{
   orb: 'idle' | 'waiting';
-  label?: string;
   title: string;
   description: string;
   onRetry: () => void;
 }>) {
   return (
     <FullScreen>
-      <SystemState role="alert" className={CENTRED}>
+      <SystemState role="alert">
         <SystemStateArt>
-          <CoreOrb state={orb} className="size-36" />
+          <CoreOrb state={orb} className="size-44" />
         </SystemStateArt>
-        {label === undefined ? null : (
-          <p className="font-mono text-meta text-muted-foreground">{label}</p>
-        )}
         <SystemStateTitle>{title}</SystemStateTitle>
         <SystemStateDescription>{description}</SystemStateDescription>
         <SystemStateActions>
@@ -328,9 +282,9 @@ function RateLimited({
   const waitSeconds = Math.max(0, Math.ceil((deadline - now) / 1_000));
   return (
     <FullScreen>
-      <SystemState role="alert" className={CENTRED}>
+      <SystemState role="alert">
         <SystemStateArt>
-          <CoreOrb state="waiting" className="size-36" />
+          <CoreOrb state="waiting" className="size-44" />
         </SystemStateArt>
         <SystemStateTitle>Too many requests</SystemStateTitle>
         <SystemStateDescription>

@@ -13,6 +13,12 @@ export const handleClass =
   '!size-2.5 !border-[1.5px] !border-primary !bg-background !shadow-selection';
 
 /**
+ * Where a card's own input and output sit: level with the step's icon, so
+ * links between cards of different heights in one lane stay straight.
+ */
+export const headingHandleStyle = Object.freeze({ top: 30 });
+
+/**
  * A step's presentation, the title on its card and the type under it, with
  * a few words from its setup when there are some ("Validate · 6 rules").
  */
@@ -73,7 +79,7 @@ export function cardClassName(
     NODE_FOCUS_RING,
     state.proposed === true &&
       'border-dashed border-action-line bg-action-soft',
-    state.selected && 'bg-select-raised ring-1 ring-action-line',
+    state.selected && 'border-action ring-1 ring-action',
     state.running === true && state.proposed !== true && 'live-edge',
     (state.disabled || (state.passedBy ?? false)) && 'opacity-55',
     className,

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { formatCount } from '@/lib/format/count';
+import { RowList } from '@/components/patterns/lists/row';
 import { RuleHeading } from '@/components/patterns/lists/rule-heading';
 import type {
   AccessibleWorkspace,
@@ -55,7 +56,7 @@ export function RunList({
     <div className="flex flex-col gap-8">
       {waiting.length < 2 ? null : (
         // Said once here, so each queued row needs only its reason.
-        <p className="px-3 text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           {waiting.length} queued runs are waiting for {waitingFor}. They start
           in turn as capacity frees up; the queue can change.
         </p>
@@ -72,18 +73,17 @@ export function RunList({
         ).length;
         return (
           <section key={group.key} aria-labelledby={`runs-day-${group.key}`}>
-            <RuleHeading id={`runs-day-${group.key}`} className="mb-2 px-3">
+            <RuleHeading id={`runs-day-${group.key}`} className="mb-2">
               {group.heading}
               <span className="ml-2 font-mono text-xs font-normal text-subtle-foreground">
                 {formatCount(group.runs.length, 'run')}
+                {complete ? '' : ' so far'}
                 {failures === 0 ? '' : ` · ${String(failures)} failed`}
-                {complete ? '' : ' loaded'}
               </span>
             </RuleHeading>
-            <ul
+            <RowList
               id={`runs-rows-${group.key}`}
               aria-label={`Runs from ${group.heading}`}
-              className="flex flex-col gap-0.5"
             >
               {(preview
                 ? group.runs.slice(0, DAY_PREVIEW_COUNT)
@@ -102,7 +102,7 @@ export function RunList({
                   />
                 );
               })}
-            </ul>
+            </RowList>
             {variant === 'workspace' && hidden > 0 ? (
               <Button
                 type="button"

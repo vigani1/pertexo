@@ -72,7 +72,7 @@ export function ConnectionUsage({
             }
             empty={
               <p className="text-sm text-muted-foreground">
-                No retained published versions use this connection.
+                No published version uses this connection.
               </p>
             }
           >

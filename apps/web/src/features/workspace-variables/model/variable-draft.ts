@@ -24,6 +24,11 @@ export function variableRows(
   }));
 }
 
+/** Names are uppercase with underscores, so "base url" types as BASE_URL. */
+export function variableNameTyped(text: string): string {
+  return text.toUpperCase().replace(/[\s-]/gu, '_');
+}
+
 export function variableType(
   value: string | number | boolean,
 ): VariableRow['type'] {

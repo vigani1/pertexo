@@ -9,7 +9,7 @@ import { ArrowLeftIcon } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { AccountSecurityPage } from '@/features/auth/pages/account-security';
 import { AccountWorkspacesSection } from '@/features/workspaces/workspaces-views.public';
-import { Wordmark } from '@/features/auth/auth-routing.public';
+import { Wordmark } from '@/components/patterns/wordmark';
 
 // Standalone account page: the target of sign-in method callbacks and the
 // workspace picker's account menu, outside any workspace.
@@ -21,8 +21,8 @@ export function AccountSecurityRoute() {
   return (
     <div className="relative isolate min-h-svh bg-background">
       <div className="ambient fixed -z-10" aria-hidden="true" />
-      <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-4 pt-6 sm:px-8">
-        <Wordmark className="text-wordmark" />
+      <header className="mx-auto flex w-full max-w-4xl items-center justify-between gap-4 px-4 pt-6 sm:px-8">
+        <Wordmark size="header" />
         <Link
           to="/"
           className={buttonVariants({ variant: 'ghost', size: 'sm' })}
@@ -34,7 +34,7 @@ export function AccountSecurityRoute() {
       {/* The page starts where the wordmark does, like pages in the shell. */}
       <main
         id="main"
-        className="mx-auto w-full max-w-5xl px-4 pt-10 pb-20 sm:px-8"
+        className="mx-auto w-full max-w-4xl px-4 pt-10 pb-20 sm:px-8"
       >
         <AccountSecurityPage
           key={user.id}

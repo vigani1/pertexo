@@ -1,6 +1,9 @@
 import { inspectWorkflowFailureRoutes } from '@pertexo/workflow-model';
 import { useNotifications } from '@/components/ui/use-notifications';
-import type { NodeDefinitionCatalogItem } from '@pertexo/contracts';
+import type {
+  NodeDefinitionCatalogItem,
+  WorkflowGraphContract,
+} from '@pertexo/contracts';
 import { useReactFlow } from '@xyflow/react';
 import type { RefObject } from 'react';
 import {
@@ -34,9 +37,10 @@ const CARD_HALF = Object.freeze({
 
 /**
  * Places new steps where people can see them: clicking an add-step item
- * follows a selected step to its right when their ports allow it, otherwise
- * drops at the visible centre. Dragging drops under the pointer, and quick add puts it where
- * it was asked for, already linked, inside a For each body when that's
+ * follows the selected step, or with nothing selected the only step nothing
+ * follows yet, to its right when their ports allow it, otherwise drops at the
+ * visible centre. Dragging drops under the pointer, and quick add puts it
+ * where it was asked for, already linked, inside a For each body when that's
  * where it was asked for.
  */
 export function useStepPlacement({
@@ -138,15 +142,20 @@ export function useStepPlacement({
     });
   }
 
-  function afterSelection(
+  function followingTarget(
     definition: NodeDefinitionCatalogItem,
   ): QuickAddTarget | undefined {
-    const { graph, selectedNodeId } = store.getState();
-    if (selectedNodeId === null || definition.ports.inputs.length === 0)
-      return undefined;
-    const scope = scopeOf(graph, selectedNodeId);
+    const { graph, selectedNodeId, selectedNodeIds } = store.getState();
+    if (definition.ports.inputs.length === 0) return undefined;
+    // Several selected steps name no single one to follow.
+    const sourceId =
+      selectedNodeIds.length > 1
+        ? undefined
+        : (selectedNodeId ?? looseEnd(graph, definitions));
+    if (sourceId === undefined) return undefined;
+    const scope = scopeOf(graph, sourceId);
     const level = scope === undefined ? undefined : shownLevel(graph, scope);
-    const source = level?.nodes.find(({ id }) => id === selectedNodeId);
+    const source = level?.nodes.find(({ id }) => id === sourceId);
     if (source === undefined || level === undefined || scope === undefined)
       return undefined;
     const port = openOutputPort(
@@ -168,7 +177,7 @@ export function useStepPlacement({
 
   return {
     addAtCentre: (definition: NodeDefinitionCatalogItem) => {
-      const target = afterSelection(definition);
+      const target = followingTarget(definition);
       if (target === undefined) addOnCanvas(definition, viewportCentre());
       else place(definition, target);
     },
@@ -183,4 +192,19 @@ export function useStepPlacement({
     /** Adds a step where quick add asked for it, linked as asked. */
     addFromQuickAdd: place,
   } as const;
+}
+
+/** The one step nothing follows yet, when there is exactly one. */
+function looseEnd(
+  graph: WorkflowGraphContract,
+  definitions: readonly NodeDefinitionCatalogItem[],
+): string | undefined {
+  const level = shownLevel(graph, []);
+  const ends = level?.nodes.filter(
+    (node) =>
+      !level.edges.some((edge) => edge.source.nodeId === node.id) &&
+      shownPorts(node, findDefinition(definitions, node), level, 'outputs')
+        .length > 0,
+  );
+  return ends?.length === 1 ? ends[0]?.id : undefined;
 }

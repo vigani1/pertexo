@@ -2,7 +2,7 @@ import type { Locator } from '@playwright/test';
 
 import { expect, test } from '../../support/fixtures';
 
-import { addStep, blocksUnload } from '../actions';
+import { addStep, blocksUnload, fillJsonValue } from '../actions';
 import { mappingGraph } from '../graph';
 import {
   addCsrfCookie,
@@ -52,10 +52,10 @@ test('edits typed input mappings live, saves them and restores rendered controls
 
   await inputs.getByRole('button', { name: 'Add input' }).click();
   await rows.nth(2).getByLabel('Field', { exact: true }).fill('payload');
-  await rows
-    .nth(2)
-    .getByLabel('JSON value', { exact: true })
-    .fill('{"__proto__":{"x":1},"normal":2,"nested":[{"__proto__":3}]}');
+  await fillJsonValue(
+    rows.nth(2),
+    '{"__proto__":{"x":1},"normal":2,"nested":[{"__proto__":3}]}',
+  );
   await expect
     .poll(() => JSON.stringify(remote.graph), { timeout: 6_000 })
     .toContain(

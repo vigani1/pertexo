@@ -33,7 +33,7 @@ export type EditorChrome = Readonly<{
   issuesOpen: boolean;
   issueNodeId: string | undefined;
   returnFromIssues: () => void;
-  onIssuesOpenChange: (open: boolean) => void;
+  onIssuesOpenChange: (open: boolean, opener?: HTMLButtonElement) => void;
   onFix: (target: WorkflowValidationTarget) => void;
   openProposal: () => void;
 }>;
@@ -159,7 +159,6 @@ export function EditorWorkspace({
           editable={editable && overlays.proposal === undefined}
           overlays={overlays}
           canvas={{ canvasRef, adding, selection }}
-          checking={editing.checking}
           showStartPicker={!assistant.active}
           onOpenInspector={openStepPanel}
           onViewIssues={(nodeId, opener) => {

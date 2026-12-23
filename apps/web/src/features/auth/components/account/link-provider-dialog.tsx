@@ -184,10 +184,7 @@ export function LinkProviderDialog({
         if (!open) close();
       }}
     >
-      <SheetContent
-        closeLabel="Dismiss drawer"
-        aria-busy={pending || undefined}
-      >
+      <SheetContent aria-busy={pending || undefined}>
         <SheetHeader>
           <SheetTitle>Add a sign-in method</SheetTitle>
           <SheetDescription>

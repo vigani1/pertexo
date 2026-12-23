@@ -20,8 +20,12 @@ import type {
   WorkflowPromotionSettings,
   WorkflowPromotionPreviewRequest,
 } from '@pertexo/contracts';
-import { PageHeader, PageHeaderTitle } from '@/components/patterns/page-header';
-import { SettingRow } from '@/components/patterns/settings/row';
+import {
+  PageHeader,
+  PageHeaderDescription,
+  PageHeaderTitle,
+} from '@/components/patterns/page-header';
+import { SettingActions, SettingRow } from '@/components/patterns/settings/row';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/patterns/notices/inline-notice';
 
@@ -89,115 +93,128 @@ export function WorkflowPromotionPage({
   }
   if (!allowed) return <PromotionUnavailable />;
   return (
-    <QueryView query={settings} resource="Promotion settings">
-      {(snapshot) => (
-        <div className="flex min-w-0 max-w-5xl flex-col gap-7">
-          <PageHeader>
-            <PageHeaderTitle>Promotion</PageHeaderTitle>
-          </PageHeader>
-          <LinkedPromotionTarget
-            scope={scope}
-            workspaceName={workspace.name}
-            snapshot={snapshot}
-            disabled={busy || paused}
-            onChange={clearReview}
-          />
-          {snapshot.target?.status === 'available' && !paused ? (
-            <SettingRow
-              layout="section"
-              title={`Promote to ${snapshot.target.name}`}
-              description="Select exact published versions, check target setup and review the differences before applying."
-            >
-              <PromotionSelection
-                scope={scope}
-                selections={selections}
-                locked={busy}
-                onChange={(next) => {
-                  clearReview();
-                  onSelect(next);
-                }}
-              />
-              <PromotionActionFields
-                mode={mode}
-                note={note}
-                disabled={busy}
-                requireApproval={snapshot.target.requireApproval}
-                onMode={(value) => {
-                  clearReview();
-                  setMode(value);
-                }}
-                onNote={setNote}
-              />
-              <ProgressButton
-                pending={review.isPending}
-                pendingLabel="Reviewing…"
-                className="self-start"
-                variant="outline"
-                disabled={busy || selections.length === 0}
-                onClick={() => {
-                  setAcknowledged([]);
-                  command.reset();
-                  review.mutate({
-                    body: { selections, mode },
-                    linkRevision: snapshot.revision,
-                  });
-                }}
+    <div className="flex min-w-0 flex-col gap-6">
+      <PromotionHeader />
+      <QueryView query={settings} resource="Promotion settings">
+        {(snapshot) => (
+          <>
+            <LinkedPromotionTarget
+              scope={scope}
+              workspaceName={workspace.name}
+              snapshot={snapshot}
+              disabled={busy || paused}
+              onChange={clearReview}
+            />
+            {snapshot.target?.status === 'available' && !paused ? (
+              <SettingRow
+                layout="section"
+                title={`Promote to ${snapshot.target.name}`}
+                description="Choose the workflows and the published version of each. You see what changes there before anything is copied."
               >
-                {command.needsReview ? 'Review again' : 'Review promotion'}
-              </ProgressButton>
-              <PromotionConfirmation
-                review={command.needsReview ? undefined : review.data}
-                current={compatibleReview}
-                acknowledged={acknowledged}
-                locked={busy}
-                onAcknowledge={(id, checked) => {
-                  setAcknowledged((current) =>
-                    checked
-                      ? [...current, id]
-                      : current.filter((value) => value !== id),
-                  );
-                }}
-                renderAction={(reviewed) => (
-                  <PromotionApplyAction
-                    command={command}
-                    fingerprint={reviewed.fingerprint}
-                    mode={mode}
-                    note={note}
-                    selections={selections}
-                    acknowledged={acknowledged}
-                    disabled={busy || !ready}
-                  />
+                <PromotionSelection
+                  scope={scope}
+                  selections={selections}
+                  locked={busy}
+                  onChange={(next) => {
+                    clearReview();
+                    onSelect(next);
+                  }}
+                />
+                <PromotionActionFields
+                  mode={mode}
+                  note={note}
+                  disabled={busy}
+                  requireApproval={snapshot.target.requireApproval}
+                  onMode={(value) => {
+                    clearReview();
+                    setMode(value);
+                  }}
+                  onNote={setNote}
+                />
+                <SettingActions>
+                  <ProgressButton
+                    pending={review.isPending}
+                    pendingLabel="Reviewing…"
+                    variant={review.data === undefined ? 'primary' : 'outline'}
+                    disabled={busy || selections.length === 0}
+                    onClick={() => {
+                      setAcknowledged([]);
+                      command.reset();
+                      review.mutate({
+                        body: { selections, mode },
+                        linkRevision: snapshot.revision,
+                      });
+                    }}
+                  >
+                    {command.needsReview ? 'Review again' : 'Review promotion'}
+                  </ProgressButton>
+                </SettingActions>
+                <PromotionConfirmation
+                  review={command.needsReview ? undefined : review.data}
+                  current={compatibleReview}
+                  acknowledged={acknowledged}
+                  locked={busy}
+                  onAcknowledge={(id, checked) => {
+                    setAcknowledged((current) =>
+                      checked
+                        ? [...current, id]
+                        : current.filter((value) => value !== id),
+                    );
+                  }}
+                  renderAction={(reviewed) => (
+                    <PromotionApplyAction
+                      command={command}
+                      fingerprint={reviewed.fingerprint}
+                      mode={mode}
+                      note={note}
+                      selections={selections}
+                      acknowledged={acknowledged}
+                      disabled={busy || !ready}
+                    />
+                  )}
+                />
+                <PromotionCommandFeedback
+                  command={command}
+                  retryLabel="Retry same promotion"
+                  reviewFailure={review.isError ? review.error : undefined}
+                  recoveryTargetId={
+                    command.needsReview ||
+                    (compatibleReview && review.data?.compatible === false)
+                      ? snapshot.target.workspaceId
+                      : undefined
+                  }
+                />
+                {command.data === undefined ? null : (
+                  <PromotionResult result={command.data} />
                 )}
-              />
-              <PromotionCommandFeedback
-                command={command}
-                retryLabel="Retry same promotion"
-                reviewFailure={review.isError ? review.error : undefined}
-                recoveryTargetId={
-                  command.needsReview ||
-                  (compatibleReview && review.data?.compatible === false)
-                    ? snapshot.target.workspaceId
-                    : undefined
-                }
-              />
-              {command.data === undefined ? null : (
-                <PromotionResult result={command.data} />
-              )}
-            </SettingRow>
-          ) : null}
-          <PromotionHistory scope={scope} />
-        </div>
-      )}
-    </QueryView>
+              </SettingRow>
+            ) : null}
+            <PromotionHistory scope={scope} />
+          </>
+        )}
+      </QueryView>
+    </div>
+  );
+}
+
+function PromotionHeader() {
+  return (
+    <PageHeader>
+      <div className="min-w-0">
+        <PageHeaderTitle>Promotion</PageHeaderTitle>
+        <PageHeaderDescription>
+          Copy published workflows from this workspace to a linked one, such as
+          from testing to production.
+        </PageHeaderDescription>
+      </div>
+    </PageHeader>
   );
 }
 
 function PromotionUnavailable() {
   return (
-    <div className="flex min-w-0 max-w-5xl flex-col gap-7">
-      <PageHeader>
-        <PageHeaderTitle>Promotion</PageHeaderTitle>
-      </PageHeader>
+    <div className="flex min-w-0 flex-col gap-6">
+      <PromotionHeader />
       <Notice>Promotion needs edit access in an active workspace.</Notice>
     </div>
   );
@@ -221,21 +238,23 @@ function PromotionApplyAction({
   disabled: boolean;
 }>) {
   return (
-    <Button
-      className="self-start"
-      disabled={disabled}
-      onClick={() => {
-        void command.send({
-          selections,
-          mode,
-          fingerprint: fingerprint,
-          acknowledgeTargetChanges: [...acknowledged],
-          ...(mode === 'request_approval' ? { note } : {}),
-        });
-      }}
-    >
-      {command.pending ? 'Applying…' : promotionActionLabel(mode)}
-    </Button>
+    <SettingActions>
+      <Button
+        variant="primary"
+        disabled={disabled}
+        onClick={() => {
+          void command.send({
+            selections,
+            mode,
+            fingerprint: fingerprint,
+            acknowledgeTargetChanges: [...acknowledged],
+            ...(mode === 'request_approval' ? { note } : {}),
+          });
+        }}
+      >
+        {command.pending ? 'Applying…' : promotionActionLabel(mode)}
+      </Button>
+    </SettingActions>
   );
 }
 
@@ -254,10 +273,9 @@ function LinkedPromotionTarget({
 }>) {
   return (
     <>
-      {' '}
       <PromotionLink workspaceName={workspaceName} target={snapshot.target} />
       <SettingRow
-        layout="section"
+        layout="section-fields"
         title="Linked workspaces"
         description="Send reviewed workflows from here to another workspace, such as production. Values and secrets stay where they are."
       >

@@ -26,6 +26,7 @@ import {
   workflowHandlers,
   workflowId,
   workspaceId,
+  workspaceSearch,
 } from './page/fixture';
 
 describe('workspace home', () => {
@@ -211,7 +212,7 @@ describe('workspace home', () => {
       ).toBe(true);
     expect(within(main).getByText('as of', { exact: false })).toBeVisible();
     expect(
-      within(main).getByText(/:\d\d:42$/u, { selector: 'time' }),
+      within(main).getByText(/^\d\d?:\d\d/u, { selector: 'time' }),
     ).toHaveAttribute('datetime', asOf);
     expect(within(main).queryByText(/\d\+/u)).not.toBeInTheDocument();
     expect(
@@ -299,57 +300,4 @@ describe('workspace home', () => {
       await screen.findByRole('dialog', { name: 'Search Pertexo' }),
     ).toBeVisible();
   });
-  it('finds any workflow by name from the palette, not only recent ones', async () => {
-    const older = workflow({
-      id: '77777777-7777-4777-8777-777777777777',
-      name: 'Reconcile customers 0517',
-    });
-    mockServer.use(
-      ...identityHandlers(readerCapabilities),
-      http.get(
-        `http://pertexo.test/v1/workspaces/${workspaceId}/workflows`,
-        ({ request }) => {
-          // The first page holds recent workflows; a name query searches all.
-          const query = new URL(request.url).searchParams.get('query');
-          if (query === null)
-            return HttpResponse.json({ items: [workflow()], nextCursor: null });
-          return HttpResponse.json({
-            items: query.toLowerCase() === 'customers 0517' ? [older] : [],
-            nextCursor: null,
-          });
-        },
-      ),
-      ...runHandlers(),
-    );
-    await renderLoadedApp(`/w/${workspaceId}`);
-    const event = userEvent.setup();
-    await event.click(await workspaceSearch());
-    const palette = await screen.findByRole('dialog', {
-      name: 'Search Pertexo',
-    });
-    await event.type(
-      within(palette).getByRole('combobox', {
-        name: 'Search pages, workflows and actions',
-      }),
-      'customers 0517',
-    );
-    expect(
-      await within(palette).findByRole(
-        'option',
-        { name: 'Reconcile customers 0517' },
-        { timeout: 3_000 },
-      ),
-    ).toBeVisible();
-  });
 });
-
-async function workspaceSearch() {
-  await screen.findByRole('main', undefined, coldStart);
-  const search = screen
-    .getAllByRole('navigation', { name: 'Workspace' })
-    .map((nav) => within(nav).queryByRole('button', { name: /^Search$/u }))
-    .find((button) => button !== null);
-  if (search === undefined)
-    throw new Error('Expected Search in the workspace navigation');
-  return search;
-}

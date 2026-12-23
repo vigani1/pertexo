@@ -66,9 +66,7 @@ it.each(['drawing', 'statistics'] as const)(
     expect(
       screen.queryByText('41 runs in the last 7 days.'),
     ).not.toBeInTheDocument();
-    expect(
-      screen.getByRole('status', { name: 'Loading recent runs' }),
-    ).toBeVisible();
+    expect(screen.getByText('12 runs in the last hour.')).toBeVisible();
     await act(async () => {
       await Promise.resolve();
       releaseDrawing();

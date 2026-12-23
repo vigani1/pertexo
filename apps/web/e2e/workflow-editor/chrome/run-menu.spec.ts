@@ -47,7 +47,7 @@ for (const activation of ['pointer', 'keyboard'] as const) {
     await openWorkflowAction(page, 'Input cases');
     await page
       .getByRole('dialog', { name: 'Input cases', exact: true })
-      .getByRole('button', { name: 'Close input cases' })
+      .getByRole('button', { name: 'Close', exact: true })
       .press('Enter');
     await expect(
       page.getByRole('button', { name: 'More workflow actions' }),
@@ -60,7 +60,7 @@ for (const activation of ['pointer', 'keyboard'] as const) {
       });
       await expect(dialog).toBeVisible();
       const closingDialog = await dialog.elementHandle();
-      await dialog.getByRole('button', { name: 'Close input cases' }).click();
+      await dialog.getByRole('button', { name: 'Close', exact: true }).click();
       const run = page.getByRole('button', {
         name: 'Test and run actions',
         exact: true,

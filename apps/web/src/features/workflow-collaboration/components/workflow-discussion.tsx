@@ -6,6 +6,7 @@ import {
 } from '../model/comment-draft';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import type { WorkflowCommentThread } from '@pertexo/contracts';
+import { ArrowLeftIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { StatusMark } from '@/components/patterns/status/status-mark';
 import { Notice } from '@/components/patterns/notices/inline-notice';
@@ -137,15 +138,48 @@ function DiscussionHeader({
   const step = steps.find((item) => item.id === thread.stepId);
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <Button variant="ghost" size="sm" className="-ml-2.5" onClick={onClose}>
+        <ArrowLeftIcon data-icon="inline-start" />
+        Back to discussions
+      </Button>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <h2 className="font-display text-xl">
           {thread.stepId === null
             ? 'Workflow discussion'
             : (step?.label ?? thread.stepLabel ?? 'Removed step')}
         </h2>
-        <StatusMark tone={thread.status === 'open' ? 'live' : 'success'}>
+        <StatusMark tone={thread.status === 'open' ? 'neutral' : 'success'}>
           {thread.status === 'open' ? 'Open' : 'Resolved'}
         </StatusMark>
+        <div className="ml-auto flex flex-wrap gap-2">
+          {anchor === undefined ? null : (
+            <Button size="sm" variant="ghost" onClick={onLatest}>
+              Latest replies
+            </Button>
+          )}
+          {paused ? null : (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={command.pending || command.uncertain}
+              onClick={() =>
+                void command.send({
+                  kind: 'status',
+                  threadId,
+                  body: {
+                    status: thread.status === 'open' ? 'resolved' : 'open',
+                    expectedRevision: thread.revision,
+                  },
+                })
+              }
+            >
+              {thread.status === 'open'
+                ? 'Resolve discussion'
+                : 'Reopen discussion'}
+            </Button>
+          )}
+        </div>
       </div>
       {thread.stepId !== null && step === undefined ? (
         <Notice tone="info">
@@ -153,38 +187,6 @@ function DiscussionHeader({
           available.
         </Notice>
       ) : null}
-      <div className="flex flex-wrap gap-2">
-        {paused ? null : (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={command.pending || command.uncertain}
-            onClick={() =>
-              void command.send({
-                kind: 'status',
-                threadId,
-                body: {
-                  status: thread.status === 'open' ? 'resolved' : 'open',
-                  expectedRevision: thread.revision,
-                },
-              })
-            }
-          >
-            {thread.status === 'open'
-              ? 'Resolve discussion'
-              : 'Reopen discussion'}
-          </Button>
-        )}
-        <Button variant="ghost" size="sm" onClick={onClose}>
-          Back to discussions
-        </Button>
-        {anchor === undefined ? null : (
-          <Button size="sm" variant="ghost" onClick={onLatest}>
-            Latest replies
-          </Button>
-        )}
-      </div>
       <DiscussionFeedback command={command} />
     </>
   );

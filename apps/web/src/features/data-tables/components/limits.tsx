@@ -48,7 +48,6 @@ export function DataTableLimits({
   ] as const;
   return (
     <ActionDialog
-      surface="drawer"
       title="Data table limits"
       description={`${sentenceStart(ADMINISTRATORS)} can raise these bounded defaults. Limits cannot be below current use.`}
       locked={locked}

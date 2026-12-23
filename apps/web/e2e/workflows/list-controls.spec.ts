@@ -11,7 +11,78 @@ import {
 } from '../workflow-editor/support';
 import { workflowListBody } from './list-support';
 
-test('keeps expanded workflows after closing New workflow and focuses search with slash', async ({
+test('keeps the settled workspace shell while a filter navigation checks the session', async ({
+  page,
+}) => {
+  await installEditorRoutes(page, remoteDraft());
+  let releaseUser = (): void => undefined;
+  const userHeld = new Promise<void>((resolve) => {
+    releaseUser = resolve;
+  });
+  await page.goto(`/w/${workspaceId}/workflows`);
+  const heading = page.getByRole('heading', { name: 'Workflows', exact: true });
+  await expect(heading).toBeVisible();
+  await page.clock.install();
+  await page.route('**/v1/users/me', async (route) => {
+    await userHeld;
+    await route.fallback();
+  });
+  const sessionRead = page.waitForRequest('**/v1/users/me');
+  const drafts = page.getByRole('button', { name: 'Drafts', exact: true });
+  await drafts.click();
+  try {
+    await sessionRead;
+    await page.clock.runFor(300);
+    await expect(heading).toBeVisible();
+    await expect(drafts).toBeFocused();
+  } finally {
+    releaseUser();
+  }
+  await expect(drafts).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('keeps workflow controls in place while sorting loads', async ({
+  page,
+}) => {
+  await installEditorRoutes(page, remoteDraft());
+  const workflow = workflowSummary('Daily intake').workflow;
+  let releaseSort = (): void => undefined;
+  const sortHeld = new Promise<void>((resolve) => {
+    releaseSort = resolve;
+  });
+  await page.route(
+    `**/v1/workspaces/${workspaceId}/workflows?**`,
+    async (route) => {
+      const url = new URL(route.request().url());
+      if (url.searchParams.get('order') === 'created_asc') await sortHeld;
+      await route.fulfill({ json: workflowListBody(url.href, [workflow]) });
+    },
+  );
+  await page.goto(`/w/${workspaceId}/workflows`);
+  const row = page.getByRole('link', { name: 'Daily intake' });
+  await expect(row).toBeVisible();
+  const sort = page.getByRole('combobox', { name: 'Sort workflows' });
+  const before = await sort.boundingBox();
+  await sort.click();
+  const sortedRead = page.waitForRequest(
+    (request) =>
+      new URL(request.url()).searchParams.get('order') === 'created_asc',
+  );
+  await page.getByRole('option', { name: 'Oldest first' }).click();
+  try {
+    await sortedRead;
+    await expect(sort).toHaveText('Recently updated');
+    await expect(row).toBeVisible();
+    expect(await sort.boundingBox()).toEqual(before);
+  } finally {
+    releaseSort();
+  }
+  await expect(sort).toHaveText('Oldest first');
+  await expect(row).toBeVisible();
+  expect(await sort.boundingBox()).toEqual(before);
+});
+
+test('keeps every workflow listed after closing New workflow and focuses search with slash', async ({
   page,
   context,
 }) => {
@@ -34,8 +105,6 @@ test('keeps expanded workflows after closing New workflow and focuses search wit
   );
   await page.goto(`/w/${workspaceId}/workflows`);
   const last = page.getByRole('link', { name: 'Workflow 8', exact: true });
-  await expect(last).toHaveCount(0);
-  await page.getByRole('button', { name: 'Show all 8', exact: true }).click();
   await expect(last).toBeVisible();
 
   const create = page.getByRole('button', {
@@ -48,7 +117,6 @@ test('keeps expanded workflows after closing New workflow and focuses search wit
   await page.keyboard.press('Escape');
   await expect(drawer).toBeHidden();
   await expect(last).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Show fewer' })).toBeVisible();
 
   const search = page.getByRole('searchbox', { name: 'Search workflows' });
   await page.keyboard.press('/');
@@ -143,11 +211,20 @@ for (const width of [1280, 390]) {
     ).toBeVisible();
     await page.getByRole('button', { name: 'Archived', exact: true }).click();
     await expect(page).toHaveURL(/view=archived/u);
-    await page.getByRole('button', { name: /^Filters/u }).click();
     await page.getByRole('button', { name: 'Clear filters' }).click();
     await expect(row).toBeVisible();
     await expect(page).not.toHaveURL(/query=|view=/u);
-    await page.getByRole('button', { name: /^Filters/u }).press('Escape');
+    const favorites = page.getByRole('button', {
+      name: 'My favorites',
+      exact: true,
+    });
+    await favorites.click();
+    await expect(page).toHaveURL(/favoritesOnly=(?:%22)?true/u);
+    await expect(favorites).toHaveAttribute('aria-pressed', 'true');
+    await expect(favorites).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page).not.toHaveURL(/favoritesOnly/u);
+    await expect(favorites).toBeFocused();
     await page
       .getByRole('button', { name: 'Actions for Daily intake' })
       .click();

@@ -201,7 +201,7 @@ describe('workflow triggers tab', () => {
     });
     releaseCredentials?.();
     expect(
-      await screen.findByRole('heading', { name: 'Nothing is published yet' }),
+      await screen.findByText(/^Nothing is published yet\./u),
     ).toBeVisible();
     expect(
       screen.queryByText('late-signing-secret'.padEnd(43, 's')),

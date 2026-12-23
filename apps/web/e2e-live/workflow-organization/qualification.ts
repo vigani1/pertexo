@@ -14,11 +14,9 @@ import { invitedActor } from './actors';
 import {
   choose,
   cleanupTag,
-  closeFilters,
   command,
   favorite,
   lifecycle,
-  openFilters,
   openRowMenu,
   organize,
   projection,
@@ -96,14 +94,14 @@ export async function qualifyExtended(input: {
     await command({
       page,
       button: dialog.getByRole('button', {
-        name: 'Move selected workflows',
+        name: 'Move workflows',
         exact: true,
       }),
       suffix: '/bulk',
     });
     // The HTTP receipt precedes the command's final authority check.
     await expect(
-      dialog.getByRole('button', { name: 'Close', exact: true }),
+      dialog.getByRole('button', { name: 'Done', exact: true }),
     ).toBeEnabled({ timeout: 15_000 });
     const outcomes = dialog
       .getByRole('region', {
@@ -124,7 +122,7 @@ export async function qualifyExtended(input: {
         exact: true,
       }),
     ).toHaveCount(0);
-    await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+    await dialog.getByRole('button', { name: 'Done', exact: true }).click();
     expect(
       (await projection(page, workspaceId, alpha)).organization.folderId,
     ).toBe(null);
@@ -154,14 +152,12 @@ export async function qualifyExtended(input: {
         (await projection(page, workspaceId, alpha)).organization.isFavorite,
       ).toBe(true);
       if (role === 'viewer') {
-        await openFilters(actor.page);
         await expect(
           actor.page.getByRole('button', {
             name: 'Manage tags…',
             exact: true,
           }),
         ).toHaveCount(0);
-        await closeFilters(actor.page);
         const alphaMenu = await openRowMenu(actor.page, alphaName);
         await expect(
           actor.page.getByRole('menuitem', { name: 'Organize…', exact: true }),
@@ -182,11 +178,9 @@ export async function qualifyExtended(input: {
         expect(
           (await projection(page, workspaceId, beta)).organization.isFavorite,
         ).toBe(false);
-        await openFilters(actor.page);
         await actor.page
           .getByRole('button', { name: 'My favorites', exact: true })
           .click();
-        await closeFilters(actor.page);
         await expect(row(actor.page, betaName)).toBeVisible();
         await expect(row(actor.page, alphaName)).toHaveCount(0);
         await actor.page.setViewportSize({ width: 390, height: 844 });
@@ -197,14 +191,12 @@ export async function qualifyExtended(input: {
           fullPage: true,
         });
       } else if (role === 'builder') {
-        await openFilters(actor.page);
         await expect(
           actor.page.getByRole('button', {
             name: 'Manage tags…',
             exact: true,
           }),
         ).toHaveCount(0);
-        await closeFilters(actor.page);
         await organize(actor.page, alphaName, 'move', 'Delivery');
         expect(
           (await projection(page, workspaceId, alpha)).organization.folderId,
@@ -219,7 +211,6 @@ export async function qualifyExtended(input: {
         ).toHaveCount(0);
         await actor.page.keyboard.press('Escape');
       } else {
-        await openFilters(actor.page);
         await expect(
           actor.page.getByRole('button', {
             name: 'Manage tags…',
@@ -245,12 +236,12 @@ export async function qualifyExtended(input: {
           .click();
         await expect(
           dialog.getByRole('button', {
-            name: 'Replace selected tags',
+            name: 'Save tags',
             exact: true,
           }),
         ).toBeDisabled();
         await dialog
-          .getByRole('button', { name: 'Close', exact: true })
+          .getByRole('button', { name: 'Cancel', exact: true })
           .click();
       }
     } finally {

@@ -140,7 +140,7 @@ for (const width of [1280, 375])
         .click();
       await dialog.getByLabel('Column name', { exact: true }).fill('total');
       await dialog
-        .getByRole('button', { name: 'Save column changes', exact: true })
+        .getByRole('button', { name: 'Rename column', exact: true })
         .click();
       await expect(
         dialog.getByLabel('Column name', { exact: true }),
@@ -194,7 +194,7 @@ for (const width of [1280, 375])
         dialog.getByText(/Delete total and its cells/u),
       ).toBeVisible();
       await dialog
-        .getByRole('button', { name: 'Confirm delete column', exact: true })
+        .getByRole('button', { name: 'Delete column', exact: true })
         .click();
       await expect(dialog).not.toBeVisible();
       expect(edits[2]?.body).toEqual({

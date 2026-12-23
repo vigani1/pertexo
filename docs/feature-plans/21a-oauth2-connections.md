@@ -90,7 +90,7 @@ channel, tries `window.close()`, and otherwise shows:
 | `denied` | "You didn't allow access. Nothing changed." |
 | `token_refused` | "The service refused the sign-in. Check the client ID, secret and token URL. If they're right, try sending them in the request body." With the service's code when it gave one that says more: "The service's code: `<code>`." |
 | `provider_unavailable` | "The service didn't answer. Try again in a few minutes." |
-| `invalid` | "This sign-in link is no longer valid. Start again from Connections." |
+| `invalid` | "This sign-in link doesn’t work", then "It’s no longer valid. Start again from Connections." |
 
 With a connection, it also links to that connection. Every outcome is a landing page,
 including a rate limit and an unexpected failure such as a KMS or database outage; those

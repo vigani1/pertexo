@@ -4,7 +4,7 @@ import {
   MCP_TOOL_LIMITS,
   type WorkflowMcpSettings,
 } from '@pertexo/contracts';
-import { SettingRow } from '@/components/patterns/settings/row';
+import { SettingActions, SettingRow } from '@/components/patterns/settings/row';
 import { QueryView } from '@/components/patterns/states/query-view';
 import { LabelledField } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -56,7 +56,7 @@ function McpExposureEditor({
 
   return (
     <form
-      className="flex max-w-lg flex-col gap-4"
+      className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
         void draft.expose();
@@ -129,7 +129,7 @@ function McpExposureEditor({
       {draft.failure === undefined ? null : (
         <Notice tone="destructive">{draft.failure}</Notice>
       )}
-      <div className="flex flex-wrap gap-2">
+      <SettingActions>
         {eligible ? (
           <ProgressButton
             type="submit"
@@ -153,7 +153,7 @@ function McpExposureEditor({
             Revoke exposure
           </Button>
         )}
-      </div>
+      </SettingActions>
     </form>
   );
 }

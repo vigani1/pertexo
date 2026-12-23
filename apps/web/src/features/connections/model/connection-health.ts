@@ -14,7 +14,7 @@ export type TestPhase = 'idle' | 'running' | 'ok' | 'failed' | 'unsure';
 
 export type ConnectionStatusWord = Readonly<{
   tone: StatusTone;
-  label: 'Unknown' | 'Healthy' | 'Needs reauthorization' | 'Revoked';
+  label: 'Not verified' | 'Healthy' | 'Needs reauthorization' | 'Revoked';
 }>;
 
 export function describeConnectionStatus(
@@ -24,7 +24,7 @@ export function describeConnectionStatus(
   switch (status) {
     case 'active':
       return health?.lastHealthyAt == null
-        ? { tone: 'neutral', label: 'Unknown' }
+        ? { tone: 'neutral', label: 'Not verified' }
         : { tone: 'success', label: 'Healthy' };
     case 'reauthorization_required':
       return { tone: 'attention', label: 'Needs reauthorization' };

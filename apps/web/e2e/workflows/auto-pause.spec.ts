@@ -175,12 +175,15 @@ test('workflow auto-pause settings preserve conflict edits and fresh confirmatio
     thresholdOverride: 5,
     expectedSettingsRevision: 2,
   });
+  // The workspace's own default is set in one place, its General settings.
+  await page.goto(`/w/${workspaceId}/settings`);
   await page.getByRole('textbox', { name: 'Workspace default' }).fill('15');
   await page.getByRole('button', { name: 'Save workspace default' }).click();
   await expect(
     page.getByText('Workspace auto-pause default saved'),
   ).toBeVisible();
   // The workflow's own rule now offers the new default.
+  await page.goto(`${editorUrl}/settings`);
   await expect(
     page.getByText(/Leave blank for the workspace default, 15/u),
   ).toBeVisible();
@@ -260,6 +263,19 @@ for (const width of [1280, 375])
         });
       return route.fulfill({ json: unpausedWorkflowSettings });
     });
+    await page.goto(`${editorUrl}/runs`);
+    const floating = page
+      .getByRole('status')
+      .filter({ hasText: 'Couldn’t check if triggers are paused.' });
+    await expect(floating).toBeVisible();
+    // On a tab it takes no room, and nothing lies over it.
+    const surface = page.locator('[data-workflow-hub-surface]');
+    const header = await page.locator('header').boundingBox();
+    const panel = await surface.boundingBox();
+    expect((panel?.y ?? 0) - (header?.y ?? 0) - (header?.height ?? 0)).toBe(12);
+    await floating.getByRole('button', { name: 'Retry', exact: true }).click();
+    await expect(floating).toBeVisible();
+
     await page.goto(editorUrl);
     const tools = page.getByRole('toolbar', { name: 'Canvas tools' });
     await expect(tools).toBeVisible();

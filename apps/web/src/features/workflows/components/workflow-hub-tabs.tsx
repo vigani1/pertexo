@@ -69,7 +69,7 @@ export function WorkflowHubTabs({
     <nav
       aria-label="Workflow sections"
       className={cn(
-        'order-last flex w-full items-center gap-1 overflow-x-auto p-0.5 xl:order-none xl:w-auto',
+        'order-last flex w-full min-w-0 items-center justify-center-safe gap-1 overflow-x-auto p-0.5 xl:order-none xl:w-auto',
         className,
       )}
     >

@@ -24,7 +24,8 @@ export function ApprovalPosition({
     .flatMap((page) => page.items)
     .sort(bySoonestDeadline);
   const index = items.findIndex((item) => item.id === taskId);
-  if (index === -1) return null;
+  // One approval has no place in a queue to show.
+  if (index === -1 || items.length === 1) return null;
   const next = items[index + 1];
   return (
     <nav

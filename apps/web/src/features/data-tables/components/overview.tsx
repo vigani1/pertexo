@@ -2,7 +2,8 @@ import { RuleHeading } from '@/components/patterns/lists/rule-heading';
 import { UnavailableDataTable } from './unavailable';
 import { Link } from '@tanstack/react-router';
 import type { DataTablesResponse } from '@pertexo/contracts';
-import { EllipsisIcon, Table2Icon } from 'lucide-react';
+import { EllipsisIcon, PlusIcon, Table2Icon } from 'lucide-react';
+import { PageHeaderActions } from '@/components/patterns/page-header';
 import {
   Empty,
   EmptyActions,
@@ -33,11 +34,11 @@ export function WorkspaceTableActions({
   onDialog: (dialog: 'create' | 'limits') => void;
 }>) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <PageHeaderActions>
       {admin ? (
         <Button
           type="button"
-          variant="ghost"
+          variant="outline"
           onClick={() => {
             onDialog('limits');
           }}
@@ -53,10 +54,11 @@ export function WorkspaceTableActions({
             onDialog('create');
           }}
         >
+          <PlusIcon aria-hidden="true" data-icon="inline-start" />
           New table
         </Button>
       ) : null}
-    </div>
+    </PageHeaderActions>
   );
 }
 
@@ -125,7 +127,7 @@ export function TableList({
   if (isEmptyTableCollection({ tables, unavailableTables }))
     return (
       <Empty>
-        <EmptyMedia treatment="symbol">
+        <EmptyMedia>
           <Table2Icon aria-hidden="true" />
         </EmptyMedia>
         <EmptyTitle>No tables yet</EmptyTitle>
@@ -137,6 +139,7 @@ export function TableList({
         {onCreate === undefined ? null : (
           <EmptyActions>
             <Button type="button" variant="primary" onClick={onCreate}>
+              <PlusIcon aria-hidden="true" data-icon="inline-start" />
               New table
             </Button>
           </EmptyActions>

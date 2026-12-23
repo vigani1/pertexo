@@ -37,7 +37,7 @@ export function VersionList({
 }>) {
   return (
     <nav aria-label="Versions" className="flex flex-col">
-      <RuleHeading count={versions.length + 1}>Versions</RuleHeading>
+      <RuleHeading count={versions.length}>Versions</RuleHeading>
       <RowList className="mt-2">
         <DraftVersionRow
           draft={draft}
@@ -98,6 +98,7 @@ export function DraftVersionRow({
   draftLink: Readonly<{ workspaceId: string; workflowId: string }>;
   previousVersionNumber?: number | undefined;
 }>) {
+  const unchanged = changeCount === 0;
   return (
     <Row frame="bare">
       <DetailRowControl
@@ -108,12 +109,19 @@ export function DraftVersionRow({
         <StatusMark tone="neutral" display="mark" />
         <span className="min-w-0">
           <span className="block text-lead font-semibold">
-            {previousVersionNumber === undefined
-              ? 'Draft'
-              : `Draft · candidate v${String(previousVersionNumber + 1)}`}
+            Draft
+            {previousVersionNumber === undefined || unchanged ? null : (
+              <>
+                {' '}
+                <span className="ml-1 text-meta font-normal text-subtle-foreground">
+                  becomes v{String(previousVersionNumber + 1)}
+                </span>
+              </>
+            )}
           </span>
           <span className="block text-meta text-subtle-foreground">
-            {changeCount === undefined
+            {unchanged ? 'Nothing to publish · ' : null}
+            {changeCount === undefined || unchanged
               ? null
               : `${formatCount(changeCount, 'unpublished change')} · `}
             {draft === undefined ? (

@@ -1,3 +1,10 @@
+import {
+  Empty,
+  EmptyDescription,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/patterns/states/empty';
+import { KeyRoundIcon } from 'lucide-react';
 import { LoadMore } from '@/components/patterns/lists/load-more';
 import { QueryView } from '@/components/patterns/states/query-view';
 import type {
@@ -9,7 +16,6 @@ import type {
   ApiTokenMetadata,
 } from '@pertexo/contracts';
 import { Skeleton } from '@/components/ui/skeleton';
-import { StatusMark } from '@/components/patterns/status/status-mark';
 import { TokenList } from './token-list';
 
 export function TokenResults({
@@ -27,13 +33,16 @@ export function TokenResults({
         loading={<Skeleton className="h-24 w-full" />}
         isEmpty={(data) => data.pages.every((page) => page.items.length === 0)}
         empty={
-          <div className="flex flex-col gap-3 py-5">
-            <StatusMark tone="neutral">No API tokens yet</StatusMark>
-            <p className="text-sm text-muted-foreground">
-              Create one for the script you want to connect, with only the
-              scopes it needs.
-            </p>
-          </div>
+          <Empty>
+            <EmptyMedia>
+              <KeyRoundIcon aria-hidden="true" />
+            </EmptyMedia>
+            <EmptyTitle>No API tokens yet</EmptyTitle>
+            <EmptyDescription>
+              Each script or tool gets its own token, with only the scopes it
+              needs.
+            </EmptyDescription>
+          </Empty>
         }
       >
         {(data) => (

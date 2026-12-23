@@ -51,11 +51,7 @@ export function DeclarationDialog({
       }}
     >
       {children}
-      <SheetContent
-        closeLabel="Dismiss drawer"
-        finalFocus={finalFocus}
-        className="max-w-2xl"
-      >
+      <SheetContent finalFocus={finalFocus} width="wide">
         <SheetHeader>
           <SheetTitle>Workflow contract</SheetTitle>
           <SheetDescription>

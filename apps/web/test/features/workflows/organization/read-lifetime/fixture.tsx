@@ -3,7 +3,6 @@ import { ApiError } from '@/lib/api/error';
 import { workflowSummarySchema } from '@pertexo/contracts';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { expect } from 'vitest';
 import { summary, userId, workflowId, workspaceId } from '../../list/fixtures';
 import { Probe } from './probe';
@@ -81,12 +80,6 @@ export function setup(
 
 export async function ready() {
   await screen.findByText('Protected workflow Private favorite');
-  if (
-    screen
-      .getByRole('button', { name: /^Filters/u })
-      .getAttribute('aria-expanded') !== 'true'
-  )
-    await userEvent.click(screen.getByRole('button', { name: /^Filters/u }));
   await screen.findByText('Private folder');
   await screen.findByText('private-tag');
 }

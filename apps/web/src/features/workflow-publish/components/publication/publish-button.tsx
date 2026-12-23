@@ -8,18 +8,25 @@ import {
 } from '@/components/ui/tooltip';
 
 /**
+ * One width whatever the label says. Only the widest bar has room for the
+ * icon beside the workflow's name and the tabs.
+ */
+const BUTTON_WIDTH = 'w-22 max-w-full 2xl:w-32';
+
+/**
  * Publish vN, the one filled action on the screen. When publishing can't
  * start yet it stays in place, disabled but focusable, and says why both in
  * a tooltip and in its accessible description.
  */
 export function PublishButton({
   label,
-  compactLabel,
+  shortLabel,
   blockedReason,
   onClick,
 }: Readonly<{
   label: string;
-  compactLabel?: string;
+  /** What the button shows: its name, cut to words that fit its one width. */
+  shortLabel: string;
   blockedReason: string | undefined;
   onClick: () => void;
 }>) {
@@ -28,18 +35,9 @@ export function PublishButton({
     <>
       <ArrowUpFromLineIcon
         data-icon="inline-start"
-        className="hidden sm:block"
+        className="hidden 2xl:block"
       />
-      {compactLabel === undefined ? (
-        <span className="min-w-0 truncate">{label}</span>
-      ) : (
-        <>
-          <span className="hidden min-w-0 truncate sm:inline">{label}</span>
-          <span className="min-w-0 truncate sm:hidden" aria-hidden="true">
-            {compactLabel}
-          </span>
-        </>
-      )}
+      <span className="min-w-0 truncate">{shortLabel}</span>
     </>
   );
   if (blockedReason === undefined)
@@ -48,7 +46,7 @@ export function PublishButton({
         type="button"
         size="sm"
         variant="primary"
-        className="w-24 max-w-full max-[380px]:w-22 sm:w-36"
+        className={BUTTON_WIDTH}
         aria-label={label}
         onClick={onClick}
       >
@@ -64,7 +62,7 @@ export function PublishButton({
               type="button"
               size="sm"
               variant="primary"
-              className="w-24 max-w-full max-[380px]:w-22 sm:w-36"
+              className={BUTTON_WIDTH}
               aria-label={label}
               disabled
               focusableWhenDisabled

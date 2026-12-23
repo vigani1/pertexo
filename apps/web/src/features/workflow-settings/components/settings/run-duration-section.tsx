@@ -173,7 +173,7 @@ function DurationPicker({
       <FieldLabel id="run-duration-label" className="sr-only">
         Maximum run duration
       </FieldLabel>
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-col gap-2">
         <Select
           items={choices.map((choice) => ({
             value: choiceValue(choice),
@@ -189,7 +189,7 @@ function DurationPicker({
           <SelectTrigger
             aria-labelledby="run-duration-label"
             aria-describedby="run-duration-note"
-            className="w-48"
+            className="w-full"
           >
             <SelectValue />
           </SelectTrigger>
@@ -246,27 +246,25 @@ export function RunDurationSection({
     <SettingRow
       title="Maximum run duration"
       description="How long a run may take before Pertexo stops it."
-      action={
-        draft === undefined || !canUpdate ? undefined : (
-          <DurationPicker
-            durationMs={draftMs}
-            disabled={archived || choice.pending}
-            saving={choice.pending}
-            note={
-              archived
-                ? 'Restore the workflow to change this.'
-                : publishNote(draftMs, stored.live)
-            }
-            onChoose={(durationMs) => void choice.choose(durationMs)}
-          />
-        )
-      }
     >
       <QueryView
         query={stored.draft}
         resource="The draft"
         failure={settingsReadFailure}
       />
+      {draft === undefined || !canUpdate ? null : (
+        <DurationPicker
+          durationMs={draftMs}
+          disabled={archived || choice.pending}
+          saving={choice.pending}
+          note={
+            archived
+              ? 'Restore the workflow to change this.'
+              : publishNote(draftMs, stored.live)
+          }
+          onChoose={(durationMs) => void choice.choose(durationMs)}
+        />
+      )}
       {draft === undefined || canUpdate ? null : (
         <p className="text-sm text-muted-foreground">
           {draftMs === undefined

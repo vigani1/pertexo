@@ -111,7 +111,7 @@ function linkCrumb(
 
 /**
  * The breadcrumb for the page on screen, every step but the last leading
- * back up: "Settings / Alerts", "Settings / Usage / Trends", "Requests /
+ * back up: "Settings / Alerts", "Settings / Usage / Trends", "Inbox /
  * Refund over limit", "Data tables / Shipments", and for a run the trail
  * back through Runs and its workflow. A record is named, never "Request".
  */
@@ -148,11 +148,11 @@ export function useShellCrumbs(
       }),
     structuralSharing: true,
   });
-  // General is Settings itself: one plain step, not a link to the same page.
   const last = sources.at(-1);
+  // An open request sits inside the list's route and brings its own way up.
   const trail =
-    last?.kind === 'page' && last.label === 'Settings'
-      ? sources.filter((source) => source.kind !== 'settings')
+    last?.kind === 'request'
+      ? sources.filter((source) => source.kind === 'request')
       : sources;
   return trail.flatMap((source): readonly Crumb[] => {
     switch (source.kind) {
@@ -180,12 +180,7 @@ export function useShellCrumbs(
         ];
       case 'request':
         return [
-          linkCrumb(
-            'requests',
-            'Requests',
-            '/w/$workspaceId/requests',
-            workspace.id,
-          ),
+          linkCrumb('inbox', 'Inbox', '/w/$workspaceId/requests', workspace.id),
           {
             key: 'request',
             label: (

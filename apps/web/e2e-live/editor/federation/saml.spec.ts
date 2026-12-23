@@ -62,7 +62,7 @@ for (const width of [1280, 375]) {
     await page
       .getByRole('button', { name: 'Create organization', exact: true })
       .click();
-    await page.getByLabel('Add domain', { exact: true }).fill(domain);
+    await page.getByLabel('Domain', { exact: true }).fill(domain);
     await page
       .getByRole('button', { name: 'Create DNS challenge', exact: true })
       .click();

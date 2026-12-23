@@ -59,10 +59,12 @@ test('landing: gives the consent outcome a heading and a phone-sized next action
 test('landing: invalid says so, with no connection link', async ({ page }) => {
   await page.goto(landing('result=invalid'));
   await expect(
-    page.getByText(
-      'This sign-in link is no longer valid. Start again from Connections.',
-      { exact: true },
-    ),
+    page.getByRole('heading', { name: 'This sign-in link doesn’t work' }),
+  ).toBeVisible();
+  await expect(
+    page.getByText('It’s no longer valid. Start again from Connections.', {
+      exact: true,
+    }),
   ).toBeVisible();
   await expect(page.getByRole('link', { name: /connection/iu })).toHaveCount(0);
 });
@@ -85,10 +87,12 @@ test('landing: is public and reads no data', async ({ page }) => {
 test('landing: an unknown result reads as invalid', async ({ page }) => {
   await page.goto(landing('result=hacked'));
   await expect(
-    page.getByText(
-      'This sign-in link is no longer valid. Start again from Connections.',
-      { exact: true },
-    ),
+    page.getByRole('heading', { name: 'This sign-in link doesn’t work' }),
+  ).toBeVisible();
+  await expect(
+    page.getByText('It’s no longer valid. Start again from Connections.', {
+      exact: true,
+    }),
   ).toBeVisible();
 });
 

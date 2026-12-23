@@ -10,6 +10,7 @@ export function WorkflowImportActions({
   onOpenWorkflow,
   onSubmitImport,
   onRetryImport,
+  preview,
   access,
 }: Readonly<{
   commandState: ReturnType<typeof useWorkflowImportCommand>['state'];
@@ -17,6 +18,12 @@ export function WorkflowImportActions({
   onOpenWorkflow: (workflowId: string) => void;
   onSubmitImport: () => void;
   onRetryImport: () => void;
+  preview: Readonly<{
+    pending: boolean;
+    /** Everything the check needs is filled in. */
+    ready: boolean;
+    onCheck: () => void;
+  }>;
   access: Readonly<{
     accessDenied: boolean;
     canImport: boolean;
@@ -26,15 +33,18 @@ export function WorkflowImportActions({
   const createdId =
     commandState.kind === 'confirmed' ? commandState.workflowId : undefined;
   const uncertain = commandState.kind === 'uncertain';
+  const created = createdId !== undefined && !accessDenied;
+  // One next step at a time: importing follows a check that passed.
+  const checking = commandState.kind === 'editable' && !canImport;
   return (
     <SheetFooter>
       <SheetClose render={<Button type="button" variant="ghost" />}>
         {uncertain || commandState.kind === 'confirmed' ? 'Close' : 'Cancel'}
       </SheetClose>
-      {createdId !== undefined && !accessDenied ? (
+      {created ? (
         <>
           <Button variant="outline" onClick={onStartAnotherImport}>
-            Start another import
+            Import another
           </Button>
           <Button
             variant="primary"
@@ -42,11 +52,27 @@ export function WorkflowImportActions({
               onOpenWorkflow(createdId);
             }}
           >
-            Open imported workflow
+            Open workflow
           </Button>
         </>
-      ) : (
+      ) : null}
+      {!created && checking ? (
         <ProgressButton
+          key="next"
+          variant="primary"
+          pending={preview.pending}
+          pendingLabel="Checking…"
+          disabled={accessDenied || !preview.ready}
+          onClick={preview.onCheck}
+        >
+          {commandState.failure?.recovery === 'preview'
+            ? 'Preview again'
+            : 'Preview import'}
+        </ProgressButton>
+      ) : null}
+      {created || checking ? null : (
+        <ProgressButton
+          key="next"
           variant="primary"
           pending={commandState.kind === 'sending'}
           pendingLabel="Importing…"

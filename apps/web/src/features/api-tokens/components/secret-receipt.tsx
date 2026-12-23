@@ -50,11 +50,7 @@ export function TokenSecretReceipt({
           />
         </div>
       </SheetBody>
-      <ReceiptFooter
-        surface="drawer"
-        acknowledgment="I’ve saved this token"
-        onDone={onDone}
-      />
+      <ReceiptFooter acknowledgment="I’ve saved this token" onDone={onDone} />
     </>
   );
 }

@@ -1,4 +1,5 @@
 import { QUERY_FRESHNESS, QUERY_RETENTION } from '@/lib/api/query-timings';
+import { previousResults } from '@/lib/api/previous-results';
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
 import type { AuditFilter } from '@pertexo/contracts';
 import { readAudit, readSettings, type GovernanceScope } from './audit.api';
@@ -16,12 +17,14 @@ export function auditQueryOptions(
   scope: GovernanceScope,
   filters: AuditFilter,
 ) {
+  const auditScope = [...governanceKeys.scope(scope), 'audit'] as const;
   return infiniteQueryOptions({
-    queryKey: [...governanceKeys.scope(scope), 'audit', filters],
+    queryKey: [...auditScope, filters],
     initialPageParam: null as string | null,
     queryFn: ({ pageParam, signal }) =>
       readAudit(scope, filters, pageParam, signal),
     getNextPageParam: (page) => page.nextCursor,
+    placeholderData: previousResults(auditScope),
     retry: false,
     staleTime: QUERY_FRESHNESS.standard,
     gcTime: QUERY_RETENTION.none,

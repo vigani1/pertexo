@@ -23,7 +23,7 @@ export function DecisionForm({
   const command = useTaskResponse(scope, task.id);
   const disabled = command.pending || command.uncertain || !task.canRespond;
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 empty:hidden">
       {/* A recorded decision already says how the task ended. */}
       {!task.canRespond && task.output === null ? (
         <Notice>{blockedSentence(task)}</Notice>
@@ -40,7 +40,12 @@ export function DecisionForm({
                 {...control}
                 value={comment}
                 maxLength={PENDING_TASK_LIMITS.commentCharacters}
-                rows={4}
+                rows={2}
+                // A focused comment scrolls clear of the phone's fixed answers.
+                className="max-md:scroll-mb-40"
+                onFocus={(event) => {
+                  event.currentTarget.scrollIntoView({ block: 'nearest' });
+                }}
                 disabled={disabled}
                 onChange={(event) => {
                   setComment(event.target.value);
@@ -48,7 +53,6 @@ export function DecisionForm({
               />
             )}
           </LabelledField>
-          <div aria-hidden="true" className="h-28 md:hidden" />
           <div className="max-md:lens max-md:fixed max-md:inset-x-3 max-md:bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+4.25rem)] max-md:z-30 max-md:rounded-2xl max-md:p-2">
             {queueNavigation}
             <div

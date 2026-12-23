@@ -12,6 +12,11 @@ const recoveryLooks = {
     message: 'min-w-0',
     action: { variant: 'outline', size: 'sm' },
   },
+  centred: {
+    frame: 'flex min-w-0 flex-col items-center gap-3',
+    message: 'min-w-0 text-sm text-muted-foreground',
+    action: { variant: 'outline' },
+  },
   compact: {
     frame: 'flex min-w-0 items-center gap-1',
     message: 'min-w-0 leading-tight',
@@ -45,11 +50,11 @@ export function ReadRecovery({
   label?: string;
   pendingLabel?: string;
   disabled?: boolean;
-  appearance?: 'default' | 'compact';
+  appearance?: keyof typeof recoveryLooks;
 }>) {
   const waitSeconds = useReadRetry(error);
   const reference =
-    appearance === 'default' ? supportReference(error) : undefined;
+    appearance === 'compact' ? undefined : supportReference(error);
   const look = recoveryLooks[appearance];
   const expired = isSessionExpired(error);
   const inaccessible =

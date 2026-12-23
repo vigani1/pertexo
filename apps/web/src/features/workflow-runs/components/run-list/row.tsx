@@ -79,7 +79,7 @@ export function RunRow({
       lift="pointer"
       data-slot="run-row"
       className={cn(
-        'group/row grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1.5 px-3 md:gap-x-4 md:py-2.5',
+        'group/row grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1.5 md:gap-x-4 md:py-2.5',
         layout.grid,
       )}
     >
@@ -111,7 +111,6 @@ export function RunRow({
         {inWorkflow ? null : (
           <StartedAt
             run={run}
-
             className={cn(
               'text-subtle-foreground md:row-start-1',
               layout.started,

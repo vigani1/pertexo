@@ -1,4 +1,5 @@
 import { QUERY_FRESHNESS, QUERY_POLLING } from '@/lib/api/query-timings';
+import { previousResults } from '@/lib/api/previous-results';
 import type {
   WorkflowRunListResponse,
   WorkflowRunDaysQuery,
@@ -166,11 +167,10 @@ export function attentionRunsQueryOptions(
   statistics: RunStatistics | undefined,
 ) {
   const window = statistics?.window;
+  const scope = workflowRunKeys.attention(userId, workspaceId);
+  const previousSample = previousResults(scope);
   return queryOptions({
-    queryKey: [
-      ...workflowRunKeys.attention(userId, workspaceId),
-      window,
-    ] as const,
+    queryKey: [...scope, window] as const,
     queryFn:
       window === undefined
         ? skipToken
@@ -199,6 +199,8 @@ export function attentionRunsQueryOptions(
               ),
             };
           },
+    placeholderData: (previous, read) =>
+      window === undefined ? undefined : previousSample(previous, read),
     staleTime: QUERY_FRESHNESS.standard,
   });
 }

@@ -26,11 +26,11 @@ function deadlineFact(run: WorkflowRunReadSummary, nowMs: number): ReactNode {
   if (run.humanWait !== undefined)
     return (
       <>
-        execution budget paused
+        time limit paused while it waits
         {run.humanWait.absoluteDeadlineAt === null ? null : (
           <>
             {' '}
-            · absolute deadline{' '}
+            · must finish by{' '}
             <b>{formatDateTime(run.humanWait.absoluteDeadlineAt)}</b>
           </>
         )}

@@ -3,7 +3,12 @@ import { variablesQueryOptions } from '../data/variables.queries';
 import { VariableLeaveConfirmation } from './leave-confirmation';
 import { VariableFields, VariableSaveActions } from './variable-fields';
 import { VariableEditorFeedback } from './variable-feedback';
-import { useState, type Dispatch, type SetStateAction } from 'react';
+import {
+  useState,
+  type Dispatch,
+  type ReactNode,
+  type SetStateAction,
+} from 'react';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import type { WorkspaceVariablesResponse } from '@pertexo/contracts';
 import {
@@ -23,10 +28,13 @@ export function VariablesEditor({
   scope,
   snapshot,
   filter,
+  filterControl,
 }: Readonly<{
   scope: WorkspaceApiScope;
   snapshot: WorkspaceVariablesResponse;
   filter: string;
+  /** The filter box, beside Add variable. */
+  filterControl: ReactNode;
 }>) {
   const cache = useQueryClient();
   const rows = useVariableRows({
@@ -91,6 +99,7 @@ export function VariablesEditor({
             visible={visible}
             open={open}
             filter={filter}
+            filterControl={filterControl}
             commands={{
               change,
               toggle,
@@ -100,13 +109,15 @@ export function VariablesEditor({
             }}
           />
         </fieldset>
-        <VariableEditorFeedback
-          baseRevision={draft.base.revision}
-          serverChanged={serverChanged}
-          error={error}
-          command={command}
-        />
         <VariableSaveActions
+          feedback={
+            <VariableEditorFeedback
+              baseRevision={draft.base.revision}
+              serverChanged={serverChanged}
+              error={error}
+              command={command}
+            />
+          }
           changed={changed}
           serverChanged={serverChanged}
           locked={locked}
@@ -253,9 +264,10 @@ function useVariableRows({
     const id = crypto.randomUUID();
     setDraft((current) => ({
       ...current,
+      // First, right under the button that added it.
       rows: [
-        ...current.rows,
         { id, name: '', type: 'text', value: '', description: '' },
+        ...current.rows,
       ],
     }));
     toggle({ id, opened: true });

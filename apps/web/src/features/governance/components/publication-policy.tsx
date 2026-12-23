@@ -1,3 +1,4 @@
+import { SettingActions } from '@/components/patterns/settings/row';
 import { useId, useState } from 'react';
 import type { GovernanceSettings } from '@pertexo/contracts';
 import { LabelledField, FieldGroup } from '@/components/ui/field';
@@ -77,7 +78,7 @@ export function PublicationPolicy({
             before saving.
           </Notice>
         ) : null}
-        <div>
+        <SettingActions>
           <ProgressButton
             type="submit"
             variant="outline"
@@ -89,7 +90,7 @@ export function PublicationPolicy({
           >
             Save publishing policy
           </ProgressButton>
-        </div>
+        </SettingActions>
         {failureMessage === undefined ? null : (
           <Notice
             tone="warning"

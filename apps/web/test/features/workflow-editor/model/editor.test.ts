@@ -186,7 +186,7 @@ describe('workflow editor input mapping rows', () => {
         source: 'The source must be a directly linked predecessor.',
       },
       three: {
-        destinationKey: 'Destination key is required.',
+        destinationKey: 'Name this field.',
         source: 'Literal value must be valid JSON.',
       },
     });

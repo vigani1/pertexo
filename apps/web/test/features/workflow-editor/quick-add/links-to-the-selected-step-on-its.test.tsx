@@ -70,6 +70,38 @@ describe('palette placement after selection', { timeout: 30_000 }, () => {
     });
     expect(saved?.edges).toEqual(graph.edges);
   });
+  it.each([
+    ['links to the only step nothing follows yet', graph, 'target'],
+    [
+      'links nothing when two steps are open-ended',
+      { ...graph, edges: [] },
+      undefined,
+    ],
+  ])('with nothing selected, %s', async (_, open, source) => {
+    let saved: WorkflowGraphContract | undefined;
+    mockServer.use(
+      ...editorHandlers(
+        (_request, body) => {
+          saved = body.graph;
+        },
+        { graph: open, definitions: [manualDefinition, mappingDefinition] },
+      ),
+    );
+    await renderLoadedApp(editorPath);
+    const event = userEvent.setup();
+    await findCanvas();
+    await openStepList(event);
+    await event.click(addStepButton(/Set fields/u));
+    pressSave();
+    await waitFor(() => {
+      expect(saved?.nodes).toHaveLength(3);
+    });
+    expect(
+      saved?.edges
+        .filter((edge) => edge.target.nodeId === saved?.nodes.at(-1)?.id)
+        .map((edge) => edge.source.nodeId),
+    ).toEqual(source === undefined ? [] : [source]);
+  });
   it('follows the displayed body position and keeps the new step inside the loop', async () => {
     const loopGraph = orderLoopGraph();
     let saved: WorkflowGraphContract | undefined;

@@ -1,10 +1,7 @@
-import { StatusGuide } from '@/components/patterns/guidance/status-guide';
-import { WORKFLOW_LIST_GUIDE } from '../../model/guide';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { isAdministrativeRole } from '@pertexo/policy';
-import { useState, type Ref } from 'react';
+import type { Ref } from 'react';
 import type { AccessibleWorkspace } from '@pertexo/contracts';
-import { Button } from '@/components/ui/button';
+import { FilterRow } from '@/components/patterns/lists/filter-row';
 import {
   Select,
   SelectContent,
@@ -13,23 +10,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTitle,
-  PopoverTrigger,
-} from '@/components/ui/popover';
-import { SlidersHorizontalIcon } from 'lucide-react';
-import { Separator } from '@/components/ui/separator';
 import { LoadMore } from '@/components/patterns/lists/load-more';
 import type { ApiClient } from '@/lib/api/client';
 import {
-  clearWorkflowListFilters,
   updateWorkflowListSearch,
   type WorkflowListSearch,
   type WorkflowListSearchUpdate,
 } from '../../model/list-view';
-import { WorkflowTagsDialog } from './tags/dialog';
 import { useWorkflowFilterVocabulary } from '../../hooks/organization/use-filter-vocabulary';
 import {
   OrganizationNameFilter,
@@ -53,13 +40,6 @@ export function WorkflowOrganizationFilters({
   filterRef: Ref<HTMLInputElement>;
   onSearchChange: (search: WorkflowListSearchUpdate) => void | Promise<void>;
 }>) {
-  const [open, setOpen] = useState(false);
-  const [managing, setManaging] = useState(false);
-  const filterCount = [
-    search.folderId,
-    search.tagId,
-    search.favoritesOnly,
-  ].filter((value) => value !== undefined).length;
   const vocabulary = useWorkflowFilterVocabulary(
     apiClient,
     userId,
@@ -73,8 +53,8 @@ export function WorkflowOrganizationFilters({
       aria-label="Find and organize workflows"
       className="flex flex-col gap-3"
     >
-      <div className="flex flex-wrap items-end gap-2">
-        <div className="w-full sm:w-auto sm:min-w-48 sm:flex-[1_1_16rem] xl:max-w-80">
+      <FilterRow narrow="two-columns">
+        <div className="col-span-full w-full sm:w-auto sm:min-w-48 sm:flex-[1_1_16rem] xl:max-w-80">
           <OrganizationNameFilter
             query={search.query ?? ''}
             filterRef={filterRef}
@@ -99,74 +79,21 @@ export function WorkflowOrganizationFilters({
           sort={search.sort ?? 'updated'}
           onChange={(sort) => void change({ sort })}
         />
-        <Popover open={open} onOpenChange={setOpen}>
-          <PopoverTrigger render={<Button variant="filter" />}>
-            <SlidersHorizontalIcon
-              aria-hidden="true"
-              data-icon="inline-start"
-            />
-            Filters{filterCount === 0 ? '' : ` (${String(filterCount)})`}
-          </PopoverTrigger>
-          <PopoverContent className="flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-4">
-            <PopoverTitle>Filter workflows</PopoverTitle>
-            <WorkflowFavoritesFilter
-              active={search.favoritesOnly === 'true'}
-              onChange={(active) => {
-                void change({ favoritesOnly: active ? 'true' : null });
-              }}
-            />
-            <div className="flex flex-wrap justify-between gap-2">
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                onClick={() => void change(clearWorkflowListFilters)}
-              >
-                Clear filters
-              </Button>
-              <StatusGuide sections={WORKFLOW_LIST_GUIDE} />
-            </div>
-            {vocabulary.hasMoreTags || isAdministrativeRole(workspace.role) ? (
-              <>
-                <Separator />
-                <div className="flex flex-wrap items-end gap-2">
-                  <LoadMore
-                    subject="tags"
-                    label="Load more tags"
-                    hasNextPage={vocabulary.hasMoreTags}
-                    loading={vocabulary.loadingTags}
-                    failed={vocabulary.failedNextTags}
-                    onLoadMore={vocabulary.loadMoreTags}
-                  />
-                  {isAdministrativeRole(workspace.role) ? (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setOpen(false);
-                        setManaging(true);
-                      }}
-                    >
-                      Manage tags…
-                    </Button>
-                  ) : null}
-                </div>
-              </>
-            ) : null}
-          </PopoverContent>
-        </Popover>
-      </div>
-      {managing ? (
-        <WorkflowTagsDialog
-          apiClient={apiClient}
-          userId={userId}
-          workspace={workspace}
-          onClose={() => {
-            setManaging(false);
+        <WorkflowFavoritesFilter
+          active={search.favoritesOnly === 'true'}
+          onChange={(active) => {
+            void change({ favoritesOnly: active ? 'true' : null });
           }}
         />
-      ) : null}
+      </FilterRow>
+      <LoadMore
+        subject="tags"
+        label="Load more tags"
+        hasNextPage={vocabulary.hasMoreTags}
+        loading={vocabulary.loadingTags}
+        failed={vocabulary.failedNextTags}
+        onLoadMore={vocabulary.loadMoreTags}
+      />
       {vocabulary.failed ? (
         <OrganizationVocabularyReadFailure
           denied={vocabulary.denied}
@@ -223,6 +150,7 @@ function WorkflowSortControl({
 }>) {
   return (
     <Select
+      modal={false}
       items={sortOptions}
       value={sort}
       onValueChange={(next) => {

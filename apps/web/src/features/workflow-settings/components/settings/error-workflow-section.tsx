@@ -5,7 +5,7 @@ import type {
   WorkflowErrorSettings,
 } from '@pertexo/contracts';
 import { SettingDetails } from './details';
-import { SettingRow } from '@/components/patterns/settings/row';
+import { SettingActions, SettingRow } from '@/components/patterns/settings/row';
 import { LabelledField, FieldGroup } from '@/components/ui/field';
 import {
   Select,
@@ -42,7 +42,7 @@ function ErrorWorkflowEditor(props: ErrorWorkflowEditorProps) {
   const model = useErrorWorkflowForm(props);
   return (
     <form
-      className="flex w-full min-w-0 flex-col gap-2 sm:w-64"
+      className="flex min-w-0 flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
         void model.submit();
@@ -51,9 +51,7 @@ function ErrorWorkflowEditor(props: ErrorWorkflowEditorProps) {
       <FieldGroup>
         <LabelledField
           id="error-workflow-target"
-          label={
-            <span className="sr-only">When this workflow fails, run …</span>
-          }
+          label="When this workflow fails, run"
         >
           {(control) => (
             <Select
@@ -68,7 +66,7 @@ function ErrorWorkflowEditor(props: ErrorWorkflowEditorProps) {
               }}
               disabled={model.command.pending}
             >
-              <SelectTrigger {...control}>
+              <SelectTrigger {...control} className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -101,23 +99,24 @@ function ErrorWorkflowEditor(props: ErrorWorkflowEditorProps) {
       !model.targets.isPending &&
       !model.targets.isError ? (
         <p className="text-sm text-muted-foreground">
-          Publish a workflow with When a workflow fails to make it available
-          here.
+          No workflow can handle failures yet. Publish one that starts with
+          “When a workflow fails” and you can choose it here.
         </p>
       ) : null}
       {model.command.problem === undefined ? null : (
         <Notice tone="destructive">{model.command.problem}</Notice>
       )}
-      <ProgressButton
-        type="submit"
-        variant="outline"
-        className="self-start"
-        pending={model.command.pending}
-        pendingLabel="Saving…"
-        disabled={model.current.target === model.settings.targetWorkflowId}
-      >
-        Save error workflow
-      </ProgressButton>
+      <SettingActions>
+        <ProgressButton
+          type="submit"
+          variant="outline"
+          pending={model.command.pending}
+          pendingLabel="Saving…"
+          disabled={model.current.target === model.settings.targetWorkflowId}
+        >
+          Save error workflow
+        </ProgressButton>
+      </SettingActions>
     </form>
   );
 }
@@ -201,15 +200,10 @@ export function ErrorWorkflowSection(scope: Scope) {
   const editable =
     scope.workspace.status === 'active' &&
     scope.workspace.capabilities.includes('workflow:update');
-  const settings = shownData(query);
   return (
     <SettingRow
       title="Error workflow"
-      action={
-        editable && settings !== undefined ? (
-          <ErrorWorkflowEditor scope={scope} settings={settings} />
-        ) : undefined
-      }
+      description="Another workflow to run when this one fails."
     >
       {canRead ? (
         <QueryView
@@ -239,6 +233,11 @@ export function ErrorWorkflowSection(scope: Scope) {
                     ? null
                     : ' Changing it takes edit access to both workflows.'}
                 </>
+              }
+              editor={
+                editable ? (
+                  <ErrorWorkflowEditor scope={scope} settings={settings} />
+                ) : undefined
               }
               rules={
                 <>

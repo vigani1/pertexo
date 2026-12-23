@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { WorkspaceAutoPauseSettings } from '@pertexo/contracts';
 import { useQuery } from '@tanstack/react-query';
-import { SettingDetails } from './details';
+import { SettingActions, SettingRow } from '@/components/patterns/settings/row';
 import { LabelledField } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { ProgressButton } from '@/components/ui/progress-button';
@@ -63,7 +63,7 @@ function WorkspaceDefaultForm({
   }
   return (
     <form
-      className="flex max-w-lg flex-col gap-4"
+      className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
         void save();
@@ -94,16 +94,20 @@ function WorkspaceDefaultForm({
           />
         )}
       </LabelledField>
-      <div>
+      <SettingActions>
         <ProgressButton
           type="submit"
           pending={command.pending}
           pendingLabel="Saving…"
           variant="outline"
+          disabled={
+            current.threshold.trim() === String(settings.threshold) &&
+            command.problem === undefined
+          }
         >
           Save workspace default
         </ProgressButton>
-      </div>
+      </SettingActions>
       <CommandProblem command={command} />
     </form>
   );
@@ -127,15 +131,12 @@ export function WorkspaceDefault({
       failure={settingsReadFailure}
     >
       {(settings) => (
-        <SettingDetails
-          summary={
-            <>
-              Across the workspace, a workflow without its own number pauses
-              after <b>{settings.threshold} failures in a row</b>.
-            </>
-          }
-          editor={<WorkspaceDefaultForm settings={settings} scope={scope} />}
-        />
+        <SettingRow
+          title="Pause after repeated failures"
+          description={`A workflow without its own number pauses after ${String(settings.threshold)} failures in a row.`}
+        >
+          <WorkspaceDefaultForm settings={settings} scope={scope} />
+        </SettingRow>
       )}
     </QueryView>
   );

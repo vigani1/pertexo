@@ -28,7 +28,7 @@ export const RUN_ROW_LAYOUT: Readonly<Record<RunListVariant, RowLayout>> = {
     menu: 'md:col-start-6 lg:col-start-7',
   },
   workflow: {
-    grid: 'md:grid-cols-[7.5rem_minmax(6rem,1fr)_4.5rem_6rem_2rem] lg:grid-cols-[9.25rem_8rem_6.5rem_5.5rem_6.5rem_2rem]',
+    grid: 'md:grid-cols-[7.5rem_minmax(6rem,1fr)_4.5rem_6rem_2rem] lg:grid-cols-[9.25rem_minmax(8rem,1fr)_6.5rem_5.5rem_6.5rem_2rem]',
     link: 'md:col-start-2',
     trigger: 'max-lg:md:hidden lg:col-start-3',
     started: '',

@@ -186,7 +186,7 @@ test('authors, previews, publishes and runs the collection chain and its portabl
     .getByRole('button', { name: 'Import unpublished draft', exact: true })
     .click();
   await importDialog
-    .getByRole('button', { name: 'Open imported workflow', exact: true })
+    .getByRole('button', { name: 'Open workflow', exact: true })
     .click();
   await expect(page).toHaveURL(/\/workflows\/[^/]+$/u);
   const importedWorkflowId = new URL(page.url()).pathname.split('/')[4];

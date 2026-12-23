@@ -92,7 +92,7 @@ for (const [width, height] of viewports) {
           await checkBoardDetails(page, screen.name, width, touch);
           if (screen.name === 'versions') {
             const draft = page.getByRole('link', {
-              name: /^Draft · candidate/u,
+              name: /^Draft becomes v\d+/u,
             });
             await expect(
               draft.getByText('Saved', { exact: false }),
@@ -144,7 +144,9 @@ for (const [width, height] of viewports) {
           }
           if (width < 600 && screen.name === 'create-workflow') {
             const drawer = await screen.ready(page).boundingBox();
-            expect(drawer?.width).toBe(width);
+            // A window, not a sheet: it keeps a 12px margin at each side.
+            expect(drawer?.x).toBe(12);
+            expect(drawer?.width).toBeGreaterThan(width - 40);
           }
         });
       }
@@ -214,29 +216,34 @@ async function checkSettingsLayout(page: Page, width: number) {
   const autoPause = page.getByRole('region', { name: 'Automatic pause' });
   await expect(
     autoPause.getByText('Auto-pause for this workflow', { exact: true }),
-  ).toBeHidden();
+  ).toBeVisible();
   await expect(
     autoPause.getByRole('switch', { name: 'Auto-pause for this workflow' }),
   ).toBeVisible();
   const concurrency = page.getByRole('region', {
     name: 'Runs at once',
   });
-  const limit = concurrency.getByRole('textbox', {
-    name: 'Runs at once',
+  const overflow = concurrency.getByRole('combobox', {
+    name: 'When the limit is reached',
   });
+  const limit = concurrency.getByRole('textbox', { name: 'Limit' });
   await expect(limit).toBeVisible();
-  await expect(
-    concurrency.getByRole('combobox', {
-      name: 'When the limit is reached',
-    }),
-  ).toBeVisible();
-  if (width >= 768) {
+  await expect(overflow).toBeVisible();
+  const field = await limit.boundingBox();
+  const choice = await overflow.boundingBox();
+  if (field === null || choice === null) throw new Error('Missing a control');
+  // A text field and a choice side by side are one height, on one line.
+  expect(field.height).toBe(choice.height);
+  if (width >= 640) expect(field.y).toBe(choice.y);
+  // With room, the settings column starts beside the words, not under them.
+  if (width >= 1024) {
     const heading = await concurrency
       .getByRole('heading', { name: 'Runs at once' })
       .boundingBox();
-    const control = await limit.boundingBox();
-    expect(control?.x ?? 0).toBeGreaterThan(heading?.x ?? 0);
-    expect(Math.abs((control?.y ?? 0) - (heading?.y ?? 0))).toBeLessThan(24);
+    const form = await concurrency.locator('form').boundingBox();
+    if (heading === null || form === null) throw new Error('Missing a setting');
+    expect(field.x).toBeGreaterThan(heading.x + heading.width);
+    expect(form.y).toBeLessThan(heading.y + 48);
   }
   const errorSave = page.getByRole('button', {
     name: 'Save error workflow',
@@ -320,10 +327,7 @@ for (const workflowType of ['without-form', 'manual-only'] as const) {
     await page.goto(`${editorUrl}/triggers`);
     if (workflowType === 'manual-only')
       await expect(
-        page.getByRole('heading', {
-          name: 'This version starts by hand',
-          exact: true,
-        }),
+        page.getByText(/^This version starts by hand\./u),
       ).toBeVisible();
     const run = page.getByRole('button', { name: 'Run now', exact: true });
     await expect(run).toBeVisible();
@@ -377,8 +381,6 @@ test('separates workspace day counts from the filtered run archive', async ({
   await expect(
     dayStrip.getByRole('button', { name: /Today.*48 runs/u }),
   ).toBeVisible();
-  await expect(page.getByRole('combobox', { name: 'Trigger' })).toBeHidden();
-  await page.getByText('History options', { exact: true }).click();
   await expect(page.getByRole('combobox', { name: 'Trigger' })).toBeVisible();
 });
 

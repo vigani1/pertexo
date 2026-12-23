@@ -94,7 +94,6 @@ function InputCasesDialog({
         Input cases
       </SheetTrigger>
       <SheetContent
-        closeLabel="Dismiss drawer"
         ref={popupRef}
         finalFocus={() => {
           const popup = popupRef.current;
@@ -165,7 +164,7 @@ function InputCasesDialog({
               onOpenChange(false);
             }}
           >
-            Close input cases
+            Close
           </Button>
         </SheetFooter>
       </SheetContent>

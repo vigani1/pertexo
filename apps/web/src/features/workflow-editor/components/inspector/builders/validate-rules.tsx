@@ -222,7 +222,7 @@ function RuleCard({
             control={{ id: `${baseId}-type` }}
           />
         </Field>
-        <Field className="h-9 flex-row items-center gap-2">
+        <Field className="h-8.5 flex-row items-center gap-2">
           <Switch
             id={`${baseId}-required`}
             checked={rule.required}

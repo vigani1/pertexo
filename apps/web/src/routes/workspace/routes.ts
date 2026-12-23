@@ -1,18 +1,11 @@
 import { workspacePage, warmWorkspacePage } from './workspace-page';
-import { parseTaskSearch } from '@/features/pending-tasks/pending-tasks-routing.public';
-import {
-  createRoute,
-  notFound,
-  redirect,
-  type SearchSchemaInput,
-} from '@tanstack/react-router';
+import { createRoute, notFound, redirect } from '@tanstack/react-router';
 import { lazyRoute } from '@/components/patterns/app-update/lazy';
 import {
   type AccessibleWorkspace,
   workflowRunIdentifierSchema,
 } from '@pertexo/contracts';
 import { parseConnectionsSearch } from '@/features/connections/connections-routing.public';
-import { parseInboxSearch } from '@/features/inbox/inbox-routing.public';
 import {
   filtersFromSearch,
   sanitizeRunSearch,
@@ -28,6 +21,7 @@ import {
   authoringPrefetches,
   loadCurrentUser,
   prefetchResource,
+  settlePrefetches,
   warmPrefetches,
 } from '../root/route-context';
 import { rootRoute } from '../root/route';
@@ -98,17 +92,20 @@ export const workflowsRoute = createRoute({
   // filters shareable. Unknown values fall back to the defaults.
   validateSearch: (search) => parseWorkflowListSearch(search),
   loaderDeps: ({ search: { create: _create, ...list } }) => list,
-  loader: async ({ context, deps }) => {
+  loader: async ({ context, deps, cause }) => {
     const { workflowListQueryOptions } =
       await import('@/features/workflows/workflows-queries.public');
 
     const { apiClient, queryClient, user, workspace } = context;
-    warmPrefetches(context, [
-      queryClient.infiniteQuery(
-        workflowListQueryOptions(apiClient, user.id, workspace.id, deps),
-      ),
-      ...authoringPrefetches(context, user.id, workspace.id),
-    ]);
+    const list = queryClient.infiniteQuery(
+      workflowListQueryOptions(apiClient, user.id, workspace.id, deps),
+    );
+    warmPrefetches(
+      context,
+      authoringPrefetches(context, user.id, workspace.id),
+    );
+    if (cause === 'stay') await settlePrefetches(context, [list]);
+    else warmPrefetches(context, [list]);
   },
 
   component: lazyRoute(() => import('../workflow/list'), 'WorkflowListRoute'),
@@ -196,10 +193,15 @@ export const connectionsRoute = createRoute({
   path: 'connections',
   ...workspacePage('Connections'),
   validateSearch: (search) => parseConnectionsSearch(search),
-  loader: async ({ context }) => {
+  loaderDeps: ({ search }) => ({ connection: search.connection }),
+  loader: async ({ context, deps, cause }) => {
     return warmWorkspacePage(context, 'connection:read', async () => {
       const [
-        { connectionsInfiniteQueryOptions },
+        {
+          connectionsInfiniteQueryOptions,
+          connectionDetailQueryOptions,
+          connectionUsageQueryOptions,
+        },
         { authoringCatalogQueryOptions },
       ] = await Promise.all([
         import('@/features/connections/connections-queries.public'),
@@ -212,6 +214,30 @@ export const connectionsRoute = createRoute({
         queryClient.query(authoringCatalogQueryOptions(apiClient, user.id)),
       ]);
 
+      if (cause === 'stay' && deps.connection !== undefined) {
+        const detail = queryClient.query(
+          connectionDetailQueryOptions(
+            apiClient,
+            user.id,
+            workspace.id,
+            deps.connection,
+          ),
+        );
+        const usage = workspace.capabilities.includes('workflow:read')
+          ? [
+              queryClient.infiniteQuery(
+                connectionUsageQueryOptions(
+                  apiClient,
+                  user.id,
+                  workspace.id,
+                  deps.connection,
+                ),
+              ),
+            ]
+          : [];
+        await settlePrefetches(context, [detail, ...usage]);
+      }
+
       return [
         queryClient.infiniteQuery(
           connectionsInfiniteQueryOptions(apiClient, user.id, workspace.id),
@@ -221,55 +247,6 @@ export const connectionsRoute = createRoute({
   },
 
   component: lazyRoute(() => import('./connections'), 'ConnectionsRoute'),
-});
-
-/** ADR 055: the person's failure notices for this workspace. */
-export const inboxRoute = createRoute({
-  getParentRoute: () => workspaceShellRoute,
-  path: 'inbox',
-  ...workspacePage('Inbox'),
-  validateSearch: (search) => parseInboxSearch(search),
-  loaderDeps: ({ search }) => ({
-    filter: search.filter,
-    noticeKind: search.noticeKind,
-  }),
-  loader: async ({ context, deps, params }) => {
-    if (
-      deps.filter === undefined &&
-      deps.noticeKind === undefined &&
-      context.workspace.capabilities.includes('run:read')
-    ) {
-      redirect({
-        to: '/w/$workspaceId/requests',
-        params,
-        search: { kind: 'approval', view: 'mine', status: 'pending' },
-        throw: true,
-      });
-    }
-    return warmWorkspacePage(context, 'workspace:read', async () => {
-      const { inboxSummaryQueryOptions, inboxThreadsInfiniteQueryOptions } =
-        await import('@/features/inbox/inbox-queries.public');
-
-      const { apiClient, queryClient, user, workspace } = context;
-
-      return [
-        queryClient.infiniteQuery(
-          inboxThreadsInfiniteQueryOptions({
-            apiClient,
-            userId: user.id,
-            workspaceId: workspace.id,
-            filter: deps.filter ?? 'all',
-            noticeKind: deps.noticeKind,
-          }),
-        ),
-        queryClient.query(
-          inboxSummaryQueryOptions(apiClient, user.id, workspace.id),
-        ),
-      ];
-    });
-  },
-
-  component: lazyRoute(() => import('./inbox'), 'InboxRoute'),
 });
 
 export const teamRoute = createRoute({
@@ -313,60 +290,11 @@ export const alertsRedirectRoute = createRoute({
   },
 });
 
-export const approvalsRoute = createRoute({
-  getParentRoute: () => workspaceShellRoute,
-  path: 'approvals',
-  ...workspacePage('Approvals'),
-  validateSearch: (search) => parseTaskSearch(search, 'approval'),
-
-  beforeLoad: ({ params, search }) => {
-    redirect({
-      to: '/w/$workspaceId/requests',
-      params,
-      search,
-      replace: true,
-      throw: true,
-    });
-  },
-});
-
-export const approvalDetailRoute = createRoute({
-  getParentRoute: () => workspaceShellRoute,
-  path: 'approvals/$taskId',
-  staticData: { crumb: 'Approval' },
-  beforeLoad: ({ params }) => {
-    redirect({
-      throw: true,
-      to: '/w/$workspaceId/requests/$taskId',
-      params,
-      search: { kind: 'approval', view: 'mine', status: 'pending' },
-      replace: true,
-    });
-  },
-});
-
 export const memberFormRoute = createRoute({
   getParentRoute: () => workspaceShellRoute,
   path: 'forms/$workflowId',
   staticData: { crumb: 'Form' },
   component: lazyRoute(() => import('../forms/member'), 'MemberFormRoute'),
-});
-
-export const requestsRoute = createRoute({
-  getParentRoute: () => workspaceShellRoute,
-  path: 'requests',
-  ...workspacePage('Requests'),
-  // Keep the filters with the list when a request is open.
-  validateSearch: (search: Record<string, unknown> & SearchSchemaInput) =>
-    parseTaskSearch(search),
-  component: lazyRoute(() => import('./requests/list'), 'RequestsRoute'),
-});
-
-export const requestDetailRoute = createRoute({
-  getParentRoute: () => requestsRoute,
-  path: '$taskId',
-  staticData: { crumb: 'Request' },
-  component: lazyRoute(() => import('./requests/detail'), 'RequestDetailRoute'),
 });
 
 export const dataTablesRoute = createRoute({

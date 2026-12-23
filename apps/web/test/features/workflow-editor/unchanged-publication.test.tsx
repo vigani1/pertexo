@@ -4,7 +4,7 @@ import { HttpResponse, http } from 'msw/http';
 import { describe, expect, it } from 'vitest';
 import {
   findCanvas,
-  openWorkflowMenu,
+  publishButton,
 } from '../../support/fixtures/editor-actions';
 import { graphWithNumericConfig } from '../../support/fixtures/editor-graph';
 import {
@@ -74,11 +74,9 @@ describe('unchanged publication feedback', { timeout: 30_000 }, () => {
     await renderLoadedApp(editorPath, { strict: true });
     const event = userEvent.setup();
     await findCanvas();
-    await event.click(
-      await screen.findByRole('button', { name: 'Publish v3' }),
-    );
-    const lens = await screen.findByRole('dialog', { name: 'Publish v3' });
-    await event.click(within(lens).getByRole('button', { name: 'Publish v3' }));
+    await event.click(publishButton());
+    const lens = await screen.findByRole('dialog', { name: /^Publish/u });
+    await event.click(within(lens).getByRole('button', { name: /^Publish/u }));
     expect(
       await within(lens).findByText(
         'No publishable changes since v1. Step names and positions alone don’t create a new version.',
@@ -116,17 +114,37 @@ describe('unchanged publication feedback', { timeout: 30_000 }, () => {
     });
   });
 
+  it('promises no new version until the draft has been checked', async () => {
+    setup(versionId, false);
+    let answer: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    mockServer.use(
+      http.post(`${workflowApi}/validate`, async () => {
+        await held;
+        return undefined;
+      }),
+    );
+    await renderLoadedApp(editorPath);
+    await findCanvas();
+    // Given time for the version list to arrive, the button stays plain.
+    await expect(
+      screen.findByRole('button', { name: /^Publish v/u }),
+    ).rejects.toThrow();
+    expect(publishButton()).toHaveAccessibleName('Publish');
+    answer();
+    expect(
+      await screen.findByRole('button', { name: 'Publish v3' }),
+    ).toBeVisible();
+  });
+
   it('does not disable publishing from a comparison of a different server snapshot', async () => {
     setup(versionId, true, etagB);
     await renderLoadedApp(editorPath, { strict: true });
     await findCanvas();
-    const event = userEvent.setup();
-    const menu = await openWorkflowMenu(event);
-    await menu.findByRole('menuitem', { name: '1 issue' });
-    await event.keyboard('{Escape}');
-    expect(
-      screen.getByRole('button', { name: 'Publish v3' }),
-    ).not.toHaveAttribute('aria-disabled', 'true');
+    await screen.findByRole('button', { name: '1 issue' });
+    expect(publishButton()).not.toHaveAttribute('aria-disabled', 'true');
     expect(
       screen.queryByRole('button', { name: 'No publishable changes since v1' }),
     ).toBeNull();

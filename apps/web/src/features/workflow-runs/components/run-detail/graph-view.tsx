@@ -26,7 +26,6 @@ import {
 } from '@/components/patterns/status/status-mark';
 import { useMediaQuery } from '@/lib/hooks/use-media-query';
 import { cn } from '@/lib/class-names';
-import { FlowLinkPulse } from '@/components/patterns/flow-link';
 import { runLinkStroke } from '@/components/patterns/flow-link-stroke';
 import type { RunLinkState } from '../../model/timeline/run-links';
 import {
@@ -249,7 +248,7 @@ export function RunGraphView({
         proOptions={{ hideAttribution: true }}
         style={{ background: 'transparent' }}
         className={cn(
-          'transition-opacity duration-(--duration-quick) motion-reduce:transition-none',
+          // Placed before it shows, so the map never slides into position.
           !fitted && 'opacity-0',
         )}
       >
@@ -375,7 +374,6 @@ function WorkflowRunEdge({
           {data.branch}
         </text>
       )}
-      {execution === 'live' ? <FlowLinkPulse path={path} /> : null}
     </>
   );
 }

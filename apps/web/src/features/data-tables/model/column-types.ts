@@ -11,30 +11,53 @@ import {
 type ColumnType = DataTableColumn['type'];
 
 /**
- * Each column type's mark and thread colour, used everywhere a table shows
+ * Each column type's name, mark and thread colour, used everywhere a table shows
  * its shape: the swatch on its card, its column chips and grid headers.
  */
 export const COLUMN_TYPES: Readonly<
   Record<
     ColumnType,
-    Readonly<{ icon: LucideIcon; text: string; thread: string }>
+    Readonly<{
+      label: string;
+      icon: LucideIcon;
+      text: string;
+      thread: string;
+    }>
   >
 > = {
   text: {
+    label: 'Text',
     icon: TypeIcon,
     text: 'text-foreground/70',
     thread: 'stroke-foreground/45',
   },
-  number: { icon: HashIcon, text: 'text-action', thread: 'stroke-action' },
+  number: {
+    label: 'Number',
+    icon: HashIcon,
+    text: 'text-action',
+    thread: 'stroke-action',
+  },
   boolean: {
+    label: 'True / false',
     icon: ToggleRightIcon,
     text: 'text-success',
     thread: 'stroke-success',
   },
   date: {
+    label: 'Date',
     icon: CalendarIcon,
     text: 'text-secondary',
     thread: 'stroke-secondary',
   },
-  json: { icon: BracesIcon, text: 'text-warning', thread: 'stroke-warning' },
+  json: {
+    label: 'JSON',
+    icon: BracesIcon,
+    text: 'text-warning',
+    thread: 'stroke-warning',
+  },
 };
+
+/** The types a new column can have, named the way people read them. */
+export const COLUMN_TYPE_CHOICES = (
+  Object.keys(COLUMN_TYPES) as ColumnType[]
+).map((value) => ({ value, label: COLUMN_TYPES[value].label }));

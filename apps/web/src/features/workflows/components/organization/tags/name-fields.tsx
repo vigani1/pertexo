@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { WorkflowTag } from '@pertexo/contracts';
 import { Button } from '@/components/ui/button';
 import { LabelledField } from '@/components/ui/field';
@@ -12,70 +13,76 @@ export function TagNameActions({
   disabled,
   command,
   pendingKind,
-  onCleanup,
   onCancel,
-  onDelete,
 }: Readonly<{
   current: WorkflowTag | undefined;
   disabled: boolean;
   command: ReturnType<typeof useWorkflowOrganizationCommand>;
   pendingKind: WorkflowOrganizationInput['kind'] | undefined;
-  onCleanup: (tag: WorkflowTag) => void;
   onCancel: () => void;
+}>) {
+  return (
+    <>
+      {current === undefined ? null : (
+        <Button
+          type="button"
+          variant="ghost"
+          disabled={disabled}
+          onClick={() => {
+            onCancel();
+          }}
+        >
+          Cancel
+        </Button>
+      )}
+      <ProgressButton
+        type="submit"
+        variant="primary"
+        disabled={disabled}
+        pending={
+          command.pending &&
+          (pendingKind === 'create-tag' || pendingKind === 'rename-tag')
+        }
+        pendingLabel="Saving…"
+      >
+        {current === undefined ? 'Add tag' : 'Save name'}
+      </ProgressButton>
+    </>
+  );
+}
+
+/** What else can be done with the chosen tag. */
+export function TagManagementActions({
+  current,
+  disabled,
+  onCleanup,
+  onDelete,
+}: Readonly<{
+  current: WorkflowTag;
+  disabled: boolean;
+  onCleanup: (tag: WorkflowTag) => void;
   onDelete: () => void;
 }>) {
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap justify-end gap-2">
-        {current === undefined ? null : (
-          <Button
-            type="button"
-            variant="ghost"
-            disabled={disabled}
-            onClick={() => {
-              onCancel();
-            }}
-          >
-            Cancel
-          </Button>
-        )}
-        <ProgressButton
-          type="submit"
-          variant="primary"
-          disabled={disabled}
-          pending={
-            command.pending &&
-            (pendingKind === 'create-tag' || pendingKind === 'rename-tag')
-          }
-          pendingLabel="Saving…"
-        >
-          {current === undefined ? 'Add tag' : 'Save name'}
-        </ProgressButton>
-      </div>
-      {current === undefined ? null : (
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            disabled={disabled}
-            onClick={() => {
-              onCleanup(current);
-            }}
-          >
-            See workflows using it
-          </Button>
-          <Button
-            type="button"
-            variant="destructive-ghost"
-            disabled={disabled}
-            onClick={() => {
-              onDelete();
-            }}
-          >
-            Delete tag
-          </Button>
-        </div>
-      )}
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <Button
+        type="button"
+        variant="outline"
+        disabled={disabled}
+        onClick={() => {
+          onCleanup(current);
+        }}
+      >
+        See workflows using it
+      </Button>
+      <Button
+        type="button"
+        variant="destructive-ghost"
+        disabled={disabled}
+        onClick={onDelete}
+      >
+        Delete tag
+      </Button>
     </div>
   );
 }
@@ -87,6 +94,7 @@ export function TagNameField({
   disabled,
   fields,
   onChange,
+  actions,
 }: Readonly<{
   id: string;
   current: WorkflowTag | undefined;
@@ -94,6 +102,8 @@ export function TagNameField({
   disabled: boolean;
   fields: ReturnType<typeof useFieldValidation<'name'>>;
   onChange: (value: string) => void;
+  /** Sits beside the field: it saves this one name. */
+  actions: ReactNode;
 }>) {
   return (
     <LabelledField
@@ -103,18 +113,22 @@ export function TagNameField({
       description={TAG_HINT}
     >
       {(control) => (
-        <Input
-          {...control}
-          ref={fields.register('name')}
-          name="tag-key"
-          autoComplete="off"
-          spellCheck={false}
-          value={name}
-          disabled={disabled}
-          onChange={(event) => {
-            onChange(event.target.value);
-          }}
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          <Input
+            {...control}
+            className="min-w-40 flex-1"
+            ref={fields.register('name')}
+            name="tag-key"
+            autoComplete="off"
+            spellCheck={false}
+            value={name}
+            disabled={disabled}
+            onChange={(event) => {
+              onChange(event.target.value);
+            }}
+          />
+          {actions}
+        </div>
       )}
     </LabelledField>
   );

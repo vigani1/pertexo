@@ -1,10 +1,9 @@
-import { shownData } from '@/lib/api/error-copy';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import type { WorkflowAutoPauseSettings } from '@pertexo/contracts';
 import { useQuery } from '@tanstack/react-query';
 import { SettingDetails } from './details';
-import { SettingRow } from '@/components/patterns/settings/row';
+import { SettingActions, SettingRow } from '@/components/patterns/settings/row';
 import { LabelledField } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
@@ -17,7 +16,6 @@ import { QueryView } from '@/components/patterns/states/query-view';
 import { settingsReadFailure } from '../settings-read-failure';
 import { type Scope, CommandProblem } from './auto-pause-fields';
 import { thresholdError } from '../../model/auto-pause-input';
-import { WorkspaceDefault } from './workspace-default';
 import { whoCan } from '@/features/workspaces/public';
 function WorkflowRule({
   settings,
@@ -33,14 +31,18 @@ function WorkflowRule({
       revision: number;
     }>
   >();
+  const storedThreshold =
+    settings.thresholdOverride === null
+      ? ''
+      : String(settings.thresholdOverride);
   const current = draft ?? {
     enabled: settings.enabled,
-    threshold:
-      settings.thresholdOverride === null
-        ? ''
-        : String(settings.thresholdOverride),
+    threshold: storedThreshold,
     revision: settings.settingsRevision,
   };
+  const changed =
+    current.enabled !== settings.enabled ||
+    current.threshold.trim() !== storedThreshold;
   const validation = useFieldValidation<'threshold'>();
   const command = useAutoPauseCommand(
     scope.apiClient,
@@ -75,24 +77,26 @@ function WorkflowRule({
   }
   return (
     <form
-      className="grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-2 sm:w-56"
+      className="flex min-w-0 flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
         void save();
       }}
     >
-      <Switch
-        aria-label="Auto-pause for this workflow"
-        name="autoPauseEnabled"
-        checked={current.enabled}
-        disabled={command.pending}
-        onCheckedChange={(enabled) => {
-          setDraft({ ...current, enabled });
-        }}
-      />
+      <label className="flex items-center justify-between gap-4 text-sm">
+        Auto-pause for this workflow
+        <Switch
+          name="autoPauseEnabled"
+          checked={current.enabled}
+          disabled={command.pending}
+          onCheckedChange={(enabled) => {
+            setDraft({ ...current, enabled });
+          }}
+        />
+      </label>
       <LabelledField
         id="workflow-auto-pause-threshold"
-        label={<span className="sr-only">Pause after failures in a row</span>}
+        label="Pause after failures in a row"
         description={`Leave blank for the workspace default, ${String(settings.workspaceThreshold)}.`}
         error={validation.error('threshold')}
       >
@@ -116,20 +120,18 @@ function WorkflowRule({
           />
         )}
       </LabelledField>
-      <div className="col-span-full">
+      <CommandProblem command={command} />
+      <SettingActions>
         <ProgressButton
           type="submit"
           variant="outline"
           pending={command.pending}
           pendingLabel="Saving…"
-          disabled={false}
+          disabled={!changed && command.problem === undefined}
         >
           Save auto-pause rule
         </ProgressButton>
-      </div>
-      <div className="col-span-full empty:hidden">
-        <CommandProblem command={command} />
-      </div>
+      </SettingActions>
     </form>
   );
 }
@@ -161,16 +163,10 @@ export function AutoPauseSection(scope: Scope) {
   const canManageWorkspace =
     scope.workspace.capabilities.includes('workspace:manage');
   const canUpdate = scope.workspace.capabilities.includes('workflow:update');
-  const settings = shownData(query);
   return (
     <SettingRow
       title="Automatic pause"
       description="When repeated failures should pause workflow triggers."
-      action={
-        canUpdate && settings !== undefined ? (
-          <WorkflowRule settings={settings} scope={scope} />
-        ) : undefined
-      }
     >
       <QueryView
         query={query}
@@ -185,6 +181,11 @@ export function AutoPauseSection(scope: Scope) {
                   {ruleSummary(settings)}
                   {canUpdate ? null : ' Your role can’t change this rule.'}
                 </>
+              }
+              editor={
+                canUpdate ? (
+                  <WorkflowRule settings={settings} scope={scope} />
+                ) : undefined
               }
               rules={
                 <>
@@ -216,17 +217,24 @@ export function AutoPauseSection(scope: Scope) {
                 Polling trigger that caused the pause
               </Link>
             )}
-            {canManageWorkspace ? null : (
-              <p className="text-sm text-muted-foreground">
-                Workspace default: {String(settings.workspaceThreshold)}{' '}
-                failures in a row. Only workspace {whoCan('workspace:manage')}{' '}
-                can change it.
-              </p>
-            )}
+            <p className="text-sm text-muted-foreground">
+              Workspace default: {String(settings.workspaceThreshold)} failures
+              in a row.{' '}
+              {canManageWorkspace ? (
+                <Link
+                  to="/w/$workspaceId/settings"
+                  params={{ workspaceId: scope.workspace.id }}
+                  className="inline-link"
+                >
+                  Change it in General
+                </Link>
+              ) : (
+                <>Only workspace {whoCan('workspace:manage')} can change it.</>
+              )}
+            </p>
           </>
         )}
       </QueryView>
-      {canManageWorkspace ? <WorkspaceDefault scope={scope} /> : null}
     </SettingRow>
   );
 }

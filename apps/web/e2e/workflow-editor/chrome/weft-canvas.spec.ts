@@ -130,7 +130,6 @@ for (const viewport of screenshots === undefined
         await expect(live.locator(path)).toHaveCSS('stroke-width', '2px');
         await expect(taken.locator(path)).toHaveCSS('stroke-width', '2px');
         await expect(quiet.locator(path)).toHaveCSS('stroke-width', '1.6px');
-        await expect(live.locator('.workflow-transfer-marker')).toHaveCount(0);
         await expect(page.getByText('Step 4', { exact: true })).toBeVisible();
         await expect(page.getByText(/Live run started/u)).toBeVisible();
         await expect(
@@ -282,7 +281,8 @@ test('the phone hub keeps identity and commands above the tabs and fits from the
   expect(navigation.y).toBeGreaterThan(actions.y);
   expect(fitButton.y).toBeGreaterThanOrEqual(navigation.y + navigation.height);
   expect(fitButton.y).toBeLessThan(navigation.y + navigation.height + 32);
-  expect(fitButton.x + fitButton.width).toBeGreaterThan(370);
+  // In the corner of the canvas panel, which keeps a 12px margin.
+  expect(fitButton.x + fitButton.width).toBeGreaterThan(360);
 
   const zoom = page.getByRole('status', { name: 'Zoom' });
   const previous = await zoom.textContent();

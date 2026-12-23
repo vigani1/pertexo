@@ -83,9 +83,7 @@ test('saved input cases run as a serial suite with reports, pins and advisory pu
       cases.getByRole('button', { name: `Edit ${entry.name}`, exact: true }),
     ).toBeVisible();
   }
-  await cases
-    .getByRole('button', { name: 'Close input cases', exact: true })
-    .click();
+  await cases.getByRole('button', { name: 'Close', exact: true }).click();
   const csrf = await readCsrfToken(page, {
     missingMessage: 'Owned CSRF cookie missing',
   });

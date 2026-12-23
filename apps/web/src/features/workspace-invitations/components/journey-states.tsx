@@ -1,7 +1,6 @@
 import type { InvitationAcceptanceJourney } from '@pertexo/contracts';
 import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import { StatusMark } from '@/components/patterns/status/status-mark';
 import {
   AuthLensDescription,
   AuthLensTitle,
@@ -182,11 +181,6 @@ export function DeadEndJourney({
   const copy = DEAD_END_COPY[state];
   return (
     <>
-      <StatusMark
-        display="mark"
-        tone={state === 'expired' ? 'timeout' : 'canceled'}
-        className="mb-4 size-6"
-      />
       <JourneyTitle>{copy.title}</JourneyTitle>
       <AuthLensDescription>
         {copy.sentence} Ask an admin for a new invitation.

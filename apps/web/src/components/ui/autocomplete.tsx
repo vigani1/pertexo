@@ -14,7 +14,7 @@ export function AutocompleteInput({
     <AutocompletePrimitive.Input
       data-slot="autocomplete-input"
       className={cn(
-        'recessed-control h-9 max-sm:min-h-[var(--control-min-size,2.75rem)] w-full min-w-0 rounded-md border px-3 py-2 text-base md:text-sm',
+        'recessed-control h-8.5 max-sm:min-h-[var(--control-min-size,2.75rem)] w-full pointer-coarse:min-h-10 min-w-0 rounded-md border px-3 py-1.5 text-base md:text-sm',
         className,
       )}
       {...props}

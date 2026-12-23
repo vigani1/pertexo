@@ -33,12 +33,25 @@ export function CardHeading({
   step,
   title,
   type,
-}: Readonly<{ step: StepPresentation; title: string; type: string }>) {
+  titleLines = 2,
+}: Readonly<{
+  step: StepPresentation;
+  title: string;
+  type: string;
+  /** One line where the card's height is fixed. */
+  titleLines?: 1 | 2;
+}>) {
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-start gap-3">
       <StepTile step={step} size="lg" />
       <div className="min-w-0">
-        <h2 className="truncate text-base leading-tight font-semibold">
+        <h2
+          title={title}
+          className={cn(
+            'text-base leading-tight font-semibold wrap-anywhere',
+            titleLines > 1 ? 'line-clamp-2' : 'line-clamp-1',
+          )}
+        >
           {title}
         </h2>
         <p className="mt-0.5 truncate text-label text-subtle-foreground">
@@ -264,7 +277,9 @@ export function PortRows({
           <li key={port} className="relative flex min-w-0 items-center">
             <Mark tone={timedOut ? 'warning' : 'neutral'}>
               {timedOut ? <TimedOutGlyph className="size-3.5" /> : null}
-              {portLinkLabel(port, side, links[port], labels?.[port])}
+              <span className="truncate">
+                {portLinkLabel(port, side, links[port], labels?.[port])}
+              </span>
             </Mark>
             <Handle
               id={port}

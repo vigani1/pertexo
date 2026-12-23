@@ -136,7 +136,7 @@ export function DiscussionComment({
           confirm: {
             label: 'Delete comment',
             type: 'submit',
-            variant: 'primary',
+            variant: 'destructive',
             pending: command.pending,
             pendingLabel: 'Delete comment',
             disabled:
@@ -193,7 +193,7 @@ function CommentEditActions({
   onDelete,
 }: Readonly<{ onEdit: () => void; onDelete: () => void }>) {
   return (
-    <div className="flex gap-2">
+    <div className="-ml-2.5 flex gap-1">
       <Button type="button" size="sm" variant="ghost" onClick={onEdit}>
         Edit comment
       </Button>

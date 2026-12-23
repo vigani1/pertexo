@@ -4,7 +4,7 @@ import {
 } from '@/components/patterns/status/status-mark';
 import type { RunStatistics } from '../data/statistics.queries';
 import { FORMAT_LOCALE } from '@/lib/format/locale';
-import { formatClock, formatDateTime } from '@/lib/format/time';
+import { formatDateTime, formatShortTime } from '@/lib/format/time';
 import type { ReactNode } from 'react';
 
 /**
@@ -50,7 +50,7 @@ export function RunCountSnapshot({
       <span className="text-subtle-foreground">
         as of{' '}
         <time dateTime={asOf} title={formatDateTime(asOf)}>
-          {formatClock(asOf)}
+          {formatShortTime(asOf)}
         </time>
       </span>
     </>

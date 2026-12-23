@@ -46,7 +46,7 @@ it('shows the same server counts in the day strip and calendar before loading mo
   expect(day).toHaveTextContent('48');
   await userEvent
     .setup()
-    .click(screen.getByRole('button', { name: 'When: Pick dates' }));
+    .click(screen.getByRole('button', { name: 'When: Any time' }));
   const calendar = await screen.findByRole('grid');
   expect(screen.getByRole('button', { name: 'Yesterday' })).toBeVisible();
   expect(

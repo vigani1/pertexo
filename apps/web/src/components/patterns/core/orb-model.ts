@@ -11,7 +11,7 @@ type Motion = Readonly<{
 
 const MOTION: Record<CoreOrbState, Motion> = {
   live: { speed: 1, amplitude: 1, loosen: false, glow: 1 },
-  idle: { speed: 0.6, amplitude: 0.4, loosen: false, glow: 1.32 },
+  idle: { speed: 0.6, amplitude: 0.4, loosen: false, glow: 1.15 },
   waiting: { speed: 0.45, amplitude: 0.55, loosen: false, glow: 1.3 },
   failed: { speed: 0.35, amplitude: 0.7, loosen: true, glow: 1.55 },
   succeeded: { speed: 0.5, amplitude: 0.45, loosen: false, glow: 1.25 },
@@ -70,8 +70,9 @@ export const PARTICLE_TUNING = {
 export const SPRITE_STOPS = {
   light: [
     [0, 1],
-    [0.18, 0.8],
-    [0.45, 0.23],
+    [0.22, 0.85],
+    [0.44, 0.14],
+    [0.75, 0.025],
     [1, 0],
   ],
   ink: [

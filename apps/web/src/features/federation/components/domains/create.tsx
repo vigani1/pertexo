@@ -1,5 +1,7 @@
 import { useId } from 'react';
 import { federationDomainNameSchema } from '@pertexo/contracts';
+import { RowList } from '@/components/patterns/lists/row';
+import { SettingActions, SettingRow } from '@/components/patterns/settings/row';
 import { LabelledField } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { ProgressButton } from '@/components/ui/progress-button';
@@ -27,49 +29,53 @@ export function CreateDomain({
   });
   const locked = !editable || command.pending || command.uncertain;
   return (
-    <form
-      noValidate
-      className="max-w-xl space-y-4"
-      onSubmit={(event) => {
-        event.preventDefault();
-        const values = fields.validate();
-        if (values !== undefined && !locked)
-          void command.send({
-            kind: 'createDomain',
-            input: {
-              domain: federationDomainNameSchema.parse(values.domain),
-              expectedRevision: revision,
-            },
-          });
-      }}
-    >
-      <LabelledField
-        id={id}
-        label="Add domain"
-        {...fields.field('domain')}
+    <RowList>
+      <SettingRow
+        title="Add a domain"
         description="Prove each exact domain with DNS. A parent domain does not claim its subdomains."
       >
-        {(control) => (
-          <Input
-            {...control}
-            {...fields.control('domain')}
-            placeholder="example.com"
-            autoCapitalize="none"
-            autoCorrect="off"
-            disabled={locked}
-          />
-        )}
-      </LabelledField>
-      <ProgressButton
-        type="submit"
-        variant="outline"
-        pending={command.pending}
-        pendingLabel="Creating challenge…"
-        disabled={locked}
-      >
-        Create DNS challenge
-      </ProgressButton>
-      <CommandFeedback command={command} />
-    </form>
+        <form
+          noValidate
+          className="flex flex-col gap-4"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const values = fields.validate();
+            if (values !== undefined && !locked)
+              void command.send({
+                kind: 'createDomain',
+                input: {
+                  domain: federationDomainNameSchema.parse(values.domain),
+                  expectedRevision: revision,
+                },
+              });
+          }}
+        >
+          <LabelledField id={id} label="Domain" {...fields.field('domain')}>
+            {(control) => (
+              <Input
+                {...control}
+                {...fields.control('domain')}
+                placeholder="example.com"
+                autoCapitalize="none"
+                autoCorrect="off"
+                disabled={locked}
+              />
+            )}
+          </LabelledField>
+          <SettingActions>
+            <ProgressButton
+              type="submit"
+              variant="outline"
+              pending={command.pending}
+              pendingLabel="Creating challenge…"
+              disabled={locked}
+            >
+              Create DNS challenge
+            </ProgressButton>
+          </SettingActions>
+          <CommandFeedback command={command} />
+        </form>
+      </SettingRow>
+    </RowList>
   );
 }

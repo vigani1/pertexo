@@ -127,7 +127,6 @@ describe('organization reads without a command dialog', () => {
     await event.click(
       await screen.findByRole('option', { name: 'Private folder' }),
     );
-    await event.click(screen.getByRole('button', { name: /^Filters/u }));
     await event.click(screen.getByRole('button', { name: 'My favorites' }));
     expect(current).toEqual({
       view: 'all',
@@ -146,14 +145,6 @@ describe('organization reads without a command dialog', () => {
     expect(current.query).toBeUndefined();
     expect(current.tagId).toBe(tagId);
     expect(current.folderId).toBe(folderId);
-    if (
-      screen
-        .getByRole('button', { name: /^Filters/u })
-        .getAttribute('aria-expanded') !== 'true'
-    )
-      await event.click(screen.getByRole('button', { name: /^Filters/u }));
-    await event.click(screen.getByRole('button', { name: 'Clear filters' }));
-    expect(current).toEqual({ sort: 'created', create: true });
   });
   it.each([401, 403, 404])(
     'forgets all organization siblings on %s without touching legacy/F06/other scopes',
@@ -176,14 +167,6 @@ describe('organization reads without a command dialog', () => {
       for (const key of preserved)
         expect(client.getQueryData(key)).toEqual({ snapshot: 'untouched' });
       expect(getWorkflowOrganizationPage).toHaveBeenCalledTimes(2);
-      if (
-        screen
-          .getByRole('button', { name: /^Filters/u })
-          .getAttribute('aria-expanded') !== 'true'
-      )
-        await userEvent.click(
-          screen.getByRole('button', { name: /^Filters/u }),
-        );
       expect(
         screen.getByRole('combobox', { name: 'Filter by tag' }),
       ).toBeDisabled();

@@ -1,4 +1,17 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+import { PlusIcon } from 'lucide-react';
+import {
+  PageHeader,
+  PageHeaderActions,
+  PageHeaderDescription,
+  PageHeaderTitle,
+} from '@/components/patterns/page-header';
 import { useBlocker } from '@tanstack/react-router';
 import {
   Sheet,
@@ -45,43 +58,55 @@ function WorkflowCommentsSession(props: PageProps) {
   const guard = useCommentDraftGuard();
   return (
     <>
-      <div className="mx-auto max-w-3xl space-y-6">
-        <div>
-          <h2 className="font-display text-3xl">Comments</h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Talk about the workflow or one step. Mention someone to bring them
-            in.
-          </p>
-        </div>
+      <div className="flex flex-col gap-6">
         {search.thread === undefined ? (
           <ThreadOverview {...props} onDraftChange={guard.onDraftChange} />
         ) : (
-          <WorkflowDiscussion
-            key={search.thread}
-            scope={scope}
-            onDraftChange={guard.onDraftChange}
-            onReveal={(comment) => {
-              onNavigate({ thread: search.thread, comment });
-            }}
-            paused={props.paused}
-            threadId={search.thread}
-            anchor={search.comment}
-            steps={steps}
-            onClose={() => {
-              onNavigate(
-                search.step === undefined ? {} : { step: search.step },
-              );
-            }}
-            onLatest={() => {
-              onNavigate({ thread: search.thread });
-            }}
-          />
+          <>
+            <CommentsHeader />
+            <WorkflowDiscussion
+              key={search.thread}
+              scope={scope}
+              onDraftChange={guard.onDraftChange}
+              onReveal={(comment) => {
+                onNavigate({ thread: search.thread, comment });
+              }}
+              paused={props.paused}
+              threadId={search.thread}
+              anchor={search.comment}
+              steps={steps}
+              onClose={() => {
+                onNavigate(
+                  search.step === undefined ? {} : { step: search.step },
+                );
+              }}
+              onLatest={() => {
+                onNavigate({ thread: search.thread });
+              }}
+            />
+          </>
         )}
       </div>
       <CommentLeaveDialog guard={guard} />
     </>
   );
 }
+function CommentsHeader({ action }: Readonly<{ action?: ReactNode }>) {
+  return (
+    <PageHeader>
+      <div className="min-w-0">
+        <PageHeaderTitle size="section">Comments</PageHeaderTitle>
+        <PageHeaderDescription>
+          Talk about the workflow or one step. Mention someone to bring them in.
+        </PageHeaderDescription>
+      </div>
+      {action === undefined ? null : (
+        <PageHeaderActions>{action}</PageHeaderActions>
+      )}
+    </PageHeader>
+  );
+}
+
 function ThreadOverview({
   scope,
   onDraftChange,
@@ -100,16 +125,23 @@ function ThreadOverview({
       : { status, scope: 'step' as const, stepId: search.step };
   return (
     <>
+      <CommentsHeader
+        action={
+          paused ? undefined : (
+            <Button
+              variant="primary"
+              disabled={creating}
+              onClick={() => {
+                setCreating(true);
+              }}
+            >
+              <PlusIcon aria-hidden="true" data-icon="inline-start" />
+              New discussion
+            </Button>
+          )
+        }
+      />
       <div className="flex flex-wrap items-center gap-3">
-        {creating || paused ? null : (
-          <Button
-            onClick={() => {
-              setCreating(true);
-            }}
-          >
-            New discussion
-          </Button>
-        )}
         <ToggleGroup
           aria-label="Discussion status"
           value={[status]}
@@ -246,7 +278,7 @@ function CommentLeaveDialog({
         if (!open && guard.blocker.status === 'blocked') guard.blocker.reset();
       }}
     >
-      <SheetContent closeLabel="Dismiss drawer">
+      <SheetContent>
         <SheetHeader>
           <SheetTitle>
             {guard.unresolved

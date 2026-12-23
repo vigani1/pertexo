@@ -11,6 +11,7 @@ export {
   runLoomQueryOptions,
   runDaysQueryOptions,
   runStatisticsQueryOptions,
+  type LoomWindowRuns,
   type RunStatistics,
 } from './data/statistics.queries';
 export {

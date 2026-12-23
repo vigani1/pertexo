@@ -11,7 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Wordmark } from '@/features/auth/auth-routing.public';
+import { Wordmark } from '@/components/patterns/wordmark';
 import { RingMonogram } from '../shell/workspace-mark';
 
 /** The picker's header: the wordmark and the account menu. */
@@ -26,7 +26,7 @@ export function WorkspacePickerHeader({
 }>) {
   return (
     <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-4 pt-6 sm:px-8">
-      <Wordmark className="text-wordmark" />
+      <Wordmark size="header" />
       <DropdownMenu>
         <DropdownMenuTrigger
           aria-label={`Account menu for ${user.displayName}`}

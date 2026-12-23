@@ -1,3 +1,4 @@
+import { fillJsonValue } from '../../e2e/workflow-editor/actions';
 import { expect, type Page, type Route } from '@playwright/test';
 import {
   strongEtagSchema,
@@ -150,9 +151,7 @@ export async function verifyEditorConflictAndImmutableRun(
     await literalRow
       .getByRole('button', { name: /^literalProof from/u })
       .click();
-    await literalRow
-      .getByLabel('JSON value', { exact: true })
-      .fill('"unpublished-after-run"');
+    await fillJsonValue(literalRow, '"unpublished-after-run"');
     await page.keyboard.press('Tab');
     await expect
       .poll(

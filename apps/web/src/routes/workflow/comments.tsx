@@ -40,6 +40,7 @@ export function WorkflowCommentsRoute() {
             to: '/w/$workspaceId/workflows/$workflowId/comments',
             params: { workspaceId: workspace.id, workflowId },
             search: next,
+            resetScroll: false,
           })
         }
       />

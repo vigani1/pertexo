@@ -32,7 +32,7 @@ Use this checklist to exercise those conventions on real screens.
 
 | Pattern | What to exercise | Owner |
 | --- | --- | --- |
-| Drawer | Open from keyboard and pointer. Use a labelled header, independently scrolling content, and a common footer for actions. Cancel comes before the main action. Escape returns focus. Closing preserves the parent page's scroll and selection. Check nested overlays separately. | `Sheet` and its slots |
+| Drawer and form window | Forms open as centred windows; a side sheet is for reading one item beside its list. Open from keyboard and pointer. Use a labelled header, independently scrolling content, and a common footer for actions. Cancel comes before the main action. Escape returns focus. Closing preserves the parent page's scroll and selection. Check nested overlays separately. | `Sheet` and its slots |
 | Confirmation | Describe the consequence and name the final action. Keep controls visible, even on short or narrow viewports. Focus the safe choice for destructive actions. | `ConfirmDialog`, `DialogFooter` |
 | List and detail | Hover beside a selected row, tab to a contained action, open a detail, return to the list, and inspect a long title. The surface is rounded with space between highlighted neighbors. Dividers belong between rows. | `RowList`, `Row`, `DetailRowControl`, `ListDetail` |
 | Data grid | Read the column labels and row on wide and narrow layouts. Test filter, sort, paging, and editable versus read-only states. An editable data grid keeps table semantics. | Data Tables rows and shared form controls |
@@ -95,6 +95,29 @@ simulated running, queued and failed histories.
 | W12 | Shared lists separate highlighted neighbors. Drawer body scrolls independently, including legacy account, settings, data and editor consumers. Active navigation uses semantic tokens. | Data Tables regressions for focus, stable layout and short screens; Chromium layout matrix at six widths; targeted checks for migrated drawer actions. Firefox and WebKit smoke both passed. | Native mobile devices and manual assistive technology beyond the automated keyboard and screen-reader cases. |
 | W13 | Non-note findings include missing page headings on invalid forms and publication review, and a misleading unsubscribe confirmation on an unavailable link. | Direct live and mocked routes, invitation and review component suites, and unsubscribe regression failed before the fix and passed afterward. | Extend live checks for valid invitation, member/public form, review decisions and unsubscribe. |
 
+### Second pass, 23 December 2026
+
+The owner asked for every page to be used and questioned again, including
+decisions from the first pass. Pages were opened at 1440 and 1920 px and on a
+phone, in light and dark, and compared side by side.
+
+| ID | Observed issue and change | Evidence | Open |
+| --- | --- | --- | --- |
+| W14 | Dead ends (missing page, run or workflow, lost access, offline, finished links) each had their own look, with a decorative line and a code. They share `MissingState` or `FullScreen`: the Core, one sentence and buttons that lead somewhere. | Every state opened in both themes; shell test for home and search. | |
+| W15 | Settings forms filled two thirds of the page or less. `SettingRow` puts the words left and the fields right across the full width, and `SettingActions` ends the form at the right edge. | All settings pages at 1440 and 1920 px and on a phone. | |
+| W16 | Short forms opened as full-height side sheets. They are centred windows with Cancel first. | New workflow, New table, connection, import, organize and replay opened on desktop and phone. | |
+| W17 | The Inbox opened on empty Approvals while its badge counted unread notices. It opens on notices when only they wait. Filters keep one place on every tab. | Route test for the three cases. | |
+| W18 | Runs hid filters behind History options and repeated its dates in presets and a calendar. Filters are one row, and Explain sits beside Retry and Replay. | Filter, history and run detail browser cases. | |
+| W19 | The canvas shifted between hub tabs, its header cut text and moving marks ran over the diagram. The bar keeps one height, the surface below it is one rounded panel, and nothing moves unless work is live. | Editor and hub browser cases; editor opened in both themes. | |
+| W20 | Behaviour that misled: "1024 MB", a version number promised before the first check, a waiting step timed by its last second, a deleted table read again, archived workflows suggested in search. | A test for each, seen failing without its fix. | |
+| W21 | At 1280px Publish covered the ⋯ button, and its label was cut whenever it said more than “Publish”. The label has a short form that fits its one width. | Header browser tests check that no command covers or cuts another at ten widths. | |
+| W22 | The workflow header was taller on Build than on the other tabs on phones and tablets, so the panel jumped. Every width uses one grid. | A browser test compares the bar's height across the five tabs at four widths. | |
+| W23 | On a phone the approval buttons covered the comment field, a decided request still said when it was due, and Settings showed a bare “…” as its path. | Approval opened, commented on and approved on a phone; breadcrumb and answered-request unit tests. | |
+| W24 | A failed read of the pause state hid behind the header on workflow tabs. It floats over the bottom of the page and takes no room. | Browser test presses its Retry on the Runs tab at 1280px and 375px. | |
+| W25 | Text fields were 4px taller than the choices and buttons beside them. All controls share one height. | Heights measured on eleven pages; browser test on workflow settings. | |
+| W26 | The draft row in Versions read “candidate v2 · 0 unpublished changes”. It says “becomes v2” when there is something to publish and “Nothing to publish” when there isn't. | Unit test for both cases. | |
+| W27 | Workflows showed five rows and a “Show more” on a page that is only that list. It lists every loaded workflow, as Runs does, with one Load more. | Unit test seen failing before the change; list browser cases; page opened on desktop and phone. | |
+
 ## Route and state evidence
 
 The [live workflow and node audit](weft-workflow-node-audit.md) records the
@@ -122,6 +145,60 @@ within the viewport.
 The Runs date control stayed 176 px wide when empty and when showing ranges
 within a month, across months and across years. The compact labels kept the
 year where needed.
+
+### Filter and layout consistency
+
+- Compare the gaps between the heading, controls and results on list pages
+  using the shared list-page spacing. Audit, Data Tables, Connections, Inbox,
+  Requests, Runs and Workflows use the same 24 px spacing for these sections.
+  [Carbon spacing guidance](https://carbondesignsystem.com/elements/spacing/overview/)
+- Use the shared filter row for equivalent inline controls. A selected value
+  stays readable on its control, and a filter inside a closed panel has a
+  removable chip. Check keyboard focus after applying and clearing a filter,
+  and keep the drawer's Apply action for a filter composed of multiple fields.
+  [Applied filters](https://baymard.com/blog/how-to-design-applied-filters)
+- Hold a filter or sort response while measuring the rendered page. Data
+  Tables and Audit retain the last readable results in the same scope while
+  the next read is pending. Data Tables pauses editing, deletion and paging
+  until the displayed rows match the selected query again. Check the loading,
+  populated and empty states in both themes. On Workflows, the count occupies
+  one line in all three states so it cannot move the filter controls.
+- Refresh Overview with the updated failure sample delayed. Needs you keeps
+  its previous sample while the new one is loading so the timeline stays in
+  place.
+- Hold the unread notices response. The previous list stays in place, and
+  the previous notice actions wait until the filter finishes.
+- Measure the same step before opening an editor sheet, while it is open, and
+  after closing it. Phone and tablet sheets leave the graph in place. The
+  framing area still accounts for persistent desktop side panels.
+- Keep request filters in one full-width row below the Inbox views so switching
+  between Approvals and Requests does not move them between header columns.
+- Keep connection actions beside the connection state, before usage and detail
+  facts, and use the same light surface for the connection-test thread in both
+  themes.
+- The workflow tab layout owns the rounded surface and spacing below the hub
+  bar. The loading and ready routes render into the same layout.
+- Center the workflow tabs on the full header, including on Build. Chromium
+  checks the link group's midpoint on Build, Runs, Triggers, Versions and
+  Settings at 390, 768, 1280 and 1536 px. On narrower phones the tab row can
+  scroll when the links need more room.
+
+The seeded Chromium pass sampled 51 screens and states across 78 loads and 44
+interactions with desktop, phone and tablet viewports. Follow-up measurements
+held the Data Tables sort response at a constant grid height of 2,075 px and
+found zero displacement on Overview refresh. The Workflows sort regression
+reproduced a 4 px movement before the count line was fixed.
+
+The cross-app transition pass found two shared causes for the flicker. Same-
+workspace URL changes could present the route pending screen while the scope
+guard rechecked the session, and uncached list keys could replace their result
+subtree with a first-read skeleton. Workspace pages now keep the settled shell
+mounted while same-page loaders finish. Workflow lists, approval queues and
+usage trends retain their prior scoped results while the next response loads.
+Connections prefetches the selected detail before its URL state commits.
+
+The retained-result rule stays opt-in and scope-bound. It does not carry data
+across users, workspaces, resources or access-denial responses.
 
 Additional scenario evidence is available in the corresponding suites.
 
@@ -168,3 +245,11 @@ Additional scenario evidence is available in the corresponding suites.
 - The supported browser combinations were exercised on Windows. A Linux
   container runs the repository checks with the same checkout diff. Native
   macOS or mobile devices and production provider accounts were unavailable.
+- After findings W14 to W26, the complete mocked Chromium run reported 1,488
+  passes, 20 skips and no failures. The web unit run on Windows reported 2,813
+  passes across 500 files; its four failures compare source paths and differ
+  only in the path separator. Lint, typecheck, formatting, the unused-code
+  check and the folder, naming and import checks passed. The contract drift
+  check, the inline-closure check and the lane tests cannot run on Windows, so
+  the Linux repository check has not been repeated on this diff. The updated
+  live specs have not been run.

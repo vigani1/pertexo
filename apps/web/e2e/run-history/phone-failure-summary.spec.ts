@@ -43,19 +43,10 @@ for (const width of [375, 1280])
           route.fulfill({ json: { [kind]: { kind: 'none' } } }),
         );
       await page.goto(`/w/${workspaceId}/runs/${firstRunId}`);
-      if (width === 375)
-        await expect(
-          page
-            .getByRole('region', { name: 'Why calculate failed' })
-            .getByText(summary),
-        ).toBeVisible();
-      else {
-        await page
-          .getByRole('button', { name: /calculate:/u })
-          .first()
-          .click();
-        await expect(
-          page.getByLabel('Step details').getByText(summary),
-        ).toBeVisible();
-      }
+      // At every width the reason leads the page, without opening the step.
+      await expect(
+        page
+          .getByRole('region', { name: 'Why calculate failed' })
+          .getByText(summary),
+      ).toBeVisible();
     });

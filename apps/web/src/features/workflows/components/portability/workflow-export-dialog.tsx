@@ -88,11 +88,7 @@ function WorkflowExportSession({
         if (!open) onClose();
       }}
     >
-      <SheetContent
-        closeLabel="Dismiss drawer"
-        finalFocus={finalFocus}
-        className="sm:max-w-3xl"
-      >
+      <SheetContent finalFocus={finalFocus} width="wide">
         <SheetHeader>
           <SheetTitle>Export workflow</SheetTitle>
           <SheetDescription>

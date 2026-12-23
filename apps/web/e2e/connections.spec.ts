@@ -274,7 +274,7 @@ test('recovers run-rejected health, pages published usage, rotates to unknown an
     page.getByText('Replaced the bot token for Incident Slack'),
   ).toBeVisible();
   await expect(page.getByText(nextToken)).toHaveCount(0);
-  await expect(lens.getByText('Unknown', { exact: true })).toBeVisible();
+  await expect(lens.getByText('Not verified', { exact: true })).toBeVisible();
   await lens.getByRole('button', { name: 'Revoke' }).click();
   await page.getByRole('button', { name: 'Revoke connection' }).click();
   await expect(page.getByText('Revoked Incident Slack')).toBeVisible();

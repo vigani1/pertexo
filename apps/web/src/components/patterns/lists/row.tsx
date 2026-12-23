@@ -16,7 +16,8 @@ const rowVariants = cva('row-divider rounded-lg', {
       hover: 'hover:bg-select focus-within:bg-select',
     },
     selected: {
-      true: 'bg-select-raised',
+      // A narrow screen showing only the list has no open item to point at.
+      true: 'bg-select-raised max-[56.25rem]:group-data-[showing=list]/list-pane:bg-transparent',
       false: '',
     },
     frame: {

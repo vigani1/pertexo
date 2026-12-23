@@ -13,6 +13,8 @@ export const inboxKeys = {
     ['identity', userId, 'workspace', workspaceId, 'inbox'] as const,
   summary: (userId: string, workspaceId: string) =>
     [...inboxKeys.scope(userId, workspaceId), 'summary'] as const,
+  threadScope: (userId: string, workspaceId: string) =>
+    [...inboxKeys.scope(userId, workspaceId), 'threads'] as const,
   threads: (
     userId: string,
     workspaceId: string,
@@ -20,8 +22,7 @@ export const inboxKeys = {
     noticeKind?: WorkspaceNoticeKind,
   ) =>
     [
-      ...inboxKeys.scope(userId, workspaceId),
-      'threads',
+      ...inboxKeys.threadScope(userId, workspaceId),
       filter,
       noticeKind ?? 'all',
     ] as const,

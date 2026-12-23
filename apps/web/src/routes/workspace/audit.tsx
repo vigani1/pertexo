@@ -18,6 +18,7 @@ export function AuditRoute() {
           to: '/w/$workspaceId/settings/audit',
           params: { workspaceId: workspace.id },
           search,
+          resetScroll: false,
         });
       }}
     />

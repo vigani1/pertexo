@@ -21,6 +21,7 @@ export function WorkflowListRoute() {
           to: '/w/$workspaceId/workflows',
           params: { workspaceId: workspace.id },
           search: next,
+          resetScroll: false,
           // Opening the lens is a step Back can undo; filters just replace.
           replace: replacesCurrentSearch,
         });

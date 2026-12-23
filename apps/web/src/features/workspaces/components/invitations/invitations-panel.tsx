@@ -1,3 +1,4 @@
+import { MailIcon } from 'lucide-react';
 import type {
   WorkspaceInvitation,
   WorkspaceInvitationsResponse,
@@ -16,6 +17,7 @@ import { SkeletonRows } from '@/components/patterns/states/loading';
 import {
   Empty,
   EmptyDescription,
+  EmptyMedia,
   EmptyTitle,
 } from '@/components/patterns/states/empty';
 import { useNotifications } from '@/components/ui/use-notifications';
@@ -77,6 +79,9 @@ export function InvitationsPanel({
         {(data) =>
           invitations.length === 0 ? (
             <Empty>
+              <EmptyMedia>
+                <MailIcon aria-hidden="true" />
+              </EmptyMedia>
               <EmptyTitle>No invitations yet</EmptyTitle>
               {/* Invite people sits in the page header already. */}
               <EmptyDescription>

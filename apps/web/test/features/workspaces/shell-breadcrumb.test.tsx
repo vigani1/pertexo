@@ -57,6 +57,25 @@ describe('the shell breadcrumb', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('leaves the trail out where a settings page already names its section', () => {
+    render(
+      <ShellBreadcrumb
+        root={<button type="button">Northwind Ops</button>}
+        crumbs={[
+          { key: 'settings', label: <a href="/settings">Settings</a> },
+          { key: 'Alerts', label: 'Alerts' },
+        ]}
+      />,
+    );
+    // No “…” that would lead back to the page on screen.
+    expect(screen.queryByRole('button', { name: /of the path/u })).toBeNull();
+    // A screen reader still hears which page this is.
+    expect(screen.getByText('Alerts').closest('li')).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  });
+
   it('has nothing to fold with one step after the workspace', () => {
     render(
       <ShellBreadcrumb

@@ -152,7 +152,7 @@ test('selects a published error workflow, starts it with safe data, and follows 
     exact: true,
   });
   const picker = section.getByRole('combobox', {
-    name: 'When this workflow fails, run …',
+    name: 'When this workflow fails, run',
   });
   await picker.click();
   await page

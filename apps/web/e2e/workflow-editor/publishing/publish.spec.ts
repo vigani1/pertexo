@@ -2,7 +2,7 @@ import { deferred } from '../../../test/support/fixtures/workflow-editor';
 import { temporaryTestPath } from '../../../test/support/temporary-test-path';
 import { expect, test } from '../../support/fixtures';
 
-import { addStep, openWorkflowMenu } from '../actions';
+import { addStep, issuesControl } from '../actions';
 import {
   addCsrfCookie,
   editorUrl,
@@ -62,10 +62,7 @@ for (const width of [375, 1280]) {
       ).toBeDisabled();
       // The chip opens the issues lens at the bottom of the editor, over the
       // canvas, instead of a popover under the command bar.
-      await openWorkflowMenu(page);
-      const emptyIssues = page.getByRole('menuitem', {
-        name: 'Add a step to start',
-      });
+      const emptyIssues = await issuesControl(page, 'No steps yet');
       await expect(emptyIssues).toBeVisible();
       await emptyIssues.click();
       const issues = page.getByRole('region', { name: 'Issues' });
@@ -204,7 +201,7 @@ for (const width of [375, 1280]) {
   }
 }
 
-test('animates active execution flow and disables the marker for reduced motion', async ({
+test('marks the route a run is taking in the still diagram', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -298,10 +295,7 @@ test('animates active execution flow and disables the marker for reduced motion'
   await page.goto(`/w/${workspaceId}/runs/${runId}`);
   await page.getByRole('tab', { name: 'Diagram' }).click();
   await expect(page.locator('.react-flow__node')).toHaveCount(2);
-  const marker = page.locator('.workflow-transfer-marker');
-  await expect(marker).toBeVisible();
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect(marker).toBeHidden();
+  // The diagram stays still: the running route is brighter, nothing travels.
   await expect(
     page.getByLabel(/live route/u).locator('.react-flow__edge-path'),
   ).toHaveCSS('stroke-width', '2px');

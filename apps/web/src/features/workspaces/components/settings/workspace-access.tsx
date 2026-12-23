@@ -14,9 +14,10 @@ export function WorkspaceAccess({
         <Link
           to="/w/$workspaceId/team"
           params={{ workspaceId: workspace.id }}
-          className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+          search={{ roles: true }}
+          className={buttonVariants({ variant: 'outline' })}
         >
-          Compare roles on Team
+          Compare roles
         </Link>
       ) : (
         <p className="max-w-48 text-meta text-subtle-foreground">

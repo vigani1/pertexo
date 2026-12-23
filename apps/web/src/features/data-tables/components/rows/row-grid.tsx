@@ -17,6 +17,8 @@ import { cn } from '@/lib/class-names';
 import { tableCellText } from '../../model/values';
 import { COLUMN_TYPES } from '../../model/column-types';
 
+const recordsDivider = 'border-b border-border last:border-0';
+
 /**
  * A cell in its type's voice: numbers and dates in mono, true and false as
  * marks, JSON as compact code, an empty cell as a faint dash.
@@ -58,7 +60,10 @@ function TableCell({
       </code>
     );
   return (
-    <div className="line-clamp-4 break-words whitespace-pre-wrap">{text}</div>
+    // As wide as its words up to a limit, so a short name stays on one line.
+    <div className="line-clamp-4 w-max max-w-64 break-words whitespace-pre-wrap @max-2xl/records:w-auto @max-2xl/records:max-w-none">
+      {text}
+    </div>
   );
 }
 
@@ -66,6 +71,7 @@ export function RowsGrid({
   table,
   page,
   pending,
+  updating = false,
   filtered,
   editable,
   locked,
@@ -75,6 +81,7 @@ export function RowsGrid({
   table: DataTableDefinition;
   page: DataTableResult | undefined;
   pending: boolean;
+  updating?: boolean;
   filtered: boolean;
   editable: boolean;
   locked: boolean;
@@ -83,10 +90,13 @@ export function RowsGrid({
 }>) {
   return (
     <div className="@container/records relative max-w-full overflow-x-auto">
-      <table className="w-full text-left text-sm @max-2xl/records:block">
+      <table
+        aria-busy={pending || updating}
+        className="w-full text-left text-sm @max-2xl/records:block"
+      >
         <caption className="sr-only">{table.name} rows</caption>
         <thead className="bg-select @max-2xl/records:sr-only">
-          <tr className="border-b border-surface-ink/8">
+          <tr className="border-b border-border">
             {table.columns.map((column) => {
               const look = COLUMN_TYPES[column.type];
               const Icon =
@@ -108,7 +118,7 @@ export function RowsGrid({
                     <span className="font-mono text-foreground/90">
                       {column.name}
                     </span>
-                    <span className="sr-only">, {column.type}</span>
+                    <span className="sr-only">, {look.label}</span>
                   </span>
                 </th>
               );
@@ -126,7 +136,7 @@ export function RowsGrid({
                 <tr
                   key={`loading-${String(index)}`}
                   aria-hidden="true"
-                  className="border-b border-surface-ink/5 last:border-0"
+                  className={recordsDivider}
                 >
                   <td
                     colSpan={table.columns.length + (editable ? 1 : 0)}
@@ -152,7 +162,9 @@ export function RowsGrid({
       </table>
       {page?.rows.length === 0 ? (
         <p className="px-4 py-8 text-center text-sm text-muted-foreground">
-          {emptyRowsText(table, filtered, editable)}
+          {updating
+            ? 'Waiting for the new results.'
+            : emptyRowsText(table, filtered, editable)}
         </p>
       ) : null}
     </div>
@@ -175,12 +187,17 @@ function DataRow({
   onDelete: (row: DataTableRow) => void;
 }>) {
   return (
-    <tr className="group/row @max-2xl/records:grid border-b border-border transition-colors last:border-0 hover:bg-select-raised focus-within:bg-select-raised motion-reduce:transition-none">
+    <tr
+      className={cn(
+        recordsDivider,
+        'group/row @max-2xl/records:grid transition-colors hover:bg-select-raised focus-within:bg-select-raised motion-reduce:transition-none',
+      )}
+    >
       {table.columns.map((column) => (
         <td
           key={column.name}
           className={cn(
-            'max-w-72 min-w-28 px-4 py-2.5 align-top @max-2xl/records:grid @max-2xl/records:max-w-none @max-2xl/records:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] @max-2xl/records:gap-3 @max-2xl/records:py-1.5 @max-2xl/records:break-words',
+            'px-4 py-2.5 align-top @max-2xl/records:grid @max-2xl/records:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] @max-2xl/records:gap-3 @max-2xl/records:py-1.5 @max-2xl/records:break-words',
             column.type === 'number' && 'text-right',
             // A number or a day never breaks across lines.
             (column.type === 'number' || column.type === 'date') &&

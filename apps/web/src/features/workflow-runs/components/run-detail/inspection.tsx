@@ -74,6 +74,7 @@ export function RunStepDetails({
         Choose a step to see what happened in it.
       </p>
     );
+  const tag = stepTag(row, nowMs);
   return (
     <div className="text-sm">
       {/* The step's type under a custom name, and which attempt; nothing
@@ -90,9 +91,12 @@ export function RunStepDetails({
       )}
       <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1">
         <StatusMark tone={row.tone}>{row.statusLabel}</StatusMark>
-        <span className="font-mono text-xs text-subtle-foreground">
-          {stepTag(row, nowMs)}
-        </span>
+        {/* "Waiting" already says it; only a tag that adds something shows. */}
+        {tag.toLowerCase() === row.statusLabel.toLowerCase() ? null : (
+          <span className="font-mono text-xs text-subtle-foreground">
+            {tag}
+          </span>
+        )}
       </div>
       <FindRowsTable binding={row.findRowsTable} scope={scope} />
       <StepHistory
@@ -152,47 +156,50 @@ export function RunStepDetails({
           <StepCodeDiagnostics row={row} scope={scope} />
         </StepDetailsSection>
       ) : null}
-      <Disclosure
-        summary="Details"
-        className="mt-6"
-        appearance={{ size: 'xs' }}
-      >
-        <dl className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-xs">
-          <dt className="text-subtle-foreground">Step ID</dt>
-          <dd className="min-w-0">
-            <CopyButton
-              value={row.nodeId}
-              display={row.nodeId}
-              label="Copy step ID"
-            />
-          </dd>
-          {row.invocationKey === undefined ? null : (
-            <>
-              <dt className="text-subtle-foreground">Invocation</dt>
-              <dd className="min-w-0">
-                <CopyButton
-                  value={row.invocationKey}
-                  display={row.invocationKey}
-                  label="Copy invocation key"
-                />
-              </dd>
-            </>
-          )}
-          {row.nodeRunId === undefined ? null : (
-            <>
-              <dt className="text-subtle-foreground">Step run</dt>
-              <dd className="min-w-0">
-                <CopyButton
-                  value={row.nodeRunId}
-                  display={shortRunId(row.nodeRunId)}
-                  label="Copy step run ID"
-                />
-              </dd>
-            </>
-          )}
-        </dl>
-      </Disclosure>
+      <StepIdentifiers row={row} />
     </div>
+  );
+}
+
+/** The identifiers support asks for, tucked away. */
+function StepIdentifiers({ row }: Readonly<{ row: RunTimelineRow }>) {
+  return (
+    <Disclosure summary="Details" className="mt-6" appearance={{ size: 'xs' }}>
+      <dl className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-xs">
+        <dt className="text-subtle-foreground">Step ID</dt>
+        <dd className="min-w-0">
+          <CopyButton
+            value={row.nodeId}
+            display={row.nodeId}
+            label="Copy step ID"
+          />
+        </dd>
+        {row.invocationKey === undefined ? null : (
+          <>
+            <dt className="text-subtle-foreground">Invocation</dt>
+            <dd className="min-w-0">
+              <CopyButton
+                value={row.invocationKey}
+                display={row.invocationKey}
+                label="Copy invocation key"
+              />
+            </dd>
+          </>
+        )}
+        {row.nodeRunId === undefined ? null : (
+          <>
+            <dt className="text-subtle-foreground">Step run</dt>
+            <dd className="min-w-0">
+              <CopyButton
+                value={row.nodeRunId}
+                display={shortRunId(row.nodeRunId)}
+                label="Copy step run ID"
+              />
+            </dd>
+          </>
+        )}
+      </dl>
+    </Disclosure>
   );
 }
 

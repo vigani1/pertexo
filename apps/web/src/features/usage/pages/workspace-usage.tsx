@@ -7,7 +7,11 @@ import type {
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { USAGE_TREND_PERIOD_DAYS } from '@pertexo/workflow-model';
-import { PageHeader, PageHeaderTitle } from '@/components/patterns/page-header';
+import {
+  PageHeader,
+  PageHeaderDescription,
+  PageHeaderTitle,
+} from '@/components/patterns/page-header';
 import { SettingRow } from '@/components/patterns/settings/row';
 import { Notice } from '@/components/patterns/notices/inline-notice';
 import type { ApiClient } from '@/lib/api/client';
@@ -93,11 +97,11 @@ export function UsagePage({
     canReadRuns && !isReadAccessLost(trends.error) ? trends.data : undefined;
   const asOf = olderOf(capacityData?.asOf, trendData?.asOf);
   return (
-    <div className="flex max-w-190 flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <PageHeader>
-        <div>
+        <div className="min-w-0">
           <PageHeaderTitle>Usage</PageHeaderTitle>
-          <p className="mt-3 text-meta text-subtle-foreground">
+          <PageHeaderDescription>
             What ran in {workspace.name} and how much room is left.
             {asOf === undefined ? null : (
               <>
@@ -107,7 +111,7 @@ export function UsagePage({
                 </span>
               </>
             )}
-          </p>
+          </PageHeaderDescription>
         </div>
       </PageHeader>
       <div className="flex flex-col">

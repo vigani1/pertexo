@@ -27,7 +27,7 @@ export function TestSuiteDialog({ suites }: Readonly<{ suites: TestSuites }>) {
         if (!locked || suites.start.expired) suites.setOpen(value);
       }}
     >
-      <SheetContent closeLabel="Dismiss drawer">
+      <SheetContent>
         <SheetHeader>
           <SheetTitle>
             {evaluation ? 'Evaluate data table' : 'Run all tests'}
@@ -103,6 +103,7 @@ function SuiteStartActions({
       </Button>
       {suites.start.uncertain ? (
         <Button
+          variant="primary"
           disabled={suites.start.pending || suites.start.expired}
           onClick={suites.start.retry}
         >
@@ -119,6 +120,7 @@ function SuiteStartActions({
           </Button>
           {suites.caseSource === 'table' ? null : (
             <Button
+              variant="primary"
               disabled={suiteStartBlocked}
               onClick={() =>
                 void suites.submit({ acknowledgeSideEffects: acknowledged })

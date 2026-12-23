@@ -1,5 +1,11 @@
 import type { ReactNode } from 'react';
-import { ChevronDownIcon, PlayIcon } from 'lucide-react';
+import {
+  ChevronDownIcon,
+  HistoryIcon,
+  ListChecksIcon,
+  PlayIcon,
+  Table2Icon,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
 import {
@@ -72,21 +78,25 @@ function WorkflowTestMenuItems({ tests }: Readonly<{ tests: WorkflowTests }>) {
         disabled={testBusy(tests)}
         onClick={() => void tests.prepare()}
       >
+        <PlayIcon aria-hidden="true" />
         Test workflow
       </DropdownMenuItem>
       <DropdownMenuItem
         disabled={suiteActionsBlocked}
         onClick={() => void tests.suites.prepare()}
       >
+        <ListChecksIcon aria-hidden="true" />
         Run all tests
       </DropdownMenuItem>
       <DropdownMenuItem
         disabled={suiteActionsBlocked}
         onClick={() => void tests.suites.prepare('table')}
       >
+        <Table2Icon aria-hidden="true" />
         Evaluate data table
       </DropdownMenuItem>
       <DropdownMenuItem onClick={tests.showHistory}>
+        <HistoryIcon aria-hidden="true" />
         Test history
       </DropdownMenuItem>
     </>
@@ -117,6 +127,13 @@ export function WorkflowTestActions({
     (tests.preparation.effectfulSteps.length > 0 && !acknowledged);
   return (
     <>
+      <Button
+        variant="ghost"
+        disabled={locked && !tests.start.expired}
+        onClick={onClose}
+      >
+        Close
+      </Button>
       {(tests.preparationError !== undefined ||
         tests.start.error !== undefined) &&
       !locked ? (
@@ -124,22 +141,20 @@ export function WorkflowTestActions({
           Prepare again
         </Button>
       ) : null}
-      <Button
-        variant="outline"
-        disabled={locked && !tests.start.expired}
-        onClick={onClose}
-      >
-        Close
-      </Button>
       {tests.start.uncertain ? (
         <Button
+          variant="primary"
           disabled={tests.start.pending || tests.start.expired}
           onClick={tests.start.retry}
         >
           Retry same test request
         </Button>
       ) : (
-        <Button disabled={testStartBlocked} onClick={onSubmit}>
+        <Button
+          variant="primary"
+          disabled={testStartBlocked}
+          onClick={onSubmit}
+        >
           {tests.start.pending ? 'Starting…' : 'Start test'}
         </Button>
       )}

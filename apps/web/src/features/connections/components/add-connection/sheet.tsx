@@ -95,7 +95,7 @@ export function AddConnectionSheet(props: AddConnectionSheetProps) {
         if (!open) model.requestClose();
       }}
     >
-      <SheetContent className="w-[min(28rem,calc(100vw-1.5rem))]">
+      <SheetContent>
         <SheetHeader className="gap-3">
           <SheetTitle>
             {model.definition === undefined

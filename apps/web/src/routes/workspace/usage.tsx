@@ -20,6 +20,7 @@ export function UsageRoute() {
           to: '/w/$workspaceId/settings/usage',
           params: { workspaceId: workspace.id },
           search: next,
+          resetScroll: false,
         });
       }}
     />

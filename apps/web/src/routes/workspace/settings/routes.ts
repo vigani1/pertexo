@@ -68,7 +68,7 @@ export const alertsRoute = createRoute({
 export const workspaceSettingsRoute = createRoute({
   getParentRoute: () => settingsHubRoute,
   path: 'settings',
-  ...workspacePage('Settings'),
+  ...workspacePage('General'),
 
   component: lazyRoute(() => import('../settings'), 'WorkspaceSettingsRoute'),
 });

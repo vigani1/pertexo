@@ -127,17 +127,6 @@ export function ownedRole() {
   }
 }
 
-export async function openFilters(page: Page) {
-  await page.getByRole('button', { name: /^Filters/u }).click();
-  await expect(
-    page.getByRole('heading', { name: 'Filter workflows' }),
-  ).toBeVisible();
-}
-
-export async function closeFilters(page: Page) {
-  await page.getByRole('button', { name: /^Filters/u }).press('Escape');
-}
-
 export async function openRowMenu(page: Page, name: string) {
   await row(page, name)
     .getByRole('button', { name: `Actions for ${name}`, exact: true })
@@ -151,7 +140,6 @@ export async function openRowMenu(page: Page, name: string) {
 }
 
 export async function openTags(page: Page) {
-  await openFilters(page);
   await page.getByRole('button', { name: 'Manage tags…', exact: true }).click();
 }
 
@@ -190,7 +178,7 @@ export async function organize(
     );
     await command({
       page,
-      button: dialog.getByRole('button', { name: 'Move selected workflows' }),
+      button: dialog.getByRole('button', { name: 'Move workflow' }),
       suffix: '/folder',
     });
   } else {
@@ -202,11 +190,11 @@ export async function organize(
       .check();
     await command({
       page,
-      button: dialog.getByRole('button', { name: 'Replace selected tags' }),
+      button: dialog.getByRole('button', { name: 'Save tags' }),
       suffix: '/tags',
     });
   }
-  await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Done', exact: true }).click();
   await expect(dialog).not.toBeVisible();
 }
 
