@@ -35,7 +35,8 @@ test('browser-authored Code uses the actual worker runner and keeps diagnostics 
     .getByLabel('Name', { exact: true })
     .fill('RATE');
   const rate = page.getByRole('region', { name: 'RATE', exact: true });
-  await rate.getByLabel('Type', { exact: true }).selectOption('number');
+  await rate.getByLabel('Type', { exact: true }).click();
+  await page.getByRole('option', { name: 'Number', exact: true }).click();
   await rate.getByLabel('Value', { exact: true }).fill('4');
   await page
     .getByRole('button', { name: 'Save variables', exact: true })
@@ -253,7 +254,8 @@ test('Python uses real previews and published runs in both themes and responsive
     .getByLabel('Name', { exact: true })
     .fill('RATE');
   const variable = page.getByRole('region', { name: 'RATE', exact: true });
-  await variable.getByLabel('Type', { exact: true }).selectOption('number');
+  await variable.getByLabel('Type', { exact: true }).click();
+  await page.getByRole('option', { name: 'Number', exact: true }).click();
   await variable.getByLabel('Value', { exact: true }).fill('4');
   await page
     .getByRole('button', { name: 'Save variables', exact: true })
