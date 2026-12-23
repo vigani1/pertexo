@@ -885,6 +885,13 @@
     }
   }
 
+  /* Tools for selected rows float at the bottom of wide pages too. */
+  @media (width >= 48rem) {
+    body:has([data-floating-actions='always']) [data-slot='toast-viewport'] {
+      --toast-bottom: 5.5rem;
+    }
+  }
+
   /* Leave a clear gap above the editor's panel bar and the workspace's
      phone navigation. Only the bars mounted on this page reserve space. */
   @media (width < 64rem) {
@@ -896,6 +903,13 @@
   @media (width < 48rem) {
     body:has(nav[aria-label='Workspace']) [data-slot='toast-viewport'] {
       --toast-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    }
+
+    /* A page's own actions float above the navigation, so a message about
+       the last action never covers the next one. */
+    body:has(nav[aria-label='Workspace']):has([data-floating-actions])
+      [data-slot='toast-viewport'] {
+      --toast-bottom: calc(9.5rem + env(safe-area-inset-bottom));
     }
 
     /* The editor's panel bar stands on top of the phone navigation, so

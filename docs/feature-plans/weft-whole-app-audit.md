@@ -117,6 +117,7 @@ phone, in light and dark, and compared side by side.
 | W25 | Text fields were 4px taller than the choices and buttons beside them. All controls share one height. | Heights measured on eleven pages; browser test on workflow settings. | |
 | W26 | The draft row in Versions read “candidate v2 · 0 unpublished changes”. It says “becomes v2” when there is something to publish and “Nothing to publish” when there isn't. | Unit test for both cases. | |
 | W27 | Workflows showed five rows and a “Show more” on a page that is only that list. It lists every loaded workflow, as Runs does, with one Load more. | Unit test seen failing before the change; list browser cases; page opened on desktop and phone. | |
+| W28 | On phones a message such as “Replay started” covered the run's own buttons, so “Retry from this step” could not be pressed until it left. Messages stand above any page's floating actions. | Phone browser test seen failing before the change; live recovery journey at 375px. | |
 
 ## Route and state evidence
 
@@ -250,5 +251,8 @@ Additional scenario evidence is available in the corresponding suites.
   cases. The web unit run on Windows reported 2,813 passes across 500 files;
   its four failures compare source paths and pass on Linux.
 - A clean Linux clone of the branch passed the build, typecheck, format,
-  dependency, contract, schema and architecture checks. The updated live specs
-  have not been run.
+  dependency, contract, schema and architecture checks. CI then ran the
+  live journeys: thirteen failed, one for W28 and the rest because their specs
+  still expected the earlier screens.
+- Those thirteen journeys passed in a Linux container against the real API,
+  worker and services.
