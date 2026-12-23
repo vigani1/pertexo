@@ -118,6 +118,7 @@ phone, in light and dark, and compared side by side.
 | W26 | The draft row in Versions read “candidate v2 · 0 unpublished changes”. It says “becomes v2” when there is something to publish and “Nothing to publish” when there isn't. | Unit test for both cases. | |
 | W27 | Workflows showed five rows and a “Show more” on a page that is only that list. It lists every loaded workflow, as Runs does, with one Load more. | Unit test seen failing before the change; list browser cases; page opened on desktop and phone. | |
 | W28 | On phones a message such as “Replay started” covered the run's own buttons, so “Retry from this step” could not be pressed until it left. Messages stand above any page's floating actions. | Phone browser test seen failing before the change; live recovery journey at 375px. | |
+| W29 | A message that appeared under a resting pointer never left, so it kept covering what was below it. Only a pointer moving over a message holds it open. | Browser test seen failing before the change, for a resting and a moving pointer. | |
 
 ## Route and state evidence
 

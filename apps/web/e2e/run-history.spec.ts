@@ -207,6 +207,57 @@ test('keeps the new run’s actions clear of the replay message at phone width',
     .toBe('clear');
 });
 
+test('a message leaves on time under a resting pointer and waits for a moving one', async ({
+  context,
+  page,
+}) => {
+  await context.addCookies([
+    { name: 'pertexo_csrf', value: csrfToken, url: 'http://127.0.0.1:4173' },
+  ]);
+  await installRoutes(page);
+  await page.setViewportSize({ width: 1280, height: 768 });
+  const message = page
+    .locator('[data-slot="toast-viewport"]')
+    .getByRole('dialog');
+  // The pointer is already where the message will appear.
+  const replayWithPointerAtMessage = async () => {
+    let accept = (): void => undefined;
+    const held = new Promise<void>((resolve) => {
+      accept = resolve;
+    });
+    await page.route(
+      `**/runs/${firstRunId}/replay`,
+      async (route) => {
+        await held;
+        await route.fallback();
+      },
+      { times: 1 },
+    );
+    await page.goto(`/w/${workspaceId}/runs/${firstRunId}`);
+    await page.getByRole('button', { name: 'Replay' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Replay this run' });
+    await dialog
+      .getByLabel('Replay input (JSON)')
+      .fill('{"incident":"INC-42"}');
+    await dialog.getByRole('button', { name: 'Replay run' }).click();
+    await page.mouse.move(1100, 725);
+    accept();
+    await expect(message).toBeVisible();
+    await expect(message.locator(':scope:hover')).toHaveCount(1);
+  };
+
+  await replayWithPointerAtMessage();
+  await expect(message).toBeHidden({ timeout: 7_000 });
+
+  await replayWithPointerAtMessage();
+  await page.mouse.move(1105, 727);
+  // Longer than the four seconds a message stays by itself.
+  await page.waitForTimeout(5_500);
+  await expect(message).toBeVisible();
+  await page.mouse.move(400, 300);
+  await expect(message).toBeHidden({ timeout: 7_000 });
+});
+
 test('replays the exact displayed version from its own input', async ({
   context,
   page,
