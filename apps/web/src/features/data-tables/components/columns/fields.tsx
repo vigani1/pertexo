@@ -3,7 +3,7 @@ import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Notice } from '@/components/patterns/notices/inline-notice';
 import { FieldLabel as Label } from '@/components/ui/field';
-import { TableChoice } from '../choice';
+import { TableChoice } from '@/components/patterns/choice-select';
 import type { ColumnEditIntent, ColumnEditFields } from '../../model/columns';
 import { isDataTableKeyColumn } from '@pertexo/node-sdk';
 import { FORMAT_LOCALE } from '@/lib/format/locale';
