@@ -246,10 +246,9 @@ Additional scenario evidence is available in the corresponding suites.
   container runs the repository checks with the same checkout diff. Native
   macOS or mobile devices and production provider accounts were unavailable.
 - After findings W14 to W26, the complete mocked Chromium run reported 1,488
-  passes, 20 skips and no failures. The web unit run on Windows reported 2,813
-  passes across 500 files; its four failures compare source paths and differ
-  only in the path separator. Lint, typecheck, formatting, the unused-code
-  check and the folder, naming and import checks passed. The contract drift
-  check, the inline-closure check and the lane tests cannot run on Windows, so
-  the Linux repository check has not been repeated on this diff. The updated
-  live specs have not been run.
+  passes, 20 skips and no failures. W27 followed with 41 workflow browser
+  cases. The web unit run on Windows reported 2,813 passes across 500 files;
+  its four failures compare source paths and pass on Linux.
+- A clean Linux clone of the branch passed the build, typecheck, format,
+  dependency, contract, schema and architecture checks. The updated live specs
+  have not been run.
