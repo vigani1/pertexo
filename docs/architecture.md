@@ -18,6 +18,7 @@ reset; ADR 091 overrides its core-layer and entry-point rules.
 | `apps/ops`         | Audited operator commands using the maintenance database role                                        |
 | `apps/code-runner` | Isolated JavaScript/Python execution in single-use processes                                         |
 | `apps/cli`         | Personal-token HTTP workflow/run commands; no database or telemetry configuration                    |
+| `apps/site`        | Public website and docs, built with Astro from `docs/guides`; not part of the product                |
 
 | Package           | Responsibility                                                                                                       |
 | ----------------- | -------------------------------------------------------------------------------------------------------------------- |

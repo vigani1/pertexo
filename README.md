@@ -80,6 +80,7 @@ apps/
   ops/                 audited operator commands
   cli/                 personal-token HTTP client
   code-runner/         isolated JavaScript and Python execution
+  site/                public website and docs, built with Astro
 
 packages/
   core/             product areas: flows, queries and decisions
@@ -133,6 +134,7 @@ For a real server, follow [the runbook](./docs/operations/single-server.md).
 
 - TypeScript and pnpm workspaces
 - React, Vite, TanStack Router/Query, Tailwind and Base UI for the web app
+- Astro and Starlight for the public website and docs
 - NestJS API and a separate Node.js worker process
 - PostgreSQL, Drizzle and row-level security
 - Redis and BullMQ
