@@ -73,3 +73,10 @@ export const PLAYBACK_PACING: readonly {
   { from: 43.5, to: 44.9, speed: 1.2 },
   { from: 52.95, to: STORY_END, speed: 0.67 },
 ];
+
+/** How long it takes to play from one moment to another, in real seconds. */
+export const playingTime = (from: number, to: number) =>
+  PLAYBACK_PACING.reduce((total, pace) => {
+    const overlap = Math.min(to, pace.to) - Math.max(from, pace.from);
+    return total + Math.max(0, overlap) * (1 / pace.speed - 1);
+  }, to - from);

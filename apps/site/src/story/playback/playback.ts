@@ -1,6 +1,7 @@
 import { resumeSound, soundIsMuted, suspendSound } from '../audio/mixer.ts';
 import {
   advanceNarration,
+  joinNarration,
   resetNarration,
   speakGreeting,
 } from '../audio/narration.ts';
@@ -23,8 +24,6 @@ const SLOW_FRAME = 0.026;
 const PATIENCE = 45;
 /** It says hello before it sets off, in milliseconds. */
 const GREETING_PAUSE = 1200;
-/** Resuming goes back to just before the line, so that it is said again. */
-const LEAD_IN = 0.03;
 /** The scroll position is in whole pixels, so it lands about this near. */
 const CLOSE_ENOUGH = 0.02;
 
@@ -99,7 +98,9 @@ function goOn() {
   const { goesOnFrom } = playback;
   if (goesOnFrom === undefined) return;
   const isThere = Math.abs(clock.position - goesOnFrom) < CLOSE_ENOUGH;
-  if (isThere || reducedMotion) setOff();
+  if (!isThere && !reducedMotion) return;
+  setOff();
+  joinNarration(playback.playhead);
 }
 
 /** Offers to play on, unless it is playing or about to. */
@@ -131,7 +132,8 @@ function advanceFrame(milliseconds: number) {
     1 - Math.exp(-duration * 5),
   );
   followVoice(duration);
-  advanceNarration(from);
+  // On its way to where it goes on, it says nothing about what it passes.
+  if (playback.goesOnFrom === undefined) advanceNarration(from);
   renderStory();
   updateScore();
 
@@ -185,16 +187,13 @@ export async function startPlayback() {
   setTimeout(setOff, GREETING_PAUSE);
 }
 
-/** Goes on from where the visitor is. Someone who turned the sound off keeps it off. */
+/** Goes on from exactly where the visitor scrolled to. Someone who turned the sound off keeps it off. */
 export async function resumePlayback() {
   playback.isTakenOver = false;
   if (!playback.hasPlayed || !soundIsMuted()) await turnSoundOn();
   if (isTakenOver()) return;
   rememberPlaying();
-  const line = LINES.find(
-    ({ from, to }) => clock.position >= from && clock.position < to,
-  );
-  glideTo(line ? line.from - LEAD_IN : clock.position);
+  glideTo(scrolledTime());
 }
 
 function glideTo(time: number) {
