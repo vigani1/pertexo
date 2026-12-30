@@ -1,0 +1,15 @@
+---
+import { WIRE_NAMES, wireRoute, wires } from '../workflow/workflow.ts';
+---
+
+{/* Without WebGL these are the wires; with it they stay unseen. */}
+<svg class="wires">
+  {
+    WIRE_NAMES.map((name) => (
+      <g data-wire={name}>
+        <path class="wire" d={wireRoute(wires[name])} pathLength="1" />
+        <path class="flow" d={wireRoute(wires[name])} pathLength="1" />
+      </g>
+    ))
+  }
+</svg>

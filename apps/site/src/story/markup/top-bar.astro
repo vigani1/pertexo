@@ -1,0 +1,18 @@
+---
+import GithubMark from '../../components/github-mark.astro';
+import Mark from '../../components/mark.astro';
+import { REPOSITORY } from '../../content/navigation.ts';
+---
+
+<header id="top">
+  <button id="reset" aria-label="Pertexo, back to the start">
+    <Mark />Pertexo
+  </button>
+  <a class="bar-link" href="/docs/">Docs</a>
+  <button id="audio" class="bar-icon" aria-pressed="false">
+    <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+  </button>
+  <a class="bar-icon" href={REPOSITORY} aria-label="Pertexo on GitHub">
+    <GithubMark />
+  </a>
+</header>

@@ -1,0 +1,64 @@
+---
+import { px } from '../geometry.ts';
+import {
+  CARD_HEIGHT,
+  CARD_WIDTH,
+  STEP_NAMES,
+  steps,
+} from '../workflow/workflow.ts';
+import Agent from './agent.astro';
+import Approval from './approval.astro';
+import Assistant from './assistant.astro';
+import ForEachCard from './for-each-card.astro';
+import OrderUpdates from './order-updates.astro';
+import Retry from './retry.astro';
+import Runaway from './runaway.astro';
+import RunList from './run-list.astro';
+import RunPanel from './run-panel.astro';
+import StepCard from './step-card.astro';
+import StepPicker from './step-picker.astro';
+import Toolbar from './toolbar.astro';
+import Wires from './wires.astro';
+
+const { order, stock } = steps;
+---
+
+{/* Later parts cover earlier ones, so the order counts. */}
+<div id="board" aria-hidden="true">
+  <Wires />
+  {
+    STEP_NAMES.map((name) =>
+      name === 'pack' ? <ForEachCard /> : <StepCard name={name} />,
+    )
+  }
+  <Toolbar />
+  <OrderUpdates />
+  <div class="tick" data-part="quiet">quiet for 5s</div>
+  <div class="tick" data-part="itemCount"></div>
+  <div class="tick" data-part="day"></div>
+  <StepPicker />
+  <Retry />
+  <Approval />
+  <Assistant />
+  <Agent />
+  <RunPanel />
+  <RunList />
+  {
+    [order, stock].map(({ x }) => (
+      <div
+        class="saved"
+        data-part="saved"
+        style={{ left: px(x + CARD_WIDTH - 66), top: px(CARD_HEIGHT + 8) }}
+      >
+        <i class="mark good" /> saved
+      </div>
+    ))
+  }
+  <div
+    class="tick"
+    data-part="retryCount"
+    style={{ left: px(stock.x - 54), top: px(-26) }}
+  >
+  </div>
+  <Runaway />
+</div>

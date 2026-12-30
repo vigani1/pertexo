@@ -1,0 +1,92 @@
+---
+import { percent } from '../geometry.ts';
+
+/** One stretch of a row: how it went, and where it starts and ends, in percent. */
+interface Stretch {
+  readonly status: 'good' | 'fail' | 'wait';
+  readonly from: number;
+  readonly to: number;
+}
+interface Row {
+  readonly step: string;
+  readonly stretches: readonly [Stretch, ...Stretch[]];
+  readonly took: string;
+}
+
+const RUN_HOURS = 74.09;
+/** The two hundred items start here, once Sam has decided. */
+const packed: Row['stretches'] = [{ status: 'good', from: 99.7, to: 99.7 }];
+
+const ROWS: readonly Row[] = [
+  {
+    step: 'New order',
+    stretches: [{ status: 'good', from: 0, to: 0 }],
+    took: '0.03s',
+  },
+  {
+    step: 'Check stock',
+    stretches: [
+      { status: 'fail', from: 0, to: 0.3 },
+      { status: 'good', from: 0.5, to: 0.5 },
+    ],
+    took: '1.8s',
+  },
+  {
+    step: 'Approve order',
+    stretches: [{ status: 'wait', from: 0.6, to: 99.4 }],
+    took: 'waited 74h 04m',
+  },
+  { step: 'Pack each item', stretches: packed, took: '6.4s' },
+  ...['0.52s', '0.48s', '0.55s', '0.51s', '0.49s'].map((took, index) => ({
+    step: `Print label · item ${String(index + 1)}`,
+    stretches: packed,
+    took,
+  })),
+];
+
+/** The time goes after the last stretch, or before the end when that has no room. */
+function timePlace(stretches: Row['stretches']) {
+  const end = (stretches.at(-1) ?? stretches[0]).to;
+  return end > 50
+    ? { right: percent(100 - end) }
+    : { left: percent(end + 1.5) };
+}
+---
+
+<div class="panel run" data-part="run">
+  <header>
+    <small>Ship an order <code>01a9…c41e</code></small>
+    <h3>Succeeded</h3>
+    <code class="meta"><b>12s</b> of work &nbsp;<b>74h 04m</b> waiting for Sam &nbsp;webhook &nbsp;version <b>v1</b></code>
+  </header>
+  <div class="tabs">
+    <b>Timeline</b><span>Diagram</span><span>Events</span><span>Input &amp; output</span>
+  </div>
+  <div class="axis">
+    <span>0</span>
+    {
+      [24, 48, 72].map((hours) => (
+        <span style={{ left: percent((hours / RUN_HOURS) * 100) }}>{hours}h 00m</span>
+      ))
+    }
+  </div>
+  {
+    ROWS.map(({ step, stretches, took }) => (
+      <div class="row">
+        <b>{step}</b>
+        <div class="track">
+          {stretches.map(({ status, from, to }) => (
+            <i
+              class:list={['seg', status]}
+              style={{ left: percent(from), width: percent(to - from) }}
+            />
+          ))}
+          <code style={timePlace(stretches)}>{took}</code>
+        </div>
+      </div>
+    ))
+  }
+  <div class="pager">
+    <code>1–50 of 211</code><span class="btn">Previous</span><span class="btn">Next</span>
+  </div>
+</div>

@@ -1,0 +1,32 @@
+---
+import Cursor from './cursor.astro';
+import Icon from './icon.astro';
+---
+
+<div class="lens helper" data-part="assistant">
+  <header>
+    <span class="tile"><Icon name="sparkles" /></span>
+    <div>
+      <b>Assistant</b>
+      <small>It proposes changes to your draft. Nothing changes until you apply them.</small>
+    </div>
+  </header>
+  <div class="ask1">
+    <b>What should the workflow do?</b>
+    <p id="wish"></p>
+    <span class="btn" id="send">Send to model</span>
+  </div>
+  <div class="ask2">
+    <b>Draft changes</b>
+    <small>Added</small>
+    <p><code>+</code>Write update</p>
+    <small>Changed</small>
+    <p><code>~</code>Email customer · inputs</p>
+    <footer>
+      <em><i class="mark good"></i> No publication issues</em>
+      <span class="btn">Discard</span>
+      <span class="btn go" id="apply">Apply to draft</span>
+    </footer>
+  </div>
+  <Cursor id="you" name="You" />
+</div>

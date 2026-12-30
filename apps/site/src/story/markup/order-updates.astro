@@ -1,0 +1,26 @@
+---
+import { ORDER_UPDATES } from '../workflow/workflow.ts';
+
+const ITEM_PRICE = 24;
+const field = (name: string, value: string | number) =>
+  `  "${name}": <s>${JSON.stringify(value)}</s>`;
+const body = (itemCount: number) =>
+  [
+    '{',
+    [
+      field('order', 'PX-1042'),
+      field('items', itemCount),
+      field('total', itemCount * ITEM_PRICE),
+    ].join(',\n'),
+    '}',
+  ].join('\n');
+---
+
+{
+  ORDER_UPDATES.map(({ itemCount }) => (
+    <div class="lens load" data-part="order">
+      <small>POST /order</small>
+      <pre set:html={body(itemCount)} />
+    </div>
+  ))
+}

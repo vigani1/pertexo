@@ -1,0 +1,51 @@
+---
+import { px } from '../geometry.ts';
+import { TOOL_WIDTH, tools } from '../workflow/workflow.ts';
+import Icon from './icon.astro';
+
+const { findOrders, notifyTeam } = tools;
+const place = (x: number, y: number) => ({
+  left: px(x),
+  top: px(y),
+  width: px(TOOL_WIDTH),
+});
+---
+
+<div
+  class="lens tool"
+  data-part="tool-findOrders"
+  style={place(findOrders.x, findOrders.y)}
+>
+  <span class="tile"><Icon name="table-2" /></span>
+  <span><b>find_orders</b><small>Find rows</small></span>
+</div>
+<div
+  class="lens tool"
+  data-part="tool-notifyTeam"
+  style={place(notifyTeam.x, notifyTeam.y)}
+>
+  <span class="tile"><Icon name="hash" /></span>
+  <span><b>notify_team</b><small>Send Slack message</small><em>Require approval</em></span>
+</div>
+<div
+  class="lens found"
+  data-part="toolResult"
+  style={place(findOrders.x, findOrders.y + 70)}
+>
+  <small>Orders</small>
+  <p><code>PX-0871</code>Desk lamp</p>
+  <p><code>PX-0977</code>Desk lamp</p>
+</div>
+<div class="lens output" data-part="output">
+  <b>Output</b>
+  <div>
+    <code>&lbrace;1&rbrace;</code>
+    <p><i>text:</i> <s id="letter"></s></p>
+  </div>
+</div>
+<div
+  class="tick turn"
+  data-part="turn"
+  style={{ left: px(1746), top: px(-23) }}
+>
+</div>

@@ -1,0 +1,18 @@
+---
+import Cursor from './cursor.astro';
+---
+
+<div class="lens ask" data-part="approval">
+  <i class="mark wait"></i>
+  <div>
+    <b>Approve order</b> <small id="asked">Waiting</small>
+    <p>Ship an order / Approve order</p>
+    <p class="facts">
+      <span>Order</span> PX-1042 <span>Total</span> €4,800
+    </p>
+  </div>
+  <div class="two">
+    <span class="btn">Reject</span><span class="btn go" id="yes">Approve</span>
+  </div>
+  <Cursor id="who" name="Sam" />
+</div>

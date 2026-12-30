@@ -1,32 +1,21 @@
 ---
-import '../styles/fonts.css';
-import '../styles/theme.css';
+import Page from '../layouts/page.astro';
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="robots" content="noindex" />
-    <title>Page not found · Pertexo</title>
-    <link rel="icon" href="/favicon.ico" />
-  </head>
-  <body>
-    <main>
-      <h1>Nope. Nothing here.</h1>
-      <p>This page doesn’t exist, or it moved.</p>
-      <p><a href="/docs/">Look in the docs</a> <a href="/">Go home</a></p>
-    </main>
-  </body>
-</html>
+<Page title="Page not found · Pertexo">
+  <main>
+    <h1>Nope. Nothing here.</h1>
+    <p>This page doesn’t exist, or it moved.</p>
+    <p><a href="/docs/">Look in the docs</a> <a href="/">Go home</a></p>
+  </main>
+</Page>
 
 <style>
-  html {
+  :global(html) {
     color-scheme: dark;
     background: var(--ground-deep);
   }
-  body {
+  :global(body) {
     display: grid;
     min-height: 100svh;
     margin: 0;

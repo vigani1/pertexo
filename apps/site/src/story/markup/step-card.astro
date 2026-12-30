@@ -1,0 +1,45 @@
+---
+import { px } from '../geometry.ts';
+import { type StepName, steps } from '../workflow/workflow.ts';
+import Icon from './icon.astro';
+
+interface Props {
+  name: Exclude<StepName, 'pack'>;
+}
+const { name } = Astro.props;
+const step = steps[name];
+---
+
+<div
+  class:list={['node', step.tone]}
+  data-part={`step-${name}`}
+  style={{
+    left: px(step.x),
+    top: px(step.y),
+    width: px(step.width),
+    height: px(step.height),
+  }}
+>
+  <span class="tile"><Icon name={step.icon} /></span>
+  <span><b>{step.name}</b><small>{step.type}</small></span>
+  {
+    name === 'approval' && (
+      <p>
+        <code>approved → {steps.pack.name}</code>
+        <code>rejected → {steps.stop.name}</code>
+      </p>
+    )
+  }
+  {name !== 'order' && <u class="in" />}
+  <i class="edge"></i>
+  {
+    name === 'approval' ? (
+      <>
+        <u class="out" style="top:79px" />
+        <u class="out" style="top:104px" />
+      </>
+    ) : (
+      name !== 'stop' && <u class="out" />
+    )
+  }
+</div>

@@ -1,0 +1,45 @@
+---
+import { percent } from '../geometry.ts';
+import { isRunning, RUN_LANES } from '../workflow/run-lanes.ts';
+---
+
+<div class="panel loom" data-part="runList">
+  <h3>Northwind Ops</h3>
+  <code class="counts"><i class="mark live"></i><b>2</b> running <i class="mark wait"></i><b>1</b> waiting <i class="mark warn"></i><b>1</b> needs you</code>
+  <div class="lanes">
+    {
+      RUN_LANES.map(({ workflow, runCount, runs }) => (
+        <div class="lane">
+          <span>{workflow} <code>{runCount}</code></span>
+          <div>
+            {runs.map(([place, status]) => (
+              <i class:list={['run', status]} style={{ left: percent(place) }} />
+            ))}
+          </div>
+        </div>
+      ))
+    }
+    <div class="axis">
+      <span>1h ago</span><span>40m ago</span><span>20m ago</span><span>now</span>
+    </div>
+  </div>
+</div>
+{/* A line from each workflow to the orb, and light along the ones still running. */}
+<svg class="wires">
+  {RUN_LANES.map(() => <path class="into" pathLength="1" />)}
+  {
+    RUN_LANES.filter(isRunning).map(() => (
+      <path class="into stream" pathLength="1" />
+    ))
+  }
+</svg>
+<div class="lens notice" data-part="notice">
+  <i class="mark warn"></i>
+  <div>
+    <b>Pertexo can’t tell whether Create shipment finished</b>
+    <p>
+      It lost contact while Create shipment was running. Check the service that
+      step talks to before replaying, so its action isn’t repeated.
+    </p>
+  </div>
+</div>

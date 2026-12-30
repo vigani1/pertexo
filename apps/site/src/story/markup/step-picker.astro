@@ -1,0 +1,25 @@
+---
+import { px } from '../geometry.ts';
+import { CHOICE_WIDTH, STEP_CHOICES } from '../workflow/step-choices.ts';
+import Icon from './icon.astro';
+---
+
+{
+  Object.entries(STEP_CHOICES).flatMap(([group, choices]) =>
+    choices.map(({ name, icon, about }) => (
+      <div
+        class="lens pick"
+        data-part={`choice-${group}`}
+        style={{ width: px(CHOICE_WIDTH) }}
+      >
+        <span class="tile">
+          <Icon name={icon} />
+        </span>
+        <span>
+          <b>{name}</b>
+          <small>{about}</small>
+        </span>
+      </div>
+    )),
+  )
+}

@@ -1,0 +1,21 @@
+---
+import Icon from './icon.astro';
+---
+
+<div class="lens head" data-part="toolbar">
+  <svg class="pattern" viewBox="0 0 64 24"><path d="M4 12h20h18q8 0 14-7M42 12q8 0 14 7"></path><circle class="on" cx="4" cy="12" r="3.4"></circle><circle cx="24" cy="12" r="2.6"></circle><circle cx="42" cy="12" r="2.6"></circle><circle cx="57" cy="5" r="2.6"></circle><circle cx="57" cy="19" r="2.6"></circle></svg>
+  <span>
+    <b>Ship an order</b>
+    <small id="live">
+      <span data-variant="draft"><i class="mark draft"></i>Draft <code>· Saved 2:01 AM</code></span>
+      <span data-variant="live" hidden><i class="mark good"></i>Live <code>v1</code></span>
+    </small>
+  </span>
+  <em><Icon name="check" /> No issues</em>
+  <span class="btn"><Icon name="play" /> Run</span>
+  <span class="btn go" id="publish">
+    <span data-variant="ready"><Icon name="arrow-up-from-line" /> Publish v1</span>
+    <span data-variant="publishing" hidden>Publishing…</span>
+    <span data-variant="published" hidden>No changes since v1</span>
+  </span>
+</div>
