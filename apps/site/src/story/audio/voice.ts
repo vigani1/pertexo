@@ -111,10 +111,7 @@ export function speak(recording: number, onEnded: () => void, offset = 0) {
   const source = mixer.context.createBufferSource();
   source.buffer = recorded;
   source.connect(openAnalyser());
-  source.start(
-    mixer.context.currentTime + Math.max(0, start - offset),
-    start,
-  );
+  source.start(mixer.context.currentTime + Math.max(0, start - offset), start);
   source.onended = () => {
     if (speaking !== source) return;
     speaking = undefined;
