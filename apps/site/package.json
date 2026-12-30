@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "astro dev --host 127.0.0.1 --port 4321",
-    "build": "node scripts/check-theme.mjs && astro build && node scripts/check-links.mjs",
+    "build": "node scripts/check-theme.mjs && node scripts/check-story.mjs && astro build && node scripts/check-links.mjs",
     "preview": "astro preview --host 127.0.0.1 --port 4321",
     "typecheck": "astro check"
   },
