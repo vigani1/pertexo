@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import process from 'node:process';
 
 import { importGuides } from './scripts/import-guides.mjs';
+import { DOCS_HOME } from './src/content/navigation.ts';
 
 const site = process.env.SITE_URL;
 
@@ -11,6 +12,7 @@ export default defineConfig({
   // Without one the site still builds; those three are left out.
   site,
   trailingSlash: 'always',
+  redirects: { '/docs/': DOCS_HOME },
   integrations: [
     starlight({
       title: 'Pertexo',

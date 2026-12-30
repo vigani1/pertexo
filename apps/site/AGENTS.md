@@ -26,7 +26,8 @@ It shares two things with the rest of the repository, both checked:
 
 - `src/content/navigation.ts`: every public page, in order. A guide that isn't
   listed here isn't published.
-- `src/pages/`: the homepage, the docs' front page and the missing-page screen.
+- `src/pages/`: the homepage and the missing-page screen. `/docs/` opens the
+  first guide (`DOCS_HOME` in `src/content/navigation.ts`).
 - `src/layouts/`: the page shell the homepage and the missing-page screen share.
 - `src/components/`: the parts that replace Starlight's own, and the marks.
 - `src/styles/`: the colours and fonts, the docs' look and the homepage's.

@@ -9,7 +9,6 @@ interface Page {
 
 interface Section {
   readonly label: string;
-  readonly about: string;
   readonly pages: readonly Page[];
 }
 
@@ -21,7 +20,6 @@ interface Section {
 export const NAVIGATION = [
   {
     label: 'Start here',
-    about: 'From nothing to a workflow that runs by itself.',
     pages: [
       { slug: 'quickstart', label: 'Try it on your machine' },
       { slug: 'getting-started', label: 'Your first workflow' },
@@ -31,7 +29,6 @@ export const NAVIGATION = [
   },
   {
     label: 'Start a run',
-    about: 'What sets a workflow off.',
     pages: [
       { slug: 'webhooks', label: 'Webhooks' },
       { slug: 'webhook-responses', label: 'Answer a webhook' },
@@ -43,7 +40,6 @@ export const NAVIGATION = [
   },
   {
     label: 'Build the steps',
-    about: 'Shape data, choose a path, wait for a person.',
     pages: [
       { slug: 'data-transforms', label: 'Work with data' },
       { slug: 'branches', label: 'Branches' },
@@ -61,7 +57,6 @@ export const NAVIGATION = [
   },
   {
     label: 'Test and run',
-    about: 'Try it safely, then see exactly what happened.',
     pages: [
       { slug: 'testing', label: 'Test a workflow' },
       { slug: 'pinned-samples', label: 'Sample data' },
@@ -75,7 +70,6 @@ export const NAVIGATION = [
   },
   {
     label: 'Connect services',
-    about: 'Reach the tools you already use.',
     pages: [
       { slug: 'connections', label: 'Connections' },
       { slug: 'http-requests', label: 'HTTP requests' },
@@ -87,7 +81,6 @@ export const NAVIGATION = [
   },
   {
     label: 'AI',
-    about: 'Your model, your tools, your rules.',
     pages: [
       { slug: 'ai-models', label: 'Models' },
       { slug: 'ai-agents', label: 'Agents' },
@@ -98,7 +91,6 @@ export const NAVIGATION = [
   },
   {
     label: 'Work as a team',
-    about: 'Who can see, change and approve what.',
     pages: [
       { slug: 'workspaces', label: 'Workspaces and roles' },
       { slug: 'sharing', label: 'Sharing' },
@@ -113,7 +105,6 @@ export const NAVIGATION = [
   },
   {
     label: 'API and CLI',
-    about: 'Drive Pertexo from your own code.',
     pages: [
       { slug: 'automation', label: 'Tokens and the CLI' },
       { slug: 'api-conventions', label: 'API conventions' },
@@ -127,7 +118,6 @@ export const NAVIGATION = [
   },
   {
     label: 'Extend Pertexo',
-    about: 'Add steps for a service it doesn’t know yet.',
     pages: [
       { slug: 'extending', label: 'Ways to extend' },
       {
@@ -140,7 +130,6 @@ export const NAVIGATION = [
   },
   {
     label: 'Run it yourself',
-    about: 'Install it on your server and keep it healthy.',
     pages: [
       { slug: 'self-hosting', label: 'Overview' },
       { slug: 'infrastructure', label: 'Infrastructure' },
@@ -191,6 +180,9 @@ export const PAGE_LABELS = new Map<GuideSlug, string>(
     pages.map(({ slug, label }) => [slug, label] as const),
   ),
 );
+
+/** Where the docs open: the first guide, beside the list of all of them. */
+export const DOCS_HOME = `/docs/${NAVIGATION[0].pages[0].slug}/`;
 
 export const REPOSITORY = 'https://github.com/vigani1/pertexo';
 

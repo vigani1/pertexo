@@ -1,7 +1,7 @@
 ---
 import Search from 'virtual:starlight/components/Search';
 
-import { REPOSITORY } from '../content/navigation.ts';
+import { DOCS_HOME, REPOSITORY } from '../content/navigation.ts';
 import GithubMark from './github-mark.astro';
 import Mark from './mark.astro';
 import ThemeToggle from './theme-toggle.astro';
@@ -10,7 +10,7 @@ import ThemeToggle from './theme-toggle.astro';
 <div class="bar">
   <div class="brand">
     <a href="/" class="home"><Mark />Pertexo</a>
-    <a href="/docs/" class="docs">Docs</a>
+    <a href={DOCS_HOME} class="docs">Docs</a>
   </div>
   <Search />
   <div class="tools">
