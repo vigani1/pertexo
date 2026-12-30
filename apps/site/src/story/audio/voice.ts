@@ -8,6 +8,15 @@ const RECORDINGS = [GREETING_VOICE, ...LINES.map(({ voice }) => voice)];
 const FIRST_NEEDED = 3;
 const LONGEST_WAIT = 3000;
 
+/** A line that began less than this long ago is said whole, in seconds. */
+const BARELY_BEGUN = 0.3;
+/** With less than this left of a line, it says nothing. */
+const LEAST_WORTH_SAYING = 0.7;
+/** To come in between two words it looks this far ahead, for a gap this long. */
+const SEARCH_STEP = 0.015;
+const SEARCH_STEPS = 40;
+const PAUSE_LENGTH = 0.03;
+
 const files = new Map<number, Promise<ArrayBuffer>>();
 const voices = new Map<number, AudioBuffer>();
 let analyser: AnalyserNode | undefined;
@@ -73,22 +82,46 @@ function openAnalyser() {
 
 export const isSpeaking = () => speaking !== undefined;
 
-export function speak(recording: number, onEnded: () => void) {
+/** The quietest moment soon after `offset`: it comes in there, not inside a word. */
+function nextPause(recorded: AudioBuffer, offset: number) {
+  const recording = recorded.getChannelData(0);
+  const pauses = Array.from({ length: SEARCH_STEPS }, (_, step) => {
+    const at = offset + step * SEARCH_STEP;
+    const first = Math.round(at * recorded.sampleRate);
+    const last = first + Math.round(PAUSE_LENGTH * recorded.sampleRate);
+    const loudness = recording
+      .subarray(first, last)
+      .reduce((sum, sample) => sum + sample * sample, 0);
+    return { at, loudness };
+  });
+  return pauses.reduce((best, pause) =>
+    pause.loudness < best.loudness ? pause : best,
+  ).at;
+}
+
+/** Says a recording, or the rest of it from `offset` seconds in. */
+export function speak(recording: number, onEnded: () => void, offset = 0) {
   stopVoice();
   const mixer = runningMixer();
   const recorded = voices.get(recording);
   if (!mixer || !recorded) return;
+  const left = recorded.duration - offset;
+  if (left < LEAST_WORTH_SAYING) return;
+  const start = offset < BARELY_BEGUN ? 0 : nextPause(recorded, offset);
   const source = mixer.context.createBufferSource();
   source.buffer = recorded;
   source.connect(openAnalyser());
-  source.start(0);
+  source.start(
+    mixer.context.currentTime + Math.max(0, start - offset),
+    start,
+  );
   source.onended = () => {
     if (speaking !== source) return;
     speaking = undefined;
     onEnded();
   };
   speaking = source;
-  duckBacking(mixer, recorded.duration);
+  duckBacking(mixer, left);
 }
 
 export function stopVoice() {
