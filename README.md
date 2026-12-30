@@ -41,7 +41,7 @@ monorepo with its own execution engine, API, worker and web app.
 - **Work with data** using workspace tables, reusable variables, paging and CSV,
   JSON, text and Excel files. Run JavaScript or Python in an isolated Code
   runner. See the
-  [data and file guides](docs/guides/README.md#build-and-run-workflows).
+  [data and file guides](docs/guides/README.md#build).
 - **Connect services** over HTTP with headers or OAuth2, send Slack messages and
   email, and read or write PostgreSQL rows. Self-host operators can approve
   [community integration packages](docs/guides/community-integration-authoring.md)
@@ -50,7 +50,7 @@ monorepo with its own execution engine, API, worker and web app.
   tools, guardrails and workflow evaluations. An assistant can explain a failed
   run or propose a draft change for review. The MCP client calls external tools,
   and Pertexo can expose selected published workflows as tools. See
-  [AI and MCP](docs/guides/README.md#ai-and-mcp).
+  [AI and MCP](docs/guides/README.md#ai).
 - **Manage a workspace** with roles, scoped sharing, publishing approval, audit
   history, environment promotion, organization SSO and SCIM. Automate workspace
   actions with the [API and CLI](docs/guides/automation.md).
