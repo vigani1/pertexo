@@ -141,8 +141,8 @@ export function buildPublicDocument(
       title: 'Pertexo API',
       version: '1',
       license: {
-        name: 'PolyForm Noncommercial 1.0.0',
-        identifier: 'PolyForm-Noncommercial-1.0.0',
+        name: 'Apache 2.0',
+        identifier: 'Apache-2.0',
       },
       description:
         'The routes that accept an API token. Adding fields, statuses or problem codes is always allowed, so ignore what you don’t know. Breaking changes go to a new version with notice. See docs/guides/api-conventions.md.',

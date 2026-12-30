@@ -7,7 +7,7 @@ docs
 packages/contracts/artifacts/*.json
 packages/contracts/artifacts/*.md
 # The license text stays exactly as published.
-LICENSE.md
+LICENSE
 
 # Alternate local checkouts must be formatted from their own repository roots.
 .claude/worktrees/

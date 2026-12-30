@@ -18,7 +18,7 @@
     "zod": "4.6.7"
   },
   "description": "Workflow and run automation over the Pertexo HTTP API",
-  "license": "PolyForm-Noncommercial-1.0.0",
+  "license": "Apache-2.0",
   "bin": {
     "pertexo": "./dist/main.js"
   },
