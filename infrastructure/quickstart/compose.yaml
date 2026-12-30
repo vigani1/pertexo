@@ -61,7 +61,7 @@ services:
   # all three. Production gives them a public name instead.
   proxy:
     <<: *service
-    image: caddy:2.11.8-alpine@sha256:f6228111e5fafa1a5238258d0858e103f10599b8d1659a146e7726681a002bb9
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
     ports:
       - 127.0.0.1:${QUICKSTART_PORT:-8484}:${QUICKSTART_PORT:-8484}
     environment:
@@ -191,7 +191,7 @@ services:
       postgres: { condition: service_healthy }
   postgres:
     <<: *service
-    image: postgres:18@sha256:4ef4dbc939d61acea57712655ddb4b4ab27419c913f94cca0cd57cb3ea3c2280
+    image: postgres:19@sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3c7257e5f03e8
     entrypoint: *load-secrets
     command:
       [
@@ -225,7 +225,7 @@ services:
     stop_grace_period: 1m
   redis:
     <<: *service
-    image: redis:8.10.2-alpine@sha256:9f8d2d789b9a1d1e3f283f979aa9cbf393373806472e1ccd460e2f9c869b833b
+    image: redis:8.12.2-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
     entrypoint:
       [
         sh,
@@ -251,7 +251,7 @@ services:
       retries: 12
   storage:
     <<: *service
-    image: rustfs/rustfs:1.0.4@sha256:ed9210d6411d77ffceb70d94b964a3cb7d225983368bc25bebe01e995293dcc2
+    image: rustfs/rustfs:1.1.0@sha256:2b7ab5b97481d4670de29826b09999ec809ad94e1825cec39642023477742620
     entrypoint: *load-secrets
     command: [/entrypoint.sh, /data]
     environment:
@@ -269,7 +269,7 @@ services:
       retries: 24
     stop_grace_period: 1m
   storage-setup:
-    image: rustfs/rc:v0.1.37@sha256:7e93fd410a8fe51514f89373e093392c92095b98dc6140335fcfe956810c4c80
+    image: rustfs/rc:v0.1.40@sha256:2efea3a709947d58b6d501aa62272dad09970de8225664875e7b3f733d558f43
     restart: 'no'
     read_only: true
     tmpfs: [/tmp]
