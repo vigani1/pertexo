@@ -19,12 +19,7 @@
   "env": {
     "builtin": true
   },
-  "ignorePatterns": [
-    "**/dist/**",
-    "**/coverage/**",
-    "**/node_modules/**",
-    "apps/site/src/*.ts"
-  ],
+  "ignorePatterns": ["**/dist/**", "**/coverage/**", "**/node_modules/**"],
   "rules": {
     "constructor-super": "error",
     "for-direction": "error",
@@ -478,15 +473,6 @@
         "vitest/no-identical-title": "error"
       },
       "plugins": ["vitest"]
-    },
-    {
-      "files": ["apps/site/src/**/*.{js,astro}"],
-      "env": {
-        "browser": true
-      },
-      "globals": {
-        "Astro": "readonly"
-      }
     }
   ],
   "extends": ["./.oxlint-type-aware.json"],
