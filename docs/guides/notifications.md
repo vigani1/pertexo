@@ -5,6 +5,9 @@ and when Pertexo should email you about new notices.
 
 ## Follow a workflow and get a digest
 
+The digest needs a server with [email set up](../operations/system-mail.md).
+Without it, **Daily digest** can't be chosen. Notices still appear in **Inbox**.
+
 1. Open the workflow's **Settings**, then choose **Personal notifications…**.
 2. Turn on **Follow this workflow** and choose **Save**. For example, follow
    Dispatch orders so you can see when a run for an order like PX-1042 fails.
@@ -12,8 +15,7 @@ and when Pertexo should email you about new notices.
    **Email frequency** to **Daily digest**. Enter `9` under **Daily hour
    (0–23)** and type `Europe/Paris` in **Time zone**.
 4. Choose **Save choices**. Future eligible notices appear in **Inbox**, and the
-   digest sends new changes on your chosen schedule if your server has email set
-   up.
+   digest sends new changes on your chosen schedule.
 
 Owners, admins and operators get workflow failure, auto-pause and capacity
 notices by default. Owners and admins also see connection problems and

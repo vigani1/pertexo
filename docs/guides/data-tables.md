@@ -11,8 +11,8 @@ Data tables store records inside a workspace. Use one to share order status or o
    **Save row**. The row appears in the table.
 3. In a workflow, link **Manual start** to **Find rows**. In **Setup**, select
    `Orders`. In **Inputs**, choose **Add input**, name the field `query` and
-   choose **Value** as its source and **JSON** as its type. Paste the JSON
-   below and use **Test workflow**.
+   choose **Value** as its source. Paste the JSON below into **JSON value** and
+   use **Test workflow**.
    The output has one order in `$.rows` and its amount at
    `$.rows[0].values.amount`.
 

@@ -10,8 +10,8 @@ Workspace variables hold shared values, such as a currency or rate, that several
    **Value**. Choose **Save variables**.
 3. In a workflow, link **Manual start** to **Set fields**. Open **Inputs**,
    choose **Add input**, and name the field `currency`.
-4. On that row, open **Insert data** and choose `CURRENCY` under **Workspace
-   variables**. Use **Test workflow**. The Set fields output contains
+4. Below the inputs, open **Insert data** and choose `$vars.CURRENCY` under
+   **Workspace variables**. Use **Test workflow**. The Set fields output contains
    `{"currency":"EUR"}`.
 
 Every workspace member can read variables. Use **Connections** for credentials.

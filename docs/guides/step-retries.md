@@ -97,8 +97,8 @@ Select the step, open **Setup**, then **Retries**, and choose a **Retry policy**
 | **Do not retry** | 1 | None |
 | **Custom** | 2 to 5 | The same every time, from 1 to 60 seconds |
 
-The first try counts. **Max tries: 5** with **Wait between tries: 2 seconds**
-means one try and up to four more, two seconds apart.
+The first try counts. **Max tries** at 5 and **Wait between tries (in
+seconds)** at 2 means one try and up to four more, two seconds apart.
 
 The default waits vary a little on purpose, so that many runs don't all return to
 a struggling service at the same moment. If a service asks for a longer wait than
