@@ -16,7 +16,7 @@ folder: `pnpm install`, then `pnpm dev` (http://127.0.0.1:4321).
 It shares two things with the rest of the repository, both checked:
 
 - **The guides.** `docs/guides/*.md` and the operations pages named in
-  `src/navigation.mjs` are the only copy of the docs.
+  `src/content/navigation.ts` are the only copy of the docs.
   `scripts/import-guides.mjs` turns them into pages on every build; never edit
   `src/content/docs/docs`.
 - **The colours.** `src/styles/theme.css` repeats the app's values under the
@@ -24,7 +24,7 @@ It shares two things with the rest of the repository, both checked:
 
 ## Layout
 
-- `src/navigation.mjs`: every public page, in order. A guide that isn't listed
+- `src/content/navigation.ts`: every public page, in order. A guide that isn't listed
   here isn't published.
 - `src/pages/`: the homepage, the docs' front page and the missing-page screen.
 - `src/story/`: the homepage story. `lines.json` holds what the orb says and
@@ -36,7 +36,7 @@ It shares two things with the rest of the repository, both checked:
 
 ## Where new code goes
 
-- A guide: `docs/guides/<slug>.md`, then one line in `src/navigation.mjs`.
+- A guide: `docs/guides/<slug>.md`, then one line in `src/content/navigation.ts`.
 - A page that isn't a guide: `src/pages/`, with parts it shares in
   `src/components/`.
 - A colour: the app's token, added to `src/styles/theme.css`. Only the page's

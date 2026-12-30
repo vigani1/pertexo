@@ -15,7 +15,7 @@ import {
 } from 'node:fs';
 import path from 'node:path';
 
-import { NAVIGATION, REPOSITORY, sourceOf } from '../src/navigation.mjs';
+import { NAVIGATION, REPOSITORY, sourceOf } from '../src/content/navigation.ts';
 import { renderApiReference } from './api-reference.mjs';
 
 const root = path.resolve(import.meta.dirname, '../../..');
