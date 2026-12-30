@@ -1,122 +1,83 @@
-# Pinned sample output
+# Use a pinned sample instead of calling a step
 
-Open a step’s **Test** tab and choose **Paste JSON…**, or run a real test and
-choose **Pin test output…**. In the step’s **Runs** tab, **Pin output…** copies a
-successful retained run step’s result. A specific loop iteration has its own
-result. Samples are shared with everyone who can read run data in the workspace;
-only workflow editors can change them. Don’t use samples as secret storage.
+Save sample JSON on a step so you can test the rest of a draft with known data
+and skip that step's external call.
 
-A pinned test returns that saved JSON without calling the step, evaluating its
-unused input mappings or contacting its service. The canvas and test result say
-**Pinned**. You can use the output of that test as the input of a following step’s
-test: switch on **Use the output from testing …** there. The following step’s
-mappings from the tested step then read that output, as they would in a run; a
-mapping from any other step fails and names the input. **Check setup** still
-checks the real settings.
+## Pin sample output
 
-Published runs always execute their real steps. Publishing, running, replaying,
-recovering, duplicating and exporting never carry pins along. Importing a workflow
-doesn’t import them either. Use **Test workflow** to apply the pins across a saved draft. Use **Run all tests** to check all saved input cases as a suite.
+1. Select the step and open **Test**. Choose **Paste JSON…**.
+2. Paste sample output shaped like the real step's result. For example, a step
+   that finds an order could return:
 
-## Test the whole draft
+   ```json
+   {
+     "orderId": "PX-1042",
+     "customer": "Sam",
+     "inStock": true
+   }
+   ```
 
-Choose **Test workflow** in the editor. Pertexo saves the draft first, then lets
-you choose a saved input case, load the trigger’s pinned sample, or paste JSON.
-Cases and pasted input are detached copies. A test never publishes the draft.
+3. Choose **Pin output**. The canvas marks the step **Pinned**. In a test it
+   returns the sample without evaluating that step's input mappings or calling
+   its service.
+4. Use **Test workflow** to follow the result through the draft. Unpinned steps
+   can still call services and change real data. Published runs always execute
+   their configured steps.
 
-Pinned steps return their saved output. Every unpinned step executes for real:
-review the list of steps that can change external data and acknowledge their
-effects before starting. A test is not a provider sandbox.
+| Where to get a sample     | What to choose                                                                                                                        |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| JSON you wrote or copied  | In the step's **Test** tab, choose **Paste JSON…**.                                                                                   |
+| A real single-step test   | After the test succeeds, choose **Pin test output…**.                                                                                 |
+| A completed workflow test | In **Test history**, open the successful step result and choose **Pin output…**.                                                      |
+| A retained published run  | In the step's **Runs** tab, choose **Pin output…** on a successful result. Select the particular iteration if the step ran in a loop. |
 
-The canvas shows live step progress. Open **Test history** to inspect each
-result, **Pin output…**, or **Cancel test** while it runs. A changed draft hides
-old progress from its canvas; the test history keeps its frozen draft labels.
-One test can be active per person per workflow. Workspace capacity limits apply.
+To pass a pinned result to the next single-step test, test the pinned step,
+select the following step, and turn on **Use the output from testing …**.
+Mappings that read that preceding step can use the sample. **Check setup** still
+validates actual settings.
 
-**Wait** finishes immediately and is labeled **Wait skipped in test**. Pin
-**Approval**, **Request input** and **Call workflow** before testing beyond them;
-an unpinned one stops with **Pin this step to continue the test**. Branching
-pins must contain a valid `selectedPort` (for example `approved` for Approval).
-With **Continue on Timed out**, Approval also accepts `timed_out`, and Request
-input becomes a branching step: its pin needs `"selectedPort": "out"` for a
-submitted form or `"timed_out"`. A Request input pin saved before that choice,
-or copied from a run, needs the field added before the test can use it.
-**Respond to webhook** validates its response but never answers a real caller.
+## Pin a result that selects a branch
 
-Tests appear only in the editor’s history, never the main runs list. They do not
-send failure alerts, start error workflows, add inbox notices or change automatic
-pause streaks. They keep their input, frozen pins, results and generated files for
-seven days, and have a five-minute execution budget including queue time (or the
-draft’s shorter limit). Published runs, replay and recovery always use real
-published execution; a draft test cannot become their source.
+For a step that chooses one branch, include `selectedPort` in the sample. A
+**Condition** that should take its true branch uses `{"selectedPort":"true"}`.
+For **Approval**, include the decision data your later steps read and set
+`selectedPort` to `approved` or `rejected`. When **Continue on Timed out** is
+enabled, **Approval** can also select `timed_out`, and **Request input** needs
+`out` for a submitted form or `timed_out` for a timeout.
 
-## Run a saved test suite
+For **Parallel**, use a `branchIds` list with each configured branch ID in
+order. Add the required fields before using an older or copied sample that
+lacks them.
 
-Create or edit cases under **Input cases** after the workflow has a published
-version. Each case has an expected outcome (**Succeeds** by default) and optional
-value checks. Choose a step's output, enter a JSON path such as `$.amount`, choose
-**Equals** or **Contains**, and enter an expected JSON value (`12`, `"USD"`, or
-`{"currency":"USD"}`). A declared workflow result is available as **Final
-output**; ordinary workflows should choose their result step instead. Pertexo
-does not guess a last output across branches or loops.
+## Review a changed or expired pin
 
-Equals compares complete JSON values, including object keys and array order.
-Contains checks a case-sensitive substring, one structurally equal array member,
-or an object's properties with equal values. Missing paths, steps that did not
-run, repeated step invocations and file-backed results are explicit failed
-checks. For a loop, check a downstream summary step instead of an arbitrary
-iteration. Use up to 20 checks per case, 4 KB per expected value and 16 KB total
-expectations per case.
+If you change a step's type, version, settings, mappings, connection reference,
+or enabled state, you may see **Pin needs review**. Moving or renaming a step
+leaves its pin usable. Review the sample and choose **Confirm for this setup**,
+replace it, or choose **Remove pin**. A stale or expired pin blocks the test.
+If the pin expired, paste a fresh sample or remove the pin. Without a pin,
+steps that can run in a test execute for real.
 
-Choose **Run all tests** in the editor, review the ordered cases and acknowledge
-all unpinned effectful steps once. Every case runs on the worker, one after
-another, against the same saved draft, pins and workspace variables. Later edits
-do not rewrite that suite. The suite uses workspace capacity just like a single
-draft test. Its next case waits for queue space, with a five-hour total bound;
-each admitted test still has at most five minutes including queue time.
+If saving a pin was interrupted, choose **Retry the same pin**. If someone else
+changed the pin, review the conflict before retrying. The editor keeps your
+pasted JSON.
 
-Open **Test history → Suites** for pass/fail/error per case. **Report** shows
-expected and actual values (large actual values have a labeled preview).
-**View test** opens the existing step results, including **Pin output…**. An
-ordinary failure continues to the next case. Unknown outcomes and timeouts are
-errors, even when a case expects failure. **Cancel suite** cancels the current
-test and skips the remaining cases; effects already performed cannot be undone.
-Lost access or archiving stops later cases visibly.
+## Limits and visibility
 
-The publish dialog shows the latest suite result and warns if it failed or if the
-draft, cases, pins or variables changed. It never blocks publishing. Results are
-shared with workflow editors who can read and start runs, retained seven days,
-and listed only in the editor. Suite runs have the same test isolation from
-alerts, inbox, error workflows and published execution as individual draft tests.
+| Item       | Limit                                                                                                              |
+| ---------- | ------------------------------------------------------------------------------------------------------------------ |
+| One sample | Inline JSON up to 256 KiB, depth 64, and 10,000 members. File references and file-backed results cannot be pinned. |
+| Workflow   | Up to 200 pins.                                                                                                    |
+| Workspace  | Up to 1,000 pins and 16 MiB of sample data, including the information that ties samples to their steps.            |
+| Retention  | 30 days after saving or confirming a sample.                                                                       |
 
-A workflow can have up to **50 active cases**, a workspace up to 200. Each input
-fits within 64 KB; all retained inputs and expectations share the existing 4 MB
-workspace case budget. Remove unneeded cases if that budget is full. Suites do
-not add cases, pins or private reports to workflow exports.
+People who can read run data can see samples, and workflow editors can change
+them. Use made-up values for sensitive data. Removing or replacing a pin leaves
+existing test results as they were. Pins belong to this workflow's editor and
+stay out of copies and export files.
 
-## Review changed settings
+## Next
 
-Changing a step’s type, version, settings, mappings, credentials reference or
-enabled state marks its sample **Pin needs review**. The sample isn’t used until
-you **Confirm for this setup**, replace it or **Remove pin**. Moving or renaming a
-step doesn’t change the sample. A stale or expired sample blocks tests; it never
-silently calls the real service. Removing a pin restores the real test’s normal
-setup and effects acknowledgement.
-
-If Pertexo can’t confirm a save, use **Retry the same pin** before editing the
-sample. This recovers the same request rather than overwriting another editor’s
-changes. Conflicts preserve your pasted JSON so you can review before retrying.
-
-## Limits and retention
-
-Use JSON within the usual inline run-data limits: 256 KB, depth 64 and 10,000
-members. File references and file-backed output can’t be pinned yet. Use **Read
-file** first to turn a JSON, CSV or Excel file into bounded JSON.
-
-Samples expire 30 days after saving or confirming. Pin fresh data after expiry.
-Replacing or removing a pin erases its old sample immediately. Existing test
-results keep their own seven-day retention; removing a pin doesn’t rewrite a
-finished test. Deleting a step removes its sample, and workspace deletion removes
-all samples. A workspace can retain at most 1,000 pins and 16 MB of sample data
-including bindings, with at most 200 per workflow. Remove unneeded samples if
-storage is full.
+- [Test your draft and compare cases](testing.md)
+- [Read a file into workflow data](files.md)
+- [Read a published run](runs.md)

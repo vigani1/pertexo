@@ -1,5 +1,8 @@
 # Observability Alert Runbook
 
+When Pertexo raises a Prometheus alert, use its logs, metrics and PostgreSQL
+records to identify the affected operation.
+
 This runbook covers the repository-owned Prometheus rules in
 `infrastructure/observability/pertexo-alerts.yaml`. Start with durable truth in
 PostgreSQL and bounded metric dimensions. Use trace and structured-log
@@ -185,9 +188,9 @@ signals and are not sufficient by themselves to claim user impact.
 
 ## PertexoRetentionOperationFailure
 
-Use the finite `operation` label to locate the failed stage: retention,
-transient data, preview, run-artifact retention, or workspace purge. The worker runs these stages and retries a failed one on its
-next cycle, so fixing the cause is enough; nothing needs to be rerun by hand.
+The `operation` label identifies the failed stage. Look for `retention`,
+`preview`, `run_artifact`, or `workspace_purge`. After you fix the cause, the
+worker retries the stage on its next cycle.
 
 ## Coverage Boundaries
 

@@ -1,57 +1,78 @@
-# Connections
+# Set up a connection
 
-Connections store a workspace's credentials encrypted. Owners and admins create
-and replace them; people with permission to use them can select them in steps.
-Responses, run receipts and connection tests never reveal the password or token.
+A connection stores a workspace’s credentials for a service. Set it up once and select it in each step that needs the same access.
 
-## Choose a connection
+## Create and test a connection
 
-Open **Connections** and choose the kind used by your step or trigger.
+1. As a workspace owner or admin, open **Connections** and select **Add connection**.
+2. Choose the service, enter its credential and select **Continue**.
+3. Give it a **Connection name** that tells builders what to use it for, such
+   as `Warehouse order API`. Select **Save and test**. For OAuth2, choose
+   **Continue** and finish signing in. See [Add an OAuth2 connection](oauth2-connections.md#add-one).
+4. Check the test result. Some tests need more input. For a connection using
+   HTTP headers, enter a trusted service URL in **Address to call** and select
+   **Call this address**. For Resend, tick **Send a real test email** and
+   select **Send test email**. If a test needs no extra input, select
+   **Test connection** when it has yet to run. Select **Done** after the test.
 
-- **HTTP** stores request headers or an OAuth2 grant. See
-  [HTTP Request authentication](http-requests.md#authentication) and
-  [add an OAuth2 connection](oauth2-connections.md#add-one).
-- **Slack** uses a bot token for Slack steps. Give the bot access to the channels
-  it needs.
-- **Email** uses Resend or SMTP for [Send email](email.md) and can also power
-  shared failure alerts. See the setup below.
-- **PostgreSQL** connects to your database for
-  [query and write steps](../feature-plans/53-database-step.md#outcome) or
-  [row polling](../feature-plans/55-database-row-trigger.md#what-the-builder-does).
-- **Signing key** stores the key used by the
-  [HMAC signature step](data-transforms.md#crypto-and-hmac-signature).
-- **AI** stores a model endpoint and API key. See
-  [AI Model setup](../feature-plans/56-ai-model-step.md#outcome).
-- **MCP** connects to an external server for MCP Call Tool. See
-  [MCP client settings](../feature-plans/60-mcp.md#client-settings-and-execution).
-- An operator-approved **community integration** can offer its own connection
-  form. Its required fields come from the approved package. See
-  [community integration releases](../operations/single-server.md#community-integration-releases).
+After a passing test, look for **Healthy**. In a step’s **Setup**, select the
+connection by name. For example, choose `Warehouse order API` in an HTTP Request
+step that checks stock for order PX-1042.
 
-## Set up email
+## Choose the connection type
 
-Open **Connections** and choose **Email · Resend** or **Email (SMTP)**.
-The Email form also lets you switch between Resend and SMTP, including when
-you add a connection from a Send email step. For SMTP, enter the host, port,
-username, password and from address. The from name
-is optional. STARTTLS is required by default; choose implicit TLS for servers
-that start encrypted (usually port 465), or required STARTTLS (usually 587).
+| Connection | Use it for |
+| --- | --- |
+| **HTTP** | API headers such as an API key, or OAuth2 sign-in |
+| **Slack** | [Posting messages with a Slack app’s bot token](slack.md) |
+| **Email · Resend** or **Email (SMTP)** | Sending email in a workflow or to a shared failure-alert destination |
+| **PostgreSQL** | [Querying or writing rows](postgresql.md), or polling a table for changes |
+| **Signing key** | Creating an HMAC signature |
+| **AI** or **MCP** | Calling a model provider or an external tool server |
+| Community integration | Using an operator-approved integration with its own fields |
 
-Choose None only for a trusted relay: credentials and email then travel without
-encryption, and the operator must explicitly allow it. A private or local relay
-also needs the operator's outbound-network allowlist. Ask the operator for these
-settings; choosing None does not grant network access.
+## Share a connection
 
-Save, then test. SMTP connects, upgrades TLS when selected, authenticates and
-quits without sending mail. A pass confirms connectivity and sign-in; the server
-can still refuse a sender or recipient when an actual message is sent. Failed
-tests distinguish connection, TLS and authentication problems using safe text.
-Resend's test continues to ask permission before sending its real test message.
+1. Open the connection and select **Share**.
+2. Choose **Everyone in this workspace** to let anyone whose role permits use
+   select it, or **Only people you choose** to limit access. In the restricted
+   mode, add the members or directory groups that need it. Owners and admins
+   keep access.
+3. Select **Save**. For example, restrict `Warehouse order API` to the
+   Fulfillment group so its builders can select it in their workflows.
 
-Use the connection in [Send email](email.md) or a shared email failure-alert
-destination. Replacing SMTP credentials requires all fields again; the password
-is never read back. Existing Resend connections keep working.
+Sharing controls who can use a connection in the editor and in tests. A
+person’s workspace role still applies. Changing sharing leaves published
+workflows running under their existing setup. See [sharing](sharing.md).
 
-Failure alerts can also use **Send with this server's mail**, with a current
-workspace member as recipient. That destination needs no connection. See
-[notifications](notifications.md#failure-alerts-through-this-server).
+## Check health and replace a secret
+
+| Status | What it means |
+| --- | --- |
+| **Not verified** | The current credential has yet to produce a healthy result. |
+| **Healthy** | A test or supported workflow activity confirmed the credential worked. Check **Last healthy** for when. |
+| **Needs reauthorization** | The connection needs sign-in or the service stopped accepting the credential. |
+| **Revoked** | Pertexo has disabled the connection. Steps and alerts must select another one to use it again. |
+
+To test an existing connection, open it and select **Test**. A passing test
+confirms the specific check. A Slack token can pass its test and still lack
+access to a channel. A PostgreSQL login can pass and still lack permission
+to read a table.
+
+To rotate a key or password, open the connection, select **Replace credential**
+(or **Reconnect** if it needs attention), fill in the credential form and save.
+The name and connection reference stay the same. Test the replacement before
+relying on it. For OAuth2, use **Reconnect** to sign in again or **Edit
+settings** to change the client or addresses.
+
+Pertexo encrypts saved credentials. After saving, the full password, API key,
+bot token, HTTP header values, signing key and OAuth2 client secret and tokens
+are never shown again. The app may show a masked summary or non-secret settings.
+Sharing, test results and run receipts do not reveal the stored secret.
+
+## Next
+
+- [Call an API with HTTP Request](http-requests.md#authentication)
+- [Connect an API with OAuth2](oauth2-connections.md)
+- [Send email](email.md)
+- [Share workflows and connections](sharing.md)

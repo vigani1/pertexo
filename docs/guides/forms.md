@@ -1,232 +1,75 @@
-# Forms and requested input
+# Start a run or collect answers with a form
 
-A **Form** trigger starts a workflow from a structured response. Add it as the
-only entry step, configure its title and fields, then publish. The editor's
-**Form** action opens the currently published member form. Changes to the draft
-apply after publishing. A person viewing an older form must reload before sending;
-their typed values remain visible until they choose to reload.
+A Form trigger starts a run from someone's answers. Request input collects answers from a workspace member during a run.
 
-Workspace members, including viewers, can submit the member form. This does not
-give viewers permission to edit the workflow or start arbitrary runs. Existing run
-history permissions apply to the member's **Open run** link.
+## Collect an order request
 
-Supported fields are short/long text, email, number, true/false, one choice,
-multiple choices, date and file (see [File questions](#file-questions)).
-Names are stable mapping keys: letters first, then letters, numbers or underscores.
-Use up to 20 fields, with unique names. Choice fields allow 1–50 unique single-line options. Text
-is plain text; no HTML, scripts, calculations or conditional fields.
-Responses fit 64 KB; field definitions fit 10 KB. Number and boolean fields
-produce real JSON numbers and booleans. Zero and false are valid values; turn on
-**Must be ticked to send** for an agreement box that only accepts a tick. Optional
-blank fields are omitted. Multiple-choice values are arrays such as
-`{"channels":["Email","SMS"]}`. Required fields need at least one choice; each
-choice must be configured and selected only once. Optional empty selections are
-omitted. The form submits choices in their configured order; API submissions keep
-their supplied order. For **Choose multiple**, set optional **Minimum selections**
-and **Maximum selections**. Both must fit the option count, and minimum cannot
-exceed maximum. Optional fields may still be left empty. The responder sees the
-limits and cannot add more than the maximum; the API enforces them too.
+1. Add **Form** as the workflow's only trigger. Select it and open **Setup**.
+2. Set **Request title** to Order request. In the default Message field, set
+   **Label** to Order ID, **Data name** to `orderId` and **Type** to **Short
+   text**. Choose **Add field** and add an Amount field with **Data name**
+   `amount` and **Type** set to **Number**.
+3. Connect the next step and select **Publish**. In **Triggers**, choose **Open
+   form** on the Form row. Enter order PX-1042 and an amount, then choose **Send
+   response**.
+4. Look for **Thanks for your response.** If you have permission to read the run, choose **Open run** to see what it received. Map `$.values.orderId` from the Form step output when a later step needs the order ID.
 
-For example, define `message` (long text), `amount` (number) and `currency`
-(choice: EUR or USD). The next step can map `runInput.values.amount` or the Form
-step's `values.currency`. The full input is:
+The server adds the submitter and time. For example, a public form response has this shape:
 
 ```json
 {
-  "values": { "message": "Order request", "amount": 0, "currency": "EUR" },
-  "submittedBy": "<member ID, or null for public submissions>",
-  "submittedAt": "<server timestamp>"
+  "values": { "orderId": "PX-1042", "amount": 0 },
+  "submittedBy": null,
+  "submittedAt": "2026-10-20T09:00:00.000Z"
 }
 ```
 
-The server supplies the person and timestamp. Ordinary Manual/API starts refuse
-Form versions; use the form submission endpoint. Replay reuses the original
-submission input and source version. To change either, send a new form response.
+Workspace members who can read the workflow, including viewers, can submit its member form. Viewing the run still requires the usual run permissions. A new publication can make an open form stale. Reload before submitting and check your unsent answers against the new questions.
+
+## Set up fields and receipts
+
+| Option | Behavior |
+| --- | --- |
+| Text, email, number, true/false and date | Optional blank values are omitted. Zero and false are valid values. Use **Must be ticked to send** for an agreement box. |
+| One or multiple choices | Enter 1 to 50 unique options. For **Choose multiple**, set **Minimum selections** or **Maximum selections** if needed. The answer is a list. |
+| **Data name** | Use a unique name of up to 64 characters. Start with an ASCII letter and use ASCII letters, digits or underscores for the rest. Steps use this name to read answers. |
+| **Thank-you message** | Up to 1,000 characters of plain text. The receipt confirms acceptance, so the run may still be waiting or processing. |
+| **Redirect after submission (optional)** | Use a fixed HTTPS address, such as `https://orders.example.com/thanks`. The redirect carries no submitted values or run ID. |
+
+Forms support up to 20 fields. Field definitions fit in 10 KiB and response values in 64 KiB. Fields use plain text without HTML or conditional visibility. To start a Form workflow with new answers, submit the form. Replay uses the original answers and version.
 
 ## File questions
 
-A **File** field asks for an invoice PDF, a photo or a spreadsheet. In its setup,
-choose what it **Accepts** (Documents: PDF, Word, text and Markdown; Images:
-PNG, JPEG, WebP, GIF and HEIC; Spreadsheets: Excel and CSV; Data: JSON and
-XML), how many **Files per response** (1–5) and the **Largest file** (1–10 MB,
-5 MB by default). The same field works in a Form trigger and in Request input.
+Add a field of type **File** and choose its **Accepts** groups, **Files per response** and **Largest file**. A question can take 1 to 5 files, with a per-file limit from 1 to 10 MiB. The default is 5 MiB. Files upload before the response is sent. Pertexo checks the file type and size, and uploads count against workspace storage.
 
-How it works:
+Even one attachment comes through as a list. For a field named `orders`, map `$.values.orders[0].file` to read the first attachment. In the data picker for [Read file](files.md), choose **first file from** the question. To attach the list in **Send email**, look for **all files from**. Filenames travel with their file references.
 
-1. The responder drops or chooses files. Each file is checked against the
-   field before anything is sent, then uploaded straight to file storage and
-   verified: its size, its SHA-256 and its first bytes must match the type its
-   name claims. A PDF renamed from a web page is refused with
-   `form.file_type_not_allowed`. A file over the limit says so in plain words,
-   such as "This file is 12 MB; the limit is 5 MB."
-2. Each upload is bound to that form link (or member), published version,
-   field and response. A response can only use files it uploaded itself, and
-   only while they are kept. **Send response** waits until every upload has
-   finished.
-3. The run receives each file as an ordinary file reference with its name. The
-   value is always a list, even when the field takes one file:
+> [!NOTE]
+> Public uploaders can submit files. Download links require membership and access to the run. Treat attachments as untrusted files.
 
-```json
-{
-  "values": {
-    "shop": "Corner shop",
-    "orders": [
-      {
-        "file": {
-          "kind": "artifact",
-          "artifactId": "<file ID>",
-          "byteLength": 20,
-          "mediaType": "text/csv",
-          "sha256": "<checksum>"
-        },
-        "filename": "orders.csv"
-      }
-    ]
-  },
-  "submittedBy": null,
-  "submittedAt": "<server timestamp>"
-}
-```
+## Share a public form
 
-To parse the CSV, open [Read file](files.md)'s **Insert data** and choose
-**first file from** the question's label: it maps `$.values.orders[0].file`
-from the run input, so it works however far the step is from the Form. Send
-email's **Attach a file** offers **all files from** the label, which attaches
-every uploaded file with its name. An optional file field left empty is
-omitted.
-Members see a response's files as download cards on the run's **Input &
-output** tab and on the answered request; public responders never see other
-responses' files, and download links stay member-only.
+Open the published Form step's **Setup** and choose **Enable public link**. Copy the link or use its QR code. Anyone holding the link can send a response. Public receipts show no run link and the run's `submittedBy` is null.
 
-Public uploads spend the form's read limit plus an upload budget per client,
-link and workspace. One response can begin at most 25 uploads. Files count
-against the workspace's storage quota; a full workspace refuses new uploads
-with `workspace.quota_exceeded`. Files that are uploaded but never sent are
-removed by the ordinary cleanup: after an hour for a public link and after a
-day for members and Request input. A sent response's files stay for as long as
-its run keeps its data. Public-link files that nobody has sent yet share 100 MiB
-per workspace, so a stranger can't fill the workspace's storage; past that,
-new public uploads get "Try again in a few minutes" (`form.upload_busy`) and a
-Retry button.
-Members' uploads aren't affected. Regenerating or turning off the public link
-also stops unfinished uploads from being finalized. Files are not
-virus-checked; treat them as untrusted, as for any [file](files.md).
-
-## After submission
-
-The default receipt says **Thanks for your response.** In the Form trigger's
-**Thank-you message**, configure plain text up to 1,000 characters. This confirms
-that Pertexo accepted the response; the workflow may still be waiting or running.
-The message comes from the published version that accepted that response. Retrying
-the same response after a publication change keeps its original message and cannot
-start another run. Plain HTTP/HTTPS URLs become safe clickable links; embedded
-credentials and other schemes are not linked. HTML is displayed as text.
-
-Optionally set **Redirect after submission** to a fixed HTTPS address, without
-embedded credentials, for example `https://example.com/thanks`. After confirmed
-acceptance, the form continues there. A failed or uncertain response stays on
-the form. Exact retries keep the accepting version’s destination, even after a
-new publication. Pertexo never appends responses, run IDs or the public-link key.
-Leave the destination empty to keep the receipt and its links. Request input
-has neither redirect nor thank-you settings.
-
-[Member form](../media/forms/member-1280-before.png) ·
-[Member receipt](../media/forms/member-1280-after.png) ·
-[Phone form](../media/forms/public-375-before.png) ·
-[Phone receipt](../media/forms/public-375-after.png)
-
-## Public links
-
-An editor can **Enable public link** in the published Form setup. Anyone holding
-that link can send responses. Editors can return there at any time to view and
-copy the saved URL or scan its QR code, even if they lost their own copy, when
-connection encryption is configured on the server.
-Viewers cannot see public link capabilities.
-
-Pertexo stores a digest for checking access and, when connection encryption is
-available, an encrypted copy for retrieving the link. **On a server without
-connection encryption, public links are shown only once.** Copy and save the
-link when enabling or regenerating it; it cannot be retrieved later on that
-server. Existing public links continue to work even when encryption is unavailable.
-
-Links without encrypted copies, including legacy links, cannot be shown again.
-**Regenerate link** creates a replacement. With connection encryption configured,
-the replacement can be retrieved later; without it, save the new link now.
-**Regenerating immediately breaks existing links**, including those posted on
-pages or in QR codes. Replace them with the new link.
-
-**Turn public access off** also revokes the link immediately. Replacing or
-removing the published Form entry revokes its old grant; adding a Form again
-does not revive old links.
-
-The key is in the URL fragment and travels to the API in a redacted header. Public
-pages use no-referrer/no-store behavior. A public response confirms acceptance
-without exposing a run link, run ID, workflow graph or workspace membership.
-Public reads and submissions have IP/form/workspace rate limits and refuse writes
-when rate limiting is unavailable. Paused, archived and unpublished forms reject
-new submissions. Existing workspace admission and automatic pause limits apply.
-There is no CAPTCHA. Public starts are anonymous, so an Approval step cannot
-identify and exclude their original sender. Use a member-only form when that
-starter restriction must apply to the person sending it.
+With connection encryption configured, editors can return to copy saved links that have an encrypted copy. Save a link when it is shown if your server lacks connection encryption. **Regenerate link** replaces the old address immediately. **Turn public access off** revokes it. Removing or replacing the published Form trigger also revokes its link.
 
 ## Request input during a run
 
-Add **Request input** after any step. It captures its title, instructions, fields
-and eligible roles or named members when it starts. Owners and admins can respond
-by default; expiry defaults to seven days. The person who started the run may
-respond. Approval excludes the starter by default; its per-step opt-in can allow them.
+1. Add **Request input** where the workflow needs an answer. In **Setup**, set **Request title**, add fields, and under **Who can respond**, choose the roles or named members who can respond. Owners and admins are eligible by default. The starter can respond if eligible.
+2. Use **Add detail** to show context, such as the order ID. Use **Add prefill** to suggest editable answers. Prefills must use the field's type and configured options. A person must upload any files themselves.
+3. Publish and start a run. When it reaches the step, an eligible member can open it from **Inbox** or **Requests** and answer. The first accepted response lets the run continue with `values`, `submittedBy` and `submittedAt` on the step's output.
 
-Eligible members find it in **Inbox → Requests** and the **Requests** list. One
-response wins, even if two people send at the same time. Its output contains
-`values`, `submittedBy` and `submittedAt`, with the same types as a Form trigger.
-Map the Request input step's `values.answer` into a later step.
+Details and prefills are captured when the request opens. Requests require a signed-in eligible workspace member and run access. **Expires after** defaults to seven days. Under **When nobody responds**, choose **Fail the step** or **Continue on Timed out**. The latter follows its own output, with the captured details and prefills available. See [how the timed-out path works](approvals.md#how-the-timed-out-path-works).
 
-In **Setup**, add label/value details for the responder, as for
-[Approval details](approvals.md). Use **Add prefill**, choose a field, and enter
-a value or use the normal picker; advanced expressions are also available.
-Existing whole-object mappings stay editable in **Inputs**, such as `{"answer":"Suggested response","amount":0,"ready":false}`.
-A detail may also be a short list of plain values, under the shared 8 KB limit.
-A multiple-choice prefill is a choice array, for example `{"channels":["Email"]}`.
-Only fields present in this request are accepted; values must already have their
-field's type and choice options. Required fields may be missing from prefills,
-but must be completed before sending. A prefill may have fewer than the minimum
-choices, so the responder can finish it; it cannot exceed the maximum. Prefills fit the existing 64 KB response
-budget. Both details and prefills are captured once when the task opens. The
-responder can edit prefills, and refreshing task data never replaces unsent edits.
+## If submission gets stuck
 
-The run releases its active slot and pauses its execution budget while only human
-tasks are pending; an explicit absolute deadline still applies. By default,
-request expiry fails the step and can follow its failure link. Choose **Continue
-on Timed out** under **When nobody responds** to give the step a Timed out
-output instead; the run then continues there with `timedOut`, `openedAt`,
-`expiredAt`, the audience and the captured details and prefills (see
-[Approvals](approvals.md#how-the-timed-out-path-works)). Cancellation closes the task.
-Restarting the worker preserves the pending task and captured fields. Inputs stay
-with ordinary run detail retention; no second submission store or copy in audit.
+- **This workflow is busy. Try again shortly.** Your answers stay in place. Try again after there is room.
+- If the result is uncertain, use **Retry same response** when offered to keep the original submission.
+- If a file cannot finish after a public link change, open the current link and upload again.
+- If coordination is enabled, review **Coordinated form events** when a submission stays pending or is skipped.
 
-Responses require current workspace membership and audience eligibility. There are
-no public mid-run responses or email links. If sending has an uncertain outcome,
-use **Retry same response** before changing it; this retains the original command
-and cannot create a second run or overwrite another person's response.
+## Next
 
-A Request input file field works the same way: the responder attaches files on
-the task page, and the step's output lists them under `values`. Steps linked
-right after it offer the same **first file from** and **all files from**
-choices, read from its output. Files can't be prefilled; only the responder
-can upload them.
-
-Later work: public mid-run input, email links, conditional fields and richer
-validation. These are not available in this release.
-
-## When the workflow is busy
-
-A workflow can [queue or skip at its concurrency limit](concurrency.md).
-Skipped events create no run and remain visible in trigger history and Usage.
-
-## Coordinate submissions
-
-The Form step supports optional [event coordination](event-coordination.md). Use
-a field key such as `$.values.orderId` to deduplicate, debounce or throttle.
-Pending, duplicate and refused submissions show their actual status instead of
-the ordinary thank-you message or redirect. Editors see metadata in the step’s
-**Coordinated form events** history. Public responses expose no run link or key.
+- [Ask someone to approve or reject](approvals.md)
+- [Work with files](files.md)
+- [Group form submissions by a key](event-coordination.md)

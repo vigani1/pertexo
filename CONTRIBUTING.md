@@ -34,5 +34,10 @@ any migration impact. When code moves or is deleted, the description lists what
 moved where and what was removed, and why. Keep generated contracts and runbooks
 in sync with the code.
 
-Public visibility does not grant a license to use or redistribute this code; see
-the repository's licensing note in [`README.md`](./README.md).
+To add an integration, follow
+[Add an integration in code](./docs/guides/built-in-integrations.md), or
+[write an integration file](./docs/guides/community-integration-authoring.md)
+when the service needs no code.
+
+Pertexo is open source under the [Apache License 2.0](./LICENSE). What you
+contribute is released under the same license.

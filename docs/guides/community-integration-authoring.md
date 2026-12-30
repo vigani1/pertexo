@@ -1,13 +1,17 @@
 # Author a community integration
 
-A community integration release is a single JSON file. You can create and
-check it with the Pertexo server image from the release you intend to support.
+Create a JSON release that gives Pertexo a step for an external HTTP API. Check it offline before asking an operator to approve it.
 
-## Scaffold and check offline
+## Create and check a sample
 
-From a clean author folder, set `PERTEXO_IMAGE` to your local Pertexo server
-image tag. Use this shell function to run the image's CLI with a writable bind
-mount owned by your local account.
+1. Open an empty author folder. Set `PERTEXO_IMAGE` to the local Pertexo
+   server image tag for the release you want to support.
+2. In a shell with Docker, define the command below and run
+   `pertexo integration init`. It creates `integration.json`, `README.md`
+   and `conformance.json`.
+3. Run `pertexo integration check`. A successful check prints the release
+   identity, version, origin, SHA-256 checksum and number of examples. The
+   sample has one example for the **Get post** step.
 
 ```sh
 pertexo() {
@@ -19,66 +23,98 @@ pertexo integration init
 pertexo integration check
 ```
 
-`init` creates `integration.json`, `README.md`, and `conformance.json`.
-The sample models a read-only Get post action. Replace the sample identity,
-origin, and recipes with yours. Use a literal HTTPS origin and set the host
-release range to the versions you support. See [ADR 099](../adr/099-community-integration-packages.md)
-for the package contract.
+The check runs the actual step with a simulated HTTP response. It compares
+the outbound request and the step output with the fixture. It never reaches
+the external API.
 
-`check` validates the artifact with the deployment loader and registry. It
-runs each example through the same step executor with a fake HTTP provider.
-A successful check prints the artifact's exact-byte SHA-256, package identity,
-version, origin, and number of examples. A failed check exits nonzero and
-identifies the affected manifest or fixture field.
+## Describe your API
 
-In `conformance.json`, use an array of examples. Each names an `operation`,
-its `input`, the expected `request`, a fixture `response`, and the expected
-step `output`. The request includes its method, the path and query as one
-string, all generated headers with lowercase names, and a JSON body when
-present. The response supplies an HTTP status and an optional JSON body. The
-runner uses `fixture-<fieldName>` for each credential field. Keep all values
-synthetic. A fixture may compare what the executor sent to the approved
-origin, but the harness returns the fixture response entirely within the CLI
-process.
+Edit `integration.json`. Set your publisher, integration name and release
+version. Set the host release range with an inclusive `min` and an exclusive
+`below`. Use a fixed HTTPS origin such as `https://orders.example.com`,
+without a path or trailing slash. Add the path separately in each action.
 
-## Test the rendered workflow
+| Part | What to describe |
+| --- | --- |
+| Action | HTTP method, path, inputs, query or body fields, expected output, and whether executing it can change anything |
+| Connection, if required | Credential fields, how they are sent, and the GET or HEAD request used to test the connection |
+| Output | The response body or selected values mapped by JSON Pointer paths such as `/status` |
 
-Set the release origin to a dedicated HTTPS test endpoint. Use a staging
-account and a disposable credential. The scaffold's example origin is for
-the offline check.
+The release supports bearer tokens, a named credential header and
+HTTP Basic authentication. Use a `secret` field for a key or password.
+Never put a real credential in the release or example. See
+[every field of the file](integration-file.md).
 
-1. Check the final bytes, then install that exact artifact in a separate
-   local Compose project with its own data volumes and published ports.
-   Configure the approval with the identity, release, SHA-256, and origin
-   from the check output. Start the API and worker with the same approved
-   artifact. Follow the [community release deployment instructions](../operations/single-server.md#community-integration-releases).
-2. Create a workflow and find the integration's tile in the step picker.
-   Verify that the picker shows the publisher, destination, and expected action.
-3. Open the step's setup and use **New … connection**. Verify the credential
-   field labels and masking, then save and test the connection. Confirm that
-   the provider accepts a valid credential and rejects an invalid one.
-4. Select the tested connection, map representative inputs, publish, and run the
-   workflow. Check the result against the provider response and confirm that
-   the provider received the intended path, query, headers, and payload.
+## Check an order lookup
 
-The [F57 product proof](https://github.com/vigani1/pertexo/pull/835) covers the
-tile, credential form, connection tests, and published output with a controlled
-provider.
+In `integration.json`, replace the sample action with a GET action keyed
+`getorder` at `/orders/{id}`. Give it a required string input `id` and a
+required string output `status`, projected from `/status`. Keep the
+scaffold’s `X-API-Key` connection and mark the action `safe`. Then replace
+the sample in `conformance.json` with the example below.
+For each credential field the checker supplies `fixture-<fieldName>`.
+Write expected request header names in lowercase and include any query
+string in `request.path`.
 
-## Publish and review
+```json
+[
+  {
+    "operation": "getorder",
+    "input": { "id": "PX-1042" },
+    "request": {
+      "method": "GET",
+      "path": "/orders/PX-1042",
+      "headers": { "x-api-key": "fixture-apiKey" }
+    },
+    "response": {
+      "status": 200,
+      "body": { "customer": "Sam", "status": "packed" }
+    },
+    "output": { "status": "packed" }
+  }
+]
+```
 
-Attach `integration.json` and its SHA-256 as release assets for the exact
-version in the manifest. For a checksum file suitable for `sha256sum -c`, run
-`sha256sum integration.json > integration.json.sha256` from the author folder.
-Make the README and fixture available alongside the source. Recheck the
-downloaded file before adding its checksum to an approval.
+Run `pertexo integration check` again. If the check fails, read the file
+and field named in the error. For a request mismatch, compare the recipe
+and fixture for the method, path and query, generated headers and any
+JSON body. If a projection fails, compare the response fixture’s structure
+with the output fields.
 
-List every endpoint, the connection test, what the credential grants, where
-the executor puts it, and what workflow inputs go into paths, queries, and
-bodies. Describe each operation's side effects and the output fields it
-returns. Operators should compare that disclosure with the manifest before
-approving it and keep the reviewed bytes and checksum together.
+## Limits
 
-Use the [operator instructions](../operations/single-server.md#community-integration-releases)
-to install a release, keep old revisions for workflows that still pin them,
-and remove or restore an approval.
+The format allows up to 32 actions in a release, up to 32 fields per field
+map and a release file of at most 128 KiB.
+
+## Test in Pertexo and publish
+
+1. Use a staging API account and a disposable credential. Install the
+   checked release in a separate local Compose project with its own
+   data volumes and ports. Make the same approval and release file
+   available to both the API and worker. Follow the
+   [deployment instructions](../operations/single-server.md#community-integration-releases).
+2. In a workflow, find the integration in the step picker and open **Setup**.
+   Use **New … connection** if the step needs one. Check the field labels
+   and masking, then save and test the connection with a valid and an
+   invalid credential.
+3. Select the working connection, map representative **Inputs**, and
+   **Publish**. Run the workflow and compare its output with the staging
+   response. Confirm the provider received the intended request.
+
+Publish `integration.json` and its checksum for that exact release version.
+To produce a checksum file, run
+`sha256sum integration.json > integration.json.sha256`. Publish the README
+and fixture alongside the source. Recheck the downloaded file before
+using its checksum in an approval.
+
+Document the destination, endpoints, credential access, how credentials
+are sent, and which inputs go in paths, queries or bodies. Include side
+effects and returned fields. An operator can compare these details with the
+file before approving its exact contents.
+
+## Next
+
+- [Look up a field in the integration file](integration-file.md)
+- [Approve a community release on your server](../operations/single-server.md#community-integration-releases)
+- [Set up a connection](connections.md)
+- [Handle a failed step](step-retries.md)

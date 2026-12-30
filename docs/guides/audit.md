@@ -1,79 +1,73 @@
-# Audit log and publishing approval
+# Audit workspace changes and approve publishing
 
-Workspace owners and admins can open **Settings → Audit log** to see who changed
-what and when. Builders, operators and viewers cannot read or export it. Events
-record identities, actions, target IDs and bounded metadata. They never expose
-connection credentials, tokens, variable values, table rows or run data.
+The audit log shows who changed a workspace. Publishing approval adds a
+second person's review before a workflow change goes live.
 
-Use **Person name** for a case-insensitive name match, **Action** for an exact
-identifier (for example `workflow.published`), and **Target type** / **Target ID**
-for a particular resource. Dates are UTC: **From** includes the chosen time;
-**Before** excludes it. Filters stay in the address. Open **Event details** to
-copy the event/person ID and inspect safe metadata. System actions have no person;
-operator commands expose their operator reference in the safe metadata.
+## Find an event
 
-The log records actions from the time their audit coverage was introduced. It
-does not reconstruct earlier missing events. A person's current display name may
-change after an event. Old free-text metadata is hidden, even for administrators.
-The underlying audit ledger remains append-only for application commands.
-Variable replacements list up to 100 changed names, with the total count and an
-explicit truncation marker for larger changes; variable values are never included.
+1. As a workspace owner or admin, open **Settings** → **Audit log**. Events
+   appear newest first.
+2. Use **Who did it** to search for a person and **What changed** to filter by the
+   kind of item affected. Use **When it happened** to pick a local date range.
+   For example, look for Sam's publication of Dispatch orders after fixing
+   the PX-1042 route.
+3. Open **Details** on the event to see its recorded time, action and event ID.
+   Choose **Only this item** to follow changes to that resource, or **Only this
+   kind of event** to find similar changes.
+4. To keep a copy, choose **Export these events** when filtered, or **Export**
+   for the full log. Your browser downloads a CSV.
 
-## Export
-
-**Export matching events** streams all matching events, up to 100,000, in newest
-first order. Larger selections are refused before CSV starts; choose a narrower
-date range. Text is quoted and spreadsheet formulas are escaped. The browser's
-download manager tracks the transfer; an interrupted transfer is aborted rather
-than appearing as a complete CSV.
-
-Audit and table exports share one download slot per workspace and two per API
-instance. An extra export returns “An export is already running.” Each batch
-rechecks access and releases its database connection before waiting for the
-browser. A role change can interrupt an export. The download has a bounded time
-budget of at most five minutes and is aborted after 60 seconds without write
-progress. There is no snapshot guarantee across batches: changes during a long
-export may be absent.
-
-## Retention
-
-Owners and admins of an active workspace can set **Keep audit events (days)**
-from 30 to 2,555 days. The default is 365. Reducing the value permanently removes
-older events when the existing retention worker next processes them. Increasing
-it does not restore events already deleted. Saving retention is itself audited;
-a conflicting save preserves your edit and asks you to reload settings.
-
-Run inputs/outputs retain their existing separate policy. Workspace deletion
-continues to minimize preserved audit facts under the existing deletion policy.
+The log records actions, identities, resources and selected details.
+Credentials, variable values, table rows and run inputs and outputs stay
+private. A person's displayed name can change after an event. Older actions
+appear only if Pertexo recorded them at the time.
 
 ## Publishing approval
 
-In **Settings → Audit log → Publishing approval**, owners and admins can enable
-**Require approval to publish**. It is off by default. When enabled, every
-publisher, including an owner, needs a different current owner or admin to
-approve. If you are the only eligible person, add another admin first. Explicitly
-turning the policy off is audited and invalidates pending requests.
+As an owner or admin, open **Governance settings** on the audit page, then find
+**Publishing approval**. Select **Require approval to publish** and choose
+**Save publishing policy**. Make sure a second active owner or admin can review.
+The setting starts off.
 
-A builder uses **Request review** in the editor and writes a short note describing
-the change. The editor saves and validates the draft first. The request records
-that exact saved revision; it does not authorize later edits. Notes and review
-comments are plain text, limited to 1,000 characters, and kept outside audit
-metadata and notification email. Do not include credentials in them.
+1. In the workflow editor, choose **Request review**. Describe the change in
+   **Note for the reviewer**. For example, write “Route PX-1042 and other
+   express orders to the east warehouse.” Choose **Request review** in the
+   dialog. Pertexo saves and validates the draft before requesting review.
+2. A different owner or admin opens their **Inbox** and chooses **Review publication** on the notice.
+   Compare the saved draft with the live version.
+3. Choose **Approve and publish** to publish that revision, or **Reject** to
+   leave the live version in place. A later edit makes the request stale, so the
+   author must request review again.
 
-Eligible reviewers see requests in their Inbox, following their normal personal
-notification preferences. **Review publication** shows the requester, note,
-revision, step changes and complete read-only draft alongside the live version.
-**Approve and publish** publishes that revision atomically; **Reject** leaves the
-live version unchanged. One decision wins, and an uncertain response can retry
-the same decision without publishing twice.
+The approval rule applies to owners, admins and builders, including publishing
+through the API and CLI. Restoring a version changes the draft and still
+requires approval before publishing it. Turning the policy off invalidates
+pending requests.
 
-Saving a later edit, incompatible step-catalog changes, expiry or loss of required
-access prevents approval. A stale page never substitutes the newer draft for
-what was requested: return to the editor and request a new review. API and CLI
-publish commands also enforce the policy; they cannot bypass review. Restoring a
-version only changes the draft and still needs review before publication.
+## Retention and limits
 
-Requests expire after seven days, with at most 100 pending requests per workspace.
-Finished request content is kept for 30 days; audit facts follow audit retention.
-Workflow/workspace deletion removes request content. Folder access lists remain
-later work.
+Under **Governance settings** → **Audit retention**, set **Keep audit events
+(days)** and choose **Save retention**. Lowering it permanently removes older events during the next retention
+pass. Raising it keeps future events longer. Run details have their own
+retention rules.
+
+| Item                         | Limit                                                                                                                        |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Audit retention              | 30 to 2,555 days. The default is 365 days.                                                                                   |
+| CSV export                   | Up to 100,000 matching events, one export per workspace and two per API instance. Audit and table exports share these slots. |
+| Pending publication requests | Up to 100 per workspace. Requests expire after seven days.                                                                   |
+| Review notes and comments    | Up to 1,000 characters of plain text. Finished review content stays for 30 days.                                             |
+
+If an export is too large, narrow your dates. If another export is running, wait
+for it to finish. An export times out after five minutes, or after 60 seconds
+without download progress. Losing access can interrupt a transfer.
+
+If a review can no longer be approved, check whether the draft changed, the
+request expired or the requester lost the required access. Open the current
+draft and request a fresh review when it is ready.
+
+## Next
+
+- [Workspace roles and membership](workspaces.md)
+- [Move a reviewed version to another workspace](environments.md)
+- [Choose how you receive Inbox notices](notifications.md)

@@ -1,177 +1,67 @@
 # Receive webhooks
 
-Publish a workflow with a **Webhook** trigger, open **Triggers**, and create its
-endpoint. Store the address and secret when shown: Pertexo cannot show them
-again. Send a POST whose UTF-8 body is JSON (`application/json` or any
-`+json` type), a form (`application/x-www-form-urlencoded`) or plain text, at
-most 256 KB, or a GET with a query string. A POST may also come without a body.
-Every accepted event starts work on the worker. The default response is 202
-with the run ID.
+A Webhook trigger starts a workflow from an HTTP request. Use it when another service can send Pertexo an event.
 
-For a single-server installation, the public address is
-`https://<app host>/hooks/<key>`, on the same host as the editor, for example
-`https://app.example.com/hooks/<key>`. Use the exact address from **Triggers**;
-there is no `/v1` prefix. Caddy sends `/hooks/*` directly to the API,
-keeping credential paths out of nginx. Its default log encoder redacts the
-entire URI, including when the API is unavailable. Preserve that protection in
-any customized proxy or access logger.
+## Receive an order
 
-## Listen for a test event
-
-You can try a saved Webhook trigger before publishing. Select it in the editor,
-open **Test**, choose **Test authentication**, and select **Listen for test
-event**. Pertexo saves the draft and opens a separate test URL for two minutes.
-It captures the first authenticated request without starting the workflow.
-Production webhooks keep working independently.
-
-Use the shown test URL and temporary signing/header secret, rather than your
-production credentials. Signed is the default; its timestamp and signature work
-exactly as described below. Secret URL is convenient for a sender that cannot
-sign, but anyone with that address can send your sample. Header secret supports
-Authorization: Bearer or a dedicated header. Browser origins are optional and
-follow the same exact-origin rules below. The single-server public test address
-is `https://<app host>/hooks/<temporary key>/test`.
-
-For example, choose Secret URL and send a small sample from your terminal:
-
-```sh
-curl --request POST "$PERTEXO_TEST_WEBHOOK_URL" \
-  --header 'Content-Type: application/json' \
-  --data '{"orderId":17,"amount":24,"currency":"EUR"}'
-```
-
-The receipt is `202 {"captured":true}`. Review **Received test data**, then select
-**Keep as pinned sample** and confirm. Check for secrets first: request data is
-not automatically sanitized beyond the credential/proxy header removal described
-below. Keeping the sample shares it with people who can see run data. It uses
-the normal [pin rules](pinned-samples.md), including conflicts, stale setup,
-retention and omission from workflow exports. Published runs never use the pin.
-You can then use **Test workflow** to run the draft with the captured trigger
-output and your other pins.
-
-A listener captures one request, not a request history. The body is limited to
-256 KB and the resulting sample must also fit the existing 256 KB, depth and
-member limits. Full-request headers/query count toward that result. Send a
-smaller sample if it is too large. Stop/restart invalidates the old URL. Closing
-the panel stops it when possible; expiry is authoritative. Editing the trigger's
-setup requires listening again. One listener per workflow and ten per workspace
-keep capture bounded. Unauthenticated attempts count toward a 60-attempt limit
-per listener. A temporary capture disappears after ten minutes unless kept as a
-pin. Failed/stopped/expired/consumed URLs use the ordinary authentication failure.
-No run capacity, coordination, failure alerts or workflow responses are involved.
-
-## What the run receives
-
-The trigger's **Run input** setting decides what the workflow sees:
-
-- **Data sent** (the default): the JSON value, the form fields or the text of a
-  POST, or the query fields of a GET. An empty POST gives `{}`. A field sent
-  more than once becomes a list of its values, in order.
-- **Full request**: `{ method, body, query, headers }`. Header names are
-  lowercase. Pertexo leaves out credentials (`Authorization`,
-  `Proxy-Authorization`, the configured secret header), cookies, its own
-  signature headers, and what proxies add (`Forwarded`, `Via`, `X-Forwarded-*`,
-  `X-Real-IP` and connection headers), so they never reach run history.
+1. Add a **Webhook** trigger, connect your next step and select **Publish**.
+2. Open **Triggers**, expand **Manage** on the Webhook row and choose **Create endpoint**. Copy the address and signing secret when Pertexo shows them.
+3. Under **Manage**, expand **How to send events to this webhook**. Use its signing example to POST `{"orderId":"PX-1042","customer":"Sam"}` as JSON. Use the exact address shown. A single-server address looks like `https://app.example.com/hooks/<key>`.
+4. The default reply is HTTP 202 with a run ID. Check **Recent deliveries** in **Triggers** and open the accepted run. With the default **Run input**, map `$.orderId` from the incoming data.
 
 ## Choose authentication
 
-**Signed** is the default and recommended when the sender supports it. Send
-`X-Pertexo-Timestamp` (Unix seconds) and `X-Pertexo-Signature` (`v1=` plus lowercase
-hex HMAC-SHA256 of `<timestamp>.<exact request body>`). Decode the shown signing
-secret from base64url before using it as the HMAC key. Timestamp tolerance is
-five minutes. The Triggers page includes curl and Node examples. The signature
-covers only the body, so a Signed endpoint accepts POST only and answers GET
-with 405. Treat the query and headers of a signed request as unverified.
+| Mode | What the sender needs |
+| --- | --- |
+| **Signed** (default) | Send a POST with the timestamp and signature from the example in **Triggers**. |
+| **Secret URL** | Send a GET or POST to the private address. Anyone with the address can send events. |
+| **Header secret** | Send a GET or POST with the generated secret as `Authorization: Bearer <secret>` or in your chosen header, such as `x-webhook-secret`. Copy the secret as shown. |
 
-**Secret URL** works when the sender cannot sign or attach a header. The entire
-random endpoint URL is its credential: anyone possessing it can start runs.
-Use HTTPS. Keep it out of source control, browser bundles, analytics, access
-logs and screenshots. Rotate the URL if it leaks. Pertexo redacts endpoint keys
-from its own logs and traces; configure any proxy in front of it accordingly.
+For **Signed**, use the example in **Triggers** to send `X-Pertexo-Timestamp` as Unix seconds and `X-Pertexo-Signature` as `v1=` followed by the lowercase hexadecimal HMAC-SHA256 of the timestamp, a dot and the exact body bytes. Decode the displayed base64url secret before signing. The timestamp must be within five minutes. Treat query fields and headers as unverified because the signature covers the body.
 
-**Header secret** needs both the URL and the generated secret. Choose
-`authorization` for `Authorization: Bearer <header secret>`, or a dedicated name
-such as `x-webhook-secret`. Send the shown base64url text verbatim; do not decode
-or HMAC it. Header names use lowercase letters, digits and hyphens. Transport,
-cookie, proxy, content, tracing and Pertexo protocol headers are reserved.
+Use HTTPS and keep credentials out of source control, browser code and access logs. To replace a leaked address, choose **Regenerate address** under **Manage** and confirm. It takes effect immediately. **Rotate secret** gives the previous signing or header secret five minutes of overlap. Changing the mode or credential header in **Authentication…** replaces the address and secret. Changing only allowed origins keeps them.
 
-In **Triggers → Authentication…**, changing mode or credential header replaces
-both URL and secret immediately. Update senders with the newly revealed values.
-Changing only browser origins keeps credentials. **Rotate URL** also takes
-effect immediately. **Rotate secret** in Signed/header mode gives the previous
-secret five minutes of overlap. URL mode has no separate secret to rotate.
-An uncertain management command must be retried exactly before another change;
-completed retries never redisclose credentials. Rotate again if the original
-credential response was lost.
+## Choose what the run receives
+
+| **Run input** | Value |
+| --- | --- |
+| **Data sent** (default) | The POST body or GET query fields. A POST without a body or content type gives `{}`. Repeated query or form fields become lists. |
+| **Full request** | `{ method, body, query, headers }`. Header names are lowercase. Pertexo filters credentials, cookies, signature headers and proxy headers. |
+
+Send JSON (`application/json` or a `+json` type), form data (`application/x-www-form-urlencoded`) or plain text in a UTF-8 POST body, up to 256 KiB. Inspect your own payload for secrets before sending it or saving it as a sample.
+
+## Listen without starting a run
+
+1. Select the trigger in the editor and open **Test**. Choose **Secret URL** under **Test authentication**, then select **Listen for test event**.
+2. Send a sample to the temporary address. Set `PERTEXO_TEST_WEBHOOK_URL` to the displayed address for this example.
+
+   ```sh
+   curl --request POST "$PERTEXO_TEST_WEBHOOK_URL" \
+     --header 'Content-Type: application/json' \
+     --data '{"orderId":"PX-1042","customer":"Sam"}'
+   ```
+
+3. Look for HTTP 202 with `{"captured":true}`. Review **Received test data** and choose **Keep as pinned sample** if you want to use it with **Test workflow**.
+
+The listener captures one authenticated request and lasts two minutes. An unpinned capture expires after ten minutes. The saved sample must fit within 256 KiB, including any request details you keep. Stop and listen again if you change the trigger setup or miss the window.
 
 ## Browser callers
 
-URL/header modes can allow up to 20 exact origins, one per line, such as
-`https://app.example.com` or `http://localhost:5173`. No paths, trailing slashes,
-wildcards, credentials or `null` origins. An empty list allows no browser origin.
-Server callers without an Origin header keep working.
+For **Secret URL** and **Header secret**, add up to 20 entries under **Allowed browser origins**, one exact origin per line, such as `https://orders.example.com`. Omit paths, trailing slashes and wildcards. Send requests with `credentials: 'omit'`. Preflight checks support GET and POST with `Content-Type`, `Idempotency-Key` and the configured secret header. A browser origin controls which pages can call the endpoint from browser code. The endpoint credential still needs protection.
 
-Use `fetch` with `credentials: 'omit'`. Pertexo answers the endpoint's OPTIONS
-preflight for GET and POST without starting a run. Preflight allows 60 attempts/minute per client
-address and does not consume the endpoint POST allowance. Allowed request
-headers are Content-Type, Idempotency-Key and the configured secret header. Allowed origins receive an
-explicit Access-Control-Allow-Origin on the accepted receipt or workflow reply;
-Pertexo never enables cookies or wildcard browser access. A configured origin
-is a browser restriction, not a secret: a public page containing an endpoint URL
-or header secret exposes that credential to its visitors.
+## Retries and problems
 
-## Retries and limits
-
-Every delivery starts a run unless it names itself as a repeat. Send the same
-`Idempotency-Key` (1–128 visible ASCII characters, no comma) on each retry of an
-event: Pertexo returns the first result for 24 hours instead of starting another
-run. "The same request" means its body bytes, media type and query string for a
-POST, and its query string for a GET; headers don't count, and different
-whitespace counts as different bytes. A reused key with a changed request returns
-409. A sender that retries without a key can start duplicate runs, so give it a
-key if it retries. To drop repeats by a value inside the event, use
-[event coordination](event-coordination.md).
-
-All modes share these rules, the per-endpoint POST allowance (600 a minute by default, `WEBHOOK_ENDPOINT_BURST_LIMIT`), workspace capacity and the metadata-only delivery log. Authentication failures
-don't disclose whether an endpoint exists.
-
-A burst waits rather than failing: one workspace takes in roughly 10 to 15 deliveries
-a second on a small machine, and a delivery can wait up to 20 seconds for its turn.
-Up to 80 deliveries wait per workspace; one more is refused at once.
-Refusals start no run and carry `Retry-After`, so retrying is always safe with an
-`Idempotency-Key`:
-
-| Answer | Means |
+| What you see | What to check |
 | --- | --- |
-| `429 webhook.rate_limited` | This endpoint or workspace is over its limit, or the burst outlasted the wait or the line. |
-| `503 webhook.unavailable` | The database is busy or away. Without `Retry-After`, something unexpected failed; the request ID finds it in the logs. |
+| HTTP 401 | Check the address and authentication. Publishing without the Webhook step makes its old address stop answering. Publishing that same step again can bring the address back. |
+| HTTP 405 on GET | **Signed** uses POST. |
+| HTTP 409 | A retry reused its key with a different method, body, media type or query string. Even a whitespace change in the body counts. |
+| HTTP 429 or 503 | When the response carries `Retry-After`, wait that long before retrying. The default POST allowance is 600 attempts per endpoint per minute. |
 
-For a workflow-controlled response, see [Respond to webhook](webhook-responses.md).
-Provider-specific signatures such as Stripe or GitHub remain later work in F21.
+To retry the same delivery, send the same `Idempotency-Key` each time. It accepts 1 to 128 visible ASCII characters, excluding commas. For 24 hours, an exact retry reuses the original result. Request headers do not enter the comparison. For deduplication across distinct deliveries, use [event coordination](event-coordination.md).
 
-## Publishing and the address
+## Next
 
-The address, secret, authentication mode and delivery history belong to the
-workflow and its webhook step, not to a version. Publish as often as you like:
-senders keep using the same address, and the next delivery runs on the new
-version from the moment the publish commits. A run already underway finishes on
-the version it started with, including one a sender is waiting on for a
-[workflow response](webhook-responses.md). Restoring an older version keeps the
-address too, and archiving only pauses it until you restore the workflow.
-
-The address stops answering when a publish removes its step, and the publish
-dialog warns you first. Deliveries then get the same 401 as any unknown address.
-Publishing a version that has that step again, for example by restoring it,
-brings the same address and secret back; rotate them if that isn't what you want.
-
-## When the workflow is busy
-
-A workflow can [queue or skip at its concurrency limit](concurrency.md).
-Skipped events create no run and remain visible in trigger history and Usage.
-
-## Business events
-
-Use optional [event coordination](event-coordination.md) in the trigger setup to
-deduplicate, debounce or throttle business events by an input key. It is Off by
-default and separate from transport replay. Pending events acknowledge with 202
-and appear in delivery history; they do not hold a synchronous caller open.
+- [Return a response from the workflow](webhook-responses.md)
+- [Reuse captured test data](pinned-samples.md)
+- [Handle overlapping deliveries](concurrency.md)

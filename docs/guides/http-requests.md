@@ -1,132 +1,137 @@
-# Call an API with HTTP Request
+# Call an API with HTTP request
 
-**HTTP Request** calls an API and hands its response to the steps after it.
-Turn on pagination to combine a sequence of JSON pages into one list.
+An HTTP request step calls an external API to read data or make a change. Later steps can use the response.
 
-## Address and run data
+## Look up an order
 
-Set the method and an `https` address. To use run data in the address, put a
-`{name}` placeholder in the path or query, for example
-`https://api.example.com/orders/{orderId}?page={page}`. Header values can hold
-placeholders too, such as `X-Customer: {customerId}`. Each name becomes an
-input: open **Inputs**, add it (the name is suggested) and map a value. The
-editor flags any placeholder left unmapped.
+1. Add **HTTP request** to your workflow. In **Setup**, choose **GET** and
+   set **URL** to an endpoint you can call. For example, if your order API
+   is at `https://api.example.com`, enter
+   `https://api.example.com/orders/{orderId}`.
+2. If the API needs a key or token, choose a connection under **HTTP
+   connection**. For a public endpoint, leave the connection empty.
+3. In **Inputs**, choose **Add input** and enter `orderId` in **Field**.
+   Choose **Value** as the source and **Text** as the type, then enter
+   `PX-1042`. Open **Test**, tick **I understand this test runs for real** and
+   choose **Run test**.
+   For a successful JSON response, look for `status` set to `200` and the
+   parsed order under `body.json`.
 
-Values are percent-encoded in the address, so `a/b` stays one path segment and
-`x&y` stays one query value. Header values may not contain line breaks. The
-scheme, host and port never take run data, so a connection's secret headers
-can't follow run data to another server.
+Use `{name}` in the URL path, query or a header value to substitute run data.
+In a URL, Pertexo encodes each value so `a/b` stays in one path segment and
+`x&y` stays in one query value. Keep the scheme, host and port fixed. Header
+values cannot contain line breaks.
 
 ## Authentication
 
-Leave **HTTP headers connection** empty for an API that needs no key. To send a
-key, choose a connection. Its headers are added to the request, and their
-values are redacted from logs and from the response body. A connection that was
-removed has to be replaced before the workflow can publish. A service that signs
-in with OAuth2 works the same way, with a token that renews itself: see
-[OAuth2 connections](oauth2-connections.md).
+Create an **HTTP** connection with **Headers** for credentials such as an API
+key, or choose **OAuth2** for a service that issues an access token. Put secret
+headers in the connection. Pertexo adds them to the call and redacts their
+values from logs and responses. If the connection was revoked, select an
+active one before publishing.
 
-## The response
+Use a trusted URL when testing or sending with a connection. Public endpoints
+use HTTPS. Plain HTTP is available only inside networks your operator has
+allowed using `HTTP_ALLOWED_PRIVATE_NETWORKS`. See [server operations](../operations/single-server.md).
 
-A successful response (2xx) gives `status`, `headers`, `finalOrigin` and `body`.
-To handle error answers yourself, turn on **Return error responses**: a 3xx, 4xx
-or 5xx response then comes back the same way instead of failing the step, so a
-**Condition** can check `status`, for example `status = 404`. Up to the inline
-size (64 KB by default, at most 256 KB), the body comes back as text in
-`body.value`. When the response is JSON (`application/json`, any `+json` type or
-`text/json`), the parsed value is also in `body.json`, so a later step can map
-`$.body.json.order.id`. Larger responses are kept as a file, which **Read file**
-or another HTTP request can use. See [files](files.md).
+## Send a request body
 
-## Failures and retries
+For example, to mark an order packed, choose **PATCH** and use
+`https://api.example.com/orders/{orderId}`. Add a `Content-Type` header of
+`application/json`. In **Inputs**, choose **Raw body** and map `body` to a
+JSON value with the following shape.
 
-Unless the step returns error responses, a 4xx answer fails the step. A **GET**
-or **HEAD** that times out, loses its connection or gets a 5xx is tried up to
-three times, because reading has no side effect. If it still fails, it can
-follow the step's **On failure** link. Other methods are never repeated
-automatically. If one may have reached the server, the run stops with an unknown
-outcome rather than risk doing the work twice.
+```json
+{"encoding":"utf8","value":"{\"status\":\"packed\"}"}
+```
 
-## Private networks
+Choose **Form parts** when your API expects multipart form data. See
+[sending files](files.md) for uploads.
 
-On a self-hosted install, requests reach only public addresses until an
-administrator lists the networks to allow in `HTTP_ALLOWED_PRIVATE_NETWORKS`.
-Inside those networks plain `http` also works. See
-[single-server operations](../operations/single-server.md).
+## Use the response
 
+The output includes `status`, `headers`, `finalOrigin`, `redirectCount` and
+`body`. For an inline body, use `body.value` for the response content. It is
+text for text responses and Base64 for binary responses. For inline JSON,
+map a path such as `$.body.json.order.id`. Larger bodies are stored as files
+up to the response limit. See [files](files.md).
+
+Turn on **Return error responses** to pass a final 3xx, 4xx or 5xx answer to
+the next step. For example, use a **Condition** on `status` to handle a 404.
+This setting applies to HTTP responses. A timeout or network failure can
+still fail the step.
 
 ## Fetch every page
 
-Open **Setup → Pagination** and choose a mode. Pagination supports **GET**;
-turn **Return error responses** off. **Items path** names the list on each
-page, such as `$.data`, or `$` when the response itself is a list.
+Under **Setup** and **Pagination**, choose a **Pagination mode**. Set the
+method to **GET**, turn off **Return error responses**, and enter an
+**Items path**. Use `$.data` for a list under `data`, or `$` for a response
+that is itself a list.
 
-| Mode | Set | Stops when |
+| Mode | What to set | When paging finishes |
 | --- | --- | --- |
-| Next page link | A JSON path such as `$.next`, or the `Link` header’s `rel="next"` | The next link is missing, null, empty or already visited |
-| Cursor | Next cursor path and the query parameter, such as `$.meta.next_cursor` and `cursor` | The next cursor is missing, null, empty or already visited |
-| Page number | Query parameter and first page (default 1) | A page’s item list is empty |
-| Offset | Query parameter, first offset (default 0) and offset step matching the service’s page size | A page’s item list is empty |
+| **Next page link** | A **Next link path** in the **JSON response**, or a **Link header** with `rel="next"` | The next link is missing, null or empty |
+| **Cursor** | **Next cursor path** and **Query parameter** | The cursor is missing, null or empty |
+| **Page number** | **Query parameter** and **First page**, which defaults to 1 | The item list is empty |
+| **Offset** | **Query parameter**, **First offset** (default 0) and **Offset step** matching the service’s page size | The item list is empty |
 
-**Max pages** is 10 by default, from 1 to 100. **Delay between pages** is 0 by
-default, up to 10 seconds. Requests run one after another. A relative next link
-uses the current page’s address, including a same-origin redirect. Every page
-and redirect must keep the first request’s scheme, host and port; otherwise
-the step fails before sending credentials to that destination. Private-network
-rules apply to every page.
+For example, if the API returns `{"data":[{"id":"PX-1042"}],"next":"?page=2"}`,
+choose **Next page link**, then **JSON response**, and set **Next link path**
+to `$.next`. Set **Items path** to `$.data`. Pertexo follows the link and
+combines the results in `items`. Map `$.items` into a **For each** step.
 
-For example, suppose `https://api.example.com/orders` returns:
-
-```json
-{ "data": [{ "id": 1 }], "next": "?page=2" }
-```
-
-Choose **Next page link → JSON response**, set **Next link path** to `$.next`
-and **Items path** to `$.data`. When three pages return one order each and the
-last returns `"next": null`, the result is:
-
-```json
-{
-  "items": [{ "id": 1 }, { "id": 2 }, { "id": 3 }],
-  "pageCount": 3,
-  "complete": true,
-  "status": 200,
-  "headers": { "content-type": "application/json" },
-  "finalOrigin": "https://api.example.com"
-}
-```
-
-Map `$.items` into the next list or For each step. Paginated output uses
-`items` instead of `body`; status, safe headers and origin describe the last
-page. `pageCount` includes an empty page fetched to find the end.
-
-`complete: false` means a repeated link/cursor stopped paging, or Max pages
-stopped with a continuation value still present (or a nonempty page in counter modes). A missing, null or empty
-next link/cursor means `complete: true`, even on the last allowed page. Pertexo
-checks only that value's presence at the cap; it never follows the unused link
-or makes another request to prove the end. Check this flag when the next step
-needs every item.
-Repeated links or cursors end paging without making another request and keep
-`complete: false`; the collected items are still returned in either output mode.
-
-Each page must be JSON and fit **Largest page** (64 KB by default, at most
-256 KB). Larger pages fail; they are never stored as files. The combined output
-must fit the step’s 1 MB, depth and member limits. An oversized result fails
-with the page number and advice to lower Max pages or narrow the request; it
-does not return a partial list.
-
-Timeout applies separately to each page. The worst case — Max pages multiplied
-by timeout plus delay — must fit the remaining run or single-step test budget.
-If a test refuses this setup, lower Max pages, timeout or delay. A 429 uses a
-bounded Retry-After hint (integer seconds, at most one minute) with the existing
-step retry policy. Choose the total tries and fixed wait with
-[step retry settings](step-retries.md). A retry fetches from the first page again. Cancellation also
-stops an inter-page delay.
+`pageCount` counts requests, including an empty final page. The status,
+headers and origin describe the last response. Pertexo stops on an empty
+item list in every mode. Check `complete` before using the list as a full
+export. It is `false` if a link or cursor repeats,
+or **Max pages** stops the step while the last page still suggests more
+results. Each page and redirect must keep the first request’s scheme, host
+and port.
 
 ### Save items as pages
 
-Under **Setup → Pagination → Results**, choose **Save items as pages** when the combined list cannot fit inline. Each provider response still must fit **Largest page** (at most 256 KB), and Max pages still allows at most 100 requests. The existing navigation, origin, redaction, retry and deadline rules are unchanged.
+In **Pagination**, set **Results** to **Save items as pages** when the
+combined list is too large to return inline. The output has `pages` and
+`itemCount`. Here `pageCount` counts stored files and `fetchedPageCount`
+counts provider requests. Each file contains a JSON array, in record order.
+Use `pages` in **For each** and read each page with **Read file**, or pass the
+pages to **Create file** in **From pages** mode. See
+[working with file pages](files.md#work-with-larger-data-as-explicit-pages).
 
-The result has `pages`, `itemCount`, `pageCount`, `fetchedPageCount`, `complete`, `status`, `headers` and `finalOrigin`. `pageCount` counts stored JSON-array files; `fetchedPageCount` counts provider requests, including an empty final response. `items` is absent in this explicit mode. Files can be packed across provider response boundaries, in record order.
+## Limits
 
-The shared page limits are 64 KB / 1,000 records per file, 10 MB / 100,000 records / 256 files overall. A single record must fit one page, and all files must finalize before success. A later provider or storage failure never returns a successful partial bundle. Retries fetch from the first request again; abandoned partial files expire normally. Map `pages` to an outer For each, then Read file each page inline, or map the ordered pages to Create file's From pages mode. See [file pages](files.md#work-with-larger-data-as-explicit-pages).
+| Setting | Default and maximum |
+| --- | --- |
+| Single response | 1 MiB by default, up to 10 MiB |
+| Inline single response or **Largest page** for pagination | 64 KiB by default, up to 256 KiB |
+| **Max pages** | 10 by default, up to 100 |
+| **Delay between pages** | Off by default, up to 10 seconds |
+| Combined inline pagination output | 1 MiB |
+| Stored JSON-array pages | 64 KiB and 1,000 records per file, and 10 MiB, 100,000 records and 256 files total |
+
+Every provider page must fit **Largest page**, even with stored results.
+All pages must finish before Pertexo returns the result. A retry starts from
+page one. The planned timeout and delays must fit the run or test time budget.
+
+## Failures and retries
+
+These rules apply when **Return error responses** is off:
+
+| What happened | What Pertexo does |
+| --- | --- |
+| GET or HEAD times out, loses the connection, or gets 408, 425, 429 or 5xx | Can try again under the step’s retry policy. |
+| POST, PUT, PATCH or DELETE gets 408, 425 or 429 | Fails on that try, even with retries enabled. |
+| POST, PUT, PATCH or DELETE gets 5xx, times out or loses the connection after sending | Stops with **Outcome unknown**. Check the service for the change before retrying. |
+| A temporary failure means nothing was sent, such as a failed address lookup | Can try again, including for POST, PUT, PATCH and DELETE. |
+
+The default retry policy allows three tries in total. In **Setup** and
+**Retries**, choose a policy allowing one to five tries, including the first.
+A server’s `Retry-After` header can lengthen the wait for an eligible retry.
+A delay over one minute fails the step. A failed step can follow its
+**On failure** link if you configured one.
+
+## Next
+
+- [Set up an OAuth2 connection](oauth2-connections.md)
+- [Handle a failed step](step-retries.md)
+- [Work with files](files.md)

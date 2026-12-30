@@ -1,84 +1,48 @@
-# Resume a Wait through a callback
+# Wait for a timer or a callback
 
-Choose **Called back** in a Wait step’s Setup, then set a timeout from 1 second
-to 30 days. The timeout starts when the workflow reaches Wait. Add a failure
-route if the workflow should handle an expired callback.
+A Wait step pauses a run for a fixed time or until another service calls back, for example when a shipping label is ready.
 
-In an earlier HTTP, Slack or email step, open **Inputs → Insert data** and choose
-that Wait’s **Callback URL**. The picker offers enabled callback Waits later in
-the same workflow level or For each body. It saves a reference, never a live URL.
-The worker prepares the callback before sending its URL, so a fast reply is kept
-even if it arrives before Wait opens. Downstream steps still wait for the
-workflow to reach Wait.
+## Wait before continuing
 
-For example, an HTTP request can send a `callbackUrl` placeholder in its address
-or headers, or map its raw body to an expression object:
+1. Add **Wait** after the step that starts the clock. In **Setup**, set **Wait until** to **A duration has passed**.
+2. Enter a duration in **Wait for**, such as 10 minutes, and link the next step.
+3. Select **Publish** and start a run. When it reaches **Wait**, it pauses until the timer is due and capacity is available. In **Test workflow**, duration waits complete immediately.
 
-```jsonata
-{"encoding":"utf8","value":$lookup($execution.callbacks,"wait-step-id").url}
-```
+## Wait for a service to call back
 
-This sends the URL as plain
-text. The receiving service POSTs JSON, plain text or form-encoded data to that
-URL. A JSON response such as `{"status":"ready"}` becomes the Wait output’s
-`body`; permitted request headers are under `headers`.
+1. Add **Wait** after the step that contacts the service. In **Setup**, set **Wait until** to **Called back**.
+2. Set **Give up after**, for example 30 minutes. This timer starts when the run reaches **Wait**. Link the next step, and add an **On failure** link if the workflow should handle a timeout.
+3. In your earlier sending step, open **Inputs** and choose **Insert data**. Select the Wait step's **Callback URL**. With header or signed authentication, also send the **Authentication secret** to the receiving service securely.
+4. Select **Publish** and start a run. For example, an **HTTP request** can send the warehouse a callback URL when it requests a shipping label for order PX-1042. Have the warehouse send a POST with `{"status":"ready","orderId":"PX-1042"}` to that URL as JSON.
+5. Check for HTTP 202 with `{"accepted":true}`. Once the run reaches **Wait** and can continue, the step output has the posted JSON under `body`. Allowed request headers are under `headers`.
 
-Callback references may be placed directly in literal objects or arrays. They
-cannot be transformed, concatenated, dynamically selected, saved through data or
-Code steps, or returned as workflow results. This keeps the live credential out
-of retained inputs, outputs, files and diagnostics. Known credential echoes are
-redacted on both outbound HTTP responses and inbound callbacks. The receiving
-service must also keep the credential private.
+Pertexo prepares the URL before the sending step uses it. A fast reply can arrive before the Wait opens, and the following steps still wait for the run to reach it.
 
-## Authentication and outcomes
+## Choose callback authentication
 
-- **Secret URL** is the default. Possession of the URL authorizes the POST.
-- **Header secret** adds a generated secret from the same picker. Send
-  `Authorization: Bearer <secret>` or use the configured dedicated header.
-- **Signed** uses the normal [Pertexo webhook signature](webhooks.md): decode the
-  mapped base64url secret to bytes, then sign the timestamp, a dot and the exact
-  request bytes. Send `x-pertexo-timestamp` and `x-pertexo-signature`.
+| **Callback authentication** | What the service sends |
+| --- | --- |
+| **Secret URL** (default) | A POST to the private address. Anyone who has it can reply. |
+| **Header secret** | The generated secret as `Authorization: Bearer <secret>` or in the configured **Secret header name**. |
+| **Signed (HMAC)** | The timestamp and signature described in [webhook authentication](webhooks.md#choose-authentication), using the generated callback secret. |
 
-The first accepted response returns `202 {"accepted":true}`. A duplicate returns
-409 while the task remains open; expired, canceled, consumed or completed runs
-return 410. Invalid credentials use the same non-disclosing failure as webhooks.
-Only POST changes state; GET and HEAD are refused. Rate limits and normal webhook
-body limits apply (256 KiB, plus retained value depth/member bounds).
+The picker offers later callback steps at the same workflow level or in the same **For each** body. Put a callback reference directly where the sending step needs it, including in a literal object or array. Pertexo generates the credential at runtime. It cannot be concatenated, passed through a **Code** step or returned as a workflow result. Keep it private on the receiving service too.
 
-Each run, Wait and For each iteration has its own identity. Retries reuse the
-same callback; replay creates a new one. Waiting releases active capacity and
-pauses the execution clock through the existing pending-task mechanism; the
-absolute run deadline still applies. Prepared callbacks consume the pending-task
-allowance too. Cancellation and skipped targets close unused callbacks.
+## Limits and problems
 
-**Test workflow** issues real callback URLs and pauses at an unpinned callback
-Wait. It requires the normal acknowledgement for unpinned sending steps. A pin
-replaces execution. Duration Waits still complete immediately in tests.
-Single-step previews never issue callback credentials. Test history and retention
-remain separate from real runs; callback tasks are absent from human approvals
-and Inbox.
+| Limit or result | What it means |
+| --- | --- |
+| Duration or callback timeout | 1 second to 30 days. An absolute run deadline can still end the run first. |
+| Callback request | POST with JSON, plain text or form data, up to 256 KiB and subject to stored data limits. |
+| HTTP 409 | A response was already submitted and the task has yet to consume it. |
+| HTTP 410 | The callback is closed, for example because it expired, was consumed or the run was canceled. |
+| HTTP 401 | Check the URL and authentication. |
+| No callback URL in a test | Use **Test workflow** with an unpinned Wait and sending step. **Test step** does not issue callback credentials. |
 
-## Installation, rotation and recovery
+Retries reuse the callback for that run and step invocation. Replay generates a new one. Callback waiting can release active capacity and pause the execution budget. A timed **Wait** keeps counting towards the deadline. If callbacks are unavailable on a self-hosted instance, check that API and worker use the same callback keys and public origin. Keep old key versions configured during rotation until any live callbacks using those versions are closed. See [Manage encryption keys](../operations/encryption-keys.md).
 
-API and worker share `CALLBACK_TOKEN_KEY` (32 random bytes, base64/base64url),
-`CALLBACK_TOKEN_KEY_VERSION`, and optional `CALLBACK_TOKEN_PREVIOUS_KEYS`:
+## Next
 
-```sh
-CALLBACK_TOKEN_KEY_VERSION=2
-CALLBACK_TOKEN_PREVIOUS_KEYS='[{"version":"1","key":"<original key>"}]'
-```
-
-The existing single-server secret generator creates the current key and version.
-Save them in a password manager; never rerun the generator over an installation.
-Deployed API and worker require the pair and refuse the public development key,
-including in previous entries. At startup they independently verify one live callback
-hash per key version. Live means prepared, pending, or submitted but not consumed. Wrong bytes or a missing version refuse startup clearly.
-
-Rotate by setting a new random current key and version, retaining the old pair
-in the previous-key list (at most eight versions). Both processes must use the
-same ring and public web origin. Keep each previous version configured while live callbacks need it; finished
-callback history needs no key. Save retired versions offline for backups that
-contain live callbacks. Restore original keys separately from the password manager;
-keys and environment files are never included in the database/object backup.
-Callback credentials and responses expire with run details, including the shorter
-test retention, and workspace purge removes them.
+- [Set up webhook authentication](webhooks.md)
+- [Ask a person for input during a run](forms.md#request-input-during-a-run)
+- [Understand capacity while a run waits](concurrency.md)

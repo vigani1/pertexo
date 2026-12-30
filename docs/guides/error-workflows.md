@@ -1,77 +1,46 @@
 # Run a workflow when another fails
 
-Use an error workflow for work such as recording an incident or notifying an
-internal service after a run fails. It is separate from an **On failure** link,
-which handles a step's failure inside the original run.
+An error workflow starts after another run ends in an unhandled failure. It can open an incident or notify your team.
 
-1. Create a workflow with **When a workflow fails** as its entry. Map its output
-   into the steps that should handle the failure, then publish it.
-2. Open the original workflow's **Settings → Error workflow**. Choose the
-   published workflow under **When this workflow fails, run …**, then save.
-   You need edit access to both workflows in the same workspace.
-3. After a failed run, open its detail. The error-workflow notice links to the
-   new error run, or explains why it could not start.
+## Send an incident for a failed import
 
-The trigger receives only this safe summary:
+1. Create a workflow named Report import failure. Add **When a workflow fails** as its trigger, connect a step that records the incident and select **Publish**.
+2. Open the source workflow, Import orders. Go to **Settings** and find **Error workflow**.
+3. Under **When this workflow fails, run**, choose Report import failure and select **Save error workflow**. You need edit access to both workflows in the same workspace.
+4. After a published Import orders run ends in an unhandled failure, open its run detail. When it shows **Error workflow started**, choose **Open error run** to see the incident workflow.
 
-```json
-{
-  "workflow": {
-    "id": "01900000-0000-7000-8000-000000000001",
-    "name": "Import invoices",
-    "versionId": "01900000-0000-7000-8000-000000000002"
-  },
-  "run": {
-    "id": "01900000-0000-7000-8000-000000000003",
-    "url": "/w/01900000-0000-7000-8000-000000000004/runs/01900000-0000-7000-8000-000000000003",
-    "status": "failed"
-  },
-  "failedStep": {
-    "id": "fetch-invoices",
-    "name": "Fetch invoices",
-    "nodeType": "http.request",
-    "errorKind": "authentication",
-    "safeErrorCode": "execution.authentication"
-  },
-  "error": {
-    "code": "execution.failed",
-    "message": "The workflow failed."
-  }
-}
-```
+## Use the failure summary
 
-The run link is relative to your Pertexo site. `failedStep` is null for a
-run-level failure without a failing step. Error descriptions are fixed Pertexo
-text: provider messages, response bodies, stacks, credentials, run input and
-step outputs are never included. For example, map `$.run.url` from the trigger's
-output into a notification's link field. The linked run's normal permissions
-still apply.
+The error workflow receives the source workflow and version, the run ID, status and link, the failed step when available and a short message from Pertexo. For example, map `$.workflow.name` into the incident title and `$.run.url` into its link. The link is relative to your Pertexo site. Normal access checks apply to whoever opens it.
 
-Step names and types come from that run's immutable publication. A step without
-a custom name uses its ID. Kind/code use F09's fixed approved classifications;
-unclassified failures and older summaries have null added fields. They never
-contain a provider's message. For example, map `$.failedStep.safeErrorCode` to
-choose a different notification for authentication failures.
+| Input | Example use |
+| --- | --- |
+| `workflow.name` | Name the incident after Import orders. |
+| `run.url` | Link to the failed run so an operator can inspect it. |
+| `run.status` | Distinguish `failed`, `timed_out` and `outcome_unknown`. |
+| `failedStep.name` and `failedStep.safeErrorCode` | Show where the run stopped and route known categories, such as authentication errors. Handle a missing step or classification. |
+| `error.message` | Display the short platform message. |
 
-Failed, timed-out and unknown-outcome runs each start at most one error run.
-An unknown outcome still means an operation may have taken effect; inspect the
-service before repeating it. Error workflows do not change automatic retry or
-recovery rules. A successful failure route and a canceled run do not start an
-error workflow. If a failure route itself fails, the final run failure does.
+The trigger summary leaves out the failed run's input, step results, credential values and provider messages. For more context, read the original run with the usual permissions.
 
-The target publication is captured when the source fails. Later changes to the
-setting or publication affect later failures. Error runs use the normal run
-queue, limits and current credentials. A target with no publication, an archived
-or incompatible target, or an unavailable workspace leaves a visible refusal on
-the original run. A full queue keeps the intent pending for up to 15 minutes
-from its first capacity refusal. When a queued run starts or settles, waiting
-error workflows can start without a 30-second polling delay.
-The deadline is shown in run detail and survives restarts; it never resets on a
-retry. Once the deadline passes, run detail records the refusal; the wait cannot be
-extended by a retry or a late capacity release. The original
-failure remains recorded. Target history expires under the normal retention policy.
+## When it starts
 
-An error workflow's own failure never starts another error workflow. Child
-Calls, replays and recoveries keep that origin too, preventing indirect loops.
-No email address, account, external service or public link is required to use
-this feature; add external notification steps only when you want those effects.
+A failed, timed-out or unknown-outcome run can start one error run. A successful **On failure** path handles the failure within the original run. If that path itself fails, the final failure can start the error workflow. A canceled run does not start one. The target publication is selected when the source run fails.
+
+Errors in an error workflow do not start another error workflow. This protection also applies to its child calls, replays and recovery runs. For **Outcome unknown**, inspect the external service before retrying an operation that may already have taken effect.
+
+## If the error workflow does not start
+
+| What you see | What to check |
+| --- | --- |
+| The workflow is missing from **When this workflow fails, run** | Check that you can edit it, that it is in the same workspace and that it is published with **When a workflow fails**. |
+| **Error workflow is waiting for queue capacity** | The workspace queue is full. Run detail shows the retry deadline, up to 15 minutes after the first capacity refusal. |
+| **Error workflow did not start** | Read the reason on the original run. The target may be archived, unavailable, incompatible, or already at its concurrency limit with **Skip**. A full queue can also outlast the retry deadline. |
+
+To remove the link between the workflows, select **Do not run another workflow** and choose **Save error workflow**.
+
+## Next
+
+- [Understand retries and unknown outcomes](step-retries.md)
+- [Control overlapping runs](concurrency.md)
+- [Set up notifications](notifications.md)

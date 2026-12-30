@@ -1,8 +1,10 @@
 # Upgrading
 
-Pertexo publishes numbered releases. [CHANGELOG.md](../../CHANGELOG.md) says what each
-one changed and anything you have to do. Read the entries between your version and the new
-one before you start.
+Upgrade your single-server Pertexo install during a maintenance window. The
+release checks whether it needs to migrate the database.
+
+Read the entries between your installed and target versions in [CHANGELOG.md](../../CHANGELOG.md)
+before you start.
 
 For the baseline release, complete the [required release stop](#baseline-transition-required-release-stop)
 before deploying it.
@@ -30,6 +32,10 @@ before deploying it.
    git -C /opt/pertexo/repository pull --ff-only origin main
    ```
 
+   Rebuild the migration inspector after updating the control checkout. The
+   deploy script mounts the compiled inspector into the target container before
+   stopping writers. See [Prepare a server](single-server.md#1-prepare-a-server).
+
 3. Deploy the newest release, or a specific one:
 
    ```sh
@@ -37,8 +43,8 @@ before deploying it.
    /opt/pertexo/repository/infrastructure/single-server/deploy.sh v1.2.3
    ```
 
-Expect downtime of about a minute without a migration, and longer with one: serving stops
-before migrations run and starts after them. Versions sort as numbers, so `v0.10.0` is
+Allow about a minute for an application-only deployment. Upgrades with
+migrations can take longer because serving stays stopped while they run. Versions sort as numbers, so `v0.10.0` is
 newer than `v0.9.0`. Check with [the smoke check](single-server.md#6-smoke-check) afterwards.
 
 ## Migration 0001: ordinary-run history index
@@ -252,8 +258,10 @@ backup until the upgraded application is verified.
 
 ## What can go wrong
 
-**The new release is unhealthy, with no migration.** `deploy.sh` goes back to the previous
-release by itself and prints `Unhealthy release returned to <commit>`.
+**The new release is unhealthy, with no migration.** If the previous release
+is eligible for rollback and passes verification, `deploy.sh` brings it back
+and prints `Unhealthy release returned to <commit>`. If verification fails,
+repair the reported problem before serving again.
 
 **The new release applied a migration.** There's no rollback across a schema change: the
 older images can't use the newer schema. If the release then fails, serving stays stopped and

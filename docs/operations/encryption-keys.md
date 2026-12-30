@@ -1,8 +1,11 @@
 # Encryption keys
 
+Pertexo uses separate keys for stored credentials, callback links and
+backups. Keep their versions and recovery copies when you set up or rotate keys.
+
 Pertexo encrypts stored connection and webhook credentials and saved public
-form links. A fresh install uses self-managed keys from `generate-secrets.mjs`: a private 32-byte master key and version
-`1`, with no AWS account. Save the key and its version in your password manager.
+form links. By default, `generate-secrets.mjs` creates a private 32-byte master
+key with version `1`. Save the key and its version in your password manager.
 
 To use AWS KMS instead, generate with `--encryption=kms`, supply
 `CONNECTION_KMS_KEY_REFERENCE` and `CONNECTION_KMS_REGION`, and use the AWS credential

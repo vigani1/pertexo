@@ -1,7 +1,10 @@
 # Operator commands
 
-Every change here is audited: it records who ran it, why, and its outcome, in the workspace
-it touches. These commands are for the rare case the product can't settle by itself, such as
+Use server-side commands to inspect stuck work and record recovery actions
+when a run needs operator attention.
+
+Changes record who ran them, why, and their outcome, in the workspace they touch.
+These commands are for the rare case the product can't settle by itself, such as
 a crash that leaves it unsure whether a step already had its effect. They run from the
 [single-server install](single-server.md).
 
@@ -22,7 +25,9 @@ export PERTEXO_BETA_ROOT=/opt/pertexo
 source /opt/pertexo/repository/infrastructure/single-server/release-operations.sh
 ```
 
-Every command needs these, shown in each example below:
+Commands scoped to a workspace need these fields. Replace the placeholders
+inside quotes before you run an example. The `stuck-work.list` command reads
+across workspaces and takes only an optional cursor.
 
 | Field | What to put |
 | --- | --- |
@@ -31,8 +36,8 @@ Every command needs these, shown in each example below:
 | `OPERATOR_WORKSPACE_ID` | The workspace that holds the thing you're changing. |
 | `OPERATOR_REASON` | Why, in a sentence. It goes in the audit record. |
 
-**Try it first.** Commands that change something need `OPERATOR_DRY_RUN`. With `true`, a dry run
-reports what would happen and changes nothing. Use a new command ID for the real run.
+**Try it first.** When the example has `OPERATOR_DRY_RUN`, start with `true`
+to preview the action. Use a new command ID for the real run.
 
 ## Finding the IDs
 
@@ -75,17 +80,17 @@ changes nothing. It answers with its stored outcome, or with `not_found`.
 ```sh
 run_ops \
   -e OPERATOR_COMMAND_TYPE=operator.status \
-  -e OPERATOR_COMMAND_ID=<id-of-the-earlier-command> \
-  -e OPERATOR_ACTOR_REF=<you> \
-  -e OPERATOR_WORKSPACE_ID=<workspace-id> \
+  -e OPERATOR_COMMAND_ID='<id-of-the-earlier-command>' \
+  -e OPERATOR_ACTOR_REF='<you>' \
+  -e OPERATOR_WORKSPACE_ID='<workspace-id>' \
   -e OPERATOR_REASON='Check an earlier command'
 ```
 
 ## `stuck-work.list`
 
-Use this when a run seems stuck or the stuck-work alert fired. Workers recover stranded runs and lost
-jobs of every kind by themselves, so work only stays stuck while no worker can act on it, or when
-Redis or Postgres is down. It changes nothing and shows every workspace:
+Use this when a run seems stuck or the stuck-work alert fired. Workers recover
+many stranded runs and lost queue deliveries automatically. Failed outbox
+events can still need operator attention. This reads across every workspace.
 
 ```sh
 run_ops -e OPERATOR_COMMAND_TYPE=stuck-work.list
@@ -129,12 +134,12 @@ worker may still be alive, `fence_conflict` when the attempt has moved on (read 
 ```sh
 run_ops \
   -e OPERATOR_COMMAND_TYPE=attempt.reconcile \
-  -e OPERATOR_COMMAND_ID=<new-uuid> \
-  -e OPERATOR_ACTOR_REF=<you> \
-  -e OPERATOR_WORKSPACE_ID=<workspace-id> \
+  -e OPERATOR_COMMAND_ID='<new-uuid>' \
+  -e OPERATOR_ACTOR_REF='<you>' \
+  -e OPERATOR_WORKSPACE_ID='<workspace-id>' \
   -e OPERATOR_REASON='Worker died during this attempt' \
-  -e OPERATOR_ATTEMPT_ID=<attempt-id> \
-  -e OPERATOR_EXPECTED_FENCE_TOKEN=<fence-token> \
+  -e OPERATOR_ATTEMPT_ID='<attempt-id>' \
+  -e OPERATOR_EXPECTED_FENCE_TOKEN='<fence-token>' \
   -e OPERATOR_ATTEMPT_ACTION=reclaim \
   -e OPERATOR_DRY_RUN=true
 ```
@@ -148,13 +153,13 @@ It doesn't change the run or take a dry run. Outcomes: `evidence_recorded`, `not
 ```sh
 run_ops \
   -e OPERATOR_COMMAND_TYPE=unknown-outcome.record-evidence \
-  -e OPERATOR_COMMAND_ID=<new-uuid> \
-  -e OPERATOR_ACTOR_REF=<you> \
-  -e OPERATOR_WORKSPACE_ID=<workspace-id> \
+  -e OPERATOR_COMMAND_ID='<new-uuid>' \
+  -e OPERATOR_ACTOR_REF='<you>' \
+  -e OPERATOR_WORKSPACE_ID='<workspace-id>' \
   -e OPERATOR_REASON='Provider confirmed the charge went through' \
-  -e OPERATOR_ATTEMPT_ID=<attempt-id> \
+  -e OPERATOR_ATTEMPT_ID='<attempt-id>' \
   -e OPERATOR_EVIDENCE_KIND=provider.confirmation \
-  -e OPERATOR_EVIDENCE_REF=<evidence-json>
+  -e OPERATOR_EVIDENCE_REF='<evidence-json>'
 ```
 
 `OPERATOR_EVIDENCE_REF` is a JSON object saying where the proof is, such as
@@ -181,11 +186,11 @@ from a dry run, `redispatched`, `already_published`, `not_failed`, `not_found`.
 ```sh
 run_ops \
   -e OPERATOR_COMMAND_TYPE=outbox.redispatch \
-  -e OPERATOR_COMMAND_ID=<new-uuid> \
-  -e OPERATOR_ACTOR_REF=<you> \
-  -e OPERATOR_WORKSPACE_ID=<workspace-id> \
+  -e OPERATOR_COMMAND_ID='<new-uuid>' \
+  -e OPERATOR_ACTOR_REF='<you>' \
+  -e OPERATOR_WORKSPACE_ID='<workspace-id>' \
   -e OPERATOR_REASON='Redis was down when this was published' \
-  -e OPERATOR_OUTBOX_EVENT_ID=<outbox-event-id> \
+  -e OPERATOR_OUTBOX_EVENT_ID='<outbox-event-id>' \
   -e OPERATOR_DRY_RUN=true
 ```
 
@@ -198,11 +203,11 @@ when nothing is due yet, `terminal` when the run has finished, `not_found`.
 ```sh
 run_ops \
   -e OPERATOR_COMMAND_TYPE=due-work.resume \
-  -e OPERATOR_COMMAND_ID=<new-uuid> \
-  -e OPERATOR_ACTOR_REF=<you> \
-  -e OPERATOR_WORKSPACE_ID=<workspace-id> \
+  -e OPERATOR_COMMAND_ID='<new-uuid>' \
+  -e OPERATOR_ACTOR_REF='<you>' \
+  -e OPERATOR_WORKSPACE_ID='<workspace-id>' \
   -e OPERATOR_REASON='Timer passed during the outage' \
-  -e OPERATOR_RUN_ID=<run-id> \
+  -e OPERATOR_RUN_ID='<run-id>' \
   -e OPERATOR_DRY_RUN=true
 ```
 
@@ -215,11 +220,11 @@ the worker carries that out. Outcomes: `would_cancel` from a dry run, `cancel_re
 ```sh
 run_ops \
   -e OPERATOR_COMMAND_TYPE=run.cancel \
-  -e OPERATOR_COMMAND_ID=<new-uuid> \
-  -e OPERATOR_ACTOR_REF=<you> \
-  -e OPERATOR_WORKSPACE_ID=<workspace-id> \
+  -e OPERATOR_COMMAND_ID='<new-uuid>' \
+  -e OPERATOR_ACTOR_REF='<you>' \
+  -e OPERATOR_WORKSPACE_ID='<workspace-id>' \
   -e OPERATOR_REASON='Runaway run reported by the workspace owner' \
-  -e OPERATOR_RUN_ID=<run-id> \
+  -e OPERATOR_RUN_ID='<run-id>' \
   -e OPERATOR_DRY_RUN=true
 ```
 
@@ -233,13 +238,13 @@ Prefer **Replay** in the app when you can. Outcomes: `would_request` from a dry 
 ```sh
 run_ops \
   -e OPERATOR_COMMAND_TYPE=run.replay \
-  -e OPERATOR_COMMAND_ID=<new-uuid> \
-  -e OPERATOR_ACTOR_REF=<you> \
-  -e OPERATOR_WORKSPACE_ID=<workspace-id> \
+  -e OPERATOR_COMMAND_ID='<new-uuid>' \
+  -e OPERATOR_ACTOR_REF='<you>' \
+  -e OPERATOR_WORKSPACE_ID='<workspace-id>' \
   -e OPERATOR_REASON='Replay after correcting the source data' \
-  -e OPERATOR_RUN_ID=<source-run-id> \
-  -e OPERATOR_WORKFLOW_VERSION_ID=<workflow-version-id> \
-  -e OPERATOR_RUN_INPUT=<run-input-json> \
+  -e OPERATOR_RUN_ID='<source-run-id>' \
+  -e OPERATOR_WORKFLOW_VERSION_ID='<workflow-version-id>' \
+  -e OPERATOR_RUN_INPUT='<run-input-json>' \
   -e OPERATOR_DRY_RUN=true
 ```
 
@@ -263,11 +268,11 @@ to set the published version's triggers up again. Outcomes: `would_retry` from a
 ```sh
 run_ops \
   -e OPERATOR_COMMAND_TYPE=trigger.reconcile \
-  -e OPERATOR_COMMAND_ID=<new-uuid> \
-  -e OPERATOR_ACTOR_REF=<you> \
-  -e OPERATOR_WORKSPACE_ID=<workspace-id> \
+  -e OPERATOR_COMMAND_ID='<new-uuid>' \
+  -e OPERATOR_ACTOR_REF='<you>' \
+  -e OPERATOR_WORKSPACE_ID='<workspace-id>' \
   -e OPERATOR_REASON='Publish happened during a Redis outage' \
-  -e OPERATOR_WORKFLOW_ID=<workflow-id> \
+  -e OPERATOR_WORKFLOW_ID='<workflow-id>' \
   -e OPERATOR_DRY_RUN=true
 ```
 

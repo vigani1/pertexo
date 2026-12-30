@@ -1,50 +1,54 @@
-# Your first workflow
+# Build your first workflow
 
-This guide starts with a new single-server install and ends with a manual run
-that needs no provider account or connection credential. The
-[glossary](../../CONTEXT.md#core-terms) explains drafts, versions, runs and
-steps.
-
-## Install and sign in
-
-Follow the [single-server runbook](../operations/single-server.md) for Linux,
-Docker, DNS/HTTPS, private configuration, mail, generated keys and deployment.
-Use its first-account setup procedure; opening the page alone does not bootstrap
-an administrator. Verify the account email, sign in at your configured app
-origin and create or enter a workspace. Use an owner, admin or builder account
-for authoring. Invited viewers cannot edit workflows.
+Start with an empty workspace and finish a manual run. You can try a ready-made
+workflow or build one that prepares a sample order.
 
 ## Try the guided example
 
-On the workspace home, select **Try the example** under **Getting started**.
-The editor’s **Your first run** guide takes you through publishing, running
-and inspecting the result. The example needs no external connection.
+Sign in and open a workspace you can edit. If you need a local instance, start
+with [Quickstart](quickstart.md).
 
-## Build a small manual workflow
+1. On the workspace home, find **Getting started** and choose **Try the
+   example**. The editor opens with **Your first run** above the canvas.
+2. Choose **Publish v1** in the header, then **Publish v1** again in the
+   confirmation. The header shows **Live v1**.
+3. Open **Test and run actions** in the header, then choose **Run published
+   version**. The published example starts with empty input and opens its run.
+4. Wait for **Succeeded**. In **Timeline**, select **Set fields** to inspect its
+   output. Look for `Hello from your first workflow` in `message` and `IT WORKS`
+   in `shouted`.
 
-Open **Workflows**, choose **New workflow**, and create a blank workflow with a
-name such as `First run`. In the editor, add a **Manual start** trigger and a
-**Set fields** step from the step picker. Connect the trigger's output to Set
-fields. Select Set fields, open **Inputs**, and choose **Add input**. Set
-**Field** to `message`, keep the literal source, and enter `"Hello"` (including
-JSON quotes) in **JSON value**. Apply any pending configuration and save the
-draft. This builds the output object `{"message":"Hello"}` without a connection
-credential.
+The example uses steps that work entirely inside Pertexo. You can follow the
+same publish and run sequence with a workflow you create yourself.
 
-Publish the saved draft. Resolve any validation findings before confirming.
-Publishing creates an immutable version; saving alone does not publish.
+## Build an order workflow from scratch
 
-## Run and inspect
+1. Open **Workflows**, choose **New workflow**, and enter `Prepare order` for
+   **Workflow name**. Choose **Create workflow**.
+2. In the canvas toolbar, choose **Add a step** and select **Manual start**.
+3. Open the trigger's step menu and choose **Add step after**, then select **Set
+   fields**. This adds the step and connects it to the trigger.
+4. Select **Set fields**. In **Inputs**, choose **Add input**, enter `orderId`
+   in **Field**, and keep **Source** set to **Value**. Choose **Text** under
+   **Type** and enter `PX-1042` in **Value**.
+5. Wait for **Saved**, then choose **Publish v1** and confirm. Open **Test and
+   run actions** and choose **Run published version** to start with empty input.
+6. When the run shows **Succeeded**, select **Set fields** in **Timeline**. Its
+   output contains `{"orderId":"PX-1042"}`.
 
-Start a manual run of the published workflow, using `{}` as input. Open its run
-and inspect the step timeline and Set output. The run should finish successfully
-and show your message. If it fails, inspect the failed step's safe error before
-trying again. A run with an unknown external outcome requires explicit recovery
-review; this first workflow has no external effect.
+## Change the workflow and run it again
 
-Edit the message, save and publish again to try versioning. The earlier run
-keeps its original version and output. Next try
-[data transforms](data-transforms.md), [HTTP requests](http-requests.md) and
-[connections](connections.md), or return to the [guide index](README.md).
-Examples available during workflow creation/import may need explicit provider
-bindings; they are separate from this provider-free run.
+Change **Value** to `PX-1043`. Saving updates the draft. Publish the
+next version and run it to see the new order ID. Open the first run again to see
+that it still shows the earlier version and order ID.
+
+| If you see                           | What to do                                                                                                 |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| The publish dialog lists issues      | Follow the issue to the named step. Check for a missing trigger, a disconnected step, or an invalid input. |
+| The run starts but fails             | In **Timeline**, select the failed step and read its error before changing the draft.                      |
+
+## Next
+
+- [Understand drafts, versions, and runs](how-pertexo-works.md)
+- [Test a draft before publishing](testing.md)
+- [Find and read a run](runs.md)

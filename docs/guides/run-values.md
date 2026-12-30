@@ -1,41 +1,57 @@
-# Save run values
+# Find runs by order ID or another saved value
 
-Use **Save run values** to label an execution with business data such as an order
-ID, customer ID or invoice number. Open a step's **Setup**, choose **Add run
-value**, and enter a key and a text value. The normal **Insert data** picker can
-read an earlier step, run input or workspace variable; expressions remain
-available. A whole values object can also be mapped in **Inputs**.
+Use **Save run values** to record an order ID, customer ID, or invoice number
+that you can search for later in **Runs**.
 
-For example, after receiving an order, save `orderId = A-1042` and
-`customerId = C-9`. In **Runs → Run value**, enter the key and exact value,
-then choose **Apply value filter**. This combines with workflow, status and time
-filters. Matching is case-sensitive and preserves spaces; empty text is valid.
-Open the run to see **Saved run values**, with copy actions.
+## Save an order ID and find its run
 
-Keys begin with a letter or digit and use letters, digits, underscores, dots
-or hyphens, up to 50 characters. Values must be text, up to 255 characters.
-Convert a number explicitly with the normal mapping expression if needed.
-An execution keeps at most ten different keys across all steps, branches and
-loop iterations. Saving a key again replaces its value; the last committed
-write wins. An attempt to add an eleventh key fails without saving any part of
-that write. Repeating a save is safe.
+1. Add a **Save run values** step after the step that receives or prepares your
+   order.
+2. Select it, open **Setup**, and choose **Add run value**. Enter `orderId` in
+   **Key** and `PX-1042` in **Value**. Use **Insert data** to take the ID from
+   your order data when you connect a real source.
+3. Publish the workflow and run it. In the run's details, open **Saved run
+   values** to see and copy `orderId` and its value.
+4. Open **Runs** and choose **Any run value**. Enter `orderId` in **Name** and
+   `PX-1042` in **Value**, then choose **Find runs**. The list shows runs with
+   that exact saved pair that also match your other filters.
 
-**Use business data, never secrets.** Everyone who can read the execution can
-read these values. Connections remain the place for credentials. Existing
-provider/HTTP credential redaction applies before outputs are mapped; credential
-field names and recognizable credential text are redacted again before saving.
-This is not a general detector for arbitrary secret text pasted under an
-innocent business key.
+## Choose where the value comes from
 
-Published runs, draft test runs and single-step previews can record values.
-A pinned step is not called and does not save values. Replays execute their own
-steps and build new values; recovery that reuses a prefix starts with the source
-run's retained values and later saves can replace them. Test runs stay in editor
-history, so the main Runs filter never includes them.
+Use **Insert data** for run input, an earlier step's output, or a workspace
+variable. You can also use an expression, for example to turn a numeric invoice
+number into text. If an earlier step already prepares a whole object of key and
+value pairs, map it to the `values` input in **Inputs**.
 
-Values expire with execution details: ordinary runs use the existing 30-day
-policy, draft tests use seven days, and previews follow their existing expiry.
-Expired metadata stops appearing in reads and exact searches even before physical
-cleanup. Run deletion and workspace purge remove it. Workflow duplicate,
-export/import and promotion carry the step and its mappings, never recorded run
-values.
+Save only business identifiers that people who can read the run are allowed to
+see. Use [connections](connections.md) for credentials. Pertexo redacts
+recognizable credentials, but arbitrary secret text under a business key could
+still be visible.
+
+## Limits and retention
+
+| Item                 | Limit                                                                                                                    |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Key                  | Up to 50 characters. Start with a letter or digit. Use ASCII letters, digits, underscores, dots, and hyphens.            |
+| Value                | Text up to 255 characters. Empty text is allowed.                                                                        |
+| Distinct keys        | Up to 10 per run, shared by all steps and loop iterations. A write that would exceed the limit saves none of that write. |
+| Published run values | Available with run details for 30 days.                                                                                  |
+| Draft test values    | Available with the test for seven days.                                                                                  |
+
+Saving the same key again replaces its value. If several steps write `orderId`,
+the last saved value is the one the filter finds. A replay records its own
+values as it runs. A run created by **Retry from this step** starts with the
+retained source values and can update them.
+
+## If the run doesn't appear
+
+Check the key and value for differences in capitals or spaces. Check the
+workflow, status, and time filters too. A test belongs in editor history, and a
+pinned **Save run values** step returns its sample without recording new values.
+Once run details expire, their saved values also disappear from search.
+
+## Next
+
+- [Find and read a run](runs.md)
+- [Use pinned samples](pinned-samples.md)
+- [Use workspace variables](variables.md)

@@ -1,96 +1,50 @@
-# Coordinate trigger events
+# Group trigger events by a business key
 
-Open a Webhook or Form step's **Setup → Event coordination**. Choose one policy
-and a key, then publish. **Off** is the default. Coordination groups business
-events before run admission; it does not change workflow steps or retry effects.
+Event coordination groups webhook and form submissions by a business key, such as an order ID, so related events can start fewer runs.
 
-Use **Run input** for a path, such as `$.orderId` for a webhook or
-`$.values.orderId` for a form field. **Expression** uses the normal restricted
-JSONata evaluator over `runInput`, for example `$lowercase(runInput.customerId)`.
-It cannot read earlier steps or workspace variables. Keys are case-sensitive,
-nonempty text up to 512 UTF-8 bytes, finite numbers or true/false. A number `42`
-and text `"42"` are different keys. Only their hashes are stored as keys; pending
-business input may itself contain the original field. Missing, null, object,
-array or oversized keys produce a visible **Not started** event.
+## Accept one event per order
 
-## Choose a policy
+1. Select a **Webhook** or **Form** trigger and open **Setup**. Expand **Event coordination**.
+2. Set **Policy** to **Deduplicate**. Under **Event key**, choose **Run input** and enter `$.orderId` for a webhook using **Data sent**, or `$.values.orderId` for a form.
+3. Set **Window (seconds)** to 86400 to accept at most one event per order per day, then select **Publish**.
+4. Send two distinct events for order PX-1042. The first can start a run. The second is skipped without starting one. For webhooks, open **Manage** on the Webhook row in **Triggers** and check **Recent deliveries**. For forms, open **Coordinated form events** in the Form step's **Setup**.
 
-| Policy | Behavior | Settings |
+## Pick a policy
+
+| **Policy** | Behavior | Settings |
 | --- | --- | --- |
-| Deduplicate | Admit the first event with a key; skip later matches without extending the window | Default 24 hours; 1 second–7 days |
-| Debounce | After the key has been quiet, admit one run with its latest complete input | Default 5 seconds; 1 second–1 hour |
-| Throttle | Admit at most N runs for a key in a fixed window; skip excess or delay it in arrival order | Default 1 run/60 seconds; 1–1,000 runs, 1 second–24 hours |
+| **Off** (default) | Every event reaches normal admission. | None |
+| **Deduplicate** | Admit the first event for a key. Later matches skip without extending its window. | 1 second to 7 days, default 24 hours |
+| **Debounce** | Wait for a quiet period, then use the latest complete input for that key. | **Quiet time (seconds)** from 1 to 3,600, default 5 |
+| **Throttle** | Limit the number of runs admitted for a key in a fixed window. | 1 to 1,000 **Runs per window**, with a **Window (seconds)** of 1 second to 24 hours. Default 1 run per minute. |
 
-For an order-status webhook, deduplicate by order ID to accept it once per day.
-For a burst of edits, debounce by record ID for 10 seconds to process its latest
-state. To limit a customer to 5 workflow admissions per minute, throttle by
-customer ID with a 60-second window and choose **Delay**. Fixed windows can allow
-bursts at their boundaries. They limit run admissions, not when a queued HTTP
-step reaches an external service.
+For example, debounce edits to the same record for 10 seconds to process its latest state. To admit up to five events per customer each minute, set **Runs per window** to 5 and **Window (seconds)** to 60. Under **Extra events**, choose **Skip** or **Delay in arrival order**. A fixed window can allow runs close together on either side of its boundary.
 
-Policies are independent per workspace, workflow and trigger step. Reusing a key
-in another workflow does not suppress it. The same policy keeps its window across
-publication; changing its settings starts a new key namespace. Pending events
-pin their publication: publishing a different version refuses them visibly.
+Use **Expression** to compute a key. For a webhook using **Data sent**, `$lowercase(runInput.customerId)` turns a text ID such as `SAM-42` into `sam-42`. It reads event input only. Keys are case-sensitive text up to 512 UTF-8 bytes, finite numbers or true/false. The number `42` and the text `"42"` are different. A missing, empty or invalid key produces a **Not started** entry.
 
-## Receipts and history
+## Read receipts and history
 
-Immediate run admission keeps its normal response. Otherwise a webhook replies
-202 with a receipt such as:
+A pending webhook event gets HTTP 202 with `coordinated: true`, an `eventId` and `status: "pending"`. The workflow may start later. The caller gets this receipt even when the trigger normally waits for a workflow response. A pending, duplicate or refused form submission shows its status in place of the ordinary thank-you message or redirect.
 
-```json
-{
-  "coordinated": true,
-  "eventId": "<event ID>",
-  "outcome": "debounced",
-  "status": "pending",
-  "reason": null
-}
-```
+History shows **Pending**, **Started**, **Replaced**, **Skipped** or **Not started**. Use it to find the due time, reason or run link. It keeps metadata for 90 days. Public form receipts omit run details. **Usage** counts coordinated events separately from runs.
 
-Other outcomes are `deduplicated`, `throttled` and `refused`. A pending receipt
-means Pertexo accepted the event for later, not that a run has started. Deferred
-webhooks always acknowledge asynchronously, even with **When the workflow
-responds** enabled. A later Respond to webhook step cannot send a second response.
-A caller disconnect does not cancel pending work.
+A webhook retry with the same `Idempotency-Key` reuses its original delivery result before coordination evaluates the event again. Give separate events separate keys, even if they carry identical data.
 
-Exact transport retries return their original receipt and do not create another
-event or extend a quiet period. Webhook transport replay runs first: a repeated
-`Idempotency-Key` returns the first delivery's result without reaching
-coordination. Without a key every delivery reaches it, even with identical bytes.
-If identical payloads represent distinct events, give each event a
-new idempotency key and reuse it only for that event's retries.
+## Limits and problems
 
-**Triggers → Recent deliveries** shows current coordination status alongside the
-original HTTP admission. Form editors see **Coordinated form events** in the Form
-step. Refresh to follow Pending, Started, Replaced, Skipped or Not started entries.
-History includes the version, due time, safe reason and admitted run link; it never
-includes input, the key or its expression. Forms show a pending/duplicate/refusal
-receipt instead of their ordinary success message or redirect. Public form
-receipts expose no run history.
+| Limit | Value |
+| --- | --- |
+| Active key windows per workspace | 10,000 |
+| Pending events per workspace | 1,000, sharing 64 MiB of input |
+| Pending event lifetime | Up to 24 hours |
+| Wait for a full run queue at release | Up to 15 minutes, within the pending lifetime |
 
-**Usage** counts each coordinated business event once, separately from run totals
-and concurrency skips. An event may start a run or be replaced, delayed or skipped;
-these counts must not be added together as a run total. History and usage remain
-for 90 days. Pending input is cleared immediately when it starts or stops pending.
+If coordination capacity is full, a webhook returns HTTP 429 with `Retry-After`. A refused replacement leaves the previous pending input in place. If a pending event is **Not started**, check whether the workflow was paused, the webhook disabled or a different version published while it was waiting. The workflow's concurrency setting applies when a run would be admitted.
 
-## Bounds and capacity
+Key windows are separate for each trigger. The same policy can keep its windows across publication. Changing policy settings starts new windows. Manual runs and workflow tests do not use trigger coordination.
 
-A workspace may hold 10,000 active key windows and 1,000 pending events, with
-64 MiB of pending input. Existing webhook/form input and ingress rate limits
-still apply. A refused debounce replacement leaves its previous pending input
-intact. A debounce burst or delayed event expires after 24 hours. A full run queue
-at release can defer admission for up to 15 minutes, within that lifetime; it then
-shows **Not started: the workspace run queue is full**. Queued throttle events
-recheck the window when admitted and cannot overtake earlier events with that key.
+## Next
 
-Workflow concurrency applies at actual admission. **Skip** can skip a pending
-event then; **Queue** keeps the ordinary capacity behavior. Pausing/archiving the
-workflow, disabling its webhook endpoint, changing its publication or deactivating
-the workspace refuses pending work. Public form link changes affect future
-submissions and do not revoke accepted pending work. Restarts preserve pending
-state; two workers cannot admit the same pending event twice. Cleanup may lag
-while the worker is stopped, as with other retention work.
-
-Manual/API/Call starts, draft tests, previews and suites do not use ingress
-coordination. Combining policies and an in-workflow deduplicate step remain later.
+- [Receive and retry webhooks](webhooks.md)
+- [Collect responses with forms](forms.md)
+- [Control overlapping runs](concurrency.md)

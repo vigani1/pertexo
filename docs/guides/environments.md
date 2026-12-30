@@ -1,80 +1,73 @@
-# Environments and promotion
+# Promote a workflow to another workspace
 
-Use separate workspaces for development and production. Each keeps its own
-members, connections, variable values, table rows, public forms and webhook
-credentials. Promotion moves reviewed workflow definitions between linked
-workspaces on the same Pertexo install.
+Promote a published workflow version from development to production. Both
+workspaces must be on the same Pertexo install.
 
-## Choose the target
+## Promote a development workflow as a draft
 
-In the development workspace, open **Settings → Promotion**. Its owner chooses a
-target workspace from the workspaces they can edit. Choosing a target grants no
-access: the person promoting must still have edit access in both workspaces.
-The source owner can clear an unavailable target without regaining access to it.
+1. In your development workspace, open **Settings** → **Promotion**. As the
+   source owner, choose the production workspace under **Promotion target** and
+   select **Save target**.
+2. Under **Promote to** followed by the target name, check the box next to a
+   published workflow and choose its version. For example, select version 3 of
+   Dispatch orders after checking that it handled test order
+   PX-1042 correctly.
+3. Under **Target action**, select **Create drafts**, then choose **Review
+   promotion**. Check the reviewed version and the target connections,
+   variables, tables and called workflows.
+4. Choose **Create target drafts** to apply the review. Open the linked target
+   draft from the result. Test it with the target's configuration before
+   publishing it there.
 
-## Review a promotion
+Choosing a target leaves workspace access as it was. You need edit access in
+both workspaces to promote. You can also start from **Promote…** in a workflow's
+published versions or from selected workflows in the workflow list.
 
-Select up to 20 published workflows on the Promotion page, or use **Promote…**
-from a workflow's published versions or a selection in the workflow list. Choose
-an exact retained version of each workflow. Publishing a newer source version
-does not silently replace the selected one.
+## Choose when the changes should go live
 
-Choose **Create drafts** (the default), **Publish**, or **Request approval** when
-the target requires publishing approval. Publishing can activate schedules.
-Requesting approval creates the same exact-draft review used by ordinary
-publishing; the requester cannot approve it themselves.
+| Target action        | Result                                                                                                                                                      |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Create drafts**    | Saves the promoted drafts for further testing or publishing. This is the default.                                                                           |
+| **Publish**          | Publishes in the target immediately and can activate schedules. Available when target publishing approval is off.                                           |
+| **Request approval** | Saves the drafts and sends the exact revisions for review. Available when target publishing approval is on. A different target owner or admin must approve. |
 
-**Review promotion** shows the proposed definitions and target differences:
+Version selection stays fixed when a newer source version is published. A later
+promotion updates the corresponding target copy. If someone changed the target's
+draft, name or publication directly, read the differences and choose **Replace
+these target changes** only if you intend to overwrite them.
 
-- Connections match one active target connection with the same name, provider
-  and authentication type. Matching follows the existing connection-name rule.
-  Promotion never reads or copies credential bytes.
-- Variables must exist in the target. The target's values are used; source
-  values are never copied. Dynamic variable access is flagged for review.
-- Tables must already exist by name, with compatible columns and unique keys.
-  Target column IDs are rebound by current column name and type. Existing output
-  aliases stay unchanged, including aliases from before a column rename.
-- Calls require a published target counterpart of the **exact** source child
-  version and checksum. Promote the child first, publish or approve it, then
-  promote its parent. A newer child is not a substitute. Promote historical child
-  versions separately when different parents pin different versions.
-- Static workspace file references block promotion. Replace them with runtime
-  mappings. Files and table schemas are not copied.
+## Prepare target dependencies
 
-Missing or incompatible setup blocks applying. An unrelated workflow with the
-same name is never adopted automatically; rename it or the source first.
+| Source reference                     | What the target needs                                                                                                                              |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Connection                           | An active connection with the same name, provider and authentication type. Its credentials belong to the target.                                   |
+| Variable                             | A matching variable name. Runs use the target value. The review flags dynamic variable access for you to inspect.                                  |
+| Data table                           | A table with the same name, compatible columns and the required unique key. Pertexo matches columns by name and type and keeps the output aliases. |
+| **Call workflow**                    | A published target counterpart of the exact called source version. Promote that child first and publish it before promoting the parent.            |
+| Static reference to a workspace file | Replace it with a mapping that supplies the file during the run. Promotion blocks static workspace file references.                                |
 
-## Protect target changes
+Promotion copies workflow definitions. Secrets, table rows, run history, pinned
+samples and saved inputs stay in their own workspaces. Target alerts,
+concurrency, error workflow settings, webhook credentials and public form access
+stay with the target. Newly published forms start as members-only.
 
-A promoted workflow remembers its source. Later promotions update that target
-copy. If someone edited its draft, name or publication directly, the review marks
-it as a conflict. Read the differences and explicitly select **Replace these
-target changes** before applying.
+## Limits and common problems
 
-Apply rechecks the reviewed source versions, target draft revisions, settings,
-bindings and access together in one transaction. If anything changed, review
-again. A batch either applies completely or writes nothing. An uncertain network
-result keeps the original command: use **Retry same promotion** before changing
-anything.
+A review accepts up to 20 workflows and has a combined 2 MiB graph budget,
+including target drafts and inspected child dependencies. If a batch is too
+large, select fewer workflows and promote dependencies first.
 
-Each result links to its target draft, version or publication review. History is
-visible in both workspaces and follows their audit retention. Published target
-versions keep immutable source correspondence while retained. Deleting a source
-workspace or pruning its old versions does not delete the independent target
-copies.
+If the target already has an unrelated workflow with the same name, rename one
+and review again. If a reviewed draft, binding or setting changed, use **Review
+again**. A batch applies together, so a blocked item prevents the entire batch
+from applying. For an uncertain network result, choose **Retry same promotion**.
 
-## What stays separate
+To roll back, restore an earlier retained target version into the draft and
+publish it using the target's approval rules. The next promotion shows that
+direct change in its review.
 
-Promotion never copies secrets, variable values, table rows, run data, pinned
-samples or saved input cases. Existing target operational settings remain there:
-alerts, concurrency, error workflows, webhook credentials and public form access.
-Normal publishing reconciles new triggers; new forms start as members-only.
+## Next
 
-A review has a combined 2 MB graph budget, including current target graphs and
-inspected child dependencies, and a 4 MB response bound. If the selection is too
-large, select fewer workflows and promote children first. History pages are
-bounded and do not retain graph snapshots.
-
-For rollback, restore and publish a retained version in the target using the
-usual approval rules. The next promotion shows that direct change for review.
-Git-based promotion and promotion between separate installs remain later work.
+- [Workspace roles and membership](workspaces.md)
+- [Set up publishing approval](audit.md#publishing-approval)
+- [Manage target connections](connections.md)
