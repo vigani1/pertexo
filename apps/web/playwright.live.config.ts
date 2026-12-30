@@ -15,6 +15,7 @@ else process.env.PLAYWRIGHT_NO_COPY_PROMPT = '1';
 
 const LIVE_JOURNEYS = '**/*.spec.ts';
 const TRIGGER_RECURRENCE_JOURNEY = '**/manual-trigger-pause.spec.ts';
+const CLASSIFY_ROUTING_JOURNEY = '**/ai-classify.spec.ts';
 
 function testMatch() {
   if (process.env.PERTEXO_BROWSER_LIFETIME_PROBE !== undefined)
@@ -53,12 +54,20 @@ export default defineConfig({
   ...(selectedTests === LIVE_JOURNEYS
     ? {
         projects: [
-          { testIgnore: TRIGGER_RECURRENCE_JOURNEY },
+          {
+            testIgnore: [TRIGGER_RECURRENCE_JOURNEY, CLASSIFY_ROUTING_JOURNEY],
+          },
           {
             name: 'trigger recurrence',
             testMatch: TRIGGER_RECURRENCE_JOURNEY,
             // The schedule fires once while paused and once after resume, a minute apart.
             timeout: 180_000,
+          },
+          {
+            name: 'classify routing',
+            testMatch: CLASSIFY_ROUTING_JOURNEY,
+            // Six real runs one after another pass a minute on a slow CI runner.
+            timeout: 120_000,
           },
         ],
       }
