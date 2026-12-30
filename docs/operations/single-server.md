@@ -1,8 +1,7 @@
 # Run Pertexo on your own server
 
-This page takes you from an empty server to a working, backed-up install, in order.
-It works on any Linux server with Docker, x86-64 or ARM64. Everything after
-[Monitoring and alerts](#monitoring-and-alerts) is reference for later.
+Install Pertexo on an x86-64 or ARM64 Linux server with Docker Compose, then
+verify the deployment and take your first backup.
 
 To look around first, the [quick try](../../README.md#try-it-on-your-machine) runs on your
 own machine in one command. It isn't for production.
@@ -61,8 +60,8 @@ measurements justify changing it: that memory is allocated per operation.
 The J1 qualification used a Compose override with these caps. They sum to exactly
 4,096 MiB and 2 vCPUs, including the two serving-independent administration
 services. Each memory+swap limit equalled its memory limit. API/worker heaps were
-256 MiB. The defaults above retain the API/worker memory limits; the other caps
-below describe the qualification fixture.
+256 MiB. The current API default retains its 512 MiB cap. The worker now defaults
+to 768 MiB. The caps below describe the original qualification fixture.
 
 | Service | Memory (MiB) | CPU quota |
 | --- | ---: | ---: |
@@ -320,7 +319,7 @@ Images are public, so no registry password is needed.
 Open `https://app.example.com` (your app host) and sign up with your own address. Open
 the verification link from the mail, then sign in and create your first workspace.
 
-The first account to verify its address owns the install. After that, sign-up is closed:
+The first account to verify its address ends the initial open sign-up period. After that,
 new people need an invitation (`AUTH_SIGN_UP_MODE=invitation`, the default). Set
 `AUTH_SIGN_UP_MODE=open` in `.env.production` and deploy again only if you really want
 anyone who can reach the server to create an account and run workflows on it.
@@ -345,8 +344,11 @@ Before inviting anyone, check these by hand:
 3. A file step or upload stores a file, and it downloads with the same bytes.
 4. An invitation to a second address arrives, and that person can join.
 5. From outside the server, ports 3000, 5432, 6379, 9000 and 9001 are closed.
-6. `/opt/pertexo/repository/infrastructure/single-server/check.sh` prints
-   `All checks passed` (it will mention backups until the next step is done).
+6. Run `/opt/pertexo/repository/infrastructure/single-server/check.sh`. Before your
+   first backup it reports `no backup has completed yet` and exits with a nonzero
+   status.
+   Check for any other reported problems, then rerun it after setting up backups
+   and look for `All checks passed`.
 
 ## 7. Set up backups
 
@@ -617,8 +619,9 @@ runner agree. `CODE_STEPS_ENABLED=false` blocks publication and execution of
 Code steps. Deploy first stops the worker and waits for its drain before stopping
 the Code runner. The same ordering applies if an unhealthy deployment is stopped.
 The drain is bounded: the worker waits up to 60 seconds for active steps, and
-Compose stops it after 90 seconds. A Code step that needs longer (up to
-`CODE_RUNNER_MAX_SECONDS`, 300 by default) is aborted at that point. If a
+Compose stops it after 90 seconds. A Code step still going at that point
+is aborted. `CODE_RUNNER_MAX_SECONDS` sets how long one may run: 30 seconds by
+default, 300 at most. If a
 previously dispatched Code attempt loses its result, recovery ends that attempt
 as `failed` with `code.interrupted` and an interrupted-execution diagnostic.
 It does not execute the Code again automatically. Review the run before explicitly

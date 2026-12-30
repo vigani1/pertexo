@@ -1,107 +1,94 @@
-# OAuth2 connections
+# Connect an API with OAuth2
 
-An OAuth2 connection lets HTTP Request steps call a service with a token that renews
-itself. You give it the service's addresses and client, sign in once, and steps use it
-like any other connection. If the sign-in stops working, the connection says so, and
-reconnecting fixes it without touching the workflows that use it.
+An OAuth2 connection signs in to an API and renews the access token when the service allows it.
 
 ## Add one
 
-Owners and admins can do this. Open **Connections → HTTP** and choose **OAuth2**.
+1. As a workspace owner or admin, open **Connections**, select **Add
+   connection** and choose **HTTP**. Under **How this connection signs in**,
+   choose **OAuth2**.
+2. Under **Service**, choose **Google**, **Microsoft** or **Other service**.
+   The Google and Microsoft presets fill in editable settings. Use **Other
+   service** to enter the settings your provider gives you.
+3. Choose a **Sign-in type**. For **Sign in with consent**, copy **Redirect
+   URL** and register it with your provider. Enter **Authorization URL**,
+   **Token URL**, **Client ID**, **Client secret** and any **Scope** the
+   provider requires. For **Server to server**, enter the token URL and
+   client details. This option uses the client’s own identity.
+4. Select **Continue**, enter a **Connection name**, then select **Continue**
+   again. Check the destinations listed and select **Connect**. If the
+   provider opens a sign-in window, complete consent there.
+5. Check that the connection is active. Add an **HTTP request** step and select
+   it under **HTTP connection** in **Setup**. Enter an API URL the connection
+   allows and test the step. A successful call returns the API response.
 
-1. Under **Service**, choose **Google** or **Microsoft** to have the addresses, scope and
-   allowed hosts filled in, or **Other service** to enter them yourself. Nothing is locked:
-   you can change any of them, and a saved connection works like any other.
-2. Copy the **Redirect URL** and register it with the service.
-3. Choose how it signs in. **Sign in with consent** opens the service's sign-in page in a
-   new window. **Server to server** needs no person: Pertexo gets a token with the client
-   alone.
-4. Fill in the **Authorization URL**, **Token URL**, **Client ID**, **Client secret** and
-   **Scope**. The scope is sent exactly as you type it, because services disagree on
-   separators.
-5. Name it, then **Connect**. The step names the hosts you're about to trust, so check
-   them. Finish signing in in the window that opens; your page stays as it was, so an
-   unsaved workflow behind it is safe.
+For example, for an order API at `https://api.example.com`, choose **Other
+service** and name the connection `Warehouse orders`. Add `api.example.com`
+under **Allowed API hosts** and test a GET to
+`https://api.example.com/orders/PX-1042` with the scope your API requires.
 
-**Advanced** holds the client authentication (Basic header, or Request body if the service
-refuses Basic), PKCE, extra parameters such as Auth0's `audience`, and **Allowed API
-hosts**. Parameters aren't secret storage: anyone who can see the connection can read them.
+## Set the sign-in options
 
-The **Google** choice sets `access_type=offline` and `prompt=consent` as authorization
-parameters. Without `prompt=consent`, Google gives a refresh token only the first time someone
-consents. The **Microsoft** choice asks for `offline_access`, which it needs for the same reason, and
-uses the `common` tenant: for an app in one organization, replace `common` with your tenant ID in both
-addresses.
-If the service gives none when you reconnect, Pertexo keeps the one it already has, unless
-the settings changed. So reconnecting as a different account on such a service keeps renewing
-as the first account until you change the settings or revoke.
+| Option | When to use it |
+| --- | --- |
+| **Sign in with consent** | The API should act with the access a person authorizes at the service. |
+| **Server to server** | The service supports the client credentials grant. Pertexo can get a token directly with the client ID and secret. |
+| **Client authentication** | In **Advanced**, choose **Basic header** or **Request body** according to the service’s requirements. |
+| **PKCE** | Adds proof that the client redeeming the authorization code is the one that started sign-in. Use it when the service supports or requires it. |
+| **Extra authorization parameters** and **Extra token parameters** | Use for provider-specific settings such as an audience. These are visible as settings, so keep secrets out of them. |
+| **Allowed API hosts** | Choose **Only these** and enter the hosts the step may send the token to. `*.example.com` covers subdomains. Include `example.com` separately if needed. |
 
-## Who can do what
+Enter **Scope** with the separators your service expects. Google’s preset
+sends `access_type=offline` and `prompt=consent` to ask for a refresh token.
+Microsoft’s preset includes `offline_access` and uses the `common` tenant.
+For a Microsoft app tied to one tenant, use that tenant’s ID in both URLs.
 
-| Role | Can |
-|---|---|
-| Viewer | See the connection, its settings and status, never its secret |
-| Operator, Builder | Also pick it in steps and test it, within connection sharing |
-| Owner, Admin | Also create, connect, reconnect, change settings, share and revoke |
+A new consent uses only the tokens issued for that sign-in. If the service
+omits a refresh token, reconnect after checking that the app requests offline
+access. When renewing an existing token, Pertexo can keep its refresh token
+if the renewal response omits a replacement.
 
-## In a step
+## Where tokens can go
 
-The HTTP Request connection picker lists active OAuth2 connections beside header ones. A
-step can't set its own `Authorization` header: saving refuses that name, so a published
-step always sends the connection's token. The token goes only to hosts the connection
-allows; `*.example.com` covers subdomains, not `example.com` itself.
+Select the connection to send its token as the step’s `Authorization`
+header. A step cannot set that header itself. Limit the API hosts to the
+services that should receive the token. Pertexo enforces outbound network
+rules separately from the host list.
 
-## Renewal, and what a 401 does
+Use public HTTPS endpoints by default. Ask your operator about
+`HTTP_ALLOWED_PRIVATE_NETWORKS` if the provider is private. A plain HTTP
+authorization URL is permitted only under the private-network rules.
+Pertexo refuses its own host and checks the token endpoint when you connect
+and when it calls it. Token requests do not follow redirects.
 
-A token is renewed when it is used and has less than a minute left. An outage at the
-token address doesn't fail a step while its token still works.
+## When sign-in stops working
 
-When the API answers **401** to a GET or HEAD, Pertexo renews the token and asks once more.
-A POST, PUT, PATCH or DELETE is **never sent twice**, because nothing proves a 401 means
-nothing happened: the step fails, and the next run uses a new token.
+When a step uses a renewable token with a minute or less left, Pertexo tries
+to renew it. If the token service is temporarily unavailable, Pertexo can
+still use the existing token until it expires. After a GET or HEAD returns 401, Pertexo can renew and repeat the
+request once. With POST, PUT, PATCH or DELETE, a 401 can mark the token for
+renewal on the next use. It does not trigger an immediate resend.
 
-A 401 or 403 from an API never changes the connection. Otherwise any step pointed at any
-URL could break it for everyone. Only the token address can do that, which has a
-consequence: **a grant someone revokes at the service shows here at the next renewal**,
-when its token is due, not at the next call. Until then the API's 401s fail those steps.
+The API’s 401 or 403 does not set the connection to **Needs reauthorization**.
+The token endpoint’s response is what tells Pertexo that the sign-in or
+client was refused. A grant revoked at the service may only show up at the
+next renewal.
 
-## When it needs reconnecting
+| What you see | What to do |
+| --- | --- |
+| **Not connected yet** | Select **Connect** and finish sign-in. |
+| **Sign-in revoked** | Select **Reconnect** to sign in again. This can also happen after a backup restore if the provider rotated the token. |
+| **Client refused** | Choose **Edit settings**, check the client ID and secret, then connect. |
+| **Token expired** | Choose **Reconnect**. For consent-based sign-in, check whether the service issues refresh tokens. |
+| API host refused | Check **Allowed API hosts** and the step’s URL. |
 
-| It says | Why | What to do |
-|---|---|---|
-| Not connected yet | Nobody has signed in | **Connect** |
-| Sign-in revoked | The service no longer accepts it | **Reconnect** |
-| Client refused | The client ID or secret was refused | **Edit settings**, then connect |
-| Token expired | The service gave no way to renew it | **Reconnect** |
+**Edit settings** requires the client secret again and clears the current
+grant. Reconnect before using the connection in a step. **Revoke connection**
+removes the tokens from Pertexo. To withdraw the app’s access at the
+provider, revoke it there too.
 
-A connection nobody has signed in to yet isn't an alarm: it stays out of the inbox, mail and
-Home until something goes wrong with it.
+## Next
 
-Requesting a workspace's deletion deletes every connection's tokens at once. If the workspace is
-restored, reconnect its OAuth2 connections.
-
-If the service answers with an error Pertexo doesn't recognize, the connection stays as it was
-and the step retries. The step and the sign-in page show the service's short code, such as
-`bad_verification_code`, so you can look it up in its documentation. Its longer description
-is never kept or shown.
-
-**Edit settings** asks for the client secret again and always asks for new consent. That
-stops someone with manage rights pointing a stored secret at their own address. Steps
-already running with the old settings fail before they send anything.
-
-**Revoke** deletes Pertexo's tokens. It doesn't call the service, so revoke access there
-too.
-
-## Private addresses
-
-Addresses must be public https unless the operator lists their network in
-`HTTP_ALLOWED_PRIVATE_NETWORKS`. With a network listed, an authorization URL may use plain
-http only at an address inside it or a local name such as `id.internal`, because your browser
-opens that URL and Pertexo can't check where it resolves. Pertexo's own host is always refused,
-**Connect** checks where the token URL resolves, and every request checks that again. Token
-requests never follow a redirect.
-
-## Restoring a backup
-
-Tokens are backed up, sealed. A restored backup may hold a refresh token the service has
-since rotated: the next renewal shows **Sign-in revoked**, and reconnecting fixes it.
+- [Set up and share connections](connections.md)
+- [Call an API with HTTP request](http-requests.md)
+- [Handle retries and unknown outcomes](step-retries.md)

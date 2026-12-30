@@ -1,5 +1,8 @@
 # System mail
 
+Pertexo uses system mail for account verification, password resets and
+workspace invitations. Set it up before creating your first account.
+
 ## System mail: Resend or SMTP
 
 Pertexo sends verification, password reset, email-change confirmation and
@@ -19,9 +22,10 @@ SYSTEM_MAIL_SMTP_PASSWORD=your-provider-password
 ```
 
 Omit both Resend API keys in SMTP mode. Keep `AUTH_MAIL_FROM`,
-`INVITATION_EMAIL_FROM`, `AUTH_MAIL_MODE=durable` and all generated encryption
-keys. Use `implicit` for TLS from the start (default port 465). STARTTLS is
-mandatory in `starttls` mode; certificate verification cannot be disabled.
+`INVITATION_EMAIL_FROM` and all generated encryption keys. The single-server
+Compose file sets `AUTH_MAIL_MODE=durable`. Use `implicit` for TLS from the
+start (default port 465). In `starttls` mode, the connection must upgrade to
+TLS. Both modes verify the server certificate.
 Staging and production refuse plaintext. Username and password must be supplied
 together; omit both only for a TLS relay you control that authorizes this server.
 The generator does not create SMTP credentials; your provider issues them.
@@ -137,5 +141,4 @@ prevents the old queued message. Shared alerts do not use personal preferences
 or unsubscribe links.
 
 Sign-in and security mail keep priority over personal notices and shared failure
-alerts in this queue. Failure-alert volume cannot move an older workflow alert
-ahead of a due security message.
+alerts in this queue. A due security message takes priority over queued workflow alerts.

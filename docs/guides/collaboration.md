@@ -1,73 +1,68 @@
-# Comments and editing presence
+# Discuss a workflow with your team
 
-Open a workflow's **Comments** tab to discuss the workflow or a particular step.
-A member who can read the workflow can start and reply to threads, resolve and
-reopen them. Only a comment's author can edit or delete its text. Discussions
-also remain available on archived workflows.
+Comments keep questions with a workflow or step. When teammates have the same
+workflow open, you can see who is viewing or editing.
 
 ## Start a discussion
 
-Choose **New discussion**, select the workflow or a step and write plain text.
-Alternatively, select a step in Build and choose **Discuss this step** from its
-menu. Renaming the step preserves its discussion. If the step is removed, the
-thread keeps its former name and explains that it is no longer in the draft.
+1. Open the workflow and select **Comments**, then **New discussion**.
+2. Under **About**, choose **The workflow** or select a step. You can also open
+   a step's menu in **Build** and choose **Discuss this step**.
+3. Write your comment. For example, on **Check stock**, write “Sam, can you
+   confirm which warehouse holds order PX-1042?” Use **@ Mention** to select
+   Sam.
+4. Choose **Post comment**. The discussion appears under **Comments**. Sam gets
+   an Inbox notice if Sam can read the workflow and has its notices unmuted.
 
-Comments accept up to 8,000 characters. Use **@ Mention** to select up to twenty
-current workspace members; selected names appear beside the comment. There is no
-special username syntax, HTML or file attachment support.
+You can also type `@` and start typing a name, then select the person from the
+suggestions. Renaming a step keeps its discussion attached. If you remove the
+step, the discussion shows the former name.
 
-Mentioned members receive a private Inbox notice linking to the exact comment.
-Their existing workflow mute and personal email settings apply. Email is off by
-default; when enabled it names the workflow and links to the discussion without
-including the comment text. Self-mentions are quiet. Text edits, resolving and
-reopening do not notify the same people again. Removing a mention removes its
-notice; explicitly adding it again creates a new mention.
+## Work through a discussion
 
-## Replies, edits and deletion
+| What you want to do            | What to choose                                                                               |
+| ------------------------------ | -------------------------------------------------------------------------------------------- |
+| Continue an open discussion    | Write in **Reply** and choose **Post comment**.                                                          |
+| Mark a discussion finished     | Choose **Resolve discussion**. Find it under **Resolved**.                                   |
+| Continue a resolved discussion | Choose **Reopen discussion**, then reply.                                                    |
+| Correct your comment           | Open the comment menu, choose **Edit comment**, then choose **Save comment**.                                                       |
+| Read a longer discussion       | Use **Older comments** and **Latest replies**. Use **More discussions** to see more threads. |
 
-Resolve a thread when the discussion is finished and reopen it before replying
-again. The unfinished reply stays in place when another member resolves the
-thread. Refreshes keep local text and open controls intact.
+Anyone with workflow read access can join or resolve a discussion in an active
+workspace, including on an archived workflow. Only the author can edit or delete
+their comment. Removing the opening comment preserves other people's replies.
+Deleting the last comment removes the thread.
 
-If another session changed the same comment, saving asks you to review the
-latest state. Your local text is kept. If the response to a command is lost,
-**Retry the same action** sends that exact command again rather than duplicating
-it. Do not start a replacement action until its result is known.
+## See who else has the workflow open
 
-Deleting an opening comment preserves other people's replies. Deleting the last
-comment removes the empty thread. Canonical comment text is physically deleted;
-audit records retain operation metadata only. Discussion reads load up to twenty
-comments at a time. **Older comments**, **Latest replies** and **More
-discussions** navigate longer histories.
+Select the people icon or initials in the workflow bar to open **Here with you**
+and see who is viewing or editing, including your own other tabs. If only your
+other tabs are open, the bar reads **Also in another tab**. Unsaved changes are
+marked so you can coordinate with the other editor. A closed or background tab
+drops off after about 45 seconds without checking in.
 
-## See who else is here
+Two people can edit at the same time. When another person saves first, Pertexo
+pauses your save and lets you compare the drafts. Use **Load theirs** to take
+their saved draft, or **Keep mine** to save yours over it. Agree on which
+changes to keep before choosing.
 
-The workflow bar shows **N here** when other tabs are viewing the workflow. Open
-it to see names, viewing/editing state and unsaved changes. Multiple tabs for
-the same member are grouped; your own other tabs are identified too.
+## Limits and common problems
 
-A visible tab renews its presence every fifteen seconds. Other tabs refresh it
-about every ten seconds; an interrupted, closed or background tab expires after
-forty-five seconds without renewing. Presence is advisory: an unavailable
-presence service does not stop editing or execution.
+- Each comment accepts up to 8,000 characters of plain text and 20 selected
+  mentions.
+- Mention notices last 30 days. Mentioning yourself is quiet. Saving a text edit
+  or resolving a discussion leaves the existing notice alone. Removing a mention
+  withdraws it, and adding that person again sends a new one.
+- If someone resolves a discussion while you type, reopen it to post. Your
+  unfinished reply stays in place.
+- If a save needs a retry and you see **Retry the same action**, use it to
+  confirm the result without posting a duplicate.
+- Workflow copies, exports and promotions leave discussions in the source
+  workflow. For documentation that travels with a workflow version, use
+  [canvas notes](canvas-notes.md).
 
-An unsaved-changes warning asks you to coordinate before saving. It does not
-lock a workflow, merge graphs or reveal unfinished field values. If someone
-saves first, the draft revision check still refuses a stale save and pauses
-saving. Compare shows both copies; **Keep mine** saves yours over theirs and
-**Load theirs** replaces yours. A save the network lost, with nobody else
-editing, simply goes again. This is not live multiplayer editing.
+## Next
 
-## Privacy and retention
-
-Comments follow current workflow read permission; removing a member immediately
-removes access. Names-only member discovery never exposes the admin Team email
-roster. Comments are kept until deleted or the workflow/workspace is deleted.
-Mention notices expire after thirty days without deleting the discussion or
-recreating notifications from old comments.
-
-Workflow export, import, duplication and environment promotion never copy
-comments, mentions or presence. Presence stores tab identity, editing/dirty
-flags and the base draft revision only—never graphs, cursor positions or field
-values. Comment text is not copied into audit records, command receipts,
-notification mail or live hints.
+- [Choose your notifications](notifications.md)
+- [Control who can open a workflow](sharing.md)
+- [Write notes on the canvas](canvas-notes.md)

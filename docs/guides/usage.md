@@ -1,74 +1,73 @@
-# Usage and trends
+# Check workspace usage and run trends
 
-Open **Usage** to see current active-run slots, queued runs, charged file storage
-and file count. Running work and reserved dispatcher slots consume active
-capacity. Tests use the same capacity. Figures are a snapshot, not a reservation
-for the next run. Skipped trigger events are counted separately from runs.
+Usage shows how much room a workspace has for runs and files, and which
+workflows have been busy or failing.
 
-The Inbox warns owners, admins and operators when a workspace reaches **80%** of
-an active-slot, queue, file-storage or file-count limit. Each limit has its own
-warning. Remaining above the threshold does not repeat it; falling below and
-crossing again starts a new warning episode. Existing limit-reached notices stay.
-Personal email settings apply, including immediate messages and digests; see
-[notifications](notifications.md). Observation and delivery are best effort: a
-brief spike wholly between checks can be missed. A zero limit is already reached,
-not an approaching limit. Warnings do not change capacity or admission behavior.
+## Check capacity and recent runs
 
-Choose **View trends** for the last **30 or 90 UTC calendar days**, including the
-partial current day. The daily thread chart shows outcomes; **Daily data** gives
-exact counts and durations in a keyboard-scrollable table. The page also shows
-average and slowest elapsed duration, the ten busiest workflows and the ten with
-the most failures. Failed, timed-out and unknown-outcome runs count as failures.
-Canceled runs remain a separate outcome.
+1. Open **Settings** → **Usage**. Under **Room left**, check simultaneous runs,
+   queued runs, file storage and file count.
+2. Under **Runs per day**, choose **7 days**, **30 days**, **90 days** or
+   **Choose dates**. Custom dates stay inside the selected period. Open **Daily
+   data** for exact counts.
+3. Choose **Durations and failures by workflow** to see average and slowest
+   elapsed times and which workflows ran or failed most often.
 
-Trends exclude tests. Actual child, replay and error-workflow runs count once;
-step retries within one run do not add runs. A run belongs to the day it started
-being recorded, and its current outcome appears in the next snapshot. Completed
-runs with a start time contribute completion-minus-start elapsed duration. This
-includes waits and excludes the queue before starting. Missing duration is shown
-as unavailable, never zero.
+For example, if Cedar Dispatch has 16 of 20 active slots in use and today's red
+bar grows, check **Daily data** and open **View failed runs** when available to
+investigate orders such as PX-1042. The capacity total tells you how busy the
+workspace is now. The chart shows what happened over the selected days.
+**View failed runs** filters for the Failed status. Use **Runs** to look up
+timed-out runs or those with an unknown outcome.
 
-The page reads retained run summaries, including after detailed inputs/outputs
-expire. It cannot reconstruct deleted history or dates before the workspace
-existed. The coverage and snapshot labels explain what is available. Data refreshes
-while the page is visible; **Refresh** requests a fresh snapshot. A temporary read
-failure marks an old snapshot stale; losing access removes it. Workflow names and
-links require the existing workflow-read permission. There is no billing or lifetime
-reporting in this page.
+## Read the numbers
+
+| Measure         | What it counts                                                                                                                                                 |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Active capacity | Running work and places already reserved for work about to start. Draft tests also use capacity.                                                               |
+| Queue           | Runs waiting to start.                                                                                                                                         |
+| File capacity   | Charged storage and retained file count.                                                                                                                       |
+| Daily runs      | Retained run summaries grouped by the day each run was recorded. The browser's time zone sets day boundaries. Today is partial.                                |
+| Failures        | Failed, timed-out and unknown-outcome runs. Canceled runs have their own outcome.                                                                              |
+| Elapsed time    | Time from start to completion, including waits and excluding time in the queue before starting. Runs without a recorded start and finish have no elapsed time. |
+
+Trends exclude tests. Child, replay and error-workflow runs each count as
+separate runs. Retrying a step keeps it in the same run. Coordinated trigger
+events use a separate count. A distinct event can contribute to both activity
+and run totals if it starts a run.
+
+Owners, admins and operators see an Inbox warning when observed usage reaches
+80% of an active, queue, file-storage or file-count limit. Every limit has its
+own warning. Another warning can appear after usage falls below the threshold
+and crosses again. A brief spike between checks can be missed.
 
 ## Capacity an operator sets
 
-These are instance settings, read when the API starts and applied to every
-workspace, new and existing. Set them in the API's environment (`api.env` on the
-single server) and restart the API. A value that isn't a whole number stops the
-API at startup, and the error names the setting.
+These are API environment settings. The standard single-server deployment
+uses the defaults below. If you supply an API environment separately, restart
+the API after changing it. These settings apply to every workspace on the instance.
 
-| Setting | Default | What it limits, per workspace |
-|---|---|---|
-| `WORKSPACE_ACTIVE_RUN_LIMIT` | 20 | Runs working at once. A timed Wait doesn't count; see [concurrency](concurrency.md). |
-| `WORKSPACE_QUEUED_RUN_LIMIT` | 10,000 | Runs waiting to start. Past it, new runs are refused. |
-| `WORKSPACE_FILE_LIMIT` | 10,000 | Stored files. Past it, new files are refused. |
-| `WEBHOOK_ENDPOINT_BURST_LIMIT` | 600 | POSTs a minute to one webhook endpoint. Past it, senders get 429. |
+| Setting                        | Default | Scope                                                                                                                               |
+| ------------------------------ | ------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `WORKSPACE_ACTIVE_RUN_LIMIT`   | 20      | Simultaneous runs per workspace. A run waiting only for a timer, a person or a callback usually frees its slot.                      |
+| `WORKSPACE_QUEUED_RUN_LIMIT`   | 10,000  | Runs waiting to start per workspace.                                                                                                |
+| `WORKSPACE_FILE_LIMIT`         | 10,000  | Retained file count per workspace.                                                                                                  |
+| `WEBHOOK_ENDPOINT_BURST_LIMIT` | 600     | POST requests per minute to one webhook endpoint. Above the limit, senders get HTTP 429.                                            |
+| `API_IN_FLIGHT_REQUEST_LIMIT`  | 128     | Concurrent requests per API process, with a maximum setting of 10,000. Above the limit, the API returns HTTP 503 and `Retry-After`. |
 
-One more setting applies to the whole API process rather than per workspace:
-`API_IN_FLIGHT_REQUEST_LIMIT` (default 128, at most 10,000) is how many requests
-the API holds at once. Past it, the API answers `503` with the `server.busy`
-problem and `Retry-After` before reading the request's body, so a flood can't
-push it past its memory cap. Health checks are never turned away. See
-[the single-server guide](../operations/single-server.md) for how the default was
-sized.
+## Missing or stale data
 
-The defaults suit a server with about 4 CPU cores and 8 GB of memory. On a small
-one (2 cores, 4 GB) start with `WORKSPACE_ACTIVE_RUN_LIMIT=5`,
-`WORKSPACE_QUEUED_RUN_LIMIT=1000` and `WEBHOOK_ENDPOINT_BURST_LIMIT=120`, and raise
-them while memory and database load stay comfortable. Active runs are what cost
-most: each holds worker and database time, so a small server slows down long
-before the queue fills. Lowering a limit doesn't stop work already running. A
-workflow's own **Runs at once** still applies inside these limits.
+Use the refresh button beside **Room left** or **Runs per day** if a snapshot is
+stale. A snapshot reflects the measurement time. Another run can take the
+available slot before your next run starts.
 
-## Other activity
+Trends use retained summaries, so details can expire while totals remain. Dates
+before the workspace existed and deleted history have no totals to recover.
+Selecting a shorter range on **Usage** does not carry that custom range to the
+detailed trends page, which uses its own 30- or 90-day view.
 
-Coordinated trigger events appear as a separate activity count. Each new business
-event counts once, including events later replaced or refused; exact transport
-retries and worker scans do not add usage. These events can also start ordinary
-runs, so the counts are separate measures. See [event coordination](event-coordination.md).
+## Next
+
+- [Limit simultaneous workflow runs](concurrency.md)
+- [Get capacity warnings in your Inbox](notifications.md)
+- [Understand coordinated trigger events](event-coordination.md)

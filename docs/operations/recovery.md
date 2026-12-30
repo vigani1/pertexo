@@ -1,6 +1,8 @@
 # Recovery
 
-How to get a backup back, on a spare machine as a drill or on a replacement server.
+Restore a completed Pertexo backup on a spare host to test recovery, or on a
+replacement server after a failure.
+
 [Setting up backups](single-server.md#7-set-up-backups) covers taking them.
 
 ## Restore drill or replacement server
@@ -9,22 +11,24 @@ Use a fresh disposable Docker host or a replacement server with no serving
 containers, no recorded current release, an empty database and an empty artifact
 bucket. Supply the original callback key ring separately from your password
 manager. For connections, supply the original self-managed key ring or access to
-the original KMS key. Then prepare the mode-600 environment, repository and Docker
-as above. The Compose project and volume names are stable: a second drill on the
+the original KMS key. Prepare the mode-600 environment, repository and Docker
+using the [single-server instructions](single-server.md#1-prepare-a-server). The
+Compose project and volume names are stable: a second drill on the
 same live host would share its data, so do not do that. Do not delete production
 volumes to create a drill target.
 
-Choose a completed point and the full commit recorded in its `release.txt`:
+Replace the two placeholders with a completed recovery point and the full
+commit recorded in its `release.txt`.
 
 ```sh
-/opt/pertexo/repository/infrastructure/single-server/restore.sh <YYYYMMDDTHHMMSSZ> <full-40-character-commit>
+/opt/pertexo/repository/infrastructure/single-server/restore.sh '<YYYYMMDDTHHMMSSZ>' '<full-40-character-commit>'
 ```
 
 Restore verifies the completion marker, fixed-file SHA-256 hashes and matching
 release before writing. It bootstraps roles and storage permissions, restores
-PostgreSQL in one transaction before any application migration, copies artifact
-bytes with their exact manifest metadata, checks the object count and SHA-256
-hashes. Legacy plaintext points use their original full object tree and byte check. It
+PostgreSQL in one transaction before any application migration, and copies
+artifact bytes with their exact manifest metadata. It checks the object count
+and SHA-256 hashes. Legacy plaintext points use their original full object tree and byte check. It
 authenticates all retained self-managed wrapped data keys before clearing the
 restore fence. Wrong key bytes or a missing historical version keep the fence
 and serving stopped. Master keys and the production env file are never copied

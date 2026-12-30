@@ -1,51 +1,69 @@
-# Notes on the workflow canvas
+# Add notes to the workflow canvas
 
-Notes explain why a workflow works the way it does. They are documentation;
-[comment threads](collaboration.md) remain the place for discussions and mentions.
+Use canvas notes to explain decisions, document expectations, or leave
+instructions for the next person who edits a workflow.
 
-Choose **Add note** in the labelled canvas toolbar below the workflow header, write your text and choose
-**Save note**. The new note appears below the existing steps without covering
-their controls. Notes save with the draft, using the same permissions and
-conflict protection as steps. Viewers can read them; editors can change them.
+## Add a note where someone will need it
 
-Use headings, **bold**, *italic*, lists, quotes, code and ordinary links in
-Markdown. Very deeply nested formatting is shown as plain text, with the
-original text kept for editing. Images, embedded resources and raw HTML are not supported. Links open
-in a separate tab; writing a note never loads content from an external site.
+1. Open the workflow in the editor. In the canvas toolbar below the header,
+   choose **Add note**.
+2. In **Note**, write what the next editor should know. For example:
 
-Drag a note by its header. Hover or focus it to reveal its resize handles.
-Choose **Edit note** (or double-click its text) to change text, colour, position
-or size. On a phone, the edit form provides the same position and size controls
-without requiring a precision gesture. **Canvas notes**, beside Add note, lists
-notes and opens their edit form even when a note is off-screen or covered. Neutral, teal, violet, sage and amber
-use the app's Weft palette in light and dark appearance.
+   ```markdown
+   ## Before sending the order
 
-With the note focused:
+   Use order PX-1042 for a test. Confirm stock is available before asking the
+   warehouse to ship. The test order is for Sam.
+   ```
 
-- Arrow keys move it by 10 canvas pixels.
-- Shift and arrow keys resize it by 10 pixels.
-- Enter opens Edit note; Command/Ctrl+Enter or Command/Ctrl+S saves that form.
-- Delete or Backspace removes it; the confirmation toast offers **Undo**.
-- Command/Ctrl+D duplicates it. Escape returns focus to the canvas.
+3. Pick a **Color** if you want related notes to look alike. Choose **Add note**
+   in the form. The note appears below any existing steps, or near the center of an empty
+   canvas, and saves with the draft.
+4. Drag the note by its header to put it beside the relevant steps. Move the
+   pointer over it or focus it to reveal its resize handles.
 
-The editor's ordinary Undo/Redo also applies. A completed drag or resize is one
-change. Notes do not group or move the steps underneath them.
+Use headings, bold, italic, lists, quotes, code, and ordinary links. Links open
+in a new tab. Images and raw HTML are unavailable. Deeply nested formatting may
+display as plain text. You can still edit the original Markdown.
 
-## Publication and portability
+## Edit, move, or remove a note
 
-Publish includes the notes in the immutable version. A documentation-only edit
-can create a new version, and version comparisons list changed notes. It does
-not change the compiled workflow, its execution checksum, or the validity of
-pinned samples. Run maps remain execution views.
+| What you want to do                              | What to use                                                                                              |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| Change the text or color                         | Choose **Edit note**, or double-click the note text. Choose **Save note** when finished.                 |
+| Reach an off-screen note or set exact dimensions | Open **Canvas notes** next to **Add note**, select the note, and expand **Position and size**.           |
+| Move or resize with the keyboard                 | Focus the note. Arrow keys move it by 10 canvas pixels. Hold Shift to resize instead.                    |
+| Edit or save with the keyboard                   | Press Enter on the focused note to edit it. Press Ctrl+Enter or Command+Enter in the form to save.       |
+| Remove a note                                    | Choose **Delete note**, or press Delete or Backspace on the focused note. Use **Undo** to bring it back. |
 
-Restore, Duplicate, import/export and promotion preserve notes. They follow the
-workflow's visibility and retention, so put only information appropriate for
-people who can read that workflow in them. Notes never enter run data or F19
-comment threads.
+Moving a note leaves the steps in place. Viewers can read notes and editors can
+change them. Use [workflow comments](collaboration.md) when you want a
+discussion or to mention someone.
+
+## Where notes go
+
+Publishing includes the notes in that version. A change only to notes can
+produce a new version, and version comparisons can show the changed notes. Notes
+have no effect on which steps run or whether a pinned sample is valid. Restore,
+duplicate, export, import, and promotion preserve the notes that belong to the
+selected graph. Include only information you would share with anyone who can
+read that workflow.
 
 ## Limits
 
-A workflow may have 100 notes, each with up to 4,000 characters. Notes start at
-320×200 canvas pixels, with a minimum of 200×120 and maximum of 1,200×1,200.
-Positions are bounded to ±100,000 canvas pixels. The existing 1 MiB whole-graph
-limit still applies, including its steps and notes.
+| Item               | Limit                                                                        |
+| ------------------ | ---------------------------------------------------------------------------- |
+| Notes per workflow | 100                                                                          |
+| Text per note      | 4,000 characters                                                             |
+| Size               | Starts at 320 × 200 canvas pixels. Minimum 200 × 120, maximum 1,200 × 1,200. |
+| Position           | Within ±100,000 canvas pixels on each axis.                                  |
+
+If **Add note** is unavailable because the workflow already has 100 notes,
+remove one before adding another. If a note is hard to reach, use **Canvas
+notes** to open its edit form without moving around the canvas.
+
+## Next
+
+- [Work with comments and presence](collaboration.md)
+- [Use pinned samples](pinned-samples.md)
+- [Copy or export a workflow](templates.md)
