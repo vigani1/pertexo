@@ -14,7 +14,7 @@ Two steps for an order service: one reads an order, one adds a note.
   "publisher": "acme",
   "integration": "orders",
   "version": "1.0.0",
-  "hostRelease": { "min": "0.2.0", "below": "1.0.0" },
+  "hostRelease": { "min": "0.3.0", "below": "1.0.0" },
   "presentation": {
     "name": "Acme Orders",
     "description": "Read and update orders.",

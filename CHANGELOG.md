@@ -20,6 +20,16 @@ This release changes the database schema. Read
   preserves the schema, data and sessions. Partial or unfamiliar history blocks
   deployment. See the
   [required release stop](docs/operations/upgrading.md#baseline-transition-required-release-stop).
+- **Republish workflows that use these steps.** Set fields, Condition, Switch,
+  Merge, Filter items, Sort items, Summarize items, Take first items, Remove
+  duplicates, Concatenate lists, Batch items, Validate, Convert date, Format
+  number, Format text and Find rows moved to a new version, and the old one is
+  gone. A workflow published on v0.2.0 with any of them can't run after the
+  upgrade. Before upgrading, list the workflows that use them and let their runs
+  finish, including runs waiting for a person or a timer. After upgrading, open
+  each draft, replace those steps with new ones from the step list, set them up
+  again and publish. Exported workflow files with the old steps need the same
+  change. Workflows published on v0.1.0 also need publishing again.
 - Update the control-script checkout before deploying. The operator checkout now
   needs Node 24 and pnpm 11. Run `pnpm install --frozen-lockfile` and
   `pnpm build:packages` there after updating so deployment can check the target
@@ -70,6 +80,11 @@ This release changes the database schema. Read
   local release checkouts and images while retaining current, previous, recent,
   in-use or recovery-point releases. See
   [local retention and community releases](docs/operations/single-server.md#local-release-and-image-retention).
+
+### License
+
+- Pertexo is now open source under the [Apache License 2.0](LICENSE). Commercial
+  use is allowed.
 
 ### Added
 
