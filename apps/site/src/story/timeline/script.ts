@@ -192,13 +192,15 @@ export const LINES: readonly Line[] = [
 /** The recording for the greeting on the cover. */
 export const GREETING_VOICE = 0;
 
-/** The dots beside the story. Each covers the time up to the next one. */
-export const CHAPTERS: readonly {
+export interface Chapter {
   readonly label: string;
   readonly from: number;
   /** Where choosing it lands: a moment with something to see. */
   readonly opensAt: number;
-}[] = [
+}
+
+/** The dots beside the story. Each covers the time up to the next one. */
+export const CHAPTERS: readonly Chapter[] = [
   { label: 'Build', from: 0, opensAt: 2.9 },
   { label: 'Draft', from: 4.8, opensAt: 8.3 },
   { label: 'Publish', from: 9.7, opensAt: 11.6 },
