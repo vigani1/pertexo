@@ -6,8 +6,9 @@ A Code step runs JavaScript or Python for calculations and data transformations 
 
 1. Link **Manual start** to **Code**. In **Setup**, choose **JavaScript**
    under **Language**.
-2. Paste the JavaScript below into the editor. In **Inputs**, choose **Add
-   input** and map `input` from **Run input** at `$`.
+2. Paste the JavaScript below into the editor. In **Inputs**, use **Add input**
+   three times: `orderId` from **Run input** at `$.orderId`, `price` at
+   `$.price` and `quantity` at `$.quantity`.
 3. Use **Test workflow** with `{"orderId":"PX-1042","price":12.5,"quantity":2}`.
    Open the Code step's output. It contains `{"orderId":"PX-1042","total":25}`.
 
@@ -28,7 +29,7 @@ return {"orderId": input["orderId"], "total": input["price"] * input["quantity"]
 | | JavaScript | Python |
 | --- | --- | --- |
 | Source | Body of an async function. Use `return` for the result. | Body of a synchronous function. Use `return` for the result. |
-| Mapped input | `input` | `input` |
+| Mapped input | `input`, with a field for each input you add: `input.orderId` | `input`, a dictionary: `input["orderId"]` |
 | Workspace variables | `$vars`, for example `$vars.RATE` | `_vars`, for example `_vars["RATE"]` |
 | Diagnostics | `console.info(...)` or other supported console methods | `print(...)` |
 | Extra packages included | Lodash and Day.js | Standard-library modules from the list below |

@@ -42,8 +42,8 @@ action.
    input (JSON)**.
 2. Set **Expected outcome** to **Succeeds** or **Fails**. Choose **Add value
    check** to compare data. For example, if your **Set fields** step outputs the
-   order ID, select that step under **Output**, enter `$.orderId` under **JSON
-   path**, choose **Equals** under **Compare**, and enter `"PX-1042"` in
+   order ID, select that step under **Output** (listed as `core.set` with an
+   ID), enter `$.orderId` under **JSON path**, choose **Equals** under **Compare**, and enter `"PX-1042"` in
    **Expected value (JSON)**. Choose **Save input case**.
 3. Open **Test and run actions**, choose **Run all tests**, review the cases and
    any external effects, then choose **Start suite**.
