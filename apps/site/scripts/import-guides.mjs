@@ -15,7 +15,12 @@ import {
 } from 'node:fs';
 import path from 'node:path';
 
-import { NAVIGATION, REPOSITORY, sourceOf } from '../src/content/navigation.ts';
+import {
+  DOCS_HOME,
+  NAVIGATION,
+  REPOSITORY,
+  sourceOf,
+} from '../src/content/navigation.ts';
 import { renderApiReference } from './api-reference.mjs';
 
 const root = path.resolve(import.meta.dirname, '../../..');
@@ -35,7 +40,7 @@ export function importGuides() {
   const addresses = new Map(
     pages.map((page) => [sourceOf(page), `/docs/${page.slug}/`]),
   );
-  addresses.set('docs/guides/README.md', '/docs/');
+  addresses.set('docs/guides/README.md', DOCS_HOME);
   const problems = [];
   const written = pages.flatMap((page) => {
     const source = sourceOf(page);

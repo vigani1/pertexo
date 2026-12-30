@@ -1,5 +1,5 @@
 ---
-import { PAGE_LABELS, REPOSITORY } from '../../content/navigation.ts';
+import { DOCS_HOME, PAGE_LABELS, REPOSITORY } from '../../content/navigation.ts';
 import { LINES } from '../timeline/script.ts';
 
 /** What the orb says, each with the guide that backs it up. */
@@ -25,7 +25,7 @@ const written = LINES.flatMap(({ text, written }) =>
   </ol>
   <footer id="foot">
     <p>Pertexo. Free and open source.</p>
-    <a href="/docs/">Docs</a>
+    <a href={DOCS_HOME}>Docs</a>
     <a href={`${REPOSITORY}/blob/main/LICENSE`}>License</a>
     <a href="https://elevenlabs.io">Voice made with ElevenLabs</a>
   </footer>
