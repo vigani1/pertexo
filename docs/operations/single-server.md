@@ -645,6 +645,8 @@ sources. Runtime-image qualification supplies this same mount from its checkout.
 Existing installs need one container recreation when moving
 from the old release-relative mount; the data volume is preserved.
 
+### Private addresses
+
 HTTP Request steps reach only public addresses unless
 `HTTP_ALLOWED_PRIVATE_NETWORKS` lists CIDRs on your own network, such as
 `10.0.0.0/8,192.168.1.20/32`. The worker reads it at startup and refuses a
