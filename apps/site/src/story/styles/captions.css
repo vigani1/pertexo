@@ -36,6 +36,42 @@
   max-width: 36em;
   text-wrap: pretty;
 }
+/* Offered once a visitor who scrolls has stopped to look. */
+#resume {
+  margin-bottom: 16px;
+  padding: 8px 16px;
+  border: 1px solid color-mix(in srgb, var(--live) 45%, transparent);
+  border-radius: 999px;
+  color: var(--ink);
+  background: #0c0e11d9;
+  font-size: 14px;
+  font-weight: 500;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.25s,
+    visibility 0.25s,
+    border-color 0.2s;
+}
+#resume small {
+  margin-left: 4px;
+  color: var(--soft);
+  font-weight: 400;
+}
+/* Whoever has heard it knows, or has turned the sound off. */
+.played #resume small {
+  display: none;
+}
+#resume:hover {
+  border-color: var(--live);
+}
+.resting[data-at='story'] #resume {
+  opacity: 1;
+  visibility: visible;
+}
+.resting.fetching #resume {
+  animation: wait 0.9s infinite alternate ease-in-out;
+}
 #line.in {
   animation: up 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
 }

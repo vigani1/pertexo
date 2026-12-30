@@ -5,6 +5,8 @@ import { CHAPTERS } from '../timeline/script.ts';
 import { pointer } from '../visitor.ts';
 import {
   followPageVisibility,
+  openChapter,
+  resumePlayback,
   returnToCover,
   startPlayback,
   takeOver,
@@ -43,13 +45,19 @@ function followPointer() {
   });
 }
 
-/** The orb notices when someone reaches for the button, and gets the voice ready. */
+/** Gets the voice ready once someone reaches for the button. */
+function prepareVoiceFor(play: HTMLButtonElement) {
+  for (const reach of ['pointerenter', 'focus'])
+    play.addEventListener(reach, prefetchVoices);
+}
+
+/** The orb notices when someone reaches for the button. */
 function connectPlay() {
   const play = button('begin');
   play.addEventListener('click', () => void startPlayback());
+  prepareVoiceFor(play);
   for (const reach of ['pointerenter', 'focus'])
     play.addEventListener(reach, () => {
-      prefetchVoices();
       stage.classList.add('inviting');
     });
   for (const leave of ['pointerleave', 'blur'])
@@ -58,11 +66,18 @@ function connectPlay() {
     });
 }
 
+function connectResume() {
+  const resume = button('resume');
+  resume.addEventListener('click', () => void resumePlayback());
+  prepareVoiceFor(resume);
+}
+
 function connectChapters() {
   findAll('#rail button', HTMLButtonElement, stage).forEach((dot, index) => {
+    const chapter = CHAPTERS[index];
+    if (!chapter) return;
     dot.addEventListener('click', () => {
-      takeOver();
-      scrollToTime(CHAPTERS[index]?.opensAt ?? 0, 'smooth');
+      openChapter(chapter);
     });
   });
 }
@@ -92,6 +107,7 @@ export function connectControls() {
   followScrolling();
   followPointer();
   connectPlay();
+  connectResume();
   connectChapters();
   connectCopy();
   button('audio').addEventListener('click', () => {

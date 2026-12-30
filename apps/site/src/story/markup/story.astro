@@ -28,9 +28,12 @@ import TopBar from './top-bar.astro';
     <Rail />
     <section id="words">
       <Cover />
-      <div id="lines" aria-live="polite">
-        <h2 id="line"></h2>
-        <p id="detail"></p>
+      <div id="lines">
+        <button id="resume">Continue from here <small>with sound</small></button>
+        <div aria-live="polite">
+          <h2 id="line"></h2>
+          <p id="detail"></p>
+        </div>
       </div>
       <Ending />
     </section>
