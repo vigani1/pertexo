@@ -7,18 +7,115 @@ own.
 
 ## Unreleased
 
-- Set the next release version in `PERTEXO_HOST_RELEASE` on main before tagging.
-  The release workflow requires the tag to match the version embedded in the
-  host.
+## v0.3.0 - 2026-12-30
 
-- Squash migrations through 0122 into one catalog-equivalent baseline. Existing
-  installations with the complete matching history are adopted without
-  recreating their database or changing data and sessions. Older installations
-  must first upgrade through **v0.2.0**, the final pre-baseline release; see
-  [Upgrading](docs/operations/upgrading.md#baseline-transition-required-release-stop).
-- Record the full PostgreSQL catalog in `packages/database/schema.sql` and
-  compare every fresh migration with it in the existing database integration CI
-  job.
+### Upgrade steps
+
+This release changes the database schema. Read
+[Upgrading](docs/operations/upgrading.md) before starting.
+
+- If you run a release older than **v0.2.0**, deploy **v0.2.0** successfully
+  first. The new baseline adopts an existing database only when all 123 old
+  migration names and checksums match. Adoption replaces the receipts and
+  preserves the schema, data and sessions. Partial or unfamiliar history blocks
+  deployment. See the
+  [required release stop](docs/operations/upgrading.md#baseline-transition-required-release-stop).
+- Update the control-script checkout before deploying. The operator checkout now
+  needs Node 24 and pnpm 11. Run `pnpm install --frozen-lockfile` and
+  `pnpm build:packages` there after updating so deployment can check the target
+  image's migration history. Keep the existing PostgreSQL bootstrap credentials
+  and preserve your application and backup encryption keys. On existing
+  installations, deployment requires a fresh encrypted off-server recovery point
+  before stopping writers for pending migrations, including baseline adoption.
+  The host must be able to pull the pinned rclone helper image for backup and
+  restore. See the [single-server runbook](docs/operations/single-server.md).
+- Reserve downtime and disk space for **0001**, which scans retained runs and
+  builds a partial run-history index, generating WAL. **0007** also validates
+  the trigger-type constraint on existing runs. Allow time on installations with
+  large run histories. **0011** scans workflows and API tokens, and **0013**
+  scans usage events for the assistant index. Other constraint changes can scan
+  their affected tables. **0017** changes checksum constraints without
+  validating the existing rows. Keep serving and writers stopped through
+  migration. If deployment fails after fencing, retry the same release or
+  restore the recovery point. After deployment, run the
+  [smoke check](docs/operations/single-server.md#6-smoke-check).
+- Check the Code runner settings in `.env.production`. The single-server and
+  quickstart presets now use a **64 MiB heap and one slot**. Existing explicit
+  values still apply. If you carried over **128 MiB and two slots**, switch to
+  the new preset on a 4 GiB host or budget for a larger server. Optional
+  `API_MEMORY_MB` and `WORKER_MEMORY_MB` default to 512 and 768 MiB and must
+  each be at least 512. Deployment derives the container and heap limits and the
+  worker's drain threshold. At the default cap the worker drains and restarts at
+  640 MiB. Use the deployment scripts to prepare these settings.
+- The shipped setup needs no new required environment settings and supplies
+  Redis and the internal file-store endpoint. Custom process deployments must
+  now supply `REDIS_URL` to the API even in development.
+  `ARTIFACT_STORE_INTERNAL_ENDPOINT` is optional and can point server-side file
+  operations at a private endpoint while `ARTIFACT_STORE_ENDPOINT` remains the
+  signing origin. Check custom limits against the target release's configuration
+  validation before cutover. The API now returns `503 server.busy` with
+  `Retry-After: 1` when its shared in-flight limit is full. For custom
+  deployments, the optional API process setting `API_IN_FLIGHT_REQUEST_LIMIT`
+  defaults to 128.
+- Eligible pure steps now run inline by default. Set
+  `WORKFLOW_COORDINATOR_INLINE_STEPS=false` and redeploy to use attempt delivery
+  for newly selected steps. No setting is required for ordinary operation. Set
+  `AGENT_MODEL_RATES` only when enabling Agent models, with input and output
+  rates in nano-dollars per token and explicit zero rates for an unmetered
+  model.
+- `COMMUNITY_INTEGRATION_APPROVALS` is optional and defaults to an empty list.
+  To enable packages, place the reviewed JSON under `community-releases/`,
+  record the exact checksums and origins, and redeploy. Keep the approvals and
+  files with your recovery material. Successful deploys and backups now clean up
+  local release checkouts and images while retaining current, previous, recent,
+  in-use or recovery-point releases. See
+  [local retention and community releases](docs/operations/single-server.md#local-release-and-image-retention).
+
+### Added
+
+- **AI steps and tests.** AI Model uses workspace AI connections for model
+  requests. Classify routes text to configured categories. Agent can use
+  selected tools and published callable workflows within a budget, with
+  approvals for writes when configured. Guardrails checks content with
+  deterministic rules and optional model checks. Workflow test suites can score
+  results against a data table.
+- **Authoring assistant.** Review and apply proposed draft changes in the
+  editor, or ask for an explanation of a failed run using the workspace's
+  selected model.
+- **MCP.** Expose selected published workflows as tools through Pertexo's MCP
+  server with scoped tokens. Call tools on an external MCP server from a
+  workflow using MCP Call Tool.
+- **Polling and PostgreSQL.** Start workflows from HTTP feeds or PostgreSQL rows
+  with saved polling positions and trigger health. Use the Database step to
+  query and write PostgreSQL rows through a workspace connection.
+- **Community integrations.** Deploy reviewed declarative integration files for
+  HTTP actions. Published workflows pin their operation contracts.
+- **Trigger controls.** Authorized users can manually pause and resume workflow
+  triggers from the workspace.
+
+### Changed
+
+- The redesigned web app brings pending work to Home, opens Inbox items and
+  connection details beside their lists, and shows daily counts in run history.
+  Build shows the last run beneath each step, keeps comments beside editing
+  presence, and shows who last saved the draft. Versions can show who published
+  each version. Navigation adapts to narrow screens.
+- Eligible pure steps such as bounded data transforms can finish in the workflow
+  coordinator without a separate queue delivery. Run history and workflow
+  summaries distinguish ordinary runs from draft tests.
+- Backup and restore use the pinned upstream rclone image. Transport settings
+  are kept in a private file, and a failed transport releases the backup's
+  deletion pause.
+
+### Fixed
+
+- A limited workflow's next granted run wakes when the run ahead of it leaves
+  the queue, including when that run is canceled or times out before starting.
+  Large backlogs no longer need to be scanned in full to grant slots.
+- Server-side file requests can use the private storage route without changing
+  signed URLs sent to clients.
+- The editor preserves the reviewed publication when loading a saved input case,
+  and the connection overview shows OAuth2 grant status after testing.
 
 ## v0.2.0 - 2026-11-09
 
