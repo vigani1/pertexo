@@ -40,8 +40,7 @@ monorepo with its own execution engine, API, worker and web app.
   approval, a form submission, or a callback.
 - **Work with data** using workspace tables, reusable variables, paging and CSV,
   JSON, text and Excel files. Run JavaScript or Python in an isolated Code
-  runner. See the
-  [data and file guides](docs/guides/README.md#build).
+  runner. See the [data and file guides](docs/guides/README.md#build).
 - **Connect services** over HTTP with headers or OAuth2, send Slack messages and
   email, and read or write PostgreSQL rows. Self-host operators can approve
   [community integration packages](docs/guides/community-integration-authoring.md)
