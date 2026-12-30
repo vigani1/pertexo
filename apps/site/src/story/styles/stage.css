@@ -107,6 +107,10 @@ pre {
 #board > * {
   position: absolute;
 }
+/* Until the story puts the cards in place they lie in a pile. */
+.undrawn #board {
+  visibility: hidden;
+}
 #field {
   position: absolute;
   inset: 0;
