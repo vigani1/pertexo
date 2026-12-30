@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" role="img" aria-labelledby="t d" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif">
+<title id="t">The services in a Pertexo install</title>
+<desc id="d">Browsers and webhooks reach Caddy, the only service open to the internet. Caddy passes requests to the web app, the API and the file storage. The API and the worker use file storage, PostgreSQL and Redis. The worker calls the services you connect and hands Code steps to the Code runner, which has no network.</desc>
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 7 4 1 7" fill="none" stroke="#8b93a7" stroke-width="1.4"/></marker></defs>
+<rect width="960" height="500" rx="16" fill="#0e1015"/>
+<rect x="216" y="28" width="720" height="444" rx="14" fill="#14171e" stroke="#2a2f3b"/>
+<text x="236" y="56" fill="#8b93a7" font-size="13">Your server</text>
+<rect x="24" y="100" width="152" height="60" rx="10" fill="#0e1015" stroke="#3a3f4d"/>
+<text x="40" y="126" fill="#f1f3f8" font-size="15" font-weight="600">Browsers</text>
+<text x="40" y="145" fill="#a3abbd" font-size="12.5">and webhooks</text>
+<rect x="24" y="300" width="152" height="60" rx="10" fill="#0e1015" stroke="#3a3f4d"/>
+<text x="40" y="326" fill="#f1f3f8" font-size="15" font-weight="600">Other services</text>
+<text x="40" y="345" fill="#a3abbd" font-size="12.5">the ones you connect</text>
+<rect x="240" y="100" width="150" height="60" rx="10" fill="#1b1f28" stroke="#2f3543"/>
+<text x="256" y="126" fill="#f1f3f8" font-size="15" font-weight="600">Caddy</text>
+<text x="256" y="145" fill="#a3abbd" font-size="12.5">HTTPS, ports 80, 443</text>
+<rect x="450" y="100" width="190" height="60" rx="10" fill="#1b1f28" stroke="#2f3543"/>
+<text x="466" y="126" fill="#f1f3f8" font-size="15" font-weight="600">Web app</text>
+<text x="466" y="145" fill="#a3abbd" font-size="12.5">The pages you see</text>
+<rect x="450" y="200" width="190" height="60" rx="10" fill="#1b1f28" stroke="#2f3543"/>
+<text x="466" y="226" fill="#f1f3f8" font-size="15" font-weight="600">API</text>
+<text x="466" y="245" fill="#a3abbd" font-size="12.5">Sign-in, editing, requests</text>
+<rect x="450" y="300" width="190" height="60" rx="10" fill="#1b1f28" stroke="#2f3543"/>
+<text x="466" y="326" fill="#f1f3f8" font-size="15" font-weight="600">Worker</text>
+<text x="466" y="345" fill="#a3abbd" font-size="12.5">Runs your workflows</text>
+<rect x="450" y="392" width="190" height="60" rx="10" fill="#1b1f28" stroke="#2f3543"/>
+<text x="466" y="418" fill="#f1f3f8" font-size="15" font-weight="600">Code runner</text>
+<text x="466" y="437" fill="#a3abbd" font-size="12.5">Code steps, no network</text>
+<rect x="730" y="100" width="182" height="60" rx="10" fill="#1b1f28" stroke="#2f3543"/>
+<text x="746" y="126" fill="#f1f3f8" font-size="15" font-weight="600">File storage</text>
+<text x="746" y="145" fill="#a3abbd" font-size="12.5">Uploaded files</text>
+<rect x="730" y="200" width="182" height="60" rx="10" fill="#1b1f28" stroke="#2f3543"/>
+<text x="746" y="226" fill="#f1f3f8" font-size="15" font-weight="600">PostgreSQL</text>
+<text x="746" y="245" fill="#a3abbd" font-size="12.5">Workflows and history</text>
+<rect x="730" y="300" width="182" height="60" rx="10" fill="#1b1f28" stroke="#2f3543"/>
+<text x="746" y="326" fill="#f1f3f8" font-size="15" font-weight="600">Redis</text>
+<text x="746" y="345" fill="#a3abbd" font-size="12.5">The queue</text>
+<path d="M176 130H236" fill="none" stroke="#8b93a7" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M390 130H446" fill="none" stroke="#8b93a7" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M420 130V230H446" fill="none" stroke="#8b93a7" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M315 100V80H821V96" fill="none" stroke="#8b93a7" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M450 330H180" fill="none" stroke="#8b93a7" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M545 360V388" fill="none" stroke="#8b93a7" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M640 230H686M640 330H686M686 130V330" fill="none" stroke="#8b93a7" stroke-width="1.4"/>
+<path d="M686 130H726" fill="none" stroke="#8b93a7" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M686 230H726" fill="none" stroke="#8b93a7" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M686 330H726" fill="none" stroke="#8b93a7" stroke-width="1.4" marker-end="url(#a)"/>
+<path d="M545 160V196" fill="none" stroke="#8b93a7" stroke-width="1.4" marker-end="url(#a)"/>
+</svg>

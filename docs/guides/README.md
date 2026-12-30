@@ -97,6 +97,8 @@ connections, team access, or running your own server.
 
 ## Run it yourself
 
+- [Infrastructure](infrastructure.md) to see the services an install runs, what
+  they store and what you provide.
 - [Self-hosting](self-hosting.md) to set up and operate a Pertexo server.
 
 ## Next

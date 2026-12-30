@@ -45,7 +45,8 @@ Code steps.
 PostgreSQL holds workflows and run history. Redis delivers queued work. The
 file store holds uploaded bytes and serves them through the file origin.
 All eight services run on the same server. A reboot or maintenance can take
-the whole install offline.
+the whole install offline. [Infrastructure](infrastructure.md) has a diagram and
+says what each service stores.
 
 ## Check mail, back up and update
 
