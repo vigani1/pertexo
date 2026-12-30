@@ -4,7 +4,7 @@ import { relatedWebFiles } from '../testing/web-unit-selection.mjs';
 import { selectBrowserReach } from '../testing/browser-reach.mjs';
 import { recordedMockedShards } from '../testing/mocked-shards.mjs';
 import { assignDurationShards } from '../testing/duration-shards.mjs';
-import { appendFileSync, readFileSync, readdirSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -95,10 +95,19 @@ export const SOURCE_READS = Object.freeze({
   '@pertexo/observability': ['@pertexo/api', '@pertexo/worker'],
 });
 
+// An app with its own pnpm workspace file (the public site) is installed and
+// built apart from the product; the static check builds it on every change.
+function isStandalone(path, root = '.') {
+  return existsSync(join(root, path, 'pnpm-workspace.yaml'));
+}
+
 export function readWorkspaces(root = '.') {
   return ['apps', 'packages'].flatMap((area) =>
     readdirSync(join(root, area), { withFileTypes: true })
-      .filter((entry) => entry.isDirectory())
+      .filter(
+        (entry) =>
+          entry.isDirectory() && !isStandalone(`${area}/${entry.name}`, root),
+      )
       .map((entry) => {
         const path = `${area}/${entry.name}`;
         const manifest = JSON.parse(
@@ -136,6 +145,11 @@ export function selectJobs(files, workspaces, event = 'pull_request') {
       continue;
     }
     if (file.startsWith('docs/') || file.endsWith('.md')) continue;
+    if (
+      file.startsWith('apps/') &&
+      isStandalone(file.split('/').slice(0, 2).join('/'))
+    )
+      continue;
     const workspace = workspaces.find(({ path }) =>
       file.startsWith(`${path}/`),
     );

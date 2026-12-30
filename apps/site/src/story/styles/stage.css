@@ -1,0 +1,171 @@
+:root {
+  --bg: var(--background);
+  --ink: var(--foreground);
+  --soft: var(--muted-foreground);
+  --quiet: var(--subtle-foreground);
+  --wait: var(--waiting);
+  --fail: var(--destructive);
+  --line: var(--border);
+  --line2: var(--border-strong);
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  background: var(--ground-deep);
+  color-scheme: dark;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+pre {
+  margin: 0;
+  padding: 0;
+}
+svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+}
+:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+code,
+pre {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+#track {
+  height: calc(100svh + 55.3 * 27svh);
+}
+#stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(1100px 640px at 100% -10%, #00e5ff16, transparent 62%),
+    linear-gradient(180deg, #111316, #0d0f11);
+}
+#weave {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-mask-image: radial-gradient(
+    ellipse 80% 75% at 55% 40%,
+    #000,
+    transparent
+  );
+  mask-image: radial-gradient(ellipse 80% 75% at 55% 40%, #000, transparent);
+}
+#weave i {
+  position: absolute;
+  inset: -60px;
+  background-image:
+    repeating-linear-gradient(90deg, #00e5ff0b 0 1px, transparent 1px 22px),
+    repeating-linear-gradient(0deg, #ffffff05 0 1px, transparent 1px 44px);
+  will-change: transform;
+}
+#board {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+  transform-style: preserve-3d;
+}
+#board > * {
+  position: absolute;
+}
+#field {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#dark {
+  position: absolute;
+  inset: 0;
+  background: #040506;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+#vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 78% 82% at 52% 42%, transparent 55%, #07080ab8),
+    linear-gradient(#0c0e10e0, #0c0e1080 58px, transparent 104px);
+}
+[data-at='start'] #floor,
+[data-at='end'] #floor {
+  height: 62%;
+  background: linear-gradient(
+    transparent,
+    #0d0f1166 22%,
+    #0d0f11d9 42%,
+    #0d0f11 62%
+  );
+}
+#floor {
+  position: absolute;
+  inset: auto 0 0;
+  height: 40%;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 75% 100% at 12% 100%,
+    #0d0f11f5 35%,
+    #0d0f1199 65%,
+    transparent
+  );
+}
+#plain {
+  display: none;
+  position: absolute;
+  left: -40px;
+  top: -40px;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+}
+.flat #plain {
+  display: block;
+  background:
+    radial-gradient(circle at 35% 35%, #ffffff40, transparent 50%),
+    radial-gradient(circle, transparent 35%, currentColor);
+  opacity: 0.75;
+  box-shadow: 0 0 40px -6px currentColor;
+}

@@ -1,0 +1,71 @@
+/* The app's colours, by the app's names. scripts/check-theme.mjs compares every
+   value here with apps/web/src/styles/globals.css, so the two can't drift. */
+:root {
+  --background: #111316;
+  --foreground: #e2e2e6;
+  --card: #191b1e;
+  --action: #7fd3e3;
+  --action-foreground: #00262c;
+  --muted-foreground: #b2bcbf;
+  --subtle-foreground: #849094;
+  --raised: #202327;
+  --destructive: #ff7a70;
+  --border: rgba(255, 255, 255, 0.075);
+  --border-strong: rgba(255, 255, 255, 0.13);
+  --ground-deep: #0d0f11;
+  --well: #0b0d0f;
+  --live: #00e5ff;
+  --glint: #c3f5ff;
+  --live-soft: rgba(0, 229, 255, 0.12);
+  --live-line: rgba(0, 229, 255, 0.32);
+  --action-soft: rgba(127, 211, 227, 0.12);
+  --action-line: rgba(127, 211, 227, 0.28);
+  --waiting: #b9a2ff;
+  --waiting-soft: rgba(169, 139, 255, 0.1);
+  --warn: #f3c677;
+  --warn-soft: rgba(243, 198, 119, 0.09);
+  --select: rgba(255, 255, 255, 0.04);
+  --select-raised: rgba(255, 255, 255, 0.065);
+}
+
+:root[data-theme='light'] {
+  --background: #eef2f3;
+  --foreground: #12355b;
+  --card: #f8fafb;
+  --action: #12355b;
+  --action-foreground: #f8fafb;
+  --muted-foreground: #3a5675;
+  --subtle-foreground: #53687f;
+  --raised: #e7edef;
+  --destructive: #b8322a;
+  --border: rgba(18, 53, 91, 0.12);
+  --border-strong: rgba(18, 53, 91, 0.22);
+  --ground-deep: #e9eef0;
+  --well: #e4eaec;
+  --live: #0a8fb0;
+  --glint: #0a6f8a;
+  --live-soft: rgba(10, 143, 176, 0.1);
+  --live-line: rgba(10, 143, 176, 0.34);
+  --action-soft: rgba(18, 53, 91, 0.08);
+  --action-line: rgba(18, 53, 91, 0.22);
+  --waiting: #5b45b4;
+  --waiting-soft: rgba(91, 69, 180, 0.08);
+  --warn: #8a5200;
+  --warn-soft: rgba(138, 82, 0, 0.08);
+  --select: rgba(18, 53, 91, 0.045);
+  --select-raised: rgba(18, 53, 91, 0.075);
+}
+
+/* The site's own: the app's three typefaces and the background's glow. */
+:root {
+  --font-sans: 'Inter Variable', Inter, system-ui, sans-serif;
+  --font-heading: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', monospace;
+  --page-glow: rgba(0, 229, 255, 0.07);
+  --weave: rgba(255, 255, 255, 0.022);
+}
+
+:root[data-theme='light'] {
+  --page-glow: rgba(10, 143, 176, 0.09);
+  --weave: rgba(18, 53, 91, 0.035);
+}

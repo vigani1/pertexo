@@ -1,0 +1,9 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "include": [
+    ".astro/types.d.ts",
+    "node_modules/@astrojs/starlight/dist/global.d.ts",
+    "src/**/*"
+  ],
+  "exclude": ["dist"]
+}

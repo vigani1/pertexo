@@ -1,2 +1,6 @@
 Pertexo
 Copyright 2026 Vigan Ibrahimi (https://github.com/vigani1/pertexo)
+
+The voice recordings in apps/site/public/voice were made with ElevenLabs
+(https://elevenlabs.io) for this project's non-commercial website. They are not
+covered by the Apache License 2.0 and may not be used commercially.

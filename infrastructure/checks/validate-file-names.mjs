@@ -98,6 +98,9 @@ const vagueRuntimeSubjects = new Set([
   'arguments',
 ]);
 
+// Files whose name their tool decides.
+const TOOL_NAMED_FILES = new Set(['apps/site/src/content.config.ts']);
+
 /** Validate a module's name and the two filename promises requiring syntax. */
 export function validateFileName(file, text) {
   const diagnostics = [];
@@ -130,6 +133,7 @@ export function validateFileName(file, text) {
       );
   }
   if (!production) return diagnostics;
+  if (TOOL_NAMED_FILES.has(file)) return diagnostics;
   const role = roleOf(name, stem);
   if (
     role !== undefined &&

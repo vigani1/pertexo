@@ -1,0 +1,151 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+
+import { NAVIGATION } from '../../navigation.mjs';
+
+const START = [
+  {
+    href: '/docs/quickstart/',
+    title: 'Try it on your machine',
+    text: 'One command starts everything with Docker.',
+  },
+  {
+    href: '/docs/getting-started/',
+    title: 'Build your first workflow',
+    text: 'Add steps, test them, publish and watch it run.',
+  },
+  {
+    href: '/docs/self-hosting/',
+    title: 'Run it on your server',
+    text: 'Install it, back it up and keep it up to date.',
+  },
+];
+---
+
+<StarlightPage
+  hasSidebar={false}
+  frontmatter={{
+    title: 'What do you want to do?',
+    description:
+      'Guides for Pertexo: build workflows, connect your tools and run it on your own server.',
+    tableOfContents: false,
+    prev: false,
+    next: false,
+  }}
+>
+  <div class="landing not-content">
+    <ol class="start">
+      {
+        START.map(({ href, title, text }) => (
+          <li>
+            <a href={href}>
+              <strong>{title}</strong>
+              <span>{text}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+    <div class="groups">
+      {
+        NAVIGATION.slice(1).map(({ label, about, pages }) => (
+          <section>
+            <h2>{label}</h2>
+            <p>{about}</p>
+            <ul>
+              {pages.map(({ slug, label: name }) => (
+                <li>
+                  <a href={`/docs/${slug}/`}>{name}</a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+  </div>
+</StarlightPage>
+
+<style>
+  .landing {
+    margin-top: 1rem;
+  }
+  ol,
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  a {
+    text-decoration: none;
+  }
+  .start {
+    display: grid;
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    border-radius: 1.125rem;
+    background: var(--card);
+  }
+  .start a {
+    display: grid;
+    height: 100%;
+    align-content: start;
+    gap: 0.25rem;
+    padding: 1.375rem 1.5rem 1.5rem;
+    transition: background 0.15s;
+  }
+  .start a:hover {
+    background: var(--action-soft);
+  }
+  .start li + li {
+    border-top: 1px solid var(--border);
+  }
+  .start strong {
+    color: var(--foreground);
+    font: 650 1.1875rem/1.3 var(--font-heading);
+    letter-spacing: -0.02em;
+  }
+  .start span {
+    color: var(--muted-foreground);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .groups {
+    display: grid;
+    margin-top: 3.5rem;
+    gap: 3rem 2.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  }
+  h2 {
+    margin: 0;
+    color: var(--foreground);
+    font-size: 1.1875rem;
+    font-weight: 650;
+    line-height: 1.3;
+  }
+  section p {
+    margin: 0.25rem 0 0.75rem;
+    color: var(--subtle-foreground);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .groups li a {
+    display: block;
+    padding: 0.25rem 0;
+    color: var(--muted-foreground);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .groups li a:hover {
+    color: var(--action);
+  }
+  @media (min-width: 60rem) {
+    .start {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .start li + li {
+      border-top: 0;
+      border-left: 1px solid var(--border);
+    }
+  }
+</style>

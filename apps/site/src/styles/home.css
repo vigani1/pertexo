@@ -1,0 +1,492 @@
+/* The homepage around the story: the bar, the opening, the end, and the same
+   story in writing below it. The story's own drawing is in story/story.css. */
+#top {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 1.5rem 2.25rem;
+  inset: 0 0 auto;
+}
+
+#reset {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin-right: auto;
+  font: 700 1.3125rem/1 var(--font-heading);
+  letter-spacing: -0.02em;
+}
+
+#reset svg {
+  width: 1.75rem;
+  height: auto;
+  color: var(--glint);
+}
+
+.bar-link {
+  margin-right: 0.5rem;
+  border-radius: 0.625rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.bar-icon {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border-radius: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+.bar-icon svg {
+  width: 1.3125rem;
+  height: 1.3125rem;
+}
+
+.bar-link:hover,
+.bar-icon:hover {
+  color: var(--foreground);
+  background: var(--select-raised);
+}
+
+/* The sound, as a level meter that moves while the orb talks. Silent, its last
+   two bars cross into an x. */
+.bars {
+  display: flex;
+  height: 1.125rem;
+  align-items: center;
+  gap: 0.1875rem;
+}
+
+.bars i {
+  width: 0.125rem;
+  height: 100%;
+  border-radius: 1px;
+  background: currentColor;
+  transform: scaleY(0.45);
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.bars i:nth-child(2) {
+  transform: scaleY(1);
+}
+
+.bars i:nth-child(4) {
+  transform: translateX(0.1875rem) rotate(45deg) scaleY(0.5);
+}
+
+.bars i:nth-child(5) {
+  transform: translateX(-0.125rem) rotate(-45deg) scaleY(0.5);
+}
+
+#audio.on {
+  color: var(--glint);
+}
+
+#audio.on .bars i:nth-child(3) {
+  transform: scaleY(0.6);
+}
+
+#audio.on .bars i:nth-child(4) {
+  transform: scaleY(0.85);
+}
+
+#audio.on .bars i:nth-child(5) {
+  transform: scaleY(0.4);
+}
+
+.speaking #audio .bars i {
+  animation: say 0.42s infinite alternate ease-in-out;
+}
+
+.speaking #audio .bars i:nth-child(2) {
+  animation-delay: -0.31s;
+}
+
+.speaking #audio .bars i:nth-child(3) {
+  animation-delay: -0.14s;
+}
+
+.speaking #audio .bars i:nth-child(4) {
+  animation-delay: -0.5s;
+}
+
+@keyframes say {
+  from {
+    transform: scaleY(0.2);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* ---- the opening ---- */
+[data-at='start'] #words,
+[data-at='end'] #words {
+  bottom: 4.75rem;
+  text-align: center;
+}
+
+[data-at='end'] #words {
+  bottom: 3.5rem;
+}
+
+@media (max-height: 44rem) {
+  [data-at='start'] #words,
+  [data-at='end'] #words {
+    bottom: 2.75rem;
+  }
+  #cue {
+    display: none;
+  }
+}
+
+#cover h1,
+#greeting {
+  font-size: clamp(2.25rem, min(4.4vw, 7.6svh), 4.5rem);
+  font-weight: 650;
+  line-height: 1.02;
+}
+
+#cover > * {
+  animation: rise 0.9s 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+#cover .sum {
+  max-width: 35em;
+  margin: 1.125rem auto 0;
+  color: var(--muted-foreground);
+  font-size: clamp(1rem, 2.1svh, 1.125rem);
+  line-height: 1.55;
+  text-wrap: balance;
+  animation-delay: 0.45s;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+}
+
+#cover .start {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.875rem;
+  animation-delay: 0.55s;
+}
+
+#cover .start small {
+  color: var(--subtle-foreground);
+  font-size: 0.875rem;
+}
+
+#begin {
+  border-radius: 999px;
+  padding: 0.8125rem 1.5rem;
+  color: var(--ground-deep);
+  background: var(--foreground);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition:
+    background 0.3s,
+    box-shadow 0.3s;
+}
+
+.inviting #begin {
+  background: var(--glint);
+  box-shadow: 0 0 2.5rem -0.25rem
+    color-mix(in srgb, var(--live) 60%, transparent);
+}
+
+/* While the voice loads. */
+.fetching #begin {
+  animation: wait 0.9s infinite alternate ease-in-out;
+}
+
+@keyframes wait {
+  to {
+    opacity: 0.55;
+  }
+}
+
+/* Once it is started, the orb says hello where the headline was. */
+#cover > :not(#greeting) {
+  transition: opacity 0.35s;
+}
+
+#greeting {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(1.25rem);
+  animation: none;
+  transition:
+    opacity 0.6s 0.2s,
+    transform 0.8s 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.greeting #greeting {
+  opacity: 1;
+  transform: none;
+}
+
+.greeting #cover > :not(#greeting) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* A line that drips where the page goes on: by scrolling, at both ends. */
+#cue {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  height: 3rem;
+  background: linear-gradient(transparent, var(--live));
+  pointer-events: none;
+  animation: drip 2.4s infinite;
+  transition: opacity 0.3s;
+}
+
+@keyframes drip {
+  from {
+    clip-path: inset(0 0 100%);
+  }
+  60%,
+  to {
+    clip-path: inset(0);
+  }
+}
+
+[data-at='story'] #cue {
+  opacity: 0;
+}
+
+/* ---- the end ---- */
+#command {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+  text-align: left;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.875rem;
+  padding: 0.375rem 0.375rem 0.375rem 1.125rem;
+  background: color-mix(in srgb, var(--well) 88%, transparent);
+}
+
+#command code {
+  overflow-x: auto;
+  color: var(--glint);
+  padding-block: 0.4375rem;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  pointer-events: auto;
+  scrollbar-width: none;
+  white-space: pre;
+}
+
+#copy {
+  display: grid;
+  width: 2.375rem;
+  height: 2.375rem;
+  flex: none;
+  place-items: center;
+  border-radius: 0.5625rem;
+  color: var(--muted-foreground);
+}
+
+#copy:hover {
+  color: var(--foreground);
+  background: var(--select-raised);
+}
+
+#copy .done,
+#copy[data-state='copied'] svg:not(.done) {
+  display: none;
+}
+
+#copy[data-state='copied'] .done {
+  display: initial;
+  color: var(--glint);
+}
+
+.after {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem 1.75rem;
+  margin-top: 1.25rem;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.after a {
+  color: var(--action);
+  text-decoration: underline;
+  text-decoration-color: var(--action-line);
+  text-underline-offset: 0.3em;
+}
+
+.after a:hover {
+  text-decoration-color: currentColor;
+}
+
+.after button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted-foreground);
+}
+
+.after button:hover {
+  color: var(--foreground);
+}
+
+/* ---- the same story, in writing ---- */
+#written {
+  position: relative;
+  padding: 7.5rem 2.25rem 5rem;
+  background: var(--ground-deep);
+}
+
+#written > * {
+  max-width: 75rem;
+  margin-inline: auto;
+}
+
+#written h2 {
+  font: 700 clamp(2.25rem, 5vw, 4rem)/1 var(--font-heading);
+  letter-spacing: -0.035em;
+}
+
+#written ol {
+  margin-top: 3rem;
+  padding: 0;
+  list-style: none;
+}
+
+#written li a {
+  display: grid;
+  align-items: baseline;
+  gap: 0.5rem 3rem;
+  border-top: 1px solid var(--border);
+  padding: 1.625rem 0;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr) 11rem;
+}
+
+#written li strong {
+  font: 650 clamp(1.25rem, 2vw, 1.625rem) / 1.25 var(--font-heading);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  transition: color 0.2s;
+}
+
+#written li span {
+  color: var(--muted-foreground);
+  font-size: 1rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+#written li em {
+  color: var(--subtle-foreground);
+  font-size: 0.9375rem;
+  font-style: normal;
+  transition: color 0.2s;
+}
+
+#written li a:hover :is(strong, em) {
+  color: var(--glint);
+}
+
+#foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  border-top: 1px solid var(--border);
+  padding-top: 1.75rem;
+  color: var(--subtle-foreground);
+  font-size: 0.875rem;
+}
+
+#foot p {
+  margin-right: auto;
+}
+
+#foot a:hover {
+  color: var(--foreground);
+}
+
+/* A phone held sideways. */
+@media (max-height: 30rem) and (min-aspect-ratio: 85/100) {
+  #top {
+    padding-block: 0.75rem;
+  }
+  [data-at='start'] #words,
+  [data-at='end'] #words {
+    bottom: 1.25rem;
+  }
+  #cover h1,
+  #greeting {
+    font-size: 1.875rem;
+  }
+  #cover .sum {
+    margin-top: 0.625rem;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+  #cover .start {
+    margin-top: 1rem;
+  }
+  #begin {
+    padding-block: 0.625rem;
+  }
+  #command,
+  .after {
+    margin-top: 0.75rem;
+  }
+}
+
+@media (max-aspect-ratio: 85/100) {
+  #top {
+    padding: 1rem 1.25rem;
+  }
+  #reset {
+    font-size: 1.1875rem;
+  }
+  #cover h1,
+  #greeting {
+    font-size: min(10.4vw, 7svh);
+  }
+  #cover .start {
+    flex-direction: column;
+    gap: 0.875rem;
+  }
+  [data-at='start'] #words,
+  [data-at='end'] #words {
+    bottom: 2.25rem;
+  }
+  #cue {
+    display: none;
+  }
+  #command {
+    display: flex;
+  }
+  #written {
+    padding: 4.5rem 1.25rem 3rem;
+  }
+  #written li a {
+    grid-template-columns: 1fr;
+  }
+}

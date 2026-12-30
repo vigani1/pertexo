@@ -1,4 +1,5 @@
 import console from 'node:console';
+import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
@@ -109,6 +110,13 @@ export async function inspectProjectReferences(directory = root) {
     })) {
       if (!entry.isDirectory()) continue;
       const workspaceDirectory = `${category}/${entry.name}`;
+      // An app with its own pnpm workspace (the public site) builds itself.
+      if (
+        existsSync(
+          path.join(directory, workspaceDirectory, 'pnpm-workspace.yaml'),
+        )
+      )
+        continue;
       let manifest;
       try {
         manifest = await readJson(`${workspaceDirectory}/package.json`);

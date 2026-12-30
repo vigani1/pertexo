@@ -1,7 +1,10 @@
 version: 2
 updates:
   - package-ecosystem: npm
-    directory: /
+    # The public site has its own lockfile.
+    directories:
+      - /
+      - /apps/site
     schedule:
       interval: weekly
       day: monday
