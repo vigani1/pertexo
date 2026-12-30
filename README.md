@@ -388,10 +388,10 @@ Development and review expectations are in
 [`CONTRIBUTING.md`](./CONTRIBUTING.md). Report vulnerabilities privately as
 described in [`SECURITY.md`](./SECURITY.md).
 
-Pertexo is available under the
-[PolyForm Noncommercial License 1.0.0](./LICENSE.md). You may read, run, change
-and share it for any noncommercial purpose, such as learning, personal projects
-or research. Commercial use needs separate permission from the author.
+Pertexo is open source under the [Apache License 2.0](./LICENSE). You may use,
+change and share it for any purpose, including commercially, as long as you keep
+the license and the [notice](./NOTICE). The license doesn't cover the Pertexo
+name or logo.
 
 System account and invitation mail can use Resend (default) or an existing SMTP
 submission server with verified STARTTLS or implicit TLS. Set
