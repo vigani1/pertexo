@@ -189,6 +189,12 @@ jobs:
       - name: Package boundaries
         if: matrix.part == 'static'
         run: pnpm architecture:check
+      # On every change: a guide with a dead link or a changed app colour
+      # breaks the public site without touching its folder.
+      - name: Public site
+        if: matrix.part == 'static'
+        working-directory: apps/site
+        run: pnpm install --frozen-lockfile && pnpm typecheck && pnpm build
 
   unit:
     name:

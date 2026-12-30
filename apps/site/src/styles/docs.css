@@ -1,0 +1,418 @@
+/* The docs' look, laid over Starlight. Unlayered, so it wins over Starlight's
+   own layers without raising specificity. */
+:root,
+:root[data-theme='light'] {
+  --sl-font: var(--font-sans);
+  --sl-font-mono: var(--font-mono);
+  --sl-color-white: var(--foreground);
+  --sl-color-gray-1: var(--foreground);
+  --sl-color-gray-2: var(--muted-foreground);
+  --sl-color-gray-3: var(--subtle-foreground);
+  --sl-color-gray-4: var(--subtle-foreground);
+  --sl-color-gray-5: var(--border-strong);
+  --sl-color-gray-6: var(--card);
+  --sl-color-gray-7: var(--card);
+  --sl-color-black: var(--background);
+  --sl-color-accent-low: var(--action-soft);
+  --sl-color-accent: var(--action);
+  --sl-color-accent-high: var(--action);
+  --sl-color-text: var(--muted-foreground);
+  --sl-color-text-accent: var(--action);
+  --sl-color-text-invert: var(--action-foreground);
+  --sl-color-bg: var(--background);
+  --sl-color-bg-nav: transparent;
+  --sl-color-bg-sidebar: transparent;
+  --sl-color-bg-inline-code: var(--select-raised);
+  --sl-color-hairline: var(--border);
+  --sl-color-hairline-light: var(--border);
+  --sl-color-hairline-shade: var(--border);
+  --sl-content-width: 44rem;
+  --sl-sidebar-width: 17.5rem;
+  --sl-text-h1: 2.75rem;
+  --sl-text-h2: 1.625rem;
+  --sl-text-h3: 1.1875rem;
+  --sl-text-h4: 1rem;
+  --sl-line-height: 1.75;
+}
+
+html {
+  background: var(--background);
+}
+
+body {
+  background-color: transparent;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The homepage's cloth and glow, still, behind the top of every page. */
+body::before {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  content: '';
+  pointer-events: none;
+  background:
+    radial-gradient(
+      1000px 560px at 100% -12%,
+      var(--page-glow),
+      transparent 65%
+    ),
+    repeating-linear-gradient(90deg, var(--weave) 0 1px, transparent 1px 22px),
+    repeating-linear-gradient(0deg, var(--weave) 0 1px, transparent 1px 44px);
+  mask-image: linear-gradient(#000, transparent 60vh);
+}
+
+:where(h1, h2, h3, h4) {
+  font-family: var(--font-heading);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+:focus-visible {
+  border-radius: 6px;
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+
+/* ---- the frame ---- */
+.page > header.header {
+  backdrop-filter: blur(18px);
+  background: color-mix(in srgb, var(--background) 78%, transparent);
+}
+
+.sidebar-pane {
+  scrollbar-color: var(--border-strong) transparent;
+  scrollbar-width: thin;
+}
+
+@media (min-width: 50rem) {
+  .sidebar-pane {
+    border-inline-end-color: transparent;
+  }
+  .right-sidebar {
+    border-inline-start-color: transparent;
+  }
+}
+
+/* ---- the sidebar: quiet group names, one lit thread beside the open page ---- */
+.sidebar-content .top-level > li + li {
+  margin-top: 1.375rem;
+}
+
+.sidebar-content summary {
+  padding-block: 0.25rem;
+}
+
+.sidebar-content summary .large {
+  color: var(--foreground);
+  font-family: var(--font-heading);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.sidebar-content summary .caret {
+  width: 1rem;
+  color: var(--subtle-foreground);
+  opacity: 0;
+}
+
+.sidebar-content summary:hover .caret,
+.sidebar-content summary:focus-visible .caret,
+.sidebar-content details:not([open]) .caret {
+  opacity: 1;
+}
+
+.sidebar-content ul ul {
+  margin-top: 0.25rem;
+}
+
+.sidebar-content ul ul li {
+  margin-inline-start: 0.5rem;
+  padding-inline-start: 0.375rem;
+}
+
+.sidebar-content ul ul a {
+  border-radius: 0.5rem;
+  padding: 0.3125rem 0.625rem;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.sidebar-content ul ul a:hover {
+  color: var(--foreground);
+  background: var(--select);
+}
+
+.sidebar-content ul ul li:has(> [aria-current='page']) {
+  border-inline-start-color: var(--live);
+}
+
+.sidebar-content ul ul [aria-current='page'],
+.sidebar-content ul ul [aria-current='page']:is(:hover, :focus) {
+  color: var(--foreground);
+  background: var(--select-raised);
+  font-weight: 550;
+}
+
+/* ---- on this page ---- */
+mobile-starlight-toc nav {
+  backdrop-filter: blur(18px);
+  background: color-mix(in srgb, var(--background) 88%, transparent);
+}
+
+.right-sidebar-panel h2 {
+  color: var(--subtle-foreground);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.right-sidebar-panel a {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.right-sidebar-panel a[aria-current='true'] {
+  color: var(--action);
+}
+
+/* ---- the text ---- */
+.content-panel + .content-panel {
+  border-top: 0;
+  padding-top: 0.5rem;
+}
+
+.sl-markdown-content {
+  color: var(--muted-foreground);
+}
+
+.sl-markdown-content > p:first-child {
+  margin-bottom: 1.75rem;
+  color: var(--muted-foreground);
+  font-size: 1.1875rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.sl-markdown-content :is(h2, h3, h4) {
+  color: var(--foreground);
+  font-weight: 650;
+}
+
+.sl-markdown-content .sl-heading-wrapper.level-h2 {
+  margin-top: 3.25rem;
+}
+
+.sl-markdown-content .sl-heading-wrapper.level-h3 {
+  margin-top: 2.25rem;
+}
+
+.sl-markdown-content strong {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.sl-markdown-content a:not(:where(.not-content *)) {
+  color: var(--action);
+  text-decoration-color: var(--action-line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+
+.sl-markdown-content a:not(:where(.not-content *)):hover {
+  text-decoration-color: currentColor;
+}
+
+.sl-markdown-content code:not(:where(.not-content *)) {
+  border-radius: 5px;
+  padding: 0.125rem 0.375rem;
+  color: var(--foreground);
+  font-size: 0.84em;
+}
+
+.sl-markdown-content :is(ul, ol) > li::marker {
+  color: var(--subtle-foreground);
+}
+
+.sl-markdown-content li {
+  padding-inline-start: 0.25rem;
+}
+
+/* Numbered steps hang on one thread, a knot for each. */
+.sl-markdown-content ol:not(:where(.not-content *)) {
+  padding: 0;
+  counter-reset: step;
+  list-style: none;
+}
+
+.sl-markdown-content ol:not(:where(.not-content *)) > li {
+  position: relative;
+  padding: 0 0 0.875rem 2.75rem;
+  counter-increment: step;
+}
+
+.sl-markdown-content ol:not(:where(.not-content *)) > li::before {
+  position: absolute;
+  top: 0.125rem;
+  left: 0;
+  display: grid;
+  width: 1.625rem;
+  height: 1.625rem;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  color: var(--foreground);
+  background: var(--card);
+  content: counter(step);
+  font: 500 0.75rem/1 var(--font-mono);
+}
+
+.sl-markdown-content
+  ol:not(:where(.not-content *))
+  > li:not(:last-child)::after {
+  position: absolute;
+  top: 2rem;
+  bottom: 0.125rem;
+  left: 0.8125rem;
+  width: 1px;
+  background: var(--border-strong);
+  content: '';
+}
+
+.sl-markdown-content table {
+  display: table;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-spacing: 0;
+  border-collapse: separate;
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.sl-markdown-content :is(th, td) {
+  border-bottom: 1px solid var(--border);
+  padding: 0.6875rem 1rem;
+  vertical-align: top;
+}
+
+.sl-markdown-content :is(th, td):is(:first-child, :last-child) {
+  padding-inline: 1rem;
+}
+
+.sl-markdown-content th {
+  color: var(--subtle-foreground);
+  background: var(--select);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.sl-markdown-content tr:nth-child(2n) {
+  background: none;
+}
+
+.sl-markdown-content tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.sl-markdown-content td:first-child {
+  color: var(--foreground);
+}
+
+.starlight-aside {
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  padding: 1rem 1.125rem;
+  background: var(--select);
+}
+
+.starlight-aside__title {
+  color: var(--aside-ink, var(--foreground));
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.starlight-aside__content {
+  color: var(--muted-foreground);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+
+.starlight-aside--tip {
+  --aside-ink: var(--glint);
+  border-color: var(--action-line);
+  background: var(--action-soft);
+}
+
+.starlight-aside--caution {
+  --aside-ink: var(--warn);
+  border-color: color-mix(in srgb, var(--warn) 28%, transparent);
+  background: var(--warn-soft);
+}
+
+.sl-markdown-content img {
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+}
+
+/* ---- the foot of a page ---- */
+.pagination-links a {
+  border-color: var(--border);
+  border-radius: 0.875rem;
+  box-shadow: none;
+  transition: border-color 0.15s;
+}
+
+.pagination-links a:hover {
+  border-color: var(--action-line);
+}
+
+.pagination-links .link-title {
+  color: var(--foreground);
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+  font-weight: 650;
+}
+
+/* ---- search ---- */
+site-search dialog {
+  outline: none;
+  border-color: var(--border-strong);
+  border-radius: 1.125rem;
+  background: var(--card);
+}
+
+site-search dialog .pagefind-ui__search-input:focus {
+  outline: none;
+  border-color: var(--glint) !important;
+}
+
+@media (max-width: 50rem) {
+  :root,
+  :root[data-theme='light'] {
+    --sl-text-h1: 2.125rem;
+    --sl-text-h2: 1.5rem;
+  }
+  .sidebar-pane {
+    background: var(--background);
+  }
+  .sidebar .sl-menu-button {
+    border: 1px solid var(--border-strong);
+    color: var(--foreground);
+    background: var(--card);
+    box-shadow: none;
+  }
+  .sl-markdown-content table {
+    display: block;
+    overflow-x: auto;
+  }
+  .sl-markdown-content > p:first-child {
+    font-size: 1.0625rem;
+  }
+}

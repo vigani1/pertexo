@@ -1,5 +1,7 @@
 packages:
   - apps/*
+  # The public site has its own lockfile, so none of it reaches the product.
+  - '!apps/site'
   - packages/*
 
 # Review dates, reasons and removal conditions: docs/operations/dependency-reviews.md.

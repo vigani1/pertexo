@@ -11,3 +11,5 @@ coverage
 **/playwright-report
 **/test-results
 docs
+# The public site isn't part of the product's images.
+apps/site

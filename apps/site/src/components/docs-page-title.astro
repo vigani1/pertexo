@@ -1,0 +1,28 @@
+---
+import { NAVIGATION } from '../navigation.mjs';
+
+const { id, entry } = Astro.locals.starlightRoute;
+const group = NAVIGATION.find(({ pages }) =>
+  pages.some(({ slug }) => `docs/${slug}` === id),
+);
+---
+
+{group && <p>{group.label}</p>}
+<h1 id="_top">{entry.data.title}</h1>
+
+<style>
+  p {
+    margin: 0.75rem 0 0;
+    color: var(--action);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  h1 {
+    margin: 0.5rem 0 0;
+    color: var(--foreground);
+    font-size: var(--sl-text-h1);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.08;
+  }
+</style>

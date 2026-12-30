@@ -1,0 +1,4 @@
+# Makes the site its own workspace, installed apart from the product.
+allowBuilds:
+  esbuild: true
+  sharp: true

@@ -28,6 +28,10 @@ const WORKSPACE_ENTRY_FILES = Object.freeze({
 
 /** The named core concepts a workspace keeps beside its entries, each with a reason. */
 export const ROOT_CONCEPTS = Object.freeze({
+  'apps/site': {
+    'content.config.ts': 'Astro reads its content collections from this file',
+    'env.d.ts': 'types Astro and Starlight leave to the project',
+  },
   'packages/policy': {
     'authorization-policy.ts':
       'roles and capabilities, the package’s core table',

@@ -1,0 +1,11 @@
+---
+/**
+ * Sets the theme before the first paint. The docs open dark, like the homepage
+ * a visitor comes from, until they choose light.
+ */
+---
+
+<script is:inline>
+  document.documentElement.dataset.theme =
+    localStorage.getItem('pertexo-theme') === 'light' ? 'light' : 'dark';
+</script>

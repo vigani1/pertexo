@@ -1,0 +1,100 @@
+---
+import Search from 'virtual:starlight/components/Search';
+
+import { REPOSITORY } from '../navigation.mjs';
+import GithubMark from './github-mark.astro';
+import Mark from './mark.astro';
+import ThemeToggle from './theme-toggle.astro';
+---
+
+<div class="bar">
+  <div class="brand">
+    <a href="/" class="home"><Mark />Pertexo</a>
+    <a href="/docs/" class="docs">Docs</a>
+  </div>
+  <Search />
+  <div class="tools">
+    <ThemeToggle />
+    <a class="icon-button" href={REPOSITORY} aria-label="Pertexo on GitHub">
+      <GithubMark />
+    </a>
+  </div>
+</div>
+
+<style>
+  .bar {
+    display: grid;
+    height: 100%;
+    align-items: center;
+    gap: 1rem;
+    grid-template-columns: 1fr auto auto;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .brand a {
+    text-decoration: none;
+  }
+  .home {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    color: var(--foreground);
+    font: 700 1.25rem/1 var(--font-heading);
+    letter-spacing: -0.02em;
+  }
+  .home :global(svg) {
+    width: 1.625rem;
+    color: var(--glint);
+  }
+  .docs {
+    border-left: 1px solid var(--border-strong);
+    padding-left: 0.75rem;
+    color: var(--muted-foreground);
+    font-size: 0.9375rem;
+    line-height: 1.25rem;
+  }
+  .docs:hover {
+    color: var(--foreground);
+  }
+  .tools {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.25rem;
+  }
+  .tools :global(.icon-button) {
+    display: grid;
+    width: 2.25rem;
+    height: 2.25rem;
+    place-items: center;
+    border: 0;
+    border-radius: 0.625rem;
+    color: var(--muted-foreground);
+    background: none;
+    cursor: pointer;
+  }
+  .tools :global(.icon-button:hover) {
+    color: var(--foreground);
+    background: var(--select-raised);
+  }
+  .tools :global(.icon-button svg) {
+    width: 1.1875rem;
+    height: 1.1875rem;
+  }
+  .bar :global(button[data-open-modal]) {
+    max-width: none;
+    border-color: var(--border-strong);
+    border-radius: 0.75rem;
+    background: var(--select);
+  }
+  .bar :global(button[data-open-modal]:hover) {
+    border-color: var(--action-line);
+  }
+  @media (min-width: 50rem) {
+    .bar {
+      grid-template-columns: 1fr minmax(16rem, 26rem) 1fr;
+    }
+  }
+</style>

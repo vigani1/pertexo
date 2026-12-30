@@ -1,0 +1,351 @@
+/* the page around it */
+#words {
+  position: absolute;
+  left: 36px;
+  right: 36px;
+  bottom: 38px;
+  pointer-events: none;
+}
+#words button,
+#words a {
+  pointer-events: auto;
+}
+#words h1,
+#words h2,
+#greeting {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+#lines {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  max-width: min(940px, 74%);
+}
+#line {
+  font-size: clamp(28px, min(3.7vw, 6.2svh), 56px);
+  line-height: 1.03;
+}
+#detail {
+  font-size: clamp(15px, 2.1svh, 18.5px);
+  line-height: 1.5;
+  color: var(--soft);
+  margin-top: 12px;
+  max-width: 36em;
+  text-wrap: pretty;
+}
+#line.in {
+  animation: up 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+#detail.in {
+  animation: up 0.55s 0.06s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+@keyframes up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+[data-at='end'] #lines {
+  bottom: auto;
+  position: static;
+  max-width: none;
+}
+[data-at='end'] #line {
+  max-width: 13em;
+  margin-inline: auto;
+  font-size: clamp(28px, min(3.2vw, 5.3svh), 56px);
+  line-height: 1.04;
+}
+[data-at='end'] #detail {
+  display: none;
+}
+#rail {
+  position: absolute;
+  right: 36px;
+  bottom: 40px;
+  display: grid;
+  justify-items: end;
+  transition: opacity 0.3s;
+}
+#rail button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 29px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--quiet);
+  position: relative;
+}
+#rail button:hover {
+  color: var(--ink);
+}
+#rail span {
+  opacity: 0;
+  padding: 2px 8px;
+  margin-right: -6px;
+  border-radius: 6px;
+  background: #0c0e11d9;
+  transition: opacity 0.2s;
+}
+#rail:hover span,
+#rail:focus-within span,
+#rail .is span {
+  opacity: 1;
+}
+#rail i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  margin-right: 3px;
+  transition: 0.25s;
+}
+#rail button + button:before {
+  content: '';
+  position: absolute;
+  right: 7px;
+  bottom: 21.5px;
+  width: 1.5px;
+  height: 15px;
+  background: #ffffff26;
+}
+#rail .was i {
+  background: #c9ced3;
+  border-color: #c9ced3;
+}
+#rail .is {
+  color: var(--ink);
+}
+#rail .is i {
+  background: var(--live);
+  border-color: var(--live);
+  box-shadow: 0 0 12px 2px #00e5ffa0;
+}
+[data-at='start'] #rail,
+[data-at='end'] #rail {
+  opacity: 0;
+  visibility: hidden;
+}
+[hidden] {
+  display: none !important;
+}
+.off #detail {
+  opacity: 0;
+}
+.early #board .lens,
+.early #board .panel,
+.early #board .saved,
+.early #board .gag {
+  left: 560px !important;
+  top: -120px !important;
+}
+@media (max-aspect-ratio: 85/100) {
+  #words {
+    left: 20px;
+    right: 20px;
+    bottom: 26px;
+  }
+  #lines {
+    max-width: 100%;
+    bottom: 22px;
+  }
+  #floor {
+    height: 36%;
+  }
+  #rail {
+    right: auto;
+    left: 14px;
+    bottom: 8px;
+    grid-auto-flow: column;
+  }
+  #rail button {
+    height: 32px;
+    font-size: 0;
+    gap: 0;
+    width: 32px;
+    justify-content: center;
+  }
+  #rail i {
+    margin: 0;
+    width: 8px;
+    height: 8px;
+  }
+  #rail button + button:before {
+    right: 24px;
+    bottom: 15px;
+    width: 16px;
+    height: 1.5px;
+  }
+  .head em,
+  .head .btn:not(#publish),
+  .pattern {
+    display: none;
+  }
+  .head small code {
+    display: none;
+  }
+  #publish:not(.go) {
+    font-size: 0;
+  }
+  #publish:not(.go):after {
+    content: 'Up to date';
+    font-size: 12.5px;
+  }
+  .ask2 em {
+    font-size: 11px;
+  }
+  .ask2 footer {
+    gap: 6px;
+  }
+  .ask2 .btn {
+    padding: 0 9px;
+    font-size: 12px;
+  }
+  #you {
+    right: 44px;
+  }
+  .run {
+    padding: 20px 16px 14px;
+  }
+  .run header {
+    padding-left: 62px;
+    min-height: 76px;
+  }
+  .panel h3 {
+    font-size: 26px;
+    line-height: 32px;
+  }
+  .meta {
+    display: none;
+  }
+  #who {
+    right: 20px;
+  }
+  .tabs {
+    gap: 16px;
+    font-size: 13px;
+  }
+  .run .axis {
+    margin-left: 140px;
+    margin-right: 12px;
+  }
+  .run .axis span:nth-child(3) {
+    display: none;
+  }
+  .row {
+    grid-template-columns: 132px 1fr;
+    gap: 10px;
+  }
+  .row b {
+    font-size: 12.5px;
+  }
+  .loom {
+    padding: 20px 14px;
+    height: 356px;
+  }
+  .loom h3 {
+    font-size: 26px;
+    line-height: 32px;
+  }
+  .counts {
+    font-size: 11px;
+    gap: 4px;
+    margin-bottom: 30px;
+  }
+  .counts .mark:not(:first-child) {
+    margin-left: 4px;
+  }
+  .lanes {
+    width: 346px;
+  }
+  .lane {
+    grid-template-columns: 136px 1fr;
+    height: 37px;
+  }
+  .lane span {
+    font-size: 12px;
+  }
+  .lane span code {
+    display: none;
+  }
+  .loom .axis {
+    padding-left: 136px;
+    font-size: 10px;
+  }
+  .loom .axis span:nth-child(3) {
+    display: none;
+  }
+}
+/* A small phone, or one whose browser bars take their share. */
+@media (max-height: 44rem) and (max-aspect-ratio: 85/100) {
+  #line {
+    font-size: 24px;
+  }
+  #detail {
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+}
+/* A phone held sideways. */
+@media (max-height: 30rem) and (min-aspect-ratio: 85/100) {
+  #words {
+    bottom: 18px;
+  }
+  #lines {
+    max-width: 80%;
+  }
+  #line {
+    font-size: 21px;
+  }
+  #detail {
+    margin-top: 5px;
+    max-width: none;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  [data-at='end'] #line {
+    max-width: none;
+    font-size: 24px;
+  }
+  #rail {
+    bottom: 14px;
+  }
+  #rail button {
+    height: 20px;
+  }
+  #rail button + button:before {
+    bottom: 16.5px;
+    height: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+/* Behind the cover the cards are painted once, so they are ready. The curtain
+   hides them. It is a hair short of solid, or the browser would skip them. */
+#curtain {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  visibility: hidden;
+  opacity: 0.985;
+  background:
+    radial-gradient(1100px 640px at 100% -10%, #00e5ff16, transparent 62%),
+    linear-gradient(180deg, #111316, #0d0f11);
+}
+.early #curtain {
+  visibility: visible;
+}
+.early #board {
+  z-index: -2;
+}

@@ -1,0 +1,4 @@
+.astro/
+dist/
+# Written by scripts/import-guides.mjs from the repository's guides.
+src/content/docs/docs/
