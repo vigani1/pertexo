@@ -6,6 +6,9 @@ reached another system is never blindly repeated, and every workspace is
 isolated down to the database row. It is built from scratch as a TypeScript
 monorepo with its own execution engine, API, worker and web app.
 
+**[See it at pertexo.vercel.app](https://pertexo.vercel.app)** or read the
+[docs](https://pertexo.vercel.app/docs/).
+
 ![A tour of Pertexo: the workspace home, the workflow list, the editor, a workflow's runs and one run's timeline](docs/media/tour.gif)
 
 ## Highlights
