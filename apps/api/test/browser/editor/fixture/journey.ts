@@ -97,8 +97,9 @@ export function registerEditorBrowserJourney(
 function journeyTimeoutMillis() {
   // These journeys are several specs, each with its own sign-up. Collaboration
   // also waits out a presence lease. CI runs journeys side by side, which makes the
-  // longest take up to about 1.4 times what they take alone.
-  if (scenario === 'product') return 720_000;
+  // longest take up to about 1.4 times what they take alone. The product journey
+  // takes about 610 seconds on a usual runner, and a slow one needs a third more.
+  if (scenario === 'product') return 960_000;
   return scenario === 'collaboration' ? 360_000 : 300_000;
 }
 

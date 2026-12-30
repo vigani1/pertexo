@@ -22,6 +22,8 @@ test.use({
   actionTimeout: 10_000,
   viewport: { width: 1280, height: 1080 },
 });
+// Six real runs in one journey pass the default minute on a slow runner.
+test.describe.configure({ timeout: 120_000 });
 
 test('authors stable categories and routes a published run and replay', async ({
   page,
