@@ -403,8 +403,8 @@ jobs:
     runs-on: ubuntu-24.04
     # Mocked shard 2 spent nearly five minutes installing browsers and hit
     # the 20-minute job limit after completing 401 of 470 cases (2026-12-03).
-    # The live shards install Chromium only and keep their existing budget.
-    timeout-minutes: ${{ matrix.journeys == '' && 25 || 20 }}
+    # Live shard 2 took 19 minutes on slow runners (2026-12-30).
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.changes.outputs.browser) }}
