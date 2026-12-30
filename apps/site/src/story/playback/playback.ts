@@ -23,8 +23,6 @@ const SLOW_FRAME = 0.026;
 const PATIENCE = 45;
 /** It says hello before it sets off, in milliseconds. */
 const GREETING_PAUSE = 1200;
-/** Someone who has stopped scrolling for this long is offered to go on, in seconds. */
-const REST_BEFORE_OFFER = 0.6;
 /** Resuming goes back to just before the line, so that it is said again. */
 const LEAD_IN = 0.03;
 /** The scroll position is in whole pixels, so it lands about this near. */
@@ -38,8 +36,6 @@ interface Playback {
   /** The visitor took over since they last pressed play. */
   isTakenOver: boolean;
   hasPlayed: boolean;
-  /** How long the picture has stood still, in seconds. */
-  rest: number;
 }
 
 const playback: Playback = {
@@ -48,7 +44,6 @@ const playback: Playback = {
   goesOnFrom: undefined,
   isTakenOver: false,
   hasPlayed: false,
-  rest: 0,
 };
 const frames = { request: 0, lastTime: 0, slow: 0 };
 
@@ -107,17 +102,10 @@ function goOn() {
   if (isThere || reducedMotion) setOff();
 }
 
-/** Offers to go on, unless it is going on already. */
-function updateRest(duration: number) {
-  const isStill =
-    !playback.isPlaying &&
-    playback.goesOnFrom === undefined &&
-    (reducedMotion || Math.abs(clock.rate) < 0.02);
-  playback.rest = isStill ? playback.rest + duration : 0;
-  stage.classList.toggle(
-    'resting',
-    isStill && (reducedMotion || playback.rest > REST_BEFORE_OFFER),
-  );
+/** Offers to play on, unless it is playing or about to. */
+function offerToPlay() {
+  const isGoingOn = playback.isPlaying || playback.goesOnFrom !== undefined;
+  stage.classList.toggle('playable', !isGoingOn);
 }
 
 function advanceFrame(milliseconds: number) {
@@ -136,7 +124,7 @@ function advanceFrame(milliseconds: number) {
   if (reducedMotion) showStill(goal);
   else advanceClock(goal, duration, isPlaying);
   goOn();
-  updateRest(duration);
+  offerToPlay();
   pointer.smoothed = mixPoint(
     pointer.smoothed,
     reducedMotion ? [0, 0] : pointer.target,

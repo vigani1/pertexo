@@ -29,12 +29,15 @@ import TopBar from './top-bar.astro';
     <section id="words">
       <Cover />
       <div id="lines">
-        <button id="resume">Continue from here <small>with sound</small></button>
         <div aria-live="polite">
           <h2 id="line"></h2>
           <p id="detail"></p>
         </div>
       </div>
+      <button id="resume">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"></path></svg>
+        Play from here <small>with sound</small>
+      </button>
       <Ending />
     </section>
     <i id="cue" aria-hidden="true"></i>
