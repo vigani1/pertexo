@@ -1,3 +1,18 @@
+interface Page {
+  readonly slug: string;
+  readonly label: string;
+  /** The file it is written from, when that isn't a guide of the same name. */
+  readonly source?: string;
+  /** Made from the source instead of copied. */
+  readonly generated?: true;
+}
+
+interface Section {
+  readonly label: string;
+  readonly about: string;
+  readonly pages: readonly Page[];
+}
+
 /**
  * The docs' table of contents: the one list of pages that become public.
  * `slug` is the page's address under /docs/. A page comes from
@@ -166,9 +181,19 @@ export const NAVIGATION = [
       },
     ],
   },
-];
+] as const satisfies readonly Section[];
+
+export type GuideSlug = (typeof NAVIGATION)[number]['pages'][number]['slug'];
+
+/** What each page is called, by its slug. */
+export const PAGE_LABELS = new Map<GuideSlug, string>(
+  NAVIGATION.flatMap(({ pages }) =>
+    pages.map(({ slug, label }) => [slug, label] as const),
+  ),
+);
 
 export const REPOSITORY = 'https://github.com/vigani1/pertexo';
 
 /** The repository file a page is written from. */
-export const sourceOf = (page) => page.source ?? `docs/guides/${page.slug}.md`;
+export const sourceOf = ({ slug, source }: Page) =>
+  source ?? `docs/guides/${slug}.md`;
