@@ -36,40 +36,55 @@
   max-width: 36em;
   text-wrap: pretty;
 }
-/* Offered once a visitor who scrolls has stopped to look. */
+/* Offered for as long as the visitor scrolls the story. The words make room. */
 #resume {
-  margin-bottom: 16px;
-  padding: 8px 16px;
-  border: 1px solid color-mix(in srgb, var(--live) 45%, transparent);
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 20px 0 16px;
   border-radius: 999px;
-  color: var(--ink);
-  background: #0c0e11d9;
-  font-size: 14px;
-  font-weight: 500;
+  color: var(--ground-deep);
+  background: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
   opacity: 0;
   visibility: hidden;
   transition:
     opacity 0.25s,
     visibility 0.25s,
-    border-color 0.2s;
+    background 0.2s;
+}
+#resume svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
 }
 #resume small {
-  margin-left: 4px;
-  color: var(--soft);
-  font-weight: 400;
+  font-weight: 500;
+  opacity: 0.65;
 }
 /* Whoever has heard it knows, or has turned the sound off. */
 .played #resume small {
   display: none;
 }
 #resume:hover {
-  border-color: var(--live);
+  background: var(--glint);
 }
-.resting[data-at='story'] #resume {
+.playable[data-at='story'] #resume {
   opacity: 1;
   visibility: visible;
 }
-.resting.fetching #resume {
+#lines {
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.playable[data-at='story'] #lines {
+  transform: translateY(-62px);
+}
+.playable.fetching #resume {
   animation: wait 0.9s infinite alternate ease-in-out;
 }
 #line.in {
@@ -187,6 +202,9 @@
   }
   #lines {
     max-width: 100%;
+    bottom: 22px;
+  }
+  #resume {
     bottom: 22px;
   }
   #floor {
@@ -331,6 +349,13 @@
 @media (max-height: 30rem) and (min-aspect-ratio: 85/100) {
   #words {
     bottom: 18px;
+  }
+  #resume {
+    height: 36px;
+    font-size: 14px;
+  }
+  .playable[data-at='story'] #lines {
+    transform: translateY(-46px);
   }
   #lines {
     max-width: 80%;
