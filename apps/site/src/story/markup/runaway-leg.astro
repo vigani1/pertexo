@@ -1,0 +1,26 @@
+---
+interface Props {
+  tone: 'near' | 'far';
+}
+const { tone } = Astro.props;
+const shoe = tone === 'near' ? '#7fd3e3' : '#c3f5ff';
+/** The leg, and two fainter copies that trail it when it runs. */
+const COPIES = 3;
+---
+
+<g class="leg">
+  {
+    Array.from({ length: COPIES }, () => (
+      <g>
+        <path
+          fill="none"
+          stroke="#e8f7fa"
+          stroke-width="4.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <path class="shoe" fill={shoe} stroke="#111316" stroke-width="1" />
+      </g>
+    ))
+  }
+</g>

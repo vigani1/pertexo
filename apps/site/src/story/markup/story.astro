@@ -1,0 +1,43 @@
+---
+/**
+ * The homepage story. Everything it shows is on this page from the start;
+ * story.ts moves it as the page scrolls.
+ */
+import '../story.css';
+
+import { STORY_END } from '../timeline/moments.ts';
+import Board from './board.astro';
+import Cover from './cover.astro';
+import Ending from './ending.astro';
+import Rail from './rail.astro';
+import TopBar from './top-bar.astro';
+---
+
+<div id="track" style={{ '--story-seconds': STORY_END }}>
+  <main id="stage" data-at="start">
+    <div id="weave"><i id="cloth"></i></div>
+    <Board />
+    <div id="curtain"></div>
+    <div id="day"></div>
+    <div id="dark"></div>
+    <canvas id="field" aria-hidden="true"></canvas>
+    <div id="plain"></div>
+    <div id="vignette"></div>
+    <div id="floor"></div>
+    <TopBar />
+    <Rail />
+    <section id="words">
+      <Cover />
+      <div id="lines" aria-live="polite">
+        <h2 id="line"></h2>
+        <p id="detail"></p>
+      </div>
+      <Ending />
+    </section>
+    <i id="cue" aria-hidden="true"></i>
+  </main>
+</div>
+
+<script>
+  import '../story.ts';
+</script>

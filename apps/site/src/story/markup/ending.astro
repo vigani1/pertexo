@@ -1,0 +1,37 @@
+---
+import { REPOSITORY } from '../../content/navigation.ts';
+
+// The quickstart guide's commands; they work in PowerShell and in a shell.
+const COMMANDS = [
+  `git clone ${REPOSITORY}.git`,
+  'cd pertexo',
+  'docker compose -f infrastructure/quickstart/compose.yaml up -d --wait',
+].join('\n');
+---
+
+<div id="ending" hidden>
+  <div id="command">
+    <code>{COMMANDS}</code>
+    <button id="copy" aria-label="Copy the commands">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="8.5" y="8.5" width="12" height="12" rx="2.2"></rect>
+        <path
+          d="M15.5 5.5v-.3a1.7 1.7 0 0 0-1.7-1.7H5.2a1.7 1.7 0 0 0-1.7 1.7v8.6a1.7 1.7 0 0 0 1.7 1.7h.3"
+        ></path>
+      </svg>
+      <svg class="done" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m5 12.5 4.5 4.5L19 7.5"></path>
+      </svg>
+    </button>
+  </div>
+  <div class="after">
+    <a href="/docs/quickstart/">Read the quickstart</a>
+    <button id="again">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3L3.5 8.3"></path>
+        <path d="M3.5 3.5v4.8h4.8"></path>
+      </svg>
+      Again
+    </button>
+  </div>
+</div>

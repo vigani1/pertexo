@@ -64,7 +64,7 @@ pre {
   font-variant-numeric: tabular-nums;
 }
 #track {
-  height: calc(100svh + 55.3 * 27svh);
+  height: calc(100svh + var(--story-seconds) * 27svh);
 }
 #stage {
   position: sticky;

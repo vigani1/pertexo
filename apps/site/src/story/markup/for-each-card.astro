@@ -1,0 +1,39 @@
+---
+import { px } from '../geometry.ts';
+import { steps } from '../workflow/workflow.ts';
+import Icon from './icon.astro';
+
+const step = steps.pack;
+---
+
+<div
+  class:list={['node', step.tone, 'loop']}
+  data-part="step-pack"
+  style={{
+    left: px(step.x),
+    top: px(step.y),
+    width: px(step.width),
+    height: px(step.height),
+  }}
+>
+  <span class="tile"><Icon name={step.icon} /></span>
+  <span><b>{step.name}</b><small>{step.type}</small></span>
+  <code class="then">done</code>
+  <div class="io">
+    <span><i>body</i> ← item · ordinal</span><span>result →</span>
+  </div>
+  <div class="body">
+    <div class="mini" data-part="iteration">
+      <span class="tile"><Icon name="globe" /></span>
+      <span><b>Print label</b><small>HTTP request</small></span>
+      <u class="in"></u>
+      <u class="out"></u>
+    </div>
+  </div>
+  <footer>
+    <em><Icon name="repeat" /> up to 200 items</em><em>192 at a time</em>
+  </footer>
+  <u class="in"></u>
+  <u class="out"></u>
+  <i class="edge"></i>
+</div>

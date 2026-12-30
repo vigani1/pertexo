@@ -7,6 +7,13 @@
   overflow: visible;
   stroke-linecap: butt;
 }
+/* The graphics card draws the workflow's wires; without WebGL the page does. */
+[data-wire] {
+  display: none;
+}
+.flat [data-wire] {
+  display: inline;
+}
 .wires path {
   stroke-dasharray: 1;
   fill: none;
@@ -332,5 +339,11 @@
   background: linear-gradient(90deg, currentColor 35%, #00e5ff44 35%);
 }
 .mark.live:after {
+  display: none;
+}
+[data-variant] {
+  display: contents;
+}
+[data-variant][hidden] {
   display: none;
 }

@@ -1,0 +1,32 @@
+---
+import { PAGE_LABELS, REPOSITORY } from '../../content/navigation.ts';
+import { LINES } from '../timeline/script.ts';
+
+/** What the orb says, each with the guide that backs it up. */
+const written = LINES.flatMap(({ text, written }) =>
+  written ? [{ text, ...written }] : [],
+);
+---
+
+<section id="written">
+  <h2>All of that, in writing.</h2>
+  <ol>
+    {
+      written.map(({ text, detail, guide }) => (
+        <li>
+          <a href={`/docs/${guide}/`}>
+            <strong>{text}</strong>
+            <span>{detail}</span>
+            <em>{PAGE_LABELS.get(guide)}</em>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+  <footer id="foot">
+    <p>Pertexo. Free and open source.</p>
+    <a href="/docs/">Docs</a>
+    <a href={`${REPOSITORY}/blob/main/LICENSE`}>License</a>
+    <a href="https://elevenlabs.io">Voice made with ElevenLabs</a>
+  </footer>
+</section>

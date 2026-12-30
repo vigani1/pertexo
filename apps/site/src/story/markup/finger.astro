@@ -1,0 +1,12 @@
+---
+/** One finger of the glove: a thick line with an outline. */
+interface Props {
+  path: string;
+}
+const { path } = Astro.props;
+---
+
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d={path} stroke="#111316" stroke-width="17.5"></path>
+  <path d={path} stroke="#e9f8fb" stroke-width="13.7"></path>
+</g>

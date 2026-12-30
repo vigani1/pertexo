@@ -1,0 +1,14 @@
+---
+import { CHAPTERS } from '../timeline/script.ts';
+---
+
+<nav id="rail" aria-label="Parts of the story">
+  {
+    CHAPTERS.map(({ label }) => (
+      <button aria-label={label}>
+        <span>{label}</span>
+        <i />
+      </button>
+    ))
+  }
+</nav>
