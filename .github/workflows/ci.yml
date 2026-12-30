@@ -409,8 +409,9 @@ jobs:
     runs-on: ubuntu-24.04
     # Mocked shard 2 spent nearly five minutes installing browsers and hit
     # the 20-minute job limit after completing 401 of 470 cases (2026-12-03).
-    # Live shard 2 took 19 minutes on slow runners (2026-12-30).
-    timeout-minutes: 25
+    # Live shard 2 took 19 minutes on slow runners (2026-12-30), and mocked shard 2
+    # was cut off at 25 minutes with 470 of 494 cases passed and none failed.
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.changes.outputs.browser) }}
