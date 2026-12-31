@@ -151,6 +151,8 @@
   border-top-color: #ffffff30;
   border-radius: 18px;
   box-shadow: 0 24px 60px -24px #000000b8;
+  /* Flat, the browser draws it small and stretches it as the camera comes close. */
+  transform-style: preserve-3d;
 }
 .btn {
   display: inline-flex;
