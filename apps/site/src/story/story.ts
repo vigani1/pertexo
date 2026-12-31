@@ -8,6 +8,8 @@ import { renderStory } from './render.ts';
 import { clock } from './timeline/clock.ts';
 import { reducedMotion } from './visitor.ts';
 
+// A refresh starts the story over.
+history.scrollRestoration = 'manual';
 connectControls();
 followStageSize();
 clock.position = reducedMotion ? 0 : scrolledTime();
