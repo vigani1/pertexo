@@ -261,9 +261,6 @@
     padding: 0 9px;
     font-size: 12px;
   }
-  #you {
-    right: 44px;
-  }
   .run {
     padding: 20px 16px 14px;
   }
@@ -277,9 +274,6 @@
   }
   .meta {
     display: none;
-  }
-  #who {
-    right: 20px;
   }
   .tabs {
     gap: 16px;
