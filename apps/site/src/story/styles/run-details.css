@@ -120,18 +120,22 @@
   background: currentColor;
   border: 0;
 }
-#who,
+/* The pointer belongs to the button it presses, with its tip on it. */
 .who {
   position: absolute;
-  right: -12px;
-  bottom: -14px;
+  left: 66%;
+  top: 56%;
   display: flex;
   align-items: flex-start;
-  gap: 2px;
-  font: 600 12px var(--font-sans);
-  color: #d9ccff;
 }
-#who svg,
+.who b {
+  margin: 13px 0 0 -3px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: #b9a2ff;
+  color: #111316;
+  font: 600 11px/17px var(--font-sans);
+}
 .who svg {
   width: 16px;
   height: 18px;

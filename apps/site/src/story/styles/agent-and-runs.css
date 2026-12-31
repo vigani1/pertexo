@@ -232,10 +232,6 @@
   padding: 0 11px;
   font-size: 13px;
 }
-#you {
-  right: 14px;
-  bottom: -12px;
-}
 .tool {
   display: flex;
   gap: 9px;
