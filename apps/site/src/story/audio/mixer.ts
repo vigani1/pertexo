@@ -58,8 +58,18 @@ export const runningMixer = () =>
 
 export const soundIsMuted = () => isMuted;
 
+/**
+ * An iPhone on silent mutes a page's live sound unless the page says it plays
+ * media. Turned off, it lets the visitor's own music be.
+ */
+function claimSpeakers(isPlaying: boolean) {
+  if (navigator.audioSession)
+    navigator.audioSession.type = isPlaying ? 'playback' : 'auto';
+}
+
 export function setMuted(muted: boolean) {
   isMuted = muted;
+  claimSpeakers(!muted);
   mixer?.output.gain.setTargetAtTime(
     muted ? 0 : 1,
     mixer.context.currentTime,
