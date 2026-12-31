@@ -211,14 +211,15 @@
     height: 36%;
   }
   #rail {
-    right: auto;
+    right: 8px;
     left: 8px;
     bottom: 8px;
     grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    justify-items: stretch;
   }
   #rail button {
     height: 32px;
-    width: 32px;
     justify-content: center;
   }
   #rail span {
@@ -230,9 +231,9 @@
     height: 8px;
   }
   #rail button + button:before {
-    right: 20px;
+    right: calc(50% + 4px);
     bottom: 15.25px;
-    width: 24px;
+    width: calc(100% - 8px);
     height: 1.5px;
   }
   .head em,
