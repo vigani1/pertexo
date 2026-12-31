@@ -159,9 +159,9 @@
   content: '';
   position: absolute;
   right: 7px;
-  bottom: 21.5px;
+  bottom: 19px;
   width: 1.5px;
-  height: 15px;
+  height: 20px;
   background: #ffffff26;
 }
 #rail .was i {
@@ -212,16 +212,17 @@
   }
   #rail {
     right: auto;
-    left: 14px;
+    left: 8px;
     bottom: 8px;
     grid-auto-flow: column;
   }
   #rail button {
     height: 32px;
-    font-size: 0;
-    gap: 0;
     width: 32px;
     justify-content: center;
+  }
+  #rail span {
+    display: none;
   }
   #rail i {
     margin: 0;
@@ -229,9 +230,9 @@
     height: 8px;
   }
   #rail button + button:before {
-    right: 24px;
-    bottom: 15px;
-    width: 16px;
+    right: 20px;
+    bottom: 15.25px;
+    width: 24px;
     height: 1.5px;
   }
   .head em,
@@ -380,8 +381,8 @@
     height: 20px;
   }
   #rail button + button:before {
-    bottom: 16.5px;
-    height: 6px;
+    bottom: 14.5px;
+    height: 11px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
